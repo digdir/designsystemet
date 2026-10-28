@@ -274,7 +274,6 @@ Import this file after @digdir/designsystemet-css, for example:
   --ds-color-danger-text-muted: #6d5955;
   --ds-color-focus-inner: #ffffff;
   --ds-color-focus-outer: #001b32;
-  --ds-link-color-visited: #663299; /** Deprecated: style .ds-link:visited instead. */
 
   color-scheme: light;
 }
@@ -454,7 +453,6 @@ Import this file after @digdir/designsystemet-css, for example:
   --ds-color-danger-text-muted: #6d5955;
   --ds-color-focus-inner: #ffffff;
   --ds-color-focus-outer: #001b32;
-  --ds-link-color-visited: #663299; /** Deprecated: style .ds-link:visited instead. */
 
   color-scheme: light;
 }
@@ -799,7 +797,6 @@ Import this file after @digdir/designsystemet-css, for example:
   --ds-color-danger-text-muted: #b8a3a1;
   --ds-color-focus-inner: #142941;
   --ds-color-focus-outer: #e7edf4;
-  --ds-link-color-visited: #b49acd; /** Deprecated: style .ds-link:visited instead. */
 
   color-scheme: dark;
 }
@@ -979,7 +976,6 @@ Import this file after @digdir/designsystemet-css, for example:
   --ds-color-danger-text-muted: #b8a3a1;
   --ds-color-focus-inner: #142941;
   --ds-color-focus-outer: #e7edf4;
-  --ds-link-color-visited: #b49acd; /** Deprecated: style .ds-link:visited instead. */
 
   color-scheme: dark;
 }

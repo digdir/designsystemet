@@ -702,12 +702,6 @@
         "$value": "{some-org.danger.19}"
       }
     },
-    "link": {
-      "visited": {
-        "$type": "color",
-        "$value": "{some-org.link.visited}"
-      }
-    },
     "focus": {
       "inner-color": {
         "$type": "color",

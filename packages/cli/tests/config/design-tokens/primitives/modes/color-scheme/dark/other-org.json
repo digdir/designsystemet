@@ -702,12 +702,6 @@
         "$value": "#b8a3a1"
       }
     },
-    "link": {
-      "visited": {
-        "$type": "color",
-        "$value": "#b49acd"
-      }
-    },
     "focus": {
       "inner": {
         "$type": "color",
