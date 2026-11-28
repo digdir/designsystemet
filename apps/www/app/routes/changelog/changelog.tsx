@@ -22,6 +22,7 @@ import cl from 'clsx/lite';
 import type { Root as HastRoot } from 'hast';
 import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import {
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useRef,
@@ -135,8 +136,8 @@ function Release({
   release: ChangelogPageRelease;
   /** Whether only this version is shown */
   selected: boolean;
-  /** Called when the link to show only this version is followed */
-  onSelect: () => void;
+  /** Called when the link to show only this version is clicked */
+  onSelect: (event: MouseEvent) => void;
   lang: string;
 }) {
   const { t } = useTranslation();
@@ -165,7 +166,11 @@ function Release({
               name
             ) : (
               <RRLink
-                to={{ search: new URLSearchParams({ version }).toString() }}
+                // With the path, since the prerendered page is at a path that ends with a slash
+                to={{
+                  pathname: `/${lang}/changelog`,
+                  search: new URLSearchParams({ version }).toString(),
+                }}
                 preventScrollReset
                 onClick={onSelect}
                 data-color='neutral'
@@ -360,12 +365,23 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
     });
   }
 
+  /**
+   * Moves the focus to the status when a link changes what is listed, so the reader continues
+   * from the top of it. Not when the link is opened somewhere else, e.g. in a new tab.
+   */
+  const focusStatus = (event: MouseEvent) => {
+    const opensHere =
+      event.button === 0 &&
+      !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+    if (opensHere) statusRef.current?.focus();
+  };
+
   const { pages, prevButtonProps, nextButtonProps } = usePagination({
     currentPage: filters.page,
     totalPages,
     showPages: 5,
     // The pages are links, see pageLink, so only the focus is moved here
-    setCurrentPage: () => statusRef.current?.focus(),
+    onChange: focusStatus,
   });
 
   /**
@@ -377,7 +393,11 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
     search.delete('page');
     if (page > 1) search.set('page', String(page));
     return (
-      <RRLink to={{ search: search.toString() }} preventScrollReset>
+      // With the path, since the prerendered page is at a path that ends with a slash
+      <RRLink
+        to={{ pathname: `/${lang}/changelog`, search: search.toString() }}
+        preventScrollReset
+      >
         {children}
       </RRLink>
     );
@@ -556,8 +576,8 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
               key={release.version}
               release={release}
               selected={filters.version === release.version}
-              // The list becomes one version, so the reader continues from the top of it
-              onSelect={() => statusRef.current?.focus()}
+              // The list becomes one version
+              onSelect={focusStatus}
               lang={lang}
             />
           ))}
