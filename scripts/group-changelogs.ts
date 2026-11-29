@@ -349,18 +349,25 @@ function compareVersions(a: string, b: string) {
   return 0;
 }
 
-/**
- * The packages a change affects, as a line under it, e.g. `` _`figma-plugin` · `figma-ui-kit`_ ``.
- */
+/** The names of the packages, as on the changelog page on www, e.g. Figma plugin */
+const PACKAGE_LABELS = new Map<string, string>(
+  CHANGELOG_PACKAGES.map(({ packageName, label }) => [packageName, label]),
+);
+
+/** The packages a change affects, as a line under it, e.g. `_Figma plugin · Figma UI kit_`. */
 const packagesLine = (change: Change): Paragraph => ({
   type: 'paragraph',
   children: [
     {
       type: 'emphasis',
-      children: change.packages.flatMap((name, index): PhrasingContent[] => [
-        ...(index === 0 ? [] : [{ type: 'text' as const, value: ' · ' }]),
-        { type: 'inlineCode', value: name },
-      ]),
+      children: [
+        {
+          type: 'text',
+          value: change.packages
+            .map((name) => PACKAGE_LABELS.get(name) ?? name)
+            .join(' · '),
+        },
+      ],
     },
   ],
 });

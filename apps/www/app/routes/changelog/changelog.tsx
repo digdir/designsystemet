@@ -254,7 +254,8 @@ function Changes({
         />
         {CHANGE_HEADINGS[type]}
       </Heading>
-      <ul>{children}</ul>
+      {/* Written as blocks in the markdown version, see markdown-negotiation.js */}
+      <ul data-markdown='blocks'>{children}</ul>
     </section>
   );
 }

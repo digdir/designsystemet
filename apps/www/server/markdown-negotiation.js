@@ -130,6 +130,14 @@ function extractMainContent(html, pageUrl) {
     );
   }
 
+  // A list whose items have nested lists or tables, e.g. the changes on the changelog page. The
+  // conversion can't keep what comes after a nested list or a table inside the list item, so the
+  // items are written as blocks one after another.
+  for (const list of content.querySelectorAll('[data-markdown="blocks"]')) {
+    const items = list.childNodes.filter((node) => node.tagName === 'LI');
+    list.replaceWith(items.map((item) => item.innerHTML).join(''));
+  }
+
   for (const grid of content.querySelectorAll('[data-is-main="true"]')) {
     const links = grid.querySelectorAll('a[href]');
     if (links.length > 0) {
