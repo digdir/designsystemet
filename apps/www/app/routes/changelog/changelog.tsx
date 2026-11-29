@@ -159,6 +159,7 @@ function Release({
           <Heading
             level={2}
             data-size='sm'
+            data-color='accent'
             id={`v${version.replaceAll('.', '-')}`}
           >
             {/* Shows only this version, so it can be linked to */}
