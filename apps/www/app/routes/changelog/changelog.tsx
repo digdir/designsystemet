@@ -152,14 +152,13 @@ function Release({
   );
 
   return (
-    <section className={classes.release}>
+    <section className={classes.release} data-color='neutral'>
       {/* The version and its dates stay in view while its changes are read */}
-      <header className={classes.releaseHeader} data-color='neutral'>
+      <header className={classes.releaseHeader}>
         <div>
           <Heading
             level={2}
             data-size='sm'
-            data-color='accent'
             id={`v${version.replaceAll('.', '-')}`}
           >
             {/* Shows only this version, so it can be linked to */}
