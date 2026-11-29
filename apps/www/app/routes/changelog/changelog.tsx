@@ -154,7 +154,7 @@ function Release({
   return (
     <section className={classes.release}>
       {/* The version and its dates stay in view while its changes are read */}
-      <header className={classes.releaseHeader}>
+      <header className={classes.releaseHeader} data-color='neutral'>
         <div>
           <Heading
             level={2}
@@ -173,7 +173,6 @@ function Release({
                 }}
                 preventScrollReset
                 onClick={onSelect}
-                data-color='neutral'
               >
                 {name}
               </RRLink>
@@ -246,9 +245,13 @@ function Changes({
   const Icon = CHANGE_TYPE_ICONS[type];
 
   return (
-    <section className={classes.changes} data-change-type={type}>
+    <section className={classes.changes}>
       <Heading level={3} data-size='xs' className={classes.changesHeading}>
-        <Icon aria-hidden />
+        {/* Major changes can break things for the reader, so they stand out from the rest */}
+        <Icon
+          aria-hidden
+          data-color={type === 'major' ? 'warning' : 'neutral'}
+        />
         {CHANGE_HEADINGS[type]}
       </Heading>
       <ul>{children}</ul>
@@ -534,6 +537,7 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
               role='status'
               tabIndex={-1}
               data-size='sm'
+              data-color='neutral'
             >
               {status}
             </Paragraph>

@@ -22,7 +22,7 @@
   gap: var(--ds-size-5);
   margin-bottom: var(--ds-size-10);
   padding-bottom: var(--ds-size-4);
-  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
 }
 .search {
   max-width: 28rem;
@@ -37,7 +37,10 @@
   align-items: center;
   gap: var(--ds-size-3);
   min-height: var(--ds-size-10);
-  color: var(--ds-color-neutral-text-subtle);
+
+  [role='status'] {
+    color: var(--ds-color-text-subtle);
+  }
 }
 .release {
   /* Instead of the margins u-rich-text gives sections */
@@ -46,7 +49,7 @@
 
   /* Everything under the version hangs on a line, tying the changes to their version */
   > :not(header) {
-    border-left: 1px solid var(--ds-color-neutral-border-default);
+    border-left: 1px solid var(--ds-color-border-default);
     margin: 0 0 0 var(--ds-size-1);
     padding: var(--ds-size-1) 0 var(--ds-size-4) var(--ds-size-6);
   }
@@ -68,7 +71,7 @@
   z-index: 1;
   container: release-header / scroll-state;
   /* Also without scroll-state queries: the changes scroll under it, so it needs a background */
-  background: var(--ds-color-neutral-background-default);
+  background: var(--ds-color-background-default);
 
   > div {
     display: flex;
@@ -91,7 +94,7 @@
 /* While stuck, a line separates the version from the changes scrolling under it */
 @container release-header scroll-state(stuck: top) {
   .releaseHeader > div {
-    box-shadow: 0 1px 0 var(--ds-color-neutral-border-subtle);
+    box-shadow: 0 1px 0 var(--ds-color-border-subtle);
   }
 }
 
@@ -101,7 +104,7 @@
   align-items: center;
   gap: 0 var(--ds-size-2);
   margin: 0;
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
   font-size: var(--ds-font-size-3);
 
   /* A dot before each date separates it from the version and the date before it */
@@ -140,19 +143,16 @@
     font-size: var(--ds-size-6);
     padding: var(--ds-size-2);
     border-radius: var(--ds-border-radius-full);
-    /* Dark with a light icon: enough contrast, and it stands out from the light surfaces around it */
-    background: var(--ds-color-neutral-base-default);
-    color: var(--ds-color-neutral-base-contrast-default);
+    /* Strong with a light icon: enough contrast, and it stands out from the light surfaces
+       around it. Its color is set with data-color, see Changes in changelog.tsx */
+    background: var(--ds-color-base-default);
+    color: var(--ds-color-base-contrast-default);
   }
-}
-/* Major changes can break things for the reader, so they stand out from the rest */
-.changes[data-change-type='major'] .changesHeading svg {
-  background: var(--ds-color-warning-base-default);
-  color: var(--ds-color-warning-base-contrast-default);
 }
 
 /* The words searched for, highlighted by an effect in changelog.tsx. The same colors as the
-   highlight in the search dialog, see search-dialog.module.css. */
+   highlight in the search dialog, see search-dialog.module.css. Named, since a highlight takes
+   its variables from the element the text is in, so data-color would color the changes too. */
 .releases ::highlight(changelog-search) {
   background-color: var(--ds-color-success-base-default);
   color: var(--ds-color-success-base-contrast-default);
