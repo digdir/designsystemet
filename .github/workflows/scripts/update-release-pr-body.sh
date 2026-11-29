@@ -5,27 +5,24 @@
 #
 # Runs after changesets/action has created or updated the PR. It rewrites the body on every run,
 # so this does too. If the version can't be found, the PR is left as changesets/action wrote it.
-# Required env: GH_TOKEN, PR_NUMBER, BRANCH (the release PR's branch)
+#
+# changesets/action leaves the workspace on the release PR's branch, with the new version in
+# package.json and changelog.json, so they are read as they are.
+# Required env: GH_TOKEN, PR_NUMBER
 set -euo pipefail
-
-CHANGELOG_JSON=changelog.json
 
 keep_pr() {
   echo "::warning::$1, so the release PR keeps the changelogs per package"
   exit 0
 }
 
-# The new version and its changelog are only on the release PR's branch
-git fetch --quiet origin "$BRANCH" || keep_pr "Could not fetch ${BRANCH}"
-git show "FETCH_HEAD:${CHANGELOG_JSON}" > release-changelog.json 2> /dev/null || keep_pr "No changelog.json on ${BRANCH}"
-version=$(git show FETCH_HEAD:packages/cli/package.json | jq -r .version) ||
-  keep_pr "Could not read the version on ${BRANCH}"
+version=$(jq -r .version packages/cli/package.json)
 
 # Exits with 2 when the version is not there. Anything else, like a changelog.json that can't be
 # read, fails this step, so it is seen.
 status=0
-pnpm node scripts/group-changelogs.ts --release "$version" --file release-changelog.json > release-notes.md || status=$?
-[ "$status" -eq 2 ] && keep_pr "No ${version} in changelog.json on ${BRANCH}"
+pnpm node scripts/group-changelogs.ts --release "$version" > release-notes.md || status=$?
+[ "$status" -eq 2 ] && keep_pr "No ${version} in changelog.json"
 [ "$status" -eq 0 ] || exit "$status"
 
 # A PR body can be at most 65536 characters

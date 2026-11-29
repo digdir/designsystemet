@@ -14,10 +14,8 @@
  *                                                             GitHub release (see create-aggregated-release.sh)
  *                                                             and the release PR (see update-release-pr-body.sh)
  *   pnpm node scripts/group-changelogs.ts --check             only checks changelog.json, e.g. after it was
- *                                                             edited by hand, and that every package is listed
- *     --file <path>                                           with --release or --check: reads that
- *                                                             changelog.json instead, e.g. from the release
- *                                                             PR's branch
+ *                                                             edited by hand, that every package is listed,
+ *                                                             and the changesets that are not released yet
  *
  * Versions already in changelog.json are kept as they are, so they can be edited by hand, e.g. to
  * merge two entries that describe the same change for different readers, or to write notes about
@@ -170,6 +168,21 @@ const DEPENDENCY_UPDATES =
   /^(?:fix\(deps\): )?(?:update npm|updated) non-major dependenc/i;
 const isDependencyUpdates = (change: Change) =>
   DEPENDENCY_UPDATES.test(plainText(change.markdown));
+
+/**
+ * The HTML in markdown, e.g. `<Button>` written outside backticks, or a comment. It is left out
+ * where the changes are shown, so it is not allowed: code is written in backticks.
+ */
+function rawHtml(markdown: string): string | undefined {
+  let found: string | undefined;
+  const visit = (node: Nodes) => {
+    if (node.type === 'html') found ??= node.value;
+    else if ('children' in node) node.children.forEach(visit);
+  };
+  visit(parseMarkdown(markdown));
+  return found;
+}
+const HTML_PROBLEM = 'is read as HTML and left out. Write code in backticks.';
 
 /** The number of the pull request a link goes to, e.g. 5613 for …/pull/5613 */
 const pullNumber = (link: Link) => Number(link.url.split('/pull/')[1]);
@@ -424,12 +437,11 @@ const CHANGE_KEYS = ['type', 'packages', 'markdown', 'thanks'];
  * changelog page on www, which show the versions as they are.
  *
  * The version is typed as it should be, but can be anything, so every part of it is checked.
- * `file` is named in the message, since `--file` reads another file than changelog.json.
  */
-function checkRelease(release: Release, file: string) {
+function checkRelease(release: Release) {
   const { version, date, figmaPublished, notes, changes } = release;
   const fail: (problem: string) => never = (problem) => {
-    throw new Error(`${file}, version ${version}: ${problem}`);
+    throw new Error(`changelog.json, version ${version}: ${problem}`);
   };
   const isText = (value: unknown) =>
     typeof value === 'string' && value.trim() !== '';
@@ -449,6 +461,11 @@ function checkRelease(release: Release, file: string) {
   // They are shown under the heading of the version, in the GitHub release and on www
   if (notes && parseMarkdown(notes).children.some((n) => n.type === 'heading'))
     fail('notes has a heading');
+  const checkHtml = (markdown: string) => {
+    const html = rawHtml(markdown);
+    if (html) fail(`${html} ${HTML_PROBLEM}`);
+  };
+  if (notes) checkHtml(notes);
   if (!Array.isArray(changes)) fail('has no list of changes');
   for (const change of changes) {
     if (!change || typeof change !== 'object')
@@ -458,6 +475,7 @@ function checkRelease(release: Release, file: string) {
     if (!CHANGE_TYPES.includes(type)) fail(`${type} is not a change type`);
     if (!isText(markdown)) fail('a change has no markdown');
     if (thanks !== undefined && !isText(thanks)) fail('thanks is not text');
+    checkHtml(thanks ? `${thanks}\n\n${markdown}` : markdown);
     if (!Array.isArray(packages) || packages.length === 0)
       fail('a change has no packages');
     for (const name of packages) {
@@ -472,40 +490,34 @@ function checkRelease(release: Release, file: string) {
  * through here, so the file can't be written in a way it is not read back. Returns it as it was
  * given.
  */
-function checkChangelog(changelog: Changelog, file: string): Changelog {
+function checkChangelog(changelog: Changelog): Changelog {
   if (!Array.isArray(changelog?.releases))
-    throw new Error(`${file} has no list of releases`);
+    throw new Error('changelog.json has no list of releases');
   const versions = new Set<string>();
   for (const release of changelog.releases) {
     if (!release || typeof release !== 'object')
-      throw new Error(`${file} has a release that is not an object`);
-    checkRelease(release, file);
+      throw new Error('changelog.json has a release that is not an object');
+    checkRelease(release);
     if (versions.has(release.version))
-      throw new Error(`${file} has version ${release.version} twice`);
+      throw new Error(`changelog.json has version ${release.version} twice`);
     versions.add(release.version);
   }
   return changelog;
 }
 
-/** The name of a file in messages: its path from the root of the repo, when it is in the repo */
-const fileName = (file: string) => {
-  const fromRoot = path.relative(ROOT, file);
-  return fromRoot.startsWith('..') ? file : fromRoot;
-};
-
-/** The changelog in this file, checked */
-async function readChangelog(file: string): Promise<Changelog> {
-  const text = await fs.readFile(file, 'utf8');
+/** changelog.json, checked */
+async function readChangelog(): Promise<Changelog> {
+  const text = await fs.readFile(CHANGELOG_JSON, 'utf8');
   let changelog: Changelog;
   try {
     changelog = JSON.parse(text);
   } catch (error) {
     // e.g. a comma left after an edit by hand. The error only says where in the text.
     throw new Error(
-      `${fileName(file)} is not valid JSON: ${(error as Error).message}`,
+      `changelog.json is not valid JSON: ${(error as Error).message}`,
     );
   }
-  return checkChangelog(changelog, fileName(file));
+  return checkChangelog(changelog);
 }
 
 /**
@@ -528,35 +540,44 @@ async function checkPackages() {
   }
 }
 
+/**
+ * Fails when a changeset that is not released yet has HTML in its text. It would fail this
+ * script when the release is prepared (see checkRelease), so it is found here, in the pull
+ * request that adds the changeset.
+ */
+async function checkChangesets() {
+  for await (const file of fs.glob('.changeset/*.md', { cwd: ROOT })) {
+    if (file.endsWith('README.md')) continue;
+    const text = await fs.readFile(path.join(ROOT, file), 'utf8');
+    // Without the packages and bumps between the `---` lines at the top
+    const html = rawHtml(text.replace(/^---\n[\s\S]*?\n---\n/, ''));
+    if (html) throw new Error(`${file}: ${html} ${HTML_PROBLEM}`);
+  }
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       all: { type: 'boolean' },
       release: { type: 'string' },
-      file: { type: 'string' },
       check: { type: 'boolean' },
     },
   });
 
-  // For `--check` and `--release`. The versions are always written to changelog.json, so it
-  // fails with the other modes, where it would be taken for the file that is written.
-  if (values.file && !values.check && !values.release)
-    throw new Error('--file is only for --check and --release');
-  const file = values.file ? path.resolve(values.file) : CHANGELOG_JSON;
-
   if (values.check) {
-    const { releases } = await readChangelog(file);
+    const { releases } = await readChangelog();
     await checkPackages();
-    console.log(`${fileName(file)}: ${releases.length} version(s) checked.`);
+    await checkChangesets();
+    console.log(`changelog.json: ${releases.length} version(s) checked.`);
     return;
   }
 
   if (values.release) {
-    const found = (await readChangelog(file)).releases.find(
+    const found = (await readChangelog()).releases.find(
       (entry) => entry.version === values.release,
     );
     if (!found) {
-      console.error(`No version ${values.release} in ${fileName(file)}`);
+      console.error(`No version ${values.release} in changelog.json`);
       // Told apart from other failures by update-release-pr-body.sh
       process.exit(2);
     }
@@ -565,7 +586,7 @@ async function main() {
   }
 
   // Fails on invalid JSON, since rebuilding the versions would lose the edits made by hand
-  const stored = (await readChangelog(CHANGELOG_JSON)).releases;
+  const stored = (await readChangelog()).releases;
   const releases = new Map<string, Release>();
   if (!values.all) {
     // Keep the versions that are already there as they are, with any edits made by hand
@@ -588,18 +609,15 @@ async function main() {
   }
 
   // Checked before it is written, like when it is read
-  const changelog = checkChangelog(
-    {
-      releases: addReleaseDates(
-        [...releases.values()].sort((a, b) =>
-          compareVersions(b.version, a.version),
-        ),
-        // Every version is rebuilt without its date, so they must all be found again
-        { required: Boolean(values.all) },
+  const changelog = checkChangelog({
+    releases: addReleaseDates(
+      [...releases.values()].sort((a, b) =>
+        compareVersions(b.version, a.version),
       ),
-    },
-    fileName(CHANGELOG_JSON),
-  );
+      // Every version is rebuilt without its date, so they must all be found again
+      { required: Boolean(values.all) },
+    ),
+  });
   await fs.writeFile(
     CHANGELOG_JSON,
     `${JSON.stringify(changelog, null, 2)}\n`,
