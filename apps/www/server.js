@@ -5,7 +5,7 @@ import express from 'express';
 //import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
 import { markdownNegotiation } from './server/markdown-negotiation.js';
-import { securityHeaders, ssrCacheControl } from './server/security-headers.js';
+import { securityHeaders } from './server/security-headers.js';
 
 // Short-circuit the type-checking of the built output.
 const BUILD_PATH = './dist/server/index.js';
@@ -94,7 +94,6 @@ if (DEVELOPMENT) {
 
   // RR v8 emits the server build (not the bundled `server/app.ts`) at
   // BUILD_PATH, so drive the request handler from it directly.
-  app.use(ssrCacheControl);
   app.use(
     createRequestHandler({
       build: () => import(BUILD_PATH),

@@ -34,11 +34,16 @@ export function RedirectBanner({ lang }: { lang: string }) {
       setNotice({ from: match.from, expires: match.expires, pathname });
     }
 
-    /* Remove the param, so the address bar shows the link we want people to use */
+    /* Remove the param, so the address bar shows the link we want people to use.
+     * Nothing on the page depends on it, so there is no need to fetch the route data again. */
     params.delete(REDIRECT_PARAM);
     navigate(
       { search: params.toString(), hash },
-      { replace: true, preventScrollReset: true },
+      {
+        replace: true,
+        preventScrollReset: true,
+        defaultShouldRevalidate: false,
+      },
     );
   }, [pathname, search, hash, navigate]);
 
