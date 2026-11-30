@@ -19,7 +19,7 @@
     --dsc-pagination-label-next: 'Next page';
   }
 
-  & > :is(ol, ul) {
+  & :is(ol, ul, menu) {
     align-items: center;
     flex-wrap: wrap;
     gap: var(--dsc-pagination-gap);
