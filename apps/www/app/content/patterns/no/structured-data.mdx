@@ -1,15 +1,95 @@
 ---
-title: Strukturert informasjon
-description: Det skal være enkelt å lese og sammenligne strukturert informasjon, også på små skjermer.
-category: Kommende mønstre
+title: Strukturerte data på små skjermer
+sidebar_title: Strukturerte data
+description: Slik presenterer du oversikter og sammenligninger som også fungerer på mobil.
+category: Grunnleggende mønstre
 partners: Digdir, Nav, Skatteetaten ++
-search_terms: tabeller
-date: 2026-08-10
+search_terms: tabell, tabeller, liste, kort, mobil, horisontal rulling, scrolling, sammenligne, oversikt
+date: 2026-11-30
 order: 110
 ---
 
-Mange offentlige løsninger bruker tabeller for å presentere strukturert informasjon. På store skjermer gir tabeller ofte god oversikt og gjør det enkelt å sammenligne informasjon. På små skjermer er plassen mer begrenset, og det samme tabelloppsettet kan bli vanskelig å lese og bruke. Hvordan kan vi presentere strukturert informasjon på en måte som fungerer godt også på små skjermer?
+Strukturerte data er opplysninger som gjentar seg i samme oppsett, for eksempel en oversikt over søknader med saksnummer, dato og status. Slike data havner ofte i en tabell, fordi det er slik de ligger i fagsystemet. På en stor skjerm kan det fungere godt. På en mobil blir en bred tabell fort vanskelig å bruke: brukerne må rulle sidelengs, og opplysninger som hører til samme oppføring, havner utenfor skjermen.
 
-Høsten 2026 jobber en tverretatlig arbeidsgruppe med å utforske et felles mønster for strukturert informasjon på små skjermer. Arbeidsgruppen ser blant annet på hvordan data kan presenteres på en oversiktlig og tilgjengelig måte, samtidig som viktig informasjon og sammenhenger bevares.
+Tabeller og horisontal rulling er ikke feil i seg selv. Men hvordan du presenterer opplysningene, bør avhenge av hva brukerne skal gjøre med dem, ikke av hvordan dataene er lagret.
 
-Har du erfaringer, brukertesting eller andre relevante funn på dette området? Del dem gjerne i [GitHub-diskusjonen (github.com)](https://github.com/digdir/designsystemet/discussions/3703). Innspillene blir en del av kunnskapsgrunnlaget for arbeidet.
+## Start med hva brukerne skal gjøre
+
+To spørsmål avgjør mye av hvordan opplysningene bør organiseres på en liten skjerm:
+
+- Skal brukerne finne og lese én oppføring, eller sammenligne verdier på tvers av flere?
+- Hvilke opplysninger må de se samtidig for å løse oppgaven?
+
+Skal brukerne finne én oppføring, fungerer det ofte best å samle opplysningene per oppføring. Skal de sammenligne, må verdiene som sammenlignes, stå nær hverandre, og da kan rader og kolonner være riktig. Mange gode løsninger ligger et sted imellom, for eksempel oppføringer med samme oppsett og faste ledetekster, eller en smal tabell med bare de viktigste kolonnene.
+
+## Når brukerne skal finne én oppføring
+
+I en oversikt over egne søknader leter brukerne som regel etter én bestemt søknad for å se status eller gjøre noe med den. De trenger ikke sammenligne innsendingsdatoer eller saksbehandlere på tvers av søknadene. Da gir tabellen lite, og på mobil er det ofte nettopp statusen som havner utenfor skjermen.
+
+<div className="dodont-row">
+  <DoDont story="DoApplicationList">
+    Opplysningene om hver søknad står samlet, og status er synlig uten at brukerne må rulle sidelengs.
+  </DoDont>
+  <DoDont story="DontApplicationTable">
+    Når brukerne skal finne én søknad, gir tabellen lite. På mobil må de rulle sidelengs for å se status.
+  </DoDont>
+</div>
+
+Slik kan du samle opplysningene per oppføring:
+
+- **Start med det brukerne kjenner igjen.** Det er oftere navnet på søknaden eller saken enn saksnummeret.
+- **Vis det som trengs for å velge riktig oppføring**, som status og dato. Resten kan ligge på en egen side.
+- **La ledeteksten følge verdien.** Uten kolonneoverskrifter må det være tydelig hva en verdi betyr. Skriv for eksempel «Innsendt 3. november 2026», ikke bare datoen.
+- **Gjør hele oppføringen klikkbar når den fører til én side.** I eksempelet ligger lenken i overskriften, og [`Card`](/no/components/docs/card/overview) gjør hele kortet klikkbart.
+- **Skill oppføringene tydelig fra hverandre**, med avstand, delelinjer eller rammer.
+
+Oppsettet fungerer også på store skjermer. Der får status plass på samme linje som tittelen.
+
+## Når brukerne skal sammenligne noen få alternativer
+
+Når brukerne skal velge mellom noen få alternativer, må de kunne lese verdiene for samme egenskap ved siden av hverandre. Med to eller tre alternativer får det ofte plass på mobil hvis du snur tabellen: egenskapene nedover i rader, og alternativene bortover i kolonner.
+
+<Story story="CompareFewOptions" layout="block" />
+
+- **Ta med egenskapene som skiller alternativene.** Det som er likt for alle, kan stå i teksten over eller under.
+- **Hold verdiene korte**, slik at kolonnene kan være smale.
+- **La brukerne velge hva de vil sammenligne** hvis det finnes flere enn tre alternativer.
+
+Her er tabell riktig også i koden, fordi hver verdi må forstås ut fra både raden og kolonnen den står i.
+
+## Når brukerne skal sammenligne mange verdier
+
+Noen oppgaver krever at brukerne ser mange verdier i sammenheng, for eksempel måledata over tid, satser som avhenger av to forhold, eller nøkkeltall per kommune. Da kan det være riktig å beholde tabellen, selv om den blir bredere enn skjermen og må rulles sidelengs.
+
+Undersøk først om du kan fjerne kolonner, la brukerne filtrere, eller dele tabellen opp. Hvis tabellen likevel må rulles:
+
+- **Vis at det er mer innhold.** En kolonne som er delvis synlig ved kanten, eller en skygge, viser at tabellen fortsetter.
+- **Lås første kolonne når den er smal**, slik at brukerne ser hvilken rad de leser. En bred låst kolonne tar plass fra verdiene, og hjelper lite på en smal skjerm.
+- **Gjør området mulig å rulle med tastatur.** Gi elementet rundt tabellen `tabindex="0"` og et navn, slik at det kan få fokus og rulles med piltastene. I eksempelet er det et `section`-element med `aria-labelledby` som peker på tabellens `caption`.
+
+<Story story="WideComparison" layout="block" />
+
+Kolonneoverskrifter som blir stående mens brukerne ruller nedover, hjelper først når tabellen er høyere enn skjermen. I eksempelet over er det ikke behov for det.
+
+## Kode og tilgjengelighet
+
+Hvordan opplysningene ser ut, og hvordan de er kodet, er to forskjellige valg. Bruk tabell i koden når hver verdi må forstås ut fra både rad og kolonne. Oppføringer som står hver for seg, kan kodes som en liste, selv om de ligner en tabell visuelt.
+
+- Gi tabeller en `caption`, og bruk `th` med `scope` for overskrifter i rader og kolonner. Se [tilgjengelighet for Table](/no/components/docs/table/accessibility).
+- Hvis du gjør om en tabell til kort med CSS, må du teste med skjermleser at sammenhengen mellom overskrift og verdi blir bevart. Endringer av `display` på tabellelementer kan fjerne tabellsemantikken.
+- Ikke fjern opplysninger eller funksjoner som brukerne trenger, bare fordi skjermen er liten.
+- Test med tastatur, skjermleser og med siden forstørret til 400 prosent. Kravet om [dynamisk tilpasning (uutilsynet.no)](https://www.uutilsynet.no/wcag-standarden/1410-dynamisk-tilpasning-reflow-niva-aa/144) gjør unntak for innhold som trenger to dimensjoner, som datatabeller.
+
+## Språk
+
+- **Ikke forkort for å spare plass.** Bruk bare forkortelser som de fleste kjenner, som «kr» og «nr.». Velg heller et kortere ord.
+- **La tekst gå over flere linjer** i stedet for å kutte den med «…». «Johansson, Emma» og «Johansson, Emil» blir like når slutten kuttes.
+
+## Kilder og relevant informasjon
+
+- [Tabeller (uutilsynet.no)](https://www.uutilsynet.no/veiledning/tabeller/225)
+- [1.3.1 Informasjon og relasjoner (uutilsynet.no)](https://www.uutilsynet.no/wcag-standarden/131-informasjon-og-relasjoner-niva/90)
+- [1.4.10 Dynamisk tilpasning (Reflow) (uutilsynet.no)](https://www.uutilsynet.no/wcag-standarden/1410-dynamisk-tilpasning-reflow-niva-aa/144)
+- [Under-Engineered Responsive Tables (adrianroselli.com)](https://adrianroselli.com/2020/11/under-engineered-responsive-tables.html)
+- [Tables, CSS Display Properties, and ARIA (adrianroselli.com)](https://adrianroselli.com/2018/02/tables-css-display-properties-and-aria.html)
+- [GitHub-diskusjonen om strukturerte data på små skjermer (github.com)](https://github.com/digdir/designsystemet/discussions/3703)

@@ -1,15 +1,95 @@
 ---
-title: Structured information
-description: It should be easy to read and compare structured information, also on small screens.
-category: Upcoming patterns
+title: Structured data on small screens
+sidebar_title: Structured data
+description: How to present overviews and comparisons that also work on mobile.
+category: Basic patterns
 partners: Digdir, Nav, The Norwegian Tax Administration ++
-search_terms: tables
-date: 2026-08-10
+search_terms: table, tables, list, card, mobile, horizontal scrolling, compare, overview
+date: 2026-11-30
 order: 110
 ---
 
-Many public sector services use tables to present structured information. On large screens, tables often provide a good overview and make it easy to compare information. On small screens, space is more limited, and the same table layout can become difficult to read and use. How can we present structured information in a way that also works well on small screens?
+Structured data is information that repeats in the same format, for example an overview of applications with case number, date and status. Such data often ends up in a table, because that is how it is stored in the back-end system. On a large screen this can work well. On a mobile phone, a wide table quickly becomes hard to use: users have to scroll sideways, and information that belongs to the same entry ends up off the screen.
 
-In autumn 2026, a cross-agency working group is exploring a shared pattern for structured information on small screens. Among other things, the working group is looking at how data can be presented in a clear and accessible way while preserving important information and relationships.
+Tables and horizontal scrolling are not wrong in themselves. But how you present the information should depend on what users need to do with it, not on how the data is stored.
 
-Do you have experience, user testing, or other relevant findings in this area? Please share them in the [GitHub discussion (github.com)](https://github.com/digdir/designsystemet/discussions/3703). Your input will become part of the knowledge base for this work.
+## Start with what users need to do
+
+Two questions decide much of how the information should be organised on a small screen:
+
+- Do users need to find and read one entry, or compare values across several?
+- Which pieces of information do they need to see at the same time to complete the task?
+
+If users need to find one entry, it often works best to group the information per entry. If they need to compare, the values being compared must be close to each other, and then rows and columns may be right. Many good solutions are somewhere in between, for example entries with the same layout and fixed labels, or a narrow table with only the most important columns.
+
+## When users need to find one entry
+
+In an overview of their own applications, users are usually looking for one specific application to check its status or do something with it. They do not need to compare submission dates or case officers across applications. The table adds little, and on mobile it is often the status that ends up off the screen.
+
+<div className="dodont-row">
+  <DoDont story="DoApplicationList">
+    The information about each application is grouped together, and the status is visible without scrolling sideways.
+  </DoDont>
+  <DoDont story="DontApplicationTable">
+    When users need to find one application, the table adds little. On mobile they have to scroll sideways to see the status.
+  </DoDont>
+</div>
+
+How to group the information per entry:
+
+- **Start with what users recognise.** That is more often the name of the application or case than the case number.
+- **Show what is needed to choose the right entry**, such as status and date. The rest can be on a separate page.
+- **Keep the label with the value.** Without column headers, it must be clear what a value means. Write for example "Submitted 3 November 2026", not just the date.
+- **Make the whole entry clickable when it leads to one page.** In the example, the link is in the heading, and [`Card`](/en/components/docs/card/overview) makes the whole card clickable.
+- **Separate the entries clearly**, with spacing, dividers or borders.
+
+The layout also works on large screens. There, the status fits on the same line as the title.
+
+## When users need to compare a few options
+
+When users need to choose between a few options, they must be able to read the values for the same property side by side. With two or three options, this often fits on mobile if you turn the table around: properties down in rows, and options across in columns.
+
+<Story story="CompareFewOptions" layout="block" />
+
+- **Include the properties that differ between the options.** What is the same for all can go in the text above or below.
+- **Keep the values short**, so the columns can be narrow.
+- **Let users choose what to compare** if there are more than three options.
+
+Here a table is right in the code as well, because each value must be understood from both the row and the column it is in.
+
+## When users need to compare many values
+
+Some tasks require users to see many values together, for example measurements over time, rates that depend on two factors, or key figures per municipality. Then it may be right to keep the table, even if it becomes wider than the screen and has to be scrolled sideways.
+
+First, find out whether you can remove columns, let users filter, or split the table up. If the table still has to scroll:
+
+- **Show that there is more content.** A column that is partly visible at the edge, or a shadow, shows that the table continues.
+- **Freeze the first column when it is narrow**, so users can see which row they are reading. A wide frozen column takes space from the values and helps little on a narrow screen.
+- **Make the area scrollable with a keyboard.** Give the element around the table `tabindex="0"` and a name, so it can receive focus and be scrolled with the arrow keys. In the example, it is a `section` element with `aria-labelledby` pointing to the table's `caption`.
+
+<Story story="WideComparison" layout="block" />
+
+Column headers that stay in place while users scroll down only help when the table is taller than the screen. The example above does not need them.
+
+## Code and accessibility
+
+How the information looks and how it is coded are two separate choices. Use a table in the code when each value must be understood from both row and column. Entries that stand on their own can be coded as a list, even if they look like a table.
+
+- Give tables a `caption`, and use `th` with `scope` for row and column headers. See [accessibility for Table](/en/components/docs/table/accessibility).
+- If you turn a table into cards with CSS, test with a screen reader that the connection between header and value is kept. Changing `display` on table elements can remove the table semantics.
+- Do not remove information or functions that users need just because the screen is small.
+- Test with a keyboard, a screen reader and with the page zoomed to 400 percent. The [reflow requirement (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) makes an exception for content that needs two dimensions, such as data tables.
+
+## Language
+
+- **Do not abbreviate to save space.** Only use abbreviations most people know, such as "No." Choose a shorter word instead.
+- **Let text wrap onto several lines** instead of cutting it with "…". "Johansson, Emma" and "Johansson, Emil" look the same when the end is cut.
+
+## Sources and relevant information
+
+- [Understanding Success Criterion 1.3.1: Info and Relationships (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)
+- [Understanding Success Criterion 1.4.10: Reflow (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+- [Tables (uutilsynet.no, in Norwegian)](https://www.uutilsynet.no/veiledning/tabeller/225)
+- [Under-Engineered Responsive Tables (adrianroselli.com)](https://adrianroselli.com/2020/11/under-engineered-responsive-tables.html)
+- [Tables, CSS Display Properties, and ARIA (adrianroselli.com)](https://adrianroselli.com/2018/02/tables-css-display-properties-and-aria.html)
+- [GitHub discussion about structured data on small screens (github.com)](https://github.com/digdir/designsystemet/discussions/3703)
