@@ -20,7 +20,7 @@ export type Change = {
 
 export type Release = {
   version: string;
-  /** The release date as `YYYY-MM-DD`, see changelog-dates.ts */
+  /** The release date as `YYYY-MM-DD`, see release-dates.ts */
   date?: string;
   /** The date the Figma file was published as `YYYY-MM-DD`, written by hand, see figma/README.md */
   figmaPublished?: string;

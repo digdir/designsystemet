@@ -10,7 +10,7 @@
  *
  * Versions already in changelog.json are kept, so they can be edited by hand, e.g. to merge two
  * changes or add `notes` or `figmaPublished` (see figma/README.md). Only a missing release date is
- * added, see changelog-dates.ts.
+ * added, see release-dates.ts.
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,6 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkStringify from 'remark-stringify';
 import { unified } from 'unified';
-import { addReleaseDates } from './changelog-dates.ts';
 import { CHANGELOG_PACKAGES } from './changelog-packages.ts';
 import {
   CHANGE_HEADINGS,
@@ -38,6 +37,7 @@ import {
   type ChangeType,
   type Release,
 } from './changelog-types.ts';
+import { addReleaseDates } from './release-dates.ts';
 
 const ROOT = process.cwd();
 const CHANGELOG_JSON = path.join(ROOT, 'changelog.json');

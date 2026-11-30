@@ -9,8 +9,8 @@
  *              read. The Checks workflow uses it to see that the script runs without packages.
  */
 import { promises as fs } from 'node:fs';
-import { addReleaseDates } from './changelog-dates.ts';
 import type { Changelog } from './changelog-types.ts';
+import { addReleaseDates } from './release-dates.ts';
 
 // As CHANGELOG_JSON in group-changelogs.ts
 const file = 'changelog.json';
