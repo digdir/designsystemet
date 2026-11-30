@@ -29,10 +29,7 @@ const handleClick = (e: Event) => {
 };
 
 const handleDrop = (e: Event) => {
-  const el = getComposedTarget(e) as
-    | HTMLInputElement
-    | HTMLSelectElement
-    | null;
+  const el = getComposedTarget(e) as Element | null;
   if (el && isReadOnly(el)) e.preventDefault();
 };
 
