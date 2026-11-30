@@ -155,7 +155,9 @@
    its variables from the element the text is in, so data-color would color the changes too. */
 .releases ::highlight(changelog-search) {
   background-color: var(--ds-color-success-base-default);
-  color: var(--ds-color-success-base-contrast-default);
+  /* TODO: white is below 4.5:1 on this green in dark mode. Use
+     --ds-color-success-base-contrast-default here and in the search dialog. */
+  color: white;
 }
 
 /* Space between the paragraphs, tables, code and nested lists of a change or of the notes */
