@@ -9,7 +9,7 @@ What Designsystemet publishes to Figma Community:
 
 The UI kit (`figma-ui-kit`) and the plugin (`figma-plugin`) have the same version as the code packages: changesets versions them together (see `fixed` in `.changeset/config.json`).
 
-Their changelogs, [ui-kit/CHANGELOG.md](./ui-kit/CHANGELOG.md) and [plugin/CHANGELOG.md](./plugin/CHANGELOG.md), are shown with the code packages' on the [changelog page](https://designsystemet.no/en/changelog?package=figma-ui-kit&package=figma-plugin) on designsystemet.no. Most releases bump their versions without changes to them. Those versions are left out when the page is filtered to the Figma packages.
+Their changelogs, [ui-kit/CHANGELOG.md](./ui-kit/CHANGELOG.md) and [plugin/CHANGELOG.md](./plugin/CHANGELOG.md), are shown with the code packages' on the [changelog page](https://designsystemet.no/en/changelog?package=figma-ui-kit&package=figma-plugin) on designsystemet.no. Most releases bump their versions without changes to them. Those versions are left out when the page is filtered to the Figma packages, unless the Figma file was published with them (see `figmaPublished` below).
 
 ## Documenting changes
 

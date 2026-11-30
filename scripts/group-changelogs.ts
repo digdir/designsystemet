@@ -496,8 +496,9 @@ async function checkPackages() {
   );
   for (const key of ['id', 'packageName'] as const) {
     const values = CHANGELOG_PACKAGES.map((pkg) => pkg[key]);
-    const twice = values.find((value, i) => values.indexOf(value) !== i);
-    if (twice) throw new Error(`${twice} is in CHANGELOG_PACKAGES twice`);
+    const twice = values.findIndex((value, i) => values.indexOf(value) !== i);
+    if (twice !== -1)
+      throw new Error(`"${values[twice]}" is in CHANGELOG_PACKAGES twice`);
   }
   const released: string[] = fixed.flat();
   const withChangelog = (await findPackages()).map(({ name }) => name);
