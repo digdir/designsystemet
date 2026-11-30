@@ -1,4 +1,5 @@
 import type { Nodes as HastNodes, Root as HastRoot } from 'hast';
+import type { Nodes as MdastNodes } from 'mdast';
 import { toString as textOf } from 'mdast-util-to-string';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
@@ -50,9 +51,21 @@ const render = async (markdown: string) =>
     (await processor.run(processor.parse(markdown))) as HastRoot,
   );
 
+/** The text of each paragraph, heading, table cell and code block, with a space between them,
+ * so the last word of one and the first word of the next are not read as one word */
+const blockText = (node: MdastNodes): string =>
+  ['paragraph', 'heading', 'tableCell', 'code'].includes(node.type)
+    ? textOf(node)
+    : 'children' in node
+      ? node.children.map(blockText).join(' ')
+      : '';
+
 /** The text without markup, in lower case, to search in */
 const plainText = (markdown: string) =>
-  textOf(processor.parse(markdown)).replace(/\s+/g, ' ').trim().toLowerCase();
+  blockText(processor.parse(markdown))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
 
 /** A release with its markdown rendered, and the text of its changes to search in */
 async function index(release: Release) {
