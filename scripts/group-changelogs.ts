@@ -483,14 +483,16 @@ async function readChangelog(): Promise<Changelog> {
 
 /**
  * Fails when CHANGELOG_PACKAGES differs from the packages released together, the `fixed` group in
- * .changeset/config.json. Found in the PR that changes either, rather than at the next release.
+ * .changeset/config.json, or misses a package with a changelog. Found in the PR that changes
+ * them, rather than at the next release.
  */
 async function checkPackages() {
   const { fixed } = JSON.parse(
     await fs.readFile(path.join(ROOT, '.changeset/config.json'), 'utf8'),
   );
   const released: string[] = fixed.flat();
-  for (const name of released) packageOrder(name);
+  const withChangelog = (await findPackages()).map(({ name }) => name);
+  for (const name of [...released, ...withChangelog]) packageOrder(name);
   for (const name of PACKAGE_ORDER) {
     if (!released.includes(name))
       throw new Error(

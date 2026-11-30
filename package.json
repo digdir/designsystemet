@@ -51,6 +51,7 @@
     "@changesets/get-github-info": "^1.0.1",
     "@changesets/types": "^7.0.0",
     "@digdir/designsystemet": "workspace:^",
+    "@digdir/designsystemet-types": "workspace:^",
     "@testing-library/jest-dom": "8.0.0",
     "@types/mdast": "4.0.4",
     "@types/node": "24.19.2",

@@ -7,7 +7,7 @@ on:
       - "apps/**"
       - "figma/**"
       - "changelog.json"
-      # The changelog check reads the changesets, and which packages are not versioned
+      # The changelog check reads the changesets, and the packages in `fixed` in config.json
       - ".changeset/**"
       - "scripts/**"
       - "biome.jsonc"

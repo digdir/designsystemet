@@ -210,6 +210,9 @@ importers:
       '@digdir/designsystemet':
         specifier: workspace:^
         version: link:packages/cli
+      '@digdir/designsystemet-types':
+        specifier: workspace:^
+        version: link:packages/types
       '@testing-library/jest-dom':
         specifier: 8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.1)
