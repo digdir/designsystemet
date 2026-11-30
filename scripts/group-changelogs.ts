@@ -486,14 +486,19 @@ async function readChangelog(): Promise<Changelog> {
 }
 
 /**
- * Fails when CHANGELOG_PACKAGES differs from the packages released together, the `fixed` group in
- * .changeset/config.json, or misses a package with a changelog. Found in the PR that changes
- * them, rather than at the next release.
+ * Fails when CHANGELOG_PACKAGES lists a package twice, differs from the packages released
+ * together, the `fixed` group in .changeset/config.json, or misses a package with a changelog.
+ * Found in the PR that changes them, rather than at the next release.
  */
 async function checkPackages() {
   const { fixed } = JSON.parse(
     await fs.readFile(path.join(ROOT, '.changeset/config.json'), 'utf8'),
   );
+  for (const key of ['id', 'packageName'] as const) {
+    const values = CHANGELOG_PACKAGES.map((pkg) => pkg[key]);
+    const twice = values.find((value, i) => values.indexOf(value) !== i);
+    if (twice) throw new Error(`${twice} is in CHANGELOG_PACKAGES twice`);
+  }
   const released: string[] = fixed.flat();
   const withChangelog = (await findPackages()).map(({ name }) => name);
   for (const name of [...released, ...withChangelog]) packageOrder(name);
@@ -533,7 +538,8 @@ async function main() {
     return;
   }
 
-  if (values.release) {
+  if (values.release !== undefined) {
+    if (!values.release) throw new Error('--release needs a version');
     const found = (await readChangelog()).releases.find(
       (entry) => entry.version === values.release,
     );
@@ -574,7 +580,7 @@ async function main() {
       [...releases.values()].sort((a, b) =>
         compareVersions(b.version, a.version),
       ),
-      // --all drops every date, so they must all be found again
+      // --all drops every date, so it fails rather than write them all undated
       { required: Boolean(values.all) },
     ),
   });

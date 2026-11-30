@@ -143,8 +143,8 @@
     font-size: var(--ds-size-6);
     padding: var(--ds-size-2);
     border-radius: var(--ds-border-radius-full);
-    /* Strong with a light icon: enough contrast, and it stands out from the light surfaces
-       around it. Its color is set with data-color, see Changes in changelog.tsx */
+    /* The strong base color with its contrast color for the icon. The color is set with
+       data-color, see Changes in changelog.tsx */
     background: var(--ds-color-base-default);
     color: var(--ds-color-base-contrast-default);
   }
