@@ -78,6 +78,10 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
       url: `${lang}/intro/about-the-design-system`,
     },
     {
+      text: 'changelog.title',
+      url: `/${lang}/changelog`,
+    },
+    {
       text: 'footer.privacy',
       url: `${lang}/intro/privacy-policy`,
     },

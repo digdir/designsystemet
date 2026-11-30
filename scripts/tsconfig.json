@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // The scripts are run with Node as they are, which strips the types. So they import each
+    // other with `.ts`, and only use syntax that can be stripped.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "lib": ["es2023"],
+    // The colors of the digdir theme, for the colors in changelog-packages.ts
+    "types": ["node", "../internal/digdir/themes/types.d.ts"],
+    "incremental": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["*.ts"]
+}

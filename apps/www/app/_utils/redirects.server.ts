@@ -7,8 +7,10 @@ export const designsystemetRedirects = (pathname: string) => {
   const match = findRedirect(pathname);
   if (!match) return null;
 
-  const [path, hash] = match.to.split('#');
-  const search = new URLSearchParams({ [REDIRECT_PARAM]: match.from });
+  const [destination, hash] = match.to.split('#');
+  const [path, query] = destination.split('?');
+  const search = new URLSearchParams(query);
+  search.set(REDIRECT_PARAM, match.from);
   const secondsLeft = Math.floor(
     (new Date(match.expires).getTime() - Date.now()) / 1000,
   );

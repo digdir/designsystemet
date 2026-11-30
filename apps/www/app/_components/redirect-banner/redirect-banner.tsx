@@ -30,7 +30,7 @@ export function RedirectBanner({ lang }: { lang: string }) {
 
     /* Only trust the param if it matches a redirect we know leads to this page */
     const match = findRedirect(from);
-    if (match?.to.split('#')[0] === pathname) {
+    if (match?.to.split(/[?#]/)[0] === pathname) {
       setNotice({ from: match.from, expires: match.expires, pathname });
     }
 

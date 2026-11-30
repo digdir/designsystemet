@@ -26,7 +26,7 @@ export const findRedirect = (
 
   /* A chain can never be longer than the list, so this also guards against loops */
   for (let i = 0; i < redirects.length; i++) {
-    const path = to.split('#')[0];
+    const path = to.split(/[?#]/)[0];
     const next = redirects.find(
       (r) => r.from === path && now < new Date(r.expires),
     );
@@ -39,6 +39,31 @@ export const findRedirect = (
 };
 
 const redirects: Redirect[] = [
+  {
+    from: '/changelog',
+    to: '/no/changelog',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/changelog',
+    to: '/no/changelog',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/changelog',
+    to: '/en/changelog',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/fundamentals/figma/changelog',
+    to: '/no/changelog?package=figma-ui-kit&package=figma-plugin',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/fundamentals/figma/changelog',
+    to: '/en/changelog?package=figma-ui-kit&package=figma-plugin',
+    expires: '2027-12-01',
+  },
   {
     from: '/komponenter',
     to: '/no/components',
