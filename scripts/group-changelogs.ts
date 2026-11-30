@@ -482,21 +482,20 @@ async function readChangelog(): Promise<Changelog> {
 }
 
 /**
- * Fails on a package that will get a changelog but is not in CHANGELOG_PACKAGES, in the PR that
- * adds it rather than at its first release. Changesets skips ignored packages and those without a
- * version.
+ * Fails when CHANGELOG_PACKAGES differs from the packages released together, the `fixed` group in
+ * .changeset/config.json. Found in the PR that changes either, rather than at the next release.
  */
 async function checkPackages() {
-  const { ignore } = JSON.parse(
+  const { fixed } = JSON.parse(
     await fs.readFile(path.join(ROOT, '.changeset/config.json'), 'utf8'),
   );
-  for await (const file of fs.glob('{packages,figma,apps}/*/package.json', {
-    cwd: ROOT,
-  })) {
-    const { name, version } = JSON.parse(
-      await fs.readFile(path.join(ROOT, file), 'utf8'),
-    );
-    if (version && !ignore.includes(name)) packageOrder(name);
+  const released: string[] = fixed.flat();
+  for (const name of released) packageOrder(name);
+  for (const name of PACKAGE_ORDER) {
+    if (!released.includes(name))
+      throw new Error(
+        `${name} is in CHANGELOG_PACKAGES, but not in \`fixed\` in .changeset/config.json`,
+      );
   }
 }
 
