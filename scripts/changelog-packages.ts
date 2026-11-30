@@ -5,6 +5,18 @@
  *
  * The colors group the tags: CSS and Web success, React brand3, Figma brand1, the rest neutral.
  */
+import type { Color, SeverityColors } from '@digdir/designsystemet-types';
+
+export type ChangelogPackage = {
+  /** In the URL of the changelog page */
+  id: string;
+  /** The name in package.json and changelog.json */
+  packageName: string;
+  label: string;
+  /** A color in the digdir theme, see internal/digdir/themes/types.d.ts */
+  color: Color | SeverityColors;
+};
+
 export const CHANGELOG_PACKAGES = [
   {
     id: 'css',
@@ -54,7 +66,6 @@ export const CHANGELOG_PACKAGES = [
     label: 'Documentation',
     color: 'neutral',
   },
-] as const;
+] as const satisfies readonly ChangelogPackage[];
 
-export type ChangelogPackage = (typeof CHANGELOG_PACKAGES)[number];
-export type ChangelogPackageId = ChangelogPackage['id'];
+export type ChangelogPackageId = (typeof CHANGELOG_PACKAGES)[number]['id'];

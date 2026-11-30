@@ -9,7 +9,12 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "lib": ["es2023"],
-    "types": ["node"],
+    // The colors of the digdir theme, for the colors in changelog-packages.ts
+    "types": ["node", "../internal/digdir/themes/types.d.ts"],
+    // Only its types are used, so it is not a dependency of the root
+    "paths": {
+      "@digdir/designsystemet-types": ["../packages/types/src/types.ts"]
+    },
     "incremental": false,
     "declaration": false,
     "sourceMap": false
