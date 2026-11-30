@@ -350,7 +350,8 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { params, updateParams, isHydrated } = useFilterParams();
   const navigation = useNavigation();
-  // Focused after changing page or resetting the filters, so the reader continues from the results
+  // Focused after changing page, selecting a version or resetting the filters, so the reader
+  // continues from the results
   const statusRef = useRef<HTMLParagraphElement>(null);
   const releasesRef = useRef<HTMLDivElement>(null);
   const packageLabel = usePackageLabel();
