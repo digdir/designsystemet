@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Creates one aggregated GitHub release (vX.Y.Z), with the version's changes from
-# changelog.json as its notes. There, each change is listed once with the packages it affects.
-# The release PR adds the version, see scripts/group-changelogs.ts.
+# Creates the GitHub release (vX.Y.Z) with the version from changelog.json as its notes.
 # Required env: GH_TOKEN, TAG
 set -euo pipefail
 
-# The packages are already published here, so the release and its tag are made also when the
-# notes can't be: without them, the deploys are skipped and the version can't be dated.
+# The packages are already published, so the release is made even without notes: a failing step
+# would skip the deploys, and the release date is read from the release.
 if ! pnpm node scripts/group-changelogs.ts --release "${TAG#v}" > release-notes.md; then
   echo "::warning::Could not read ${TAG#v} from changelog.json, so the release has no notes. Edit them in afterwards."
   printf '_No changelog entry found. See the changelog of each package._\n' > release-notes.md

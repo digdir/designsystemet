@@ -1,34 +1,16 @@
 /**
- * Builds changelog.json: one entry per version for all packages together, where each change
- * is listed once with the packages it affects, instead of once per package.
+ * Builds changelog.json from the package changelogs: one entry per version, where a change that
+ * several packages share is listed once, with those packages. Its shape is in changelog-types.ts.
  *
- * A changeset that lists several packages writes the same text into each package's CHANGELOG.md.
- * Those entries are merged here. The package changelogs themselves are left as they are, since
- * they are published with each package. They are parsed with remark, so the changes are read as
- * list items, not lines.
+ * Usage: pnpm node scripts/group-changelogs.ts [option]
+ *   (none)               adds the versions missing from changelog.json
+ *   --all                rebuilds every version, losing edits made by hand except `figmaPublished`
+ *   --release <version>  prints the version as markdown, for the GitHub release and the release PR
+ *   --check              checks changelog.json, that every package is listed, and the changesets
  *
- * Usage:
- *   pnpm node scripts/group-changelogs.ts                     adds the versions that are missing from changelog.json
- *   pnpm node scripts/group-changelogs.ts --all               rebuilds every version
- *   pnpm node scripts/group-changelogs.ts --release <version> prints the version as markdown, for its
- *                                                             GitHub release (see create-aggregated-release.sh)
- *                                                             and the release PR (see update-release-pr-body.sh)
- *   pnpm node scripts/group-changelogs.ts --check             only checks changelog.json, e.g. after it was
- *                                                             edited by hand, that every package is listed,
- *                                                             and the changesets that are not released yet
- *
- * Versions already in changelog.json are kept as they are, so they can be edited by hand, e.g. to
- * merge two entries that describe the same change for different readers, or to write notes about
- * the release in its `notes` field, or to add the date the Figma file was published (see
- * figma/README.md). The notes are shown in the GitHub release and on www. Only their release
- * date is added when it is missing, see changelog-dates.ts. The versions are checked when they
- * are read, see checkRelease.
- *
- * `--all` loses those edits, except for the dates the Figma file was published.
- *
- * The changelog page on www reads changelog.json, see apps/www/app/_utils/changelog.server.ts.
- *
- * The shape of changelog.json is in changelog-types.ts. Node strips the types when it runs this.
+ * Versions already in changelog.json are kept, so they can be edited by hand, e.g. to merge two
+ * changes or add `notes` or `figmaPublished` (see figma/README.md). Only a missing release date is
+ * added, see changelog-dates.ts.
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -60,7 +42,7 @@ import {
 const ROOT = process.cwd();
 const CHANGELOG_JSON = path.join(ROOT, 'changelog.json');
 
-// Stop at "## 0.101.0" - this is the first entry before version 1
+// The last version before 1.0.0. It and older versions are left out.
 const CUTOFF_VERSION = '0.101.0';
 
 // What the GitHub release and the release PR say for a version without changes
@@ -98,9 +80,8 @@ const plainText = (markdown: string) => textOf(parseMarkdown(markdown)).trim();
 
 // The line the changeset generator adds before the change of a first-time contributor
 const isThanks = (text: string) => text.startsWith('🎉 Thanks ');
-// The packages are versioned together, so these only say that the others were bumped as well.
-// Only the line changesets wrote, `Updated dependencies [<commits>]:`, so a change that someone
-// wrote with the same first words is kept.
+// The line changesets writes when a dependency was bumped, `Updated dependencies [<commits>]:`.
+// The packages are versioned together, so it says nothing.
 const isDependencyBump = (text: string) =>
   /^Updated dependencies \[[^\]]*\]:/.test(text);
 
@@ -135,8 +116,7 @@ function parsePackageChangelog(md: string): PackageVersion[] {
       type =
         CHANGE_TYPES.find((key) => CHANGE_HEADINGS[key] === heading) ?? type;
     } else if (node.type === 'list') {
-      // Belongs to the change after it in the same list. Dropped with the list, so the thanks for
-      // a change that is left out does not end up on a change in another list or version.
+      // Thanks lines belong to the next change in the same list, and are dropped with it
       let thanks: string | undefined;
       for (const item of node.children) {
         const markdown = toMarkdown(item.children);
@@ -158,21 +138,16 @@ function parsePackageChangelog(md: string): PackageVersion[] {
   return versions;
 }
 
-// Renovate's grouped updates, written in a few ways over time: "Update npm non-major
-// dependencies", "Updated non-major dependencies" or "fix(deps): update npm non-major
-// dependencies", some with the last letters left out. They say nothing more than their links,
-// so each version lists them as one change. Only the start of the text is matched, so a change
-// that mentions non-major dependencies is kept.
+// Renovate's grouped updates, worded a few ways over time, e.g. "Updated non-major dependencies"
+// or "fix(deps): update npm non-major dependencies". Each version lists them as one change. Only
+// the start is matched, so a change that just mentions them is kept.
 const DEPENDENCY_UPDATES_TEXT = 'Update npm non-major dependencies';
 const DEPENDENCY_UPDATES =
   /^(?:fix\(deps\): )?(?:update npm|updated) non-major dependenc/i;
 const isDependencyUpdates = (change: Change) =>
   DEPENDENCY_UPDATES.test(plainText(change.markdown));
 
-/**
- * The HTML in markdown, e.g. `<Button>` written outside backticks, or a comment. It is left out
- * where the changes are shown, so it is not allowed: code is written in backticks.
- */
+/** The first raw HTML in markdown, e.g. `<Button>` outside backticks. It isn't shown, so it fails */
 function rawHtml(markdown: string): string | undefined {
   let found: string | undefined;
   const visit = (node: Nodes) => {
@@ -187,7 +162,7 @@ const HTML_PROBLEM = 'is read as HTML and left out. Write code in backticks.';
 /** The number of the pull request a link goes to, e.g. 5613 for …/pull/5613 */
 const pullNumber = (link: Link) => Number(link.url.split('/pull/')[1]);
 
-/** The links to pull requests, e.g. [#5613](…), and to commits, e.g. [`cc33a61`](…), in a change. */
+/** The links to pull requests, e.g. [#5613](…), and commits, e.g. [`cc33a61`](…), in a change */
 function changeLinks(markdown: string): Link[] {
   const links: Link[] = [];
   const visit = (node: Nodes) => {
@@ -203,10 +178,7 @@ function changeLinks(markdown: string): Link[] {
   return links;
 }
 
-/**
- * Merges the dependency updates of a version into one change, with the links of all of them, in
- * the place of the first of them.
- */
+/** A version's dependency updates as one change with all their links, in place of the first */
 function mergeDependencyUpdates(changes: Change[]): Change[] {
   const updates = changes.filter(isDependencyUpdates);
   if (updates.length === 0) return changes;
@@ -259,10 +231,7 @@ function mergeDependencyUpdates(changes: Change[]): Change[] {
   );
 }
 
-/**
- * Sorts changes by type, biggest first, then alphabetically by their text without markup, so
- * `**Dialog:** …` sorts as `Dialog: …`. Dependency updates come last.
- */
+/** By type, biggest first, then by text without markup. Dependency updates last in their type. */
 const sortChanges = (changes: Change[]) =>
   changes
     .map((change) => ({
@@ -279,10 +248,7 @@ const sortChanges = (changes: Change[]) =>
     )
     .map(({ change }) => change);
 
-/**
- * The packages with a changelog: the published ones in packages/, and the private ones that are
- * versioned with them, in figma/ and apps/.
- */
+/** The packages with a changelog, in packages/, figma/ and apps/ */
 async function findPackages() {
   const pkgs: { name: string; dir: string }[] = [];
   for await (const file of fs.glob('{packages,figma,apps}/*/CHANGELOG.md', {
@@ -297,10 +263,7 @@ async function findPackages() {
   return pkgs;
 }
 
-/**
- * Merges the package changelogs into one list of changes per version. Newest first, without
- * dates.
- */
+/** The package changelogs as one list of changes per version, newest first, without dates */
 async function groupChangelogs(
   pkgs: Iterable<{ name: string; dir: string }>,
 ): Promise<Release[]> {
@@ -374,7 +337,7 @@ const packagesLine = (change: Change): Paragraph => ({
 
 /** The changes of one type as a markdown list, as mdast, each with the packages it affects. */
 function changeList(changes: Change[]): List {
-  // What is at the top of a change, e.g. paragraphs, tables and code, can be in a list item
+  // A list item can hold any block, e.g. tables and code
   const item = (children: RootContent[]): ListItem => ({
     type: 'listItem',
     spread: true,
@@ -394,10 +357,7 @@ function changeList(changes: Change[]): List {
   };
 }
 
-/**
- * A version as markdown, with its notes, and the packages each change affects in the line under
- * it. Used for the GitHub release and the release PR.
- */
+/** A version as markdown, for the GitHub release and the release PR */
 function formatRelease(release: Release) {
   const nodes: RootContent[] = [
     {
@@ -439,11 +399,9 @@ const RELEASE_KEYS = ['version', 'date', 'figmaPublished', 'notes', 'changes'];
 const CHANGE_KEYS = ['type', 'packages', 'markdown', 'thanks'];
 
 /**
- * changelog.json can be edited by hand, so each version is checked when it is read. A mistake
- * fails here, before the release, instead of leaving something out of the GitHub release or the
- * changelog page on www, which show the versions as they are.
- *
- * The version is typed as it should be, but can be anything, so every part of it is checked.
+ * Checks a version, since changelog.json can be edited by hand. A mistake fails here, before the
+ * release, instead of showing up wrong in the GitHub release or on www. The type is what it should
+ * be, not what it is, so every field is checked.
  */
 function checkRelease(release: Release) {
   const { version, date, figmaPublished, notes, changes } = release;
@@ -452,7 +410,7 @@ function checkRelease(release: Release) {
   };
   const isText = (value: unknown) =>
     typeof value === 'string' && value.trim() !== '';
-  // e.g. `note` for `notes`, which would be left out without a word
+  // e.g. `note` for `notes`, which would be ignored without a word
   const checkKeys = (object: object, keys: string[]) => {
     for (const key of Object.keys(object))
       if (!keys.includes(key)) fail(`${key} is not one of ${keys.join(', ')}`);
@@ -465,7 +423,7 @@ function checkRelease(release: Release) {
       fail(`${day} is not a YYYY-MM-DD date`);
   }
   if (notes !== undefined && !isText(notes)) fail('notes is not text');
-  // They are shown under the heading of the version, in the GitHub release and on www
+  // Shown under the heading of the version
   if (notes && parseMarkdown(notes).children.some((n) => n.type === 'heading'))
     fail('notes has a heading');
   const checkHtml = (markdown: string) => {
@@ -492,11 +450,7 @@ function checkRelease(release: Release) {
   }
 }
 
-/**
- * Checks every version, and that each is there once. Both what is read and what is written go
- * through here, so the file can't be written in a way it is not read back. Returns it as it was
- * given.
- */
+/** Checks every version, and that none is there twice. Used both when reading and writing. */
 function checkChangelog(changelog: Changelog): Changelog {
   if (!Array.isArray(changelog?.releases))
     throw new Error('changelog.json has no list of releases');
@@ -519,7 +473,7 @@ async function readChangelog(): Promise<Changelog> {
   try {
     changelog = JSON.parse(text);
   } catch (error) {
-    // e.g. a comma left after an edit by hand. The error only says where in the text.
+    // The error from JSON.parse does not name the file
     throw new Error(
       `changelog.json is not valid JSON: ${(error as Error).message}`,
     );
@@ -528,10 +482,9 @@ async function readChangelog(): Promise<Changelog> {
 }
 
 /**
- * Fails when a package that is versioned with the others is not in CHANGELOG_PACKAGES. It gets a
- * changelog at its first release, which this script then fails on (see packageOrder), so it is
- * found here, in the pull request that adds the package. Changesets leaves out the packages in
- * its `ignore` list and the ones without a version, so they get no changelog.
+ * Fails on a package that will get a changelog but is not in CHANGELOG_PACKAGES, in the PR that
+ * adds it rather than at its first release. Changesets skips ignored packages and those without a
+ * version.
  */
 async function checkPackages() {
   const { ignore } = JSON.parse(
@@ -547,16 +500,12 @@ async function checkPackages() {
   }
 }
 
-/**
- * Fails when a changeset that is not released yet has HTML in its text. It would fail this
- * script when the release is prepared (see checkRelease), so it is found here, in the pull
- * request that adds the changeset.
- */
+/** Fails on HTML in a changeset, in the PR that adds it rather than when the release is prepared */
 async function checkChangesets() {
   for await (const file of fs.glob('.changeset/*.md', { cwd: ROOT })) {
     if (file.endsWith('README.md')) continue;
     const text = await fs.readFile(path.join(ROOT, file), 'utf8');
-    // Without the packages and bumps between the `---` lines at the top
+    // Without the front matter
     const html = rawHtml(text.replace(/^---\n[\s\S]*?\n---\n/, ''));
     if (html) throw new Error(`${file}: ${html} ${HTML_PROBLEM}`);
   }
@@ -592,19 +541,18 @@ async function main() {
     return;
   }
 
-  // Fails on invalid JSON, since rebuilding the versions would lose the edits made by hand
+  // Also with --all, which keeps `figmaPublished`. Fails rather than overwrite a broken file.
   const stored = (await readChangelog()).releases;
   const releases = new Map<string, Release>();
   if (!values.all) {
-    // Keep the versions that are already there as they are, with any edits made by hand
+    // Kept as they are, with any edits made by hand
     for (const entry of stored) releases.set(entry.version, entry);
   }
   const existing = releases.size;
 
   for (const entry of await groupChangelogs(await findPackages())) {
     if (releases.has(entry.version)) continue;
-    // Only with `--all`: the date the Figma file was published is only written in
-    // changelog.json, so it is kept when the version is built again
+    // With --all: kept, since it is only written in changelog.json
     const figmaPublished = stored.find(
       ({ version }) => version === entry.version,
     )?.figmaPublished;
@@ -621,7 +569,7 @@ async function main() {
       [...releases.values()].sort((a, b) =>
         compareVersions(b.version, a.version),
       ),
-      // Every version is rebuilt without its date, so they must all be found again
+      // --all drops every date, so they must all be found again
       { required: Boolean(values.all) },
     ),
   });

@@ -1,27 +1,18 @@
 /**
- * Dates the versions in changelog.json that have no release date, from their GitHub releases.
+ * Dates the undated versions in changelog.json. group-changelogs.ts runs before the newest
+ * version is released, so this runs in the www deploy, once it is. A version without a release
+ * yet, e.g. in the preview of an open release PR, stays undated.
  *
- * scripts/group-changelogs.ts runs while the release pull request is being prepared, when the
- * newest version has no release yet, so it leaves that version undated. This script runs in the
- * www deploy right before the image is built, when the release exists, and adds the date. It
- * does nothing when every version is dated or when the release does not exist yet (e.g. a
- * preview deploy of an open release pull request).
- *
- * The dates come from scripts/changelog-dates.ts, as in scripts/group-changelogs.ts. The deploy
- * runs this without installing packages, so both files only import from Node itself. Node
- * strips their types.
- *
- * Usage: node scripts/date-changelog.ts (in the deploy, without installed packages), or with
- * `pnpm node` to use the version of Node in package.json
- *   --dry-run   only says what would be dated. Used in the Checks workflow to see that the script
- *               runs without installed packages. It does not fail when the releases can't be read.
- * Needs `gh` and a GH_TOKEN with read access to the repository's releases.
+ * Usage: node scripts/date-changelog.ts [--dry-run]
+ *   Plain `node`, since the deploy does not install packages. Needs `gh` and a GH_TOKEN.
+ *   --dry-run  only prints what would be dated, and does not fail when the releases can't be
+ *              read. The Checks workflow uses it to see that the script runs without packages.
  */
 import { promises as fs } from 'node:fs';
 import { addReleaseDates } from './changelog-dates.ts';
 import type { Changelog } from './changelog-types.ts';
 
-// The same file as CHANGELOG_JSON in scripts/group-changelogs.ts
+// As CHANGELOG_JSON in group-changelogs.ts
 const file = 'changelog.json';
 
 async function main() {
@@ -31,8 +22,7 @@ async function main() {
   try {
     releases = addReleaseDates(changelog.releases, { required: true });
   } catch (error) {
-    // Fails when the releases can't be read, so a deploy does not show a version without its
-    // date. A dry run only says so.
+    // A deploy fails rather than leave out dates it could have added
     if (!dryRun) throw error;
     console.warn(`Warning: ${(error as Error).message}`);
     return;

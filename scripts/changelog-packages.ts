@@ -1,14 +1,9 @@
 /**
- * The packages in the changelog, in the order they are shown: by color, see below. The ids are
- * used in the URL of the changelog page, e.g. `/en/changelog?package=css&package=react`.
- * `packageName` is the name of the package in changelog.json at the root of the repo.
+ * The packages in the changelog, in the order they are shown, with their labels. Used by
+ * group-changelogs.ts, which fails on a package that is missing here, and by www, which also uses
+ * the colors and the `id` in the URL, e.g. `?package=css&package=react`.
  *
- * The one list of them: scripts/group-changelogs.ts lists the packages of each change in this
- * order and fails on a package with a changelog that is not here, and the changelog page on www
- * shows them with these labels and colors. Node strips the types when the script imports it.
- *
- * The colors group the packages on the tags under each change: the styles (CSS and Web,
- * success), React (brand3), Figma (brand1), and the rest (neutral).
+ * The colors group the tags: CSS and Web success, React brand3, Figma brand1, the rest neutral.
  */
 export const CHANGELOG_PACKAGES = [
   {

@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Shows the new version's changes from changelog.json in the release PR, where each change is
-# listed once with the packages it affects. changesets/action writes the PR body with one section
-# per package; this keeps its introduction and replaces everything from "# Releases" on.
-#
-# Runs after changesets/action has created or updated the PR. It rewrites the body on every run,
-# so this does too. If the version can't be found, the PR is left as changesets/action wrote it.
-#
-# changesets/action leaves the workspace on the release PR's branch, with the new version in
-# package.json and changelog.json, so they are read as they are.
+# Replaces the changes per package in the release PR body with the version from changelog.json,
+# where each change is listed once. Keeps the intro before "# Releases". Runs after
+# changesets/action, which rewrites the body each time and leaves the workspace on the release
+# branch, with the new version. Without that version in changelog.json, the body is left as it is.
 # Required env: GH_TOKEN, PR_NUMBER
 set -euo pipefail
 
@@ -18,8 +13,7 @@ keep_pr() {
 
 version=$(jq -r .version packages/cli/package.json)
 
-# Exits with 2 when the version is not there. Anything else, like a changelog.json that can't be
-# read, fails this step, so it is seen.
+# 2 means the version is not there. Any other failure fails the step.
 status=0
 pnpm node scripts/group-changelogs.ts --release "$version" > release-notes.md || status=$?
 [ "$status" -eq 2 ] && keep_pr "No ${version} in changelog.json"

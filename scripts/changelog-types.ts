@@ -1,13 +1,6 @@
-/**
- * The shape of changelog.json at the root of the repo. scripts/group-changelogs.ts writes and
- * checks it, and the changelog page on www shows it. Node strips the types when the script
- * imports this file.
- */
+/** The shape of changelog.json. group-changelogs.ts writes and checks it, and www shows it. */
 
-/**
- * The types of change, biggest first, with the headings they are listed under: the ones
- * changesets writes in the package changelogs, which the GitHub release and www use as well.
- */
+/** The types of change, biggest first, with the headings changesets writes. Used everywhere. */
 export const CHANGE_HEADINGS = {
   major: 'Major Changes',
   minor: 'Minor Changes',
@@ -21,10 +14,7 @@ export type Change = {
   /** Package names, e.g. `@digdir/designsystemet-css`, see changelog-packages.ts */
   packages: string[];
   markdown: string;
-  /**
-   * The lines the changeset generator writes before the change, one for each first-time
-   * contributor, as paragraphs
-   */
+  /** The thanks lines changesets writes before the change, one per first-time contributor */
   thanks?: string;
 };
 
@@ -34,7 +24,7 @@ export type Release = {
   date?: string;
   /** The date the Figma file was published as `YYYY-MM-DD`, written by hand, see figma/README.md */
   figmaPublished?: string;
-  /** Markdown written by hand, e.g. to introduce the release, without headings */
+  /** Markdown written by hand about the release, without headings */
   notes?: string;
   changes: Change[];
 };
