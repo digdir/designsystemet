@@ -447,21 +447,25 @@ function checkRelease(release: Release) {
       if (!PACKAGE_ORDER.includes(name))
         fail(`${name} is not in CHANGELOG_PACKAGES`);
     }
+    if (new Set(packages).size !== packages.length)
+      fail('a change lists a package twice');
   }
 }
 
-/** Checks every version, and that none is there twice. Used both when reading and writing. */
+/** Checks every version, and that they are newest first, each once. Used when reading and writing. */
 function checkChangelog(changelog: Changelog): Changelog {
   if (!Array.isArray(changelog?.releases))
     throw new Error('changelog.json has no list of releases');
-  const versions = new Set<string>();
+  let previous: string | undefined;
   for (const release of changelog.releases) {
     if (!release || typeof release !== 'object')
       throw new Error('changelog.json has a release that is not an object');
     checkRelease(release);
-    if (versions.has(release.version))
-      throw new Error(`changelog.json has version ${release.version} twice`);
-    versions.add(release.version);
+    if (previous && compareVersions(previous, release.version) <= 0)
+      throw new Error(
+        `changelog.json has ${release.version} after ${previous}, but the versions are newest first, each once`,
+      );
+    previous = release.version;
   }
   return changelog;
 }

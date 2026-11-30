@@ -6,6 +6,8 @@ on:
       - "packages/**"
       - "apps/**"
       - "figma/**"
+      # The theme colors, which the types of www and scripts use
+      - "internal/digdir/themes/**"
       - "changelog.json"
       # The changelog check reads the changesets, and the packages in `fixed` in config.json
       - ".changeset/**"
