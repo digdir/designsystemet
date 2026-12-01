@@ -6,6 +6,7 @@ import {
   externalConfigSchema,
   getTokenSetDimensions,
   parseConfig,
+  removedOverrideWarnings,
   type TokenSets,
   validateConfig,
 } from '@digdir/designsystemet/internal';
@@ -82,11 +83,14 @@ export async function createTokenModel(
     themeNames,
   });
 
-  return buildTokenModel({
+  const tokenModel = buildTokenModel({
     // Sorted by path so the model is stable regardless of theme order.
     tokenSets: new Map(
       Array.from(tokenSets).sort(([a], [b]) => a.localeCompare(b)),
     ),
     $themes,
   });
+  // Options the config still has but that were removed, and are ignored. Shown with the other warnings.
+  tokenModel.warnings.unshift(...removedOverrideWarnings(parsedConfig));
+  return tokenModel;
 }

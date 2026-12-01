@@ -42,6 +42,7 @@ export {
   externalConfigSchema,
 } from './schemas/schema.ts';
 export { colorNameSchema, isHexColor, themeNameSchema } from './schemas/schema-color.ts';
+export { removedOverrideWarnings } from './schemas/schema-overrides.ts';
 export { getThemeColorSchemes } from './tokens/create/generators/primitives/color-scheme.ts';
 export { createSystemTokens, createTokens, getTokenSetDimensions } from './tokens/create.ts';
 export { formatThemeCSS } from './tokens/format.ts';

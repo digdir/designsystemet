@@ -58,18 +58,21 @@ export const overridesSchema = z
 export type ColorOverrideSchema = z.infer<typeof overridesSchema>;
 export type ColorOverrideSchemaInput = z.input<typeof overridesSchema>;
 
+type ConfigWithOverrides = { themes?: Record<string, { overrides?: object } | undefined> };
+
 /**
- * Non-fatal: warns about `overrides.linkVisited`, which was removed in v2. The schema drops unknown keys
- * without a message, so a config that still has it would otherwise build without the color and without notice.
+ * Messages about `overrides.linkVisited`, which was removed in v2, one per theme that still has it. The schema drops
+ * unknown keys without a message, so a config that still has it would otherwise build without the color and without
+ * notice. Used by the CLI, and by the Figma plugin, which shows them after an import.
  */
-export const warnRemovedOverrides = (config: { themes?: Record<string, { overrides?: object } | undefined> }) => {
-  for (const [themeName, theme] of Object.entries(config.themes ?? {})) {
-    if (theme?.overrides && Object.hasOwn(theme.overrides, 'linkVisited')) {
-      console.warn(
-        pc.yellow(
-          `⚠️  Theme "${themeName}": "overrides.linkVisited" is no longer supported and is ignored. To style visited links, style .ds-link:visited.`,
-        ),
-      );
-    }
+export const removedOverrideWarnings = (config: ConfigWithOverrides): string[] =>
+  Object.entries(config.themes ?? {})
+    .filter(([, theme]) => theme?.overrides && Object.hasOwn(theme.overrides, 'linkVisited'))
+    .map(([themeName]) => `Theme "${themeName}": "overrides.linkVisited" was removed in v2 and is ignored.`);
+
+/** Non-fatal: prints the messages from `removedOverrideWarnings`, with how to style visited links instead. */
+export const warnRemovedOverrides = (config: ConfigWithOverrides) => {
+  for (const message of removedOverrideWarnings(config)) {
+    console.warn(pc.yellow(`⚠️  ${message} To style visited links, style .ds-link:visited.`));
   }
 };

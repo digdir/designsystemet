@@ -14,6 +14,7 @@ import {
   type ExternalConfigSchemaInput,
   externalConfigSchema,
 } from '../src/schemas/schema.ts';
+import { warnRemovedOverrides } from '../src/schemas/schema-overrides.ts';
 import { buildTokens, createTypesFromTokens } from '../src/tokens/build.ts';
 import { createTokens, getTokenSetDimensions, systemTokenToFiles, tokenSetsToFiles } from '../src/tokens/create.ts';
 import { formatThemeCSS } from '../src/tokens/format.ts';
@@ -80,6 +81,7 @@ program
       : await checkAutomigrate(configFile, configFilePath, opts.yes);
 
     const parsedConfig = parseConfig<ExternalConfigSchemaInput>(updatedConfigFile);
+    warnRemovedOverrides(parsedConfig);
 
     // This command only reads `output`. If `outDir` or `clean` are still in the config, because the migration was
     // declined or skipped, stop before anything is cleaned or written instead of silently ignoring them.

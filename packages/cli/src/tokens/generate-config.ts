@@ -159,13 +159,11 @@ function extractFontFamilyFromPrimitives(typographyConfig: TokenObject | null, t
 }
 
 /**
- * Extracts colors from the theme tokens, excluding reserved colors and extracting base colors from color scales.
+ * Extracts colors from the theme tokens, taking the base color of each color scale. Groups that aren't color scales
+ * are skipped, e.g. `link.visited` in tokens made before v2, so `link` can be the name of a color.
  */
-function extractColors(themeTokens: TokenObject, themeName: string): Record<string, CssColor> {
+export function extractColors(themeTokens: TokenObject, themeName: string): Record<string, CssColor> {
   const colors: Record<string, CssColor> = {};
-
-  // Reserved colors
-  const specialKeys = ['link'];
 
   const themeColors = themeTokens[themeName] as TokenObject | undefined;
   if (!themeColors) {
@@ -173,10 +171,6 @@ function extractColors(themeTokens: TokenObject, themeName: string): Record<stri
   }
 
   for (const [colorName, colorValue] of Object.entries(themeColors)) {
-    if (specialKeys.includes(colorName)) {
-      continue;
-    }
-
     if (typeof colorValue === 'object' && !('$value' in colorValue)) {
       const baseColor = extractBaseColor(colorValue as TokenObject);
 
