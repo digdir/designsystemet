@@ -1,8 +1,12 @@
 import {
+  Card,
   Divider,
   EXPERIMENTAL_Suggestion,
   Field,
   Label,
+  Link,
+  Paragraph,
+  Textfield,
 } from '@digdir/designsystemet-react';
 
 export const DontPreselectedOption = () => {
@@ -111,5 +115,35 @@ export const DoMostUsedOptionFirst = () => {
         </EXPERIMENTAL_Suggestion.List>
       </EXPERIMENTAL_Suggestion>
     </Field>
+  );
+};
+
+export const DontReadOnlyField = () => {
+  return (
+    <Textfield
+      label='Address'
+      defaultValue='Storgata 10, 4006 Stavanger'
+      readOnly
+    />
+  );
+};
+
+export const DoPlainText = () => {
+  return (
+    <Card data-color='neutral' variant='tinted' style={{ width: '100%' }}>
+      <Paragraph>
+        <strong>Address</strong>
+        <br />
+        Storgata 10
+        <br />
+        4006 Stavanger
+      </Paragraph>
+      <Paragraph data-size='sm'>
+        If the address is wrong, you should change it in the{' '}
+        <Link href='https://www.skatteetaten.no/en/person/national-registry/moving/'>
+          National Population Register (Norwegian Tax Administration)
+        </Link>
+      </Paragraph>
+    </Card>
   );
 };

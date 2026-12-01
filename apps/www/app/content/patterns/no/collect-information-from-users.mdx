@@ -5,7 +5,7 @@ category: Grunnleggende mønstre
 description: Når du samler inn informasjon fra brukerne, skal det være lett å forstå hvilke opplysninger de skal gi, hvorfor opplysningene er nødvendige, og hva som skjer videre. 
 partners: Digdir, Brønnøysundregistrene
 search_terms: skjema, brukeropplysninger, innsending, spørsmål, innsamling
-date: 2026-09-23
+date: 2026-12-01
 order: 1
 ---
 
@@ -96,12 +96,18 @@ Hvis informasjon er forhåndsutfylt, skal det være tydelig hvor informasjonen k
 
 Informasjon brukeren ikke kan endre vises som vanlig tekst, ikke i låste skjemafelt.
 
-<Image
-  src="/img/patterns/collect-information/collect-information-prefill.png"
-  alt=""
-  boxShadow={false}
-  caption='Eksempel på forhåndsutfylt informasjon som brukeren kan bekrefte eller endre.'
-/>
+<div className="dodont-row">
+  <DoDont story="DontReadOnlyField">
+Ikke vis informasjon som ikke kan endres i et skjemafelt.
+  </DoDont>
+  <DoDont story="DoPlainText">
+Vis informasjonen som vanlig tekst.
+  </DoDont>
+</div>
+
+Eksempel på forhåndsutfylt informasjon som brukeren kan bekrefte eller endre:
+
+<Story story="Prefill" layout='block' />
 
 Ikke forhåndsvelg alternativer i radiogrupper eller nedtrekksmenyer, men vis gjerne de mest brukte alternativene først.
 
@@ -159,12 +165,9 @@ Hovedregelen er at all informasjon, kvitteringer, status og svar skal vises dire
 - **Skap en sammenhengende dialog:** Unngå at oppfølgingen stykkes opp i løsrevne brev, e-poster eller meldinger uten kontekst. Bruk gjerne nasjonale fellesløsninger som **[Dialogporten (digdir.no)](https://samarbeid.digdir.no/dataaltinnno/dialogporten/2940)** for å samle status, meldinger, tidslinje og videre handlinger i én strukturert dialogtråd.
 - **Gi rom for kommentarer:** Gi brukeren mulighet til å å legge til utfyllende kommentar eller opplysninger før innsending hvis saken krever ekstra kontekst. Gi brukeren eventuelt en forklaring på hvordan slike tilleggsopplysninger kan sendes inn etter innsending.
 
-<Image
-  src="/img/patterns/collect-information/collect-information-receipt.png"
-  alt=""
-  boxShadow={false}
-  caption='Eksempel på kvittering som vises etter innsending, med informasjon om videre oppfølging, og mulighet for å endre eller supplere opplysningene som ble sendt inn.'
-/>
+Eksempel på kvittering som vises etter innsending, med informasjon om videre oppfølging, og mulighet for å endre eller supplere opplysningene som ble sendt inn:
+
+<Story story="Receipt" layout='block' />
 
 ## Relevante WCAG-kriterier
 

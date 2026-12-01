@@ -5,7 +5,7 @@ category: Basic patterns
 description: When you collect information from users, it should be easy to understand what information they need to provide, why it is needed, and what happens next.
 partners: Digdir, Brønnøysundregistrene
 search_terms: forms, user information, submission, questions, data collection
-date: 2026-09-23
+date: 2026-12-01
 order: 1
 ---
 
@@ -97,12 +97,18 @@ If information is prefilled, it should be clear where the information comes from
 
 Information users cannot change is shown as plain text, not in locked form fields.
 
-<Image
-  src="/img/patterns/collect-information/collect-information-prefill.png"
-  alt=""
-  boxShadow={false}
-  caption='Example of prefilled information that users can confirm or change.'
-/>
+<div className="dodont-row">
+  <DoDont story="DontReadOnlyField">
+Do not show information that cannot be changed in a form field.
+  </DoDont>
+  <DoDont story="DoPlainText">
+Show the information as plain text.
+  </DoDont>
+</div>
+
+Example of prefilled information that users can confirm or change:
+
+<Story story="Prefill" layout='block' />
 
 Do not preselect options in radio groups or dropdown menus, but feel free to show the most frequently used options first.
 
@@ -159,12 +165,9 @@ The main rule is that all information, receipts, status and responses should be 
 - **Create a coherent dialogue:** Avoid splitting the follow-up into separate letters, emails or messages without context. Consider using national common solutions such as **[Dialogporten (digdir.no)](https://samarbeid.digdir.no/dataaltinnno/dialogporten/2940)** to gather status, messages, timeline and further actions in one structured dialogue thread.
 - **Allow room for comments:** Give users the option to add a supplementary comment or information before submission if the case requires extra context. If relevant, explain how such additional information can be submitted after submission.
 
-<Image
-  src="/img/patterns/collect-information/collect-information-receipt.png"
-  alt=""
-  boxShadow={false}
-  caption='Example of a receipt shown after submission, with information about follow-up and the option to change or add to the submitted information.'
-/>
+Example of a receipt shown after submission, with information about follow-up and the option to change or add to the submitted information:
+
+<Story story="Receipt" layout='block' />
 
 ## Relevant WCAG criteria
 
