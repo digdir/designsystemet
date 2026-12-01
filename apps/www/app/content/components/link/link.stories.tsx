@@ -2,40 +2,27 @@ import { Link, Paragraph } from '@digdir/designsystemet-react';
 import { Chat2Icon } from '@navikt/aksel-icons';
 
 export const Preview = () => {
-  return (
-    <Link href={'/no/patterns/external-links/'}>Merking av lenker</Link>
-  );
+  return <Link href={'/no/patterns/external-links/'}>Merking av lenker</Link>;
 };
 
 export const PreviewEn = () => {
-  return (
-    <Link href={'/en/patterns/external-links/'}>Labelling links</Link>
-  );
+  return <Link href={'/en/patterns/external-links/'}>Labelling links</Link>;
 };
 
 export const InText = () => {
-
   return (
     <Paragraph>
       Vi bruker komponenter fra{' '}
-      <Link href={'https://designsystemet.no?'
-      }>
-        designsystemet.no
-      </Link>
-      .
+      <Link href={'https://designsystemet.no?'}>designsystemet.no</Link>.
     </Paragraph>
   );
 };
 
 export const InTextEn = () => {
-
   return (
     <Paragraph>
       We use components from{' '}
-      <Link href={'https://designsystemet.no?'}>
-        designsystemet.no
-      </Link>
-      .
+      <Link href={'https://designsystemet.no?'}>designsystemet.no</Link>.
     </Paragraph>
   );
 };
