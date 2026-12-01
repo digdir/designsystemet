@@ -17,7 +17,6 @@ export {
   semanticColorSpec,
   type ThemeInfo,
 } from './colors/index.ts';
-export { generateConfigFromCSS } from './css/generate-config-from-css.ts';
 export { figmaCodeSyntax } from './figma/code-syntax.ts';
 export {
   FIGMA_COLLECTION,
@@ -41,11 +40,6 @@ export {
   externalConfigSchema,
 } from './schemas/schema.ts';
 export { colorNameSchema, isHexColor, themeNameSchema } from './schemas/schema-color.ts';
-export {
-  configColorsFromValues,
-  type SchemeColors,
-  type ThemeColorValues,
-} from './tokens/config-colors.ts';
 export { getThemeColorSchemes } from './tokens/create/generators/primitives/color-scheme.ts';
 export { createSystemTokens, createTokens, getTokenSetDimensions } from './tokens/create.ts';
 export { formatThemeCSS } from './tokens/format.ts';

@@ -5,9 +5,7 @@ import { useEffect, useReducer, useState } from 'react';
 import type { FigmaMessages, Notification } from '../types';
 import './app.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
-import { copyText, downloadText } from './save-text';
 import { AboutView } from './views/about';
-import { type ExportState, ExportView } from './views/export';
 import { FinishedView } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
@@ -21,8 +19,7 @@ type View =
   | 'about'
   | 'importing'
   | 'finished'
-  | 'notifications'
-  | 'export';
+  | 'notifications';
 
 type UiState = {
   view: View;
@@ -30,8 +27,6 @@ type UiState = {
   /** The last import's outcome, shown in the finished view. */
   result: { status: 'success' | 'error'; message: string } | null;
   notifications: Notification[];
-  /** The config created from this file, shown in the export view. */
-  exported: ExportState | null;
 };
 
 const START_VIEW: View = 'import';
@@ -41,7 +36,6 @@ const initialState: UiState = {
   progress: null,
   result: null,
   notifications: [],
-  exported: null,
 };
 
 type Action =
@@ -55,8 +49,6 @@ type Action =
   | { type: 'show-import' }
   | { type: 'show-notifications' }
   | { type: 'show-about' }
-  | { type: 'export-started' }
-  | { type: 'export-finished'; exported: ExportState }
   | { type: 'go-back' };
 
 function reducer(state: UiState, action: Action): UiState {
@@ -86,10 +78,6 @@ function reducer(state: UiState, action: Action): UiState {
       return { ...state, view: 'notifications' };
     case 'show-about':
       return { ...state, view: 'about' };
-    case 'export-started':
-      return { ...state, view: 'export', exported: { status: 'loading' } };
-    case 'export-finished':
-      return { ...state, exported: action.exported };
     case 'go-back':
       return { ...state, view: previousView(state) };
   }
@@ -113,8 +101,6 @@ function viewTitle(view: View): string {
   switch (view) {
     case 'home':
       return 'Designsystemet';
-    case 'export':
-      return 'Export';
     default:
       return 'Import';
   }
@@ -158,10 +144,6 @@ function toNotifications(
 function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [configText, setConfigText] = useState('');
-  // Feedback on the export view's copy button.
-  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(
-    null,
-  );
 
   useEffect(() => {
     return onPluginMessage((msg) => {
@@ -184,19 +166,6 @@ function App() {
             notifications: toNotifications(msg),
           });
           break;
-        case 'export-config-result':
-          dispatch({
-            type: 'export-finished',
-            exported:
-              msg.status === 'success' && msg.config
-                ? {
-                    status: 'success',
-                    config: msg.config,
-                    warnings: msg.warnings ?? [],
-                  }
-                : { status: 'error', message: msg.message ?? 'Unknown error' },
-          });
-          break;
       }
     });
   }, []);
@@ -205,15 +174,6 @@ function App() {
     dispatch({ type: 'import-started' });
     postToPlugin('import-config', { config: configText });
   };
-
-  const exportConfig = () => {
-    setCopyStatus(null);
-    dispatch({ type: 'export-started' });
-    postToPlugin('export-config');
-  };
-
-  const exportedConfig =
-    state.exported?.status === 'success' ? state.exported.config : null;
 
   // Every view but the start view and a running import has a way back.
   const canGoBack = state.view !== START_VIEW && state.view !== 'importing';
@@ -233,10 +193,7 @@ function App() {
       )}
       <main>
         {state.view === 'home' && (
-          <HomeView
-            onImport={() => dispatch({ type: 'show-import' })}
-            onExport={exportConfig}
-          />
+          <HomeView onImport={() => dispatch({ type: 'show-import' })} />
         )}
         {state.view === 'import' && (
           <ImportView value={configText} onChange={setConfigText} />
@@ -253,9 +210,6 @@ function App() {
         )}
         {state.view === 'notifications' && (
           <NotificationsView notifications={state.notifications} />
-        )}
-        {state.view === 'export' && state.exported && (
-          <ExportView exported={state.exported} />
         )}
       </main>
       {/* Stays mounted across views, so screen readers announce the outcome when the view changes. */}
@@ -302,32 +256,6 @@ function App() {
                 </Button>
               </>
             )}
-          </div>
-        )}
-        {state.view === 'export' && exportedConfig && (
-          <div className='footer-actions'>
-            <Button
-              variant='secondary'
-              onClick={() =>
-                copyText(exportedConfig).then(
-                  () => setCopyStatus('copied'),
-                  () => setCopyStatus('failed'),
-                )
-              }
-            >
-              {copyStatus === 'copied'
-                ? 'Copied'
-                : copyStatus === 'failed'
-                  ? 'Copy failed'
-                  : 'Copy'}
-            </Button>
-            <Button
-              onClick={() =>
-                downloadText('designsystemet.config.json', exportedConfig)
-              }
-            >
-              Download
-            </Button>
           </div>
         )}
         {state.view === 'finished' && state.notifications.length > 0 && (

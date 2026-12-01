@@ -7,6 +7,10 @@ export default {
     message:
       'This documentation covers Designsystemet {{version}}, which is an older version. For the latest version, see',
   },
+  'redirect-banner': {
+    message:
+      'You got here through an old link ({{from}}) that stops working on {{date}}. Please update your link or bookmark to the address of this page.',
+  },
   frontpage: {
     heading: 'Designsystemet helps you build better digital services',
     'get-started': {
@@ -82,6 +86,32 @@ export default {
       or: 'or by',
       email: 'email',
     },
+  },
+  changelog: {
+    title: 'Changelog',
+    description:
+      'What has changed in each version of the code packages, the Figma file and the documentation.',
+    search: 'Search the changelog',
+    packages: 'Show changes in',
+    documentation: 'Documentation',
+    version: 'Version',
+    matches_one: '{{count}} matching change',
+    matches_other: '{{count}} matching changes',
+    results_one: '{{count}} version',
+    results_other: '{{count}} versions',
+    reset: 'Reset filters',
+    empty:
+      'No changes match the filters. Try other words or packages, or reset the filters.',
+    released: 'Released',
+    'figma-published': 'Published in Figma',
+    'no-changes': 'No changes in this version.',
+    'no-changes-in-packages': 'No changes in the selected packages.',
+    'packages-label': 'Packages:',
+    pagination: 'Changelog pages',
+    'previous-page': 'Previous page',
+    'next-page': 'Next page',
+    page: 'Page {{page}}',
+    'page-of': 'page {{page}} of {{total}}',
   },
   sidebar: {
     Components: 'Components',
@@ -159,9 +189,6 @@ export default {
     title: 'Components',
     description:
       'Designsystemet contains basic components that can be used independently of framework, and combined in many different ways and in various patterns.',
-    changelog: {
-      title: 'Changelog',
-    },
     accessibility: {
       title: 'Accessibility',
     },
@@ -256,14 +283,13 @@ export default {
     'pause-video': 'Pause video',
   },
   'live-component': {
-    activateA: 'Press',
-    activateB: 'Enter',
-    activateC: 'to start editing',
-    'show-code': 'Show code',
-    'hide-code': 'Hide code',
+    'edit-code': 'Edit React code',
+    code: 'Code',
+    'code-error': 'The code has an error. It is shown under the example.',
     'invert-color-scheme': 'invert color scheme',
-    language: 'Language',
+    language: 'Code language',
     copy: 'Copy',
+    copied: 'Copied',
     reset: 'Reset',
   },
   toc: {

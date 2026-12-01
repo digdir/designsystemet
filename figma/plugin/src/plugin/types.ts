@@ -1,4 +1,4 @@
-// Types shared by import and export.
+// Types used by the import.
 
 // A Figma variable's value in one mode: a raw value, or an alias to another variable by
 // collection and name.
