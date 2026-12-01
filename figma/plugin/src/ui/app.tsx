@@ -15,7 +15,11 @@ import { FinishedView } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
 import { ImportingView, type Progress } from './views/importing';
-import { type MigrationsState, MigrationsView } from './views/migrations';
+import {
+  type MigrationsState,
+  MigrationsView,
+  pagesChanged,
+} from './views/migrations';
 import { NotificationsView } from './views/notifications';
 
 // One view is shown at a time, each replacing the main area.
@@ -52,6 +56,7 @@ const initialState: UiState = {
     available: null,
     selected: [],
     pageIds: [],
+    ticked: [],
     status: 'select',
     summaries: [],
   },
@@ -76,6 +81,7 @@ type Action =
       dryRun: boolean;
       pageIds: string[];
     }
+  | { type: 'migrations-ticked'; pageIds: string[] }
   | {
       type: 'migrations-finished';
       dryRun: boolean;
@@ -133,9 +139,15 @@ function reducer(state: UiState, action: Action): UiState {
           ...state.migrations,
           selected: action.ids,
           pageIds: action.pageIds,
+          ticked: action.pageIds,
           status: action.dryRun ? 'previewing' : 'running',
           error: undefined,
         },
+      };
+    case 'migrations-ticked':
+      return {
+        ...state,
+        migrations: { ...state.migrations, ticked: action.pageIds },
       };
     case 'migrations-finished':
       return {
@@ -271,7 +283,7 @@ function App() {
             savedVersion: msg.savedVersion,
             error:
               msg.status === 'error'
-                ? `Could not ${msg.dryRun ? 'preview' : 'apply'} the migrations: ${msg.message ?? 'Unknown error'}`
+                ? `Could not ${msg.dryRun ? 'preview' : 'apply'} the update: ${msg.message ?? 'Unknown error'}`
                 : undefined,
           });
           // Applied migrations are recorded in the file, so list them again to show when they were applied.
@@ -314,10 +326,12 @@ function App() {
     postToPlugin('run-migrations', { ids, dryRun, pageIds });
   };
 
-  // Something to apply: a previewed migration that can run and has changes.
-  const canApply = state.migrations.summaries.some(
-    (summary) => !summary.error && summary.total > 0,
-  );
+  // Something to apply: a previewed migration that can run and has changes, and no pages ticked or unticked
+  // since the preview, as the preview is what is applied.
+  const canApply =
+    state.migrations.summaries.some(
+      (summary) => !summary.error && summary.total > 0,
+    ) && !pagesChanged(state.migrations);
 
   // Migrations not applied yet, for the badge on the Update UI kit card. Only in a file with the UI kit's pages.
   const pendingMigrations =
@@ -384,6 +398,9 @@ function App() {
           <MigrationsView
             state={state.migrations}
             onChoose={(id) => runMigrations([id], true)}
+            onTick={(pageIds) =>
+              dispatch({ type: 'migrations-ticked', pageIds })
+            }
             onChoosePages={(pageIds) =>
               runMigrations(state.migrations.selected, true, pageIds)
             }

@@ -172,9 +172,10 @@ describe('rebindComponents', () => {
       {
         page: 'Dialog',
         component: 'Dialog',
-        what: 'Border',
+        what: 'Stroke',
         from: 'neutral border-subtle',
         to: 'border-muted',
+        looksDifferent: true,
         count: 1,
       },
       {
@@ -183,6 +184,7 @@ describe('rebindComponents', () => {
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
+        looksDifferent: false,
         count: 1,
       },
     ]);
@@ -234,8 +236,9 @@ describe('rebindComponents', () => {
       page: 'Dialog',
       component: 'Dialog',
       what: 'Fill',
-      from: '#262626',
+      from: '#262626 (no variable)',
       to: 'text-default',
+      looksDifferent: true,
       count: 1,
     });
   });
@@ -482,7 +485,7 @@ describe('rebindComponents', () => {
     return { border, page };
   }
 
-  it('lists the pages it found no components on, and leaves them alone', async () => {
+  it('offers no other pages when it found all of its pages, and doesn’t load them', async () => {
     setup();
     const { border, page } = addOtherPage();
     const log = newLog();
@@ -493,9 +496,30 @@ describe('rebindComponents', () => {
       pause: noPause,
     });
 
-    expect(log.otherPages).toEqual([{ id: '0:2', name: 'Kort' }]);
+    expect(log.otherPages).toEqual([]);
+    expect(log.missingPages).toBeUndefined();
     expect(boundId(border.strokes as never)).toEqual(['n-border']);
     expect(page.loadAsync).not.toHaveBeenCalled();
+  });
+
+  it('when one of its pages is missing, offers the other pages with components, and leaves them alone', async () => {
+    setup();
+    const { border } = addOtherPage();
+    const log = newLog();
+
+    await rebindComponents(
+      [
+        { page: 'Dialog', name: 'Dialog' },
+        { page: 'Tooltip', name: 'Tooltip' },
+      ],
+      rules,
+      { dryRun: false, log, pause: noPause },
+    );
+
+    expect(log.missingPages).toEqual(['Tooltip']);
+    // Not the divider page, which has no components.
+    expect(log.otherPages).toEqual([{ id: '0:2', name: 'Kort' }]);
+    expect(boundId(border.strokes as never)).toEqual(['n-border']);
   });
 
   it('changes every component on a page the user chose, grouped under that page', async () => {
@@ -514,9 +538,10 @@ describe('rebindComponents', () => {
     expect([...log.changes.values()]).toContainEqual({
       page: 'Kort (page you chose)',
       component: 'My card',
-      what: 'Border',
+      what: 'Stroke',
       from: 'neutral border-subtle',
       to: 'border-muted',
+      looksDifferent: true,
       count: 1,
     });
     // Still listed, so it stays ticked in the next preview.
@@ -834,6 +859,7 @@ describe('rebindComponents in a dry run', () => {
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
+        looksDifferent: false,
         count: 1,
       },
     ]);

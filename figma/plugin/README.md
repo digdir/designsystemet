@@ -55,7 +55,7 @@ On a page, a component is found by its stamp, or else by its name. If no compone
 
 ### Pages the user chooses
 
-The preview lists the pages the migration found none of its components on, under **Is a page missing?**. The user can tick pages there and update the preview. Every component on a ticked page is then changed, also the user's own, and the changes are listed under the page's name, e.g. "Kort (page you chose)".
+When one of the migration's pages isn't found, the preview lists the file's other pages that have components on them, under **Did you rename a UI kit page?**. The user can tick pages there and update the preview. "Apply changes" is turned off while the ticked pages differ from the ones in the preview, as the preview is what is applied. Every component on a ticked page is then changed, also the user's own, and the changes are listed under the page's name, e.g. "Kort (page you chose)".
 
 - A component with the name of one of the migration's components gets that component's rules, unless several of the migration's pages have a component with that name, like `_Header`.
 - Other components get the rules without a page or a known component, which for muted colors is the general change: borders to `border-muted`, `surface-tinted` to `surface-muted`, read-only text to `text-muted`, and the rest to the same step of the component's own color.
