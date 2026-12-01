@@ -28,48 +28,6 @@ type ImportResult = {
   timings?: string[];
 };
 
-// UI -> plugin: create a config from theme CSS built by Designsystemet, e.g. designsystemet.css.
-type ConvertCss = {
-  type: 'convert-css';
-  /** One per theme, in the order the themes are in the config. */
-  files: CssFile[];
-};
-
-export type CssFile = {
-  css: string;
-  /** The uploaded file's name, which names the theme. Left out for pasted CSS. */
-  fileName?: string;
-};
-
-// Plugin -> UI: the config created from the CSS files, or why it couldn't be created.
-type ConvertCssResult = {
-  type: 'convert-css-result';
-  status: 'success' | 'error';
-  /** The config as formatted JSON, on success. */
-  config?: string;
-  /** What went wrong, on error. */
-  message?: string;
-  /** What is in the CSS but can't be described by the config, and so is left out of it. */
-  warnings?: string[];
-};
-
-// UI -> plugin: create a config from the variables in this file.
-type ExportConfig = {
-  type: 'export-config';
-};
-
-// Plugin -> UI: the config created from this file, or why it couldn't be created.
-type ExportConfigResult = {
-  type: 'export-config-result';
-  status: 'success' | 'error';
-  /** The config as formatted JSON, on success. */
-  config?: string;
-  /** What went wrong, on error. */
-  message?: string;
-  /** What is in the file but can't be described by the config, and so is left out of it. */
-  warnings?: string[];
-};
-
 // UI -> plugin: open a URL in the user's browser. Links in the plugin UI can't do this themselves.
 type OpenExternal = {
   type: 'open-external';
@@ -80,10 +38,6 @@ export type FigmaMessages =
   | ImportConfig
   | ImportProgress
   | ImportResult
-  | ConvertCss
-  | ConvertCssResult
-  | ExportConfig
-  | ExportConfigResult
   | OpenExternal;
 
 export type Notification = {

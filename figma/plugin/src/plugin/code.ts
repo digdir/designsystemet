@@ -1,8 +1,5 @@
 import { postMessage } from '../common';
 import type { FigmaMessages } from '../types';
-import { exportConfig } from './export/export-config';
-import { readCollections } from './export/read-collections';
-import { configFromCss } from './import/config-from-css';
 import { createTokenModel } from './import/create-token-model';
 import {
   IMPORT_STEPS,
@@ -28,42 +25,6 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
     // Only open web pages, so the UI can't be used to open other kinds of URLs.
     if (msg.url.startsWith('https://')) {
       figma.openExternal(msg.url);
-    }
-    return;
-  }
-
-  if (msg.type === 'convert-css') {
-    try {
-      const { config, warnings } = configFromCss(msg.files);
-      postMessage('convert-css-result', {
-        status: 'success',
-        config,
-        warnings,
-      });
-    } catch (error) {
-      postMessage('convert-css-result', {
-        status: 'error',
-        message: error instanceof Error ? error.message : String(error),
-      });
-      console.error('Error converting CSS:', error);
-    }
-    return;
-  }
-
-  if (msg.type === 'export-config') {
-    try {
-      const { config, warnings } = await exportConfig(await readCollections());
-      postMessage('export-config-result', {
-        status: 'success',
-        config: `${JSON.stringify(config, null, 2)}\n`,
-        warnings,
-      });
-    } catch (error) {
-      postMessage('export-config-result', {
-        status: 'error',
-        message: error instanceof Error ? error.message : String(error),
-      });
-      console.error('Error exporting config:', error);
     }
     return;
   }
