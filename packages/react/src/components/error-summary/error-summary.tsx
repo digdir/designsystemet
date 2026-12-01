@@ -1,4 +1,3 @@
-import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { forwardRef } from 'react';
@@ -30,10 +29,8 @@ export type ErrorSummaryProps = {
  */
 export const ErrorSummary = forwardRef<HTMLFieldSetElement, ErrorSummaryProps>(
   function ErrorSummary({ asChild, className, ...rest }, ref) {
-    const Component = asChild ? Slot : 'fieldset';
-
     return (
-      <Component
+      <fieldset
         className={cl('ds-error-summary', className)}
         ref={ref}
         suppressHydrationWarning
