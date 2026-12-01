@@ -311,7 +311,7 @@ Extends `u-tabs` from u-elements. See documentation for [u-tabs](https://u-eleme
 </fieldset>
 ```
 
-Radio inputs in a `focusgroup="radiogroup"`, like the toggle group above, are handled by `toggle-group`: the arrow keys move focus without selecting, and Enter selects. It also migrates the deprecated `data-toggle-group` attribute to `focusgroup="radiogroup"`, with a warning.
+Radio inputs in a `focusgroup="radiogroup"`, like the toggle group above, are handled by `toggle-group`: the arrow keys move focus without selecting, and Enter selects.
 
 ## `data-tooltip`
 Using a single element for rendering next to elements with `data-tooltip` attribute.

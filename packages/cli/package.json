@@ -23,9 +23,6 @@
       "types": "./dist/src/internal.d.ts",
       "import": "./dist/src/internal.js"
     },
-    "./types": {
-      "import": "./dist/src/types.js"
-    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

@@ -1,24 +1,7 @@
 import * as storyIcons from 'virtual:story-icons';
 import * as ds from '@digdir/designsystemet-react';
-import { useSynchronizedAnimation } from '@digdir/designsystemet-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-
-const SyncedBox = () => {
-  const ref = useSynchronizedAnimation<HTMLDivElement>('spin');
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        animation: 'spin 2s linear infinite',
-        width: '30px',
-        height: '30px',
-        backgroundColor: 'red',
-      }}
-    />
-  );
-};
 
 /** Everything the code in a story can use without importing it. */
 export const liveScope: Record<string, unknown> = {
@@ -28,7 +11,6 @@ export const liveScope: Record<string, unknown> = {
   useEffect,
   useRef,
   useId,
-  SyncedBox,
   useDropzone,
 };
 

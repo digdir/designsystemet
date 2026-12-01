@@ -20,10 +20,7 @@ export type { AvatarProps } from './avatar/avatar';
 export { Avatar } from './avatar/avatar';
 
 export type { AvatarStackProps } from './avatar-stack/avatar-stack';
-export {
-  AvatarStack,
-  EXPERIMENTAL_AvatarStack,
-} from './avatar-stack/avatar-stack';
+export { AvatarStack } from './avatar-stack/avatar-stack';
 
 export type { BadgePositionProps, BadgeProps } from './badge';
 export { Badge, BadgePosition } from './badge';
@@ -79,18 +76,8 @@ export type {
 } from './details';
 export { Details, DetailsContent, DetailsSummary } from './details';
 
-export type {
-  DialogBlockProps,
-  DialogProps,
-  DialogTriggerContextProps,
-  DialogTriggerProps,
-} from './dialog';
-export {
-  Dialog,
-  DialogBlock,
-  DialogTrigger,
-  DialogTriggerContext,
-} from './dialog';
+export type { DialogBlockProps, DialogProps } from './dialog';
+export { Dialog, DialogBlock } from './dialog';
 
 export type { DividerProps } from './divider/divider';
 export { Divider } from './divider/divider';
@@ -101,7 +88,6 @@ export type {
   DropdownItemProps,
   DropdownListProps,
   DropdownProps,
-  DropdownTriggerContextProps,
 } from './dropdown';
 export {
   Dropdown,
@@ -109,8 +95,6 @@ export {
   DropdownHeading,
   DropdownItem,
   DropdownList,
-  DropdownTrigger,
-  DropdownTriggerContext,
 } from './dropdown';
 
 export type {
@@ -188,24 +172,11 @@ export {
 export type { ParagraphProps } from './paragraph/paragraph';
 export { Paragraph } from './paragraph/paragraph';
 
-export type {
-  PopoverProps,
-  PopoverTriggerContextProps,
-  PopoverTriggerProps,
-} from './popover';
-export { Popover, PopoverTrigger, PopoverTriggerContext } from './popover';
+export type { PopoverProps } from './popover';
+export { Popover } from './popover';
 
 export type { RadioProps } from './radio/radio';
 export { Radio } from './radio/radio';
-
-// @deprecated v2
-export type {
-  SearchButtonProps,
-  SearchClearProps,
-  SearchInputProps,
-  SearchProps,
-} from './search';
-export { Search, SearchButton, SearchClear, SearchInput } from './search';
 
 export type {
   SelectOptgroupProps,

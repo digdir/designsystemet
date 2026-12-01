@@ -251,4 +251,54 @@ const redirects: Redirect[] = [
     from: '/en/fundamentals/code/other-frameworks',
     to: '/en/fundamentals/code/setup',
   },
+  /* Removed in v2 */
+  {
+    from: '/no/components/docs/search',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/no/components/docs/search/overview',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/no/components/docs/search/code',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/no/components/docs/search/accessibility',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/no/components/utilities/roving-focus',
+    to: '/no/components/utilities/focusgroup',
+  },
+  {
+    from: '/no/components/utilities/use-synchronized-animation',
+    to: '/no/blog/v2-preparing#usesynchronizedanimation',
+  },
+  /* Removed in v2 */
+  {
+    from: '/en/components/docs/search',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/en/components/docs/search/overview',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/en/components/docs/search/code',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/en/components/docs/search/accessibility',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+  },
+  {
+    from: '/en/components/utilities/roving-focus',
+    to: '/en/components/utilities/focusgroup',
+  },
+  {
+    from: '/en/components/utilities/use-synchronized-animation',
+    to: '/en/blog/v2-preparing#usesynchronizedanimation',
+  },
 ];

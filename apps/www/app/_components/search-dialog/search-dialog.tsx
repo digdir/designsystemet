@@ -21,7 +21,7 @@ import {
 } from '@navikt/aksel-icons';
 import cl from 'clsx';
 import type { CSSProperties, InputEvent, ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { highlightText } from '~/_utils/highlight';
 import { RRLink as Link } from '../link';
@@ -43,6 +43,7 @@ type SearchDialogProps = {
 
 export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
   const { t } = useTranslation();
+  const dialogId = useId();
   const [query, setQuery] = useState('');
   const [quickResults, setQuickResults] = useState<SearchResult[]>([]);
   const [isQuickLoading, setIsQuickLoading] = useState(false);
@@ -190,6 +191,7 @@ export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
     <Dialog
       ref={dialogRef}
       closedby='any'
+      id={dialogId}
       open={open}
       onClose={handleDialogClose}
       className={cl(classes.dialog, 'search-dialog')}
@@ -200,7 +202,8 @@ export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
         data-color='neutral'
         icon
         variant='tertiary'
-        data-command='close'
+        command='close'
+        commandfor={dialogId}
       />
       <div className={classes.aboveScroll}>
         <Dialog.Block className={classes.searchBlock}>

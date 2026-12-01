@@ -3,48 +3,8 @@ import { DropdownButton } from './dropdown-button';
 import { DropdownHeading } from './dropdown-heading';
 import { DropdownItem } from './dropdown-item';
 import { DropdownList } from './dropdown-list';
-import { DropdownTrigger } from './dropdown-trigger';
-import { DropdownTriggerContext } from './dropdown-trigger-context';
 
 type Dropdown = typeof DropdownRoot & {
-  /**
-   * Dropdown.TriggerContext enables use of the `.Trigger` for the Dropdown component.
-   *
-   * @deprecated Will be removed in the next major version. Connect a `Button` to the dropdown with `popovertarget` set to the dropdown's `id` instead.
-   *
-   * @example
-   * <Dropdown.TriggerContext>
-   *  <Dropdown.Trigger>Dropdown</Dropdown.Trigger>
-   *  <Dropdown>
-   *   <Dropdown.Heading>Heading</Dropdown.Heading>
-   *    <Dropdown.List>
-   *      <Dropdown.Item>
-   *        <Dropdown.Button>Button</Dropdown.Button>
-   *      </Dropdown.Item>
-   *    </Dropdown.List>
-   *  </Dropdown>
-   * </Dropdown.TriggerContext>
-   */
-  TriggerContext: typeof DropdownTriggerContext;
-  /**
-   * Dropdown.Trigger component, used within a Dropdown.TriggerContext to open a Dropdown.
-   *
-   * @deprecated Will be removed in the next major version. Use a `Button` with `popovertarget` set to the dropdown's `id` instead.
-   *
-   * @example
-   * <Dropdown.TriggerContext>
-   *  <Dropdown.Trigger>Dropdown</Dropdown.Trigger>
-   *  <Dropdown>
-   *   <Dropdown.Heading>Heading</Dropdown.Heading>
-   *    <Dropdown.List>
-   *      <Dropdown.Item>
-   *        <Dropdown.Button>Button</Dropdown.Button>
-   *      </Dropdown.Item>
-   *    </Dropdown.List>
-   *  </Dropdown>
-   * </Dropdown.TriggerContext>
-   */
-  Trigger: typeof DropdownTrigger;
   /**
    * Dropdown.Heading component, used to display a heading in the Dropdown.
    *
@@ -110,33 +70,26 @@ type Dropdown = typeof DropdownRoot & {
  * </Dropdown>
  */
 const DropdownComponent: Dropdown = Object.assign(DropdownRoot, {
-  TriggerContext: DropdownTriggerContext,
   Heading: DropdownHeading,
   List: DropdownList,
   Item: DropdownItem,
   Button: DropdownButton,
-  Trigger: DropdownTrigger,
 });
 
-DropdownComponent.TriggerContext.displayName = 'Dropdown.TriggerContext';
 DropdownComponent.List.displayName = 'Dropdown.List';
 DropdownComponent.Heading.displayName = 'Dropdown.Heading';
 DropdownComponent.Item.displayName = 'Dropdown.Item';
 DropdownComponent.Button.displayName = 'Dropdown.Button';
-DropdownComponent.Trigger.displayName = 'Dropdown.Trigger';
 
 export type { DropdownProps } from './dropdown';
 export type { DropdownButtonProps } from './dropdown-button';
 export type { DropdownHeadingProps } from './dropdown-heading';
 export type { DropdownItemProps } from './dropdown-item';
 export type { DropdownListProps } from './dropdown-list';
-export type { DropdownTriggerContextProps } from './dropdown-trigger-context';
 export {
   DropdownButton,
   DropdownComponent as Dropdown,
   DropdownHeading,
   DropdownItem,
   DropdownList,
-  DropdownTrigger,
-  DropdownTriggerContext,
 };
