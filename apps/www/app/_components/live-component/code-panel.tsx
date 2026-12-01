@@ -151,7 +151,7 @@ export const CodePanel = ({
         className={cl(classes.copy, classes.action)}
         ref={copyRef}
         onClick={copy}
-        onMouseOver={() => setCopied(false)}
+        onMouseLeave={() => setCopied(false)}
         onBlur={() => setCopied(false)}
         aria-label={t('live-component.copy')}
         data-size='sm'
