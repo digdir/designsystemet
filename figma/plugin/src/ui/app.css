@@ -139,26 +139,6 @@ textarea {
   gap: var(--ds-size-2);
 }
 
-.export-view {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--ds-size-4) var(--ds-size-5);
-  overflow-y: auto;
-}
-
-.export-field {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-
-  & textarea {
-    max-height: 420px;
-  }
-}
-
 .notification-details {
   margin: 6px 0 0;
   padding-left: 18px;
