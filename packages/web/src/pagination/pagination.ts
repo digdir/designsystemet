@@ -33,7 +33,7 @@ export const pagination = ({
   total = 10,
   show = 7,
 }: PaginationOptions = {}): PaginationResult => {
-  const max = Math.max(total || 0, 1); // There is always at least one page
+  const max = Math.max(Number.isFinite(total) ? total : 0, 1); // There is always at least one page
   const now = Math.min(Math.max(Math.round(current) || 1, 1), max); // Clamp to 1...max so out of range input can not produce invalid steps
   const mid = (show - 1) / 2;
   const start = Math.max(Math.min(now - Math.floor(mid), max - show + 1), 1);
