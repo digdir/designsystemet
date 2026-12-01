@@ -14,14 +14,27 @@ const config = (overrides?: object) =>
   });
 
 describe('createTokenModel', () => {
+  const linkVisited = { light: '#663299', dark: '#B49ACD' };
+  const focus = { inner: { light: '#FF0000' } };
+
   it('warns about overrides.linkVisited, which was removed, and imports the rest', async () => {
-    const model = await createTokenModel(
-      config({ linkVisited: { light: '#663299', dark: '#b49acd' } }),
-    );
+    const model = await createTokenModel(config({ linkVisited, focus }));
 
     expect(model.warnings).toContain(
       'Theme "theme": "overrides.linkVisited" was removed in v2 and is ignored.',
     );
+    // No variable is created for the visited link color
+    expect(
+      model.flatTokens.filter(({ path }) => path.includes('visited')),
+    ).toEqual([]);
+    // The other overrides still apply
+    expect(
+      model.flatTokens.find(
+        ({ tokenSet, path }) =>
+          tokenSet.includes('color-scheme/light') &&
+          path.endsWith('focus.inner'),
+      )?.value,
+    ).toBe('#FF0000');
   });
 
   it('has no such warning for a config without it', async () => {

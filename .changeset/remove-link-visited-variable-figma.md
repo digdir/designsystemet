@@ -2,4 +2,4 @@
 "figma-ui-kit": major
 ---
 
-**Variables:** The deprecated `link/color/visited` variable, and the visited link color in each color scheme that it uses, are removed. No component in the UI kit uses them. If you have your own copy of the UI kit and still have these variables, you can delete them. To show visited links in another color, style them in code with `.ds-link:visited`.
+**Variables:** The deprecated `link/color/visited` variable, and the visited link color in each color scheme that it uses, are removed. No component in the UI kit uses them. Importing your theme with the plugin deletes them if the plugin created them (version 1.24.0 or later); otherwise you can delete them yourself. If your own layers use them, give those layers another color first. To show visited links in another color, style them in code with `.ds-link:visited`.
