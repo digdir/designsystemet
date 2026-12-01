@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 import type { DefaultProps } from '../../types';
+import { warn } from '../../utilities';
 
 export type ErrorSummaryHeadingProps = HTMLAttributes<HTMLLegendElement> &
   DefaultProps & {
@@ -22,9 +23,10 @@ export const ErrorSummaryHeading = forwardRef<
   HTMLLegendElement,
   ErrorSummaryHeadingProps
 >(function ErrorSummaryHeading(
-  { level: _level, ...rest }: ErrorSummaryHeadingProps,
+  { level, ...rest }: ErrorSummaryHeadingProps,
   ref,
 ) {
+  if (level) warn('level attribute is deprecated on ErrorSummary.Heading');
   return (
     <legend
       suppressHydrationWarning // Since @digdir/designsystemet-web adds attributes
