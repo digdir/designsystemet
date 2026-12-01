@@ -267,7 +267,7 @@ export default {
   'live-component': {
     'edit-code': 'Edit React code',
     code: 'Code',
-    'show-code': 'Show code',
+    'code-error': 'The code has an error. It is shown under the example.',
     'invert-color-scheme': 'invert color scheme',
     language: 'Code language',
     copy: 'Copy',

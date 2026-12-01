@@ -5,7 +5,6 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LiveError, LivePreview, LiveProvider } from 'react-live';
 import { CodePanel, type Language } from './code-panel';
-import { HtmlCapture } from './html-capture';
 import classes from './live-component.module.css';
 import { liveScope } from './scope';
 import { getStorySource } from './story-source';
@@ -39,7 +38,6 @@ export const LiveComponent = ({
   const { t } = useTranslation();
   const [showEditor, setShowEditor] = useState(defaultOpen);
   const [useInverted, setUseInverted] = useState(false);
-  const [editedHtml, setEditedHtml] = useState<string>();
   const colorScheme = useColorScheme();
   const invertedColorScheme = colorScheme === 'dark' ? 'light' : 'dark';
   const previewColorScheme = useInverted ? invertedColorScheme : colorScheme;
@@ -52,7 +50,6 @@ export const LiveComponent = ({
       scope={liveScope}
       noInline
     >
-      <HtmlCapture onHtmlCapture={setEditedHtml} />
       <div
         className={cl(classes.preview, 'u-long-content')}
         data-color='accent'
@@ -69,8 +66,9 @@ export const LiveComponent = ({
               setTimeout(() => el?.removeAttribute('inert'), 500);
           }}
         />
-        {/* Always present, so an error in edited code is announced when it appears */}
-        <div role='status' className={classes['live-preview-status']}>
+        {/* Not a live region: the full error changes with every pause in typing. The code panel
+            announces that there is one instead. */}
+        <div className={classes['live-preview-status']}>
           <LiveError
             className={cl('ds-alert', classes['live-preview-error'])}
           />
@@ -101,14 +99,14 @@ export const LiveComponent = ({
           aria-controls={editorId}
         >
           <ChevronDownIcon aria-hidden />
-          {/* aria-expanded says whether it is open, so the text stays the same */}
-          {t('live-component.show-code')}
+          {/* aria-expanded says whether it is open, so the text names the code, not the action */}
+          {t('live-component.code')}
         </Button>
       </div>
       <CodePanel
         id={editorId}
         source={source}
-        html={editedHtml ?? html}
+        html={html}
         hidden={!showEditor}
         language={language}
         truncateSvg={truncateSvg}

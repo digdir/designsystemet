@@ -6,11 +6,12 @@ import {
   FilesIcon,
 } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LiveContext } from 'react-live';
 import { CodeEditor } from './code-editor';
 import { formatHtml } from './format-html';
+import { HtmlCapture } from './html-capture';
 import classes from './live-component.module.css';
 import { loadAllIcons } from './scope';
 import type { StorySource } from './story-source';
@@ -23,7 +24,7 @@ const RUN_DELAY = 250;
 type CodePanelProps = {
   /** The React code to show, and how to run it */
   source: StorySource;
-  /** The HTML the code currently renders to */
+  /** The HTML of the story as written */
   html: string;
   id?: string;
   hidden?: boolean;
@@ -54,7 +55,13 @@ export const CodePanel = ({
   const [code, setCode] = useState(source.code);
   const latestCode = useRef(source.code);
   const pendingRun = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const formattedHtml = formatHtml(html, truncateSvg);
+  const [editedHtml, setEditedHtml] = useState<string>();
+  const isEdited = code !== source.code;
+  // Typing re-renders the panel, but only running the code changes the HTML
+  const formattedHtml = useMemo(
+    () => formatHtml(editedHtml ?? html, truncateSvg),
+    [editedHtml, html, truncateSvg],
+  );
 
   // A new story replaces whatever was typed into the previous one
   if (story !== live.code) {
@@ -114,6 +121,7 @@ export const CodePanel = ({
       data-color='neutral'
       hidden={hidden}
     >
+      <HtmlCapture isEdited={isEdited} onHtmlCapture={setEditedHtml} />
       <ToggleGroup
         className={classes.language}
         variant='secondary'
@@ -130,7 +138,7 @@ export const CodePanel = ({
         className={classes.action}
         onClick={reset}
         data-size='sm'
-        hidden={code === source.code}
+        hidden={!isEdited}
         type='button'
         // The text is hidden on narrow screens, where only the icon is left
         aria-label={t('live-component.reset')}
@@ -158,6 +166,11 @@ export const CodePanel = ({
       {/* Tells screen reader users what the changing icon tells everyone else */}
       <span className='ds-sr-only' role='status'>
         {copied && t('live-component.copied')}
+      </span>
+      {/* The same text for every error, so it is announced once rather than on every pause in typing.
+          The error itself is shown under the preview. */}
+      <span className='ds-sr-only' role='status'>
+        {live.error && t('live-component.code-error')}
       </span>
       <HighlightedCode
         className={cl(classes.editor, classes.code)}

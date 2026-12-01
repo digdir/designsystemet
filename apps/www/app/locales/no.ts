@@ -266,7 +266,7 @@ export default {
   'live-component': {
     'edit-code': 'Rediger React-kode',
     code: 'Kode',
-    'show-code': 'Vis kode',
+    'code-error': 'Koden har en feil. Den vises under eksempelet.',
     'invert-color-scheme': 'flipp mellom mørk og lys modus',
     language: 'Kodespråk',
     copy: 'Kopier',

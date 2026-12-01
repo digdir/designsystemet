@@ -29,6 +29,10 @@ const getOnlyJsx = (story: string, name: string) => {
     /^\{\n\s*return\s([\s\S]*);\n\};$/.exec(body) ??
     /^([^{][\s\S]*);$/.exec(body);
   if (!returned) return;
+  // The story runs to the next export, so it can end with more than the component: a helper, a
+  // type or another component. Those start unindented after a `;`, while JSX (even text like
+  // `&hellip;` at the end of a line) is indented.
+  if (/;\n+\S/.test(returned[1])) return;
 
   // `(<jsx>)` over several lines
   const wrapped = /^\(\n([\s\S]*)\n\s*\)$/.exec(returned[1]);

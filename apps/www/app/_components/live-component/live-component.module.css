@@ -100,6 +100,11 @@
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* iOS zooms in on text fields under 16px when they get focus. The highlighted code underneath
+     has the same class, so the two stay the same size. */
+  @media (pointer: coarse) {
+    font-size: 16px;
+  }
 
   code {
     font: inherit;
