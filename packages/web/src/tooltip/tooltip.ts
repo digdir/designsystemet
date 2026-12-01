@@ -70,7 +70,7 @@ const handleMutations = (_: Document, records?: MutationRecord[]) => {
 };
 
 const setupText = (el: Element, canAnnounce = true) => {
-  let text = attrOrCSS(el, ATTR_TOOLTIP) || '';
+  let text = attrOrCSS(el, ATTR_TOOLTIP)?.trim() || '';
 
   // Allow using another element as source.
   // Note: Only checks on initial mutation, as we do not want to keep checking if the source element is removed or changed,
@@ -78,7 +78,8 @@ const setupText = (el: Element, canAnnounce = true) => {
   if (text[0] === '#')
     text = getText(getRoot(el).getElementById(text.slice(1)));
 
-  if (text !== (el.getAttribute(ARIA_LABEL) || el.getAttribute(ARIA_DESC))) {
+  const prev = el.getAttribute(ARIA_LABEL) || el.getAttribute(ARIA_DESC);
+  if (text !== prev?.trim()) {
     const hasText = attr(el, 'role') !== 'img' && getText(el); // If role="img", ignore text
     attr(el, ATTR_TOOLTIP, text); // Set data-tooltip attribute to speed up future mutations
     attr(el, ARIA_LABEL, hasText ? null : text); // Set aria-label if element does not have text
