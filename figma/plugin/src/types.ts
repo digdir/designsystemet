@@ -101,12 +101,17 @@ export type MigrationPage = {
   name: string;
 };
 
-/** One kind of change in a component, in words, e.g. Border: neutral border-subtle → border-muted. */
+/** One kind of change in a component, in words, e.g. Stroke: neutral border-subtle → border-muted. */
 export type MigrationChangeSummary = {
-  /** What on the layers changes: Fill, Border, Text or Color mode. */
+  /** What on the layers changes, as Figma names it: Fill, Stroke, Text, or a collection's mode, e.g. Color mode. */
   what: string;
   from: string;
   to: string;
+  /**
+   * Whether the layers get another color. False when they only move from a neutral variable to the same step in
+   * the component's color, or their neutral mode is cleared: they look the same or almost the same.
+   */
+  looksDifferent: boolean;
   /** How many times: one per layer, or per text range in text with several colors. */
   count: number;
 };
@@ -114,6 +119,8 @@ export type MigrationChangeSummary = {
 export type MigrationSummary = {
   id: string;
   title: string;
+  /** What the migration does. */
+  description: string;
   /** The changes by page, then by component on it, e.g. `_Header` on the Dialog page. Pages are sorted by name. */
   pages: Array<{
     name: string;
@@ -123,8 +130,13 @@ export type MigrationSummary = {
   total: number;
   /** What was skipped, e.g. components that aren't in the file. */
   warnings: string[];
-  /** The file's pages the migration found none of its components on, which the user can choose to include. */
+  /**
+   * The pages the user can choose to include: when one of the migration's pages wasn't found, the other pages
+   * with components on them, and the pages already chosen.
+   */
   otherPages: MigrationPage[];
+  /** The migration's pages that weren't found in the file, e.g. because they were renamed. */
+  missingPages: string[];
   /** Why the migration can't run, e.g. variables it needs are missing. Nothing is changed. */
   error?: string;
 };

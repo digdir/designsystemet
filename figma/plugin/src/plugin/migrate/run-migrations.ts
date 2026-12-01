@@ -116,9 +116,11 @@ async function runMigration(
   const summary = (error?: string): MigrationSummary => ({
     id: migration.id,
     title: migration.title,
+    description: migration.description,
     ...summarize(log),
     warnings: log.warnings,
     otherPages: log.otherPages ?? [],
+    missingPages: log.missingPages ?? [],
     error,
   });
 

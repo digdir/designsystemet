@@ -28,8 +28,13 @@ export type MigrationLog = {
   changes: Map<string, MigrationChange>;
   /** What was skipped or could not be done, e.g. a component that isn't in the file. */
   warnings: string[];
-  /** The file's pages the migration found none of its components on. The user can choose to include them. */
+  /**
+   * The pages the user can choose to include: when one of the migration's pages wasn't found, the other pages
+   * with components on them, and the pages already chosen.
+   */
   otherPages?: MigrationPage[];
+  /** The migration's pages that weren't found in the file, by stamp, name or components. */
+  missingPages?: string[];
 };
 
 export type MigrationContext = {

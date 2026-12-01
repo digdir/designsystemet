@@ -30,6 +30,7 @@ describe('summarize', () => {
         what,
         from: 'a',
         to: 'b',
+        looksDifferent: true,
         count,
       });
     add('Divider', 'Divider', 'Border', 1);
@@ -46,13 +47,33 @@ describe('summarize', () => {
             {
               name: '_Header',
               changes: [
-                { what: 'Fill', from: 'a', to: 'b', count: 2 },
-                { what: 'Border', from: 'a', to: 'b', count: 3 },
+                {
+                  what: 'Fill',
+                  from: 'a',
+                  to: 'b',
+                  looksDifferent: true,
+                  count: 2,
+                },
+                {
+                  what: 'Border',
+                  from: 'a',
+                  to: 'b',
+                  looksDifferent: true,
+                  count: 3,
+                },
               ],
             },
             {
               name: 'Dialog',
-              changes: [{ what: 'Fill', from: 'a', to: 'b', count: 4 }],
+              changes: [
+                {
+                  what: 'Fill',
+                  from: 'a',
+                  to: 'b',
+                  looksDifferent: true,
+                  count: 4,
+                },
+              ],
             },
           ],
         },
@@ -61,7 +82,15 @@ describe('summarize', () => {
           components: [
             {
               name: 'Divider',
-              changes: [{ what: 'Border', from: 'a', to: 'b', count: 1 }],
+              changes: [
+                {
+                  what: 'Border',
+                  from: 'a',
+                  to: 'b',
+                  looksDifferent: true,
+                  count: 1,
+                },
+              ],
             },
           ],
         },

@@ -60,7 +60,12 @@ type Root = {
 };
 
 /** A change to one paint: what it was bound to, and what it's bound to now (or `removed`). */
-type PaintChange = { property: PaintProperty; from: string; to: string };
+type PaintChange = {
+  property: PaintProperty;
+  from: string;
+  to: string;
+  looksDifferent: boolean;
+};
 
 /** Rebinds the paints in the target components. In a dry run, only logs what would change. */
 export async function rebindComponents(
@@ -70,7 +75,7 @@ export async function rebindComponents(
 ): Promise<void> {
   const { dryRun, log, pause } = context;
   const variables = await createVariableIndex();
-  const { roots, pages } = await findComponents(targets, log);
+  const { roots, pages, withComponents } = await findComponents(targets, log);
   roots.push(
     ...(await findComponentsOnChosenPages(
       targets,
@@ -79,9 +84,16 @@ export async function rebindComponents(
       log,
     )),
   );
-  // The pages the migration didn't find anything on, which the user can choose to include.
+  // The pages the user can choose to include: when one of the migration's pages wasn't found, e.g. because it
+  // was renamed, the other pages with components on them. And the pages already chosen, so they stay ticked.
+  const chosen = new Set(context.pageIds ?? []);
+  const missingPage = (log.missingPages ?? []).length > 0;
   log.otherPages = figma.root.children
-    .filter((page) => !pages.has(page) && /[\p{L}\p{N}]/u.test(page.name))
+    .filter(
+      (page) =>
+        !pages.has(page) &&
+        ((missingPage && withComponents.has(page)) || chosen.has(page.id)),
+    )
     .map((page) => ({ id: page.id, name: pageTitle(page.name) }));
   const fonts = createFontLoader();
   const overrides = createOverrideIndex();
@@ -113,7 +125,12 @@ export async function rebindComponents(
           );
         }
         if (target && replacement) {
-          changes.push({ property, from: hex, to: describeVariable(target) });
+          changes.push({
+            property,
+            from: `${hex} (no variable)`,
+            to: describeVariable(target),
+            looksDifferent: true,
+          });
           result.push(
             figma.variables.setBoundVariableForPaint(
               paint,
@@ -141,6 +158,7 @@ export async function rebindComponents(
           property,
           from: describeVariable(variable),
           to: 'removed',
+          looksDifferent: true,
         });
         continue;
       }
@@ -156,6 +174,7 @@ export async function rebindComponents(
         property,
         from: describeVariable(variable),
         to: describeVariable(target),
+        looksDifferent: !sameStep(variable, target),
       });
       result.push(
         figma.variables.setBoundVariableForPaint(
@@ -169,8 +188,8 @@ export async function rebindComponents(
   };
 
   const count = (layer: LayerContext, changes: PaintChange[]) => {
-    for (const { property, from, to } of changes) {
-      countChange(log, layer, property, from, to);
+    for (const { property, from, to, looksDifferent } of changes) {
+      countChange(log, layer, WHAT[property], from, to, looksDifferent);
     }
   };
 
@@ -274,12 +293,14 @@ export async function rebindComponents(
         })
       )
         continue;
+      // Figma shows a layer without its own mode as Auto. The layer then follows the mode set around it.
       countChange(
         log,
         layer,
-        'mode',
-        `${collection.name} ${mode.name}`,
-        'inherited',
+        `${collection.name} mode`,
+        mode.name,
+        'Auto',
+        false,
       );
       if (!dryRun) node.clearExplicitVariableModeForCollection(collection);
     }
@@ -351,7 +372,12 @@ export async function rebindComponents(
 export async function findComponents(
   targets: ComponentTarget[],
   log: MigrationLog,
-): Promise<{ roots: Root[]; pages: Set<PageNode> }> {
+): Promise<{
+  roots: Root[];
+  pages: Set<PageNode>;
+  /** The pages searched that have components on them. When a page is missing, that is every page. */
+  withComponents: Set<PageNode>;
+}> {
   const warn = createWarn(log);
   const pageNames = [...new Set(targets.map((target) => target.page))];
 
@@ -413,6 +439,7 @@ export async function findComponents(
     const onPage = targets.filter((target) => target.page === pageName);
     const pages = found.get(pageName);
     if (!pages) {
+      log.missingPages = [...(log.missingPages ?? []), pageName];
       warn(
         `Could not find the page ${pageName}, so its components were left as they are: ${onPage.map((t) => t.name.trim()).join(', ')}.`,
       );
@@ -457,6 +484,11 @@ export async function findComponents(
   return {
     roots,
     pages: new Set([...found.values()].flat().map(({ page }) => page)),
+    withComponents: new Set(
+      [...searched]
+        .filter(([, nodes]) => nodes.length > 0)
+        .map(([page]) => page),
+    ),
   };
 }
 
@@ -645,22 +677,31 @@ export const refName = (ref: VariableRef): string =>
 const sameRef = (a: VariableRef, b: VariableRef): boolean =>
   a.collection === b.collection && a.name === b.name;
 
-const WHAT: Record<PaintProperty | 'mode', string> = {
+// As Figma names them in the design panel.
+const WHAT: Record<PaintProperty, string> = {
   fill: 'Fill',
-  stroke: 'Border',
+  stroke: 'Stroke',
   text: 'Text',
-  mode: 'Color mode',
 };
+
+/**
+ * Whether a variable moves to the same step in the Color collection, e.g. `neutral text-default` to
+ * `text-default`. In the component's color the layer looks the same or almost the same.
+ */
+const sameStep = (from: VariableRef, to: VariableRef): boolean =>
+  from.collection === 'Semantic' &&
+  to.collection === 'Color' &&
+  /^color\/[^/]+\/(.+)$/.exec(from.name)?.[1] === to.name;
 
 /** Counts one more layer with this change, in the layer's component, on the page that holds it. */
 function countChange(
   log: MigrationLog,
   layer: LayerContext,
-  property: PaintProperty | 'mode',
+  what: string,
   from: string,
   to: string,
+  looksDifferent: boolean,
 ): void {
-  const what = WHAT[property];
   const page = layer.pageLabel ?? layer.page;
   const { component } = layer;
   const key = [page, component, what, from, to].join('|');
@@ -670,6 +711,7 @@ function countChange(
     what,
     from,
     to,
+    looksDifferent,
     count: 0,
   };
   change.count += 1;
