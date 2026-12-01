@@ -1,28 +1,25 @@
 import { Link, Paragraph } from '@digdir/designsystemet-react';
 import { Chat2Icon } from '@navikt/aksel-icons';
-import { useId } from 'react';
 
 export const Preview = () => {
-  const rand = useId();
   return (
-    <Link href={'/no/patterns/external-links/' + rand}>Merking av lenker</Link>
+    <Link href={'/no/patterns/external-links/'}>Merking av lenker</Link>
   );
 };
 
 export const PreviewEn = () => {
-  const rand = useId();
   return (
-    <Link href={'/en/patterns/external-links/' + rand}>Labelling links</Link>
+    <Link href={'/en/patterns/external-links/'}>Labelling links</Link>
   );
 };
 
 export const InText = () => {
-  const rand = useId();
 
   return (
     <Paragraph>
       Vi bruker komponenter fra{' '}
-      <Link href={'https://designsystemet.no?q=' + rand}>
+      <Link href={'https://designsystemet.no?'
+      }>
         designsystemet.no
       </Link>
       .
@@ -31,12 +28,11 @@ export const InText = () => {
 };
 
 export const InTextEn = () => {
-  const rand = useId();
 
   return (
     <Paragraph>
       We use components from{' '}
-      <Link href={'https://designsystemet.no?q=' + rand}>
+      <Link href={'https://designsystemet.no?'}>
         designsystemet.no
       </Link>
       .

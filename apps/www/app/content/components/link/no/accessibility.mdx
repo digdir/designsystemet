@@ -1,3 +1,57 @@
-<Alert data-color="info">
-Vi jobber med å forbedre dokumentasjonen for tilgjengelighet på denne komponenten. Har du spørsmål eller ser noe som bør prioriteres, ta gjerne kontakt med oss på [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) eller [Slack](https://designsystemet.no/slack).
-</Alert>
+## Dette må du sjekke selv
+
+**Lenketeksten skal tydelig beskrive hvor lenken går.**
+
+Lenketeksten skal gi mening også når den leses alene, for eksempel i en lenkeliste i en skjermleser. Unngå generiske tekster som «Les mer» eller «Klikk her». Se flere råd i [Merking av lenker](/no/patterns/external-links).
+
+<span data-size="sm">
+
+WCAG: [2.4.4 Formål med lenke (i kontekst) (uutilsynet)](https://www.uutilsynet.no/veiledning/244-formal-med-lenke-i-kontekst/1251)
+
+</span>
+
+<Divider/>
+\
+**Lenker som bare består av et bilde, skal ha en alternativ tekst.**
+
+Den alternative teksten skal beskrive hvor lenken går. Uten den vet ikke skjermlesere eller søkemotorer hva lenken er til.
+
+<span data-size="sm">
+
+WCAG: [1.1.1 Ikke-tekstlig innhold (uutilsynet)](https://www.uutilsynet.no/veiledning/111-ikke-tekstlig-innhold/1231)
+
+</span>
+
+<Divider/>
+\
+**Bilder ved siden av lenketeksten skal ligge i samme lenke og skjules for skjermlesere.**
+
+Legg både bildet og teksten i ett `<a>`-element, og gi bildet tom alternativ tekst (`alt=""`). Da blir lenken lest opp én gang, og bildet blir ikke en egen lenke.
+
+<span data-size="sm">
+
+WCAG: [1.1.1 Ikke-tekstlig innhold (uutilsynet)](https://www.uutilsynet.no/veiledning/111-ikke-tekstlig-innhold/1231)
+
+</span>
+
+<Divider/>
+
+## Vurder egen farge på besøkte lenker
+
+Link har ikke egen farge for besøkte lenker. Vurder å legge det til hvis det er viktig for brukerne å se hva de allerede har åpnet, for eksempel i en referanseliste eller i søkeresultater.
+
+Style `.ds-link:visited` i din egen CSS. Pass på at fargen har god nok kontrast mot bakgrunnen i både lys og mørk modus.
+
+```css
+.ds-link:visited {
+  color: /* din farge for besøkte lenker */;
+}
+```
+
+<Divider/>
+
+## Designsystemet ivaretar
+
+- Lenker er understreket, så de kan skilles fra teksten rundt uten at brukeren må se forskjell på farger.
+- Lenker får en tydelig fokusramme når de får fokus med tastaturet.
+- Kontrast håndteres av fargesystemet. Hvis du bruker andre farger enn de anbefalte fargetokenene, må du selv kontrollere kontrasten.
