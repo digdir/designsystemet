@@ -44,7 +44,7 @@ const handleFieldsetMutations = () => {
 
 onHotReload('fieldset', () => [
   onMutation(document, handleFieldsetMutations, {
-    attributeFilter: [ATTR_FIELD], // Needed to stay in sync when aria-label or description changes
+    attributeFilter: [ATTR_FIELD], // Sync add or remove description
     attributes: true,
     childList: true,
     subtree: true,
