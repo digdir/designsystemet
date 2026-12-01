@@ -79,13 +79,3 @@ export function securityHeaders(req, res, next) {
   }
   next();
 }
-
-/**
- * For the responses React Router renders. Kept apart from `securityHeaders`,
- * since the static middleware only sets its own `Cache-Control` when none is
- * set already.
- */
-export function ssrCacheControl(_req, res, next) {
-  res.setHeader('Cache-Control', 'max-age');
-  next();
-}
