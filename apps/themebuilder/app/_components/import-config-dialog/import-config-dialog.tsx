@@ -113,23 +113,26 @@ export function ImportConfigDialog() {
 
             {config && (
               <>
-                <ValidationMessage data-color='success' role='status'>
-                  {t('importConfig.validation-success')}
-                </ValidationMessage>
-                {/* In English, like the validation errors */}
-                {warnings.length > 0 && (
-                  <ul lang='en'>
-                    {warnings.map((message) => (
-                      <ValidationMessage
-                        key={message}
-                        data-color='warning'
-                        asChild
-                      >
-                        <li>{message}</li>
-                      </ValidationMessage>
-                    ))}
-                  </ul>
-                )}
+                {/* One live region, so the warnings are announced with the success message */}
+                <div role='status' className={classes.status}>
+                  <ValidationMessage data-color='success'>
+                    {t('importConfig.validation-success')}
+                  </ValidationMessage>
+                  {/* In English, like the validation errors */}
+                  {warnings.length > 0 && (
+                    <ul lang='en'>
+                      {warnings.map((message) => (
+                        <ValidationMessage
+                          key={message}
+                          data-color='warning'
+                          asChild
+                        >
+                          <li>{message}</li>
+                        </ValidationMessage>
+                      ))}
+                    </ul>
+                  )}
+                </div>
                 <div>
                   <Paragraph className={classes.selectTheme}>
                     {t('importConfig.select-theme')}
