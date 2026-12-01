@@ -16,9 +16,6 @@ injectWorkspacePackages: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - "@u-elements/*"
-  # temp, can be removed monday 23 nov
-  - "@react-router/*"
-  - react-router
 packageExtensions:
   "@navikt/aksel-icons":
     peerDependencies:
