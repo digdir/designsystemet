@@ -25,6 +25,7 @@ export function ImportConfigDialog() {
   const [result, setResult] = useState<ImportedConfig | null>(null);
 
   const config = result && 'config' in result ? result.config : null;
+  const warnings = result && 'config' in result ? result.warnings : [];
   const errors =
     !result || 'config' in result
       ? []
@@ -115,6 +116,20 @@ export function ImportConfigDialog() {
                 <ValidationMessage data-color='success' role='status'>
                   {t('importConfig.validation-success')}
                 </ValidationMessage>
+                {/* In English, like the validation errors */}
+                {warnings.length > 0 && (
+                  <ul lang='en'>
+                    {warnings.map((message) => (
+                      <ValidationMessage
+                        key={message}
+                        data-color='warning'
+                        asChild
+                      >
+                        <li>{message}</li>
+                      </ValidationMessage>
+                    ))}
+                  </ul>
+                )}
                 <div>
                   <Paragraph className={classes.selectTheme}>
                     {t('importConfig.select-theme')}

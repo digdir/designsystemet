@@ -102,3 +102,40 @@ describe('importConfig', () => {
     });
   });
 });
+
+describe('overrides.linkVisited, removed in v2', () => {
+  const linkVisited = { light: '#663299', dark: '#B49ACD' };
+
+  it('is left out, with a warning naming the theme', () => {
+    const result = importConfig(
+      JSON.stringify({
+        themes: {
+          one: { ...theme, overrides: { linkVisited } },
+          two: theme,
+        },
+      }),
+    );
+    if (!('config' in result)) throw new Error('Expected a config');
+    expect(result.config.themes.one.overrides).toBeUndefined();
+    expect(result.warnings).toEqual([
+      'Theme "one": "overrides.linkVisited" was removed in v2 and is ignored.',
+    ]);
+  });
+
+  it('keeps the other overrides', () => {
+    const focus = { inner: { light: '#FF0000' } };
+    const result = importConfig(
+      JSON.stringify({
+        themes: { one: { ...theme, overrides: { linkVisited, focus } } },
+      }),
+    );
+    if (!('config' in result)) throw new Error('Expected a config');
+    expect(result.config.themes.one.overrides).toEqual({ focus });
+  });
+
+  it('gives no warnings for a config without it', () => {
+    const result = importConfig(JSON.stringify({ themes: { one: theme } }));
+    if (!('config' in result)) throw new Error('Expected a config');
+    expect(result.warnings).toEqual([]);
+  });
+});

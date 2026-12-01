@@ -1,7 +1,32 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { configSchema, externalConfigSchema } from './schema.ts';
 import { removedOverrideWarnings, warnRemovedOverrides } from './schema-overrides.ts';
 
 const linkVisited = { linkVisited: { light: '#663299', dark: '#b49acd' } };
+
+describe('overrides.linkVisited in a config', () => {
+  // Configs from v1 may still have it. They must stay valid, so the CLI and the plugin can warn instead of failing.
+  const config = {
+    themes: {
+      theme: {
+        colors: { accent: '#0062BA' },
+        typography: { fontFamily: 'Arial' },
+        borderRadius: 4,
+        overrides: linkVisited,
+      },
+    },
+  };
+
+  it.each([
+    ['external', externalConfigSchema],
+    ['full', configSchema],
+  ])('is accepted and dropped by the %s config schema', (_, schema) => {
+    const result = schema.safeParse(config);
+
+    expect(result.error?.issues).toBeUndefined();
+    expect(result.data?.themes?.theme.overrides).not.toHaveProperty('linkVisited');
+  });
+});
 
 describe('removedOverrideWarnings', () => {
   it('names each theme that still has overrides.linkVisited', () => {

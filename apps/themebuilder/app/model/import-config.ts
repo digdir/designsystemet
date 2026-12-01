@@ -4,11 +4,13 @@ import {
   flattenColors,
   isOldColorSchema,
   parseJsonc,
+  removedOverrideWarnings,
 } from '@digdir/designsystemet/internal';
 import { normalizeConfig, type WorkspaceConfig } from './theme-workspace';
 
 export type ImportedConfig =
-  | { config: WorkspaceConfig }
+  /** `warnings` are about options in the config that were removed and are left out, in English, as in the CLI */
+  | { config: WorkspaceConfig; warnings: string[] }
   | { error: 'empty' | 'no-themes' }
   /** `messages` say what is wrong, in English, as they come from the JSON parser and the config schema */
   | { error: 'invalid'; messages: string[] };
@@ -31,6 +33,19 @@ const flattenOldColors = (config: unknown) => {
     ]),
   );
   return { ...config, themes };
+};
+
+/** Leaves out `overrides.linkVisited`, which was removed in v2, so it isn't exported again with the theme. */
+const withoutRemovedOverrides = <T extends { overrides?: object }>(
+  theme: T,
+): T => {
+  if (!theme.overrides || !Object.hasOwn(theme.overrides, 'linkVisited'))
+    return theme;
+  const { linkVisited: _, ...overrides } = theme.overrides as Record<
+    string,
+    unknown
+  >;
+  return { ...theme, overrides };
 };
 
 /**
@@ -72,5 +87,16 @@ export function validateConfig(input: unknown): ImportedConfig {
   const { themes, ...rest } = config as ExternalConfigSchemaInput;
   if (!themes || Object.keys(themes).length === 0)
     return { error: 'no-themes' };
-  return { config: normalizeConfig({ ...rest, themes }) };
+  return {
+    config: normalizeConfig({
+      ...rest,
+      themes: Object.fromEntries(
+        Object.entries(themes).map(([name, theme]) => [
+          name,
+          withoutRemovedOverrides(theme),
+        ]),
+      ),
+    }),
+    warnings: removedOverrideWarnings({ themes }),
+  };
 }
