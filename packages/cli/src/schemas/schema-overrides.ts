@@ -68,11 +68,14 @@ type ConfigWithOverrides = { themes?: Record<string, { overrides?: object } | un
 export const removedOverrideWarnings = (config: ConfigWithOverrides): string[] =>
   Object.entries(config.themes ?? {})
     .filter(([, theme]) => theme?.overrides && Object.hasOwn(theme.overrides, 'linkVisited'))
-    .map(([themeName]) => `Theme "${themeName}": "overrides.linkVisited" was removed in v2 and is ignored.`);
+    .map(
+      ([themeName]) =>
+        `Theme "${themeName}": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.`,
+    );
 
-/** Non-fatal: prints the messages from `removedOverrideWarnings`, with how to style visited links instead. */
+/** Non-fatal: prints the messages from `removedOverrideWarnings`. */
 export const warnRemovedOverrides = (config: ConfigWithOverrides) => {
   for (const message of removedOverrideWarnings(config)) {
-    console.warn(pc.yellow(`⚠️  ${message} To style visited links, style .ds-link:visited.`));
+    console.warn(pc.yellow(`⚠️  ${message}`));
   }
 };

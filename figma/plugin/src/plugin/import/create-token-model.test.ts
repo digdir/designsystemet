@@ -21,7 +21,7 @@ describe('createTokenModel', () => {
     const model = await createTokenModel(config({ linkVisited, focus }));
 
     expect(model.warnings).toContain(
-      'Theme "theme": "overrides.linkVisited" was removed in v2 and is ignored.',
+      'Theme "theme": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.',
     );
     // No variable is created for the visited link color
     expect(

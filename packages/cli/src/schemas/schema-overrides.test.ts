@@ -39,8 +39,8 @@ describe('removedOverrideWarnings', () => {
     });
 
     expect(warnings).toEqual([
-      'Theme "first": "overrides.linkVisited" was removed in v2 and is ignored.',
-      'Theme "third": "overrides.linkVisited" was removed in v2 and is ignored.',
+      'Theme "first": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.',
+      'Theme "third": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.',
     ]);
   });
 
@@ -63,7 +63,9 @@ describe('warnRemovedOverrides', () => {
     warnRemovedOverrides({ themes: { theme: { overrides: linkVisited } } });
 
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain('Theme "theme": "overrides.linkVisited" was removed in v2 and is ignored.');
+    expect(warn.mock.calls[0][0]).toContain(
+      'Theme "theme": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.',
+    );
     expect(warn.mock.calls[0][0]).toContain('.ds-link:visited');
   });
 

@@ -118,7 +118,7 @@ describe('overrides.linkVisited, removed in v2', () => {
     if (!('config' in result)) throw new Error('Expected a config');
     expect(result.config.themes.one.overrides).toBeUndefined();
     expect(result.warnings).toEqual([
-      'Theme "one": "overrides.linkVisited" was removed in v2 and is ignored.',
+      'Theme "one": "overrides.linkVisited" was removed in v2 and is ignored. To style visited links, style .ds-link:visited.',
     ]);
   });
 

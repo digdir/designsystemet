@@ -96,89 +96,94 @@ export function ImportConfigDialog() {
               </Field>
             </div>
 
-            <div className={classes.actions}>
-              <Button
-                onClick={() => setResult(importConfig(configText))}
-                data-color='accent'
-                data-size='sm'
-              >
-                {t('importConfig.validate')}
-              </Button>
-              {configText && (
-                <Button onClick={close} variant='secondary' data-size='sm'>
-                  {t('common.cancel')}
+            <div>
+              <div className={classes.actions}>
+                <Button
+                  onClick={() => setResult(importConfig(configText))}
+                  data-color='accent'
+                  data-size='sm'
+                >
+                  {t('importConfig.validate')}
                 </Button>
-              )}
+                {configText && (
+                  <Button onClick={close} variant='secondary' data-size='sm'>
+                    {t('common.cancel')}
+                  </Button>
+                )}
+              </div>
+              {/* One live region, so the warnings are announced with the success message. It is always rendered, as
+                  screen readers often don't announce a live region that is added with its content. */}
+              <div role='status' className={classes.status}>
+                {config && (
+                  <>
+                    <ValidationMessage data-color='success'>
+                      {t('importConfig.validation-success')}
+                    </ValidationMessage>
+                    {/* In English, like the validation errors */}
+                    {warnings.length > 0 && (
+                      <ul lang='en'>
+                        {warnings.map((message) => (
+                          <ValidationMessage
+                            key={message}
+                            data-color='warning'
+                            asChild
+                          >
+                            <li>{message}</li>
+                          </ValidationMessage>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
 
             {config && (
-              <>
-                {/* One live region, so the warnings are announced with the success message */}
-                <div role='status' className={classes.status}>
-                  <ValidationMessage data-color='success'>
-                    {t('importConfig.validation-success')}
-                  </ValidationMessage>
-                  {/* In English, like the validation errors */}
-                  {warnings.length > 0 && (
-                    <ul lang='en'>
-                      {warnings.map((message) => (
-                        <ValidationMessage
-                          key={message}
-                          data-color='warning'
-                          asChild
+              <div>
+                <Paragraph className={classes.selectTheme}>
+                  {t('importConfig.select-theme')}
+                </Paragraph>
+                <div className={classes.themeList}>
+                  {Object.entries(config.themes).map(
+                    ([themeName, themeConfig]) => (
+                      <div key={themeName} className={classes.themeItem}>
+                        <div>
+                          <Paragraph className={classes.themeName}>
+                            {themeName}
+                          </Paragraph>
+                          <div className={classes.colorPreview}>
+                            {Object.entries(themeConfig.colors)
+                              .slice(0, 7)
+                              .map(([name, color]) => (
+                                <div
+                                  key={name}
+                                  className={classes.colorDot}
+                                  style={{ backgroundColor: color }}
+                                  title={color}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                        <Button
+                          data-size='sm'
+                          variant='secondary'
+                          aria-label={`${t('importConfig.edit-theme')} ${themeName}`}
+                          onClick={() => {
+                            replaceWorkspace({
+                              config,
+                              activeTheme: themeName,
+                            });
+                            close();
+                          }}
                         >
-                          <li>{message}</li>
-                        </ValidationMessage>
-                      ))}
-                    </ul>
+                          <PencilIcon aria-hidden='true' />
+                          {t('importConfig.edit-theme')}
+                        </Button>
+                      </div>
+                    ),
                   )}
                 </div>
-                <div>
-                  <Paragraph className={classes.selectTheme}>
-                    {t('importConfig.select-theme')}
-                  </Paragraph>
-                  <div className={classes.themeList}>
-                    {Object.entries(config.themes).map(
-                      ([themeName, themeConfig]) => (
-                        <div key={themeName} className={classes.themeItem}>
-                          <div>
-                            <Paragraph className={classes.themeName}>
-                              {themeName}
-                            </Paragraph>
-                            <div className={classes.colorPreview}>
-                              {Object.entries(themeConfig.colors)
-                                .slice(0, 7)
-                                .map(([name, color]) => (
-                                  <div
-                                    key={name}
-                                    className={classes.colorDot}
-                                    style={{ backgroundColor: color }}
-                                    title={color}
-                                  />
-                                ))}
-                            </div>
-                          </div>
-                          <Button
-                            data-size='sm'
-                            variant='secondary'
-                            aria-label={`${t('importConfig.edit-theme')} ${themeName}`}
-                            onClick={() => {
-                              replaceWorkspace({
-                                config,
-                                activeTheme: themeName,
-                              });
-                              close();
-                            }}
-                          >
-                            <PencilIcon aria-hidden='true' />
-                            {t('importConfig.edit-theme')}
-                          </Button>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </div>
-              </>
+              </div>
             )}
           </div>
         </Dialog.Block>
