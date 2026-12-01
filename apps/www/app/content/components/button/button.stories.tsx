@@ -91,16 +91,16 @@ export const CombinedColorsEn = () => (
 
 export const AsLink = () => (
   <Button asChild>
-    <a target='_blank' rel='noreferrer' href='https://www.designsystemet.no'>
-      Gå til designsystemet.no
+    <a href='https://designsystemet.no/no/components'>
+      Se komponentene på designsystemet.no
     </a>
   </Button>
 );
 
 export const AsLinkEn = () => (
   <Button asChild>
-    <a target='_blank' rel='noreferrer' href='https://www.designsystemet.no'>
-      Go to designsystemet.no
+    <a href='https://designsystemet.no/en/components'>
+      See the components on designsystemet.no
     </a>
   </Button>
 );
