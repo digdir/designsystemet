@@ -14,6 +14,18 @@ type BuildTokensOptions = Omit<BuildOptions, 'type' | 'processed$themes' | 'buil
   types?: boolean;
 };
 
+/**
+ * Messages about tokens that were removed in v2. Design tokens made before v2 can still have them, and the build
+ * leaves them out, so the CSS would otherwise lose their variables without notice. Like `warnRemovedOverrides`, which
+ * warns about the config option that made them.
+ */
+export const removedTokenWarnings = (builds: Array<{ tokens: Array<{ path: string[] }> }>): string[] =>
+  builds.some(({ tokens }) => tokens.some(({ path }) => R.equals(path, ['link', 'color', 'visited'])))
+    ? [
+        'The design tokens have "link.color.visited", which was removed in v2 and is ignored, so --ds-link-color-visited is not built. To style visited links, style .ds-link:visited.',
+      ]
+    : [];
+
 export const buildTokens = async (options: BuildTokensOptions) => {
   const tokensDir = options.tokensDir;
   const $themes = JSON.parse(await dsfs.readFile(`${tokensDir}/$themes.json`)) as ThemeObject[];
@@ -34,6 +46,10 @@ export const buildTokens = async (options: BuildTokensOptions) => {
     processed$themes,
     buildTokenFormats: {},
   });
+
+  for (const message of removedTokenWarnings(Object.values(processedBuilds).flat())) {
+    console.warn(pc.yellow(`⚠️  ${message}`));
+  }
 
   const fileHeader = R.join('')([
     defaultFileHeader,

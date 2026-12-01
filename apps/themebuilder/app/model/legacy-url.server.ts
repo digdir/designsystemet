@@ -67,6 +67,8 @@ function readCompressedConfig(params: URLSearchParams): ThemeWorkspace {
       throw new Error('Invalid config');
     const result = importConfig(decoded);
     if (!('config' in result)) throw new Error('Invalid config');
+    // The warnings about removed options, like `overrides.linkVisited`, are dropped on purpose. The theme builder had
+    // no setting for them, so a link only has them if its theme was imported from a config that had them.
     const { config } = result;
     const activeTheme = params.get('theme') || Object.keys(config.themes)[0];
     if (!Object.hasOwn(config.themes, activeTheme))
