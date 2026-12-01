@@ -247,7 +247,7 @@ export const mutedColors: Migration = {
   id: 'muted-colors',
   title: 'Muted colors',
   description:
-    'Components no longer use the neutral color. Borders, read-only fields and secondary text use the new muted colors, and the rest use the component’s own color. Import a config with muted colors first.',
+    'Components no longer use the neutral color. Borders, read-only fields and secondary text use the new muted colors, and the rest use the component’s own color.',
   requires: [
     color('surface-muted'),
     color('border-muted'),

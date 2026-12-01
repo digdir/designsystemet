@@ -280,13 +280,83 @@ textarea {
 .migration-summary {
   display: flex;
   flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+/* The update's title, description and totals, set apart from the list of pages below */
+.migration-overview {
+  display: flex;
+  flex-direction: column;
   gap: var(--ds-size-2);
+  padding: var(--ds-size-4);
+  border: 1px solid var(--ds-color-border-muted);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-surface-tinted);
+}
+
+.migration-muted {
+  color: var(--ds-color-text-subtle);
+  font-weight: var(--ds-font-weight-regular);
+}
+
+.migration-total {
+  margin-block-start: var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* How many changes look different, and how many look about the same, one per line with a marker */
+.migration-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    grid-template-columns: var(--ds-size-2) 1fr;
+    column-gap: var(--ds-size-2);
+  }
+
+  /* A filled dot for changes that look different, a ring for the ones that look about the same */
+  & li::before {
+    content: '';
+    box-sizing: border-box;
+    width: var(--ds-size-2);
+    height: var(--ds-size-2);
+    margin-block-start: 0.5lh;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--ds-color-accent-base-default);
+  }
+
+  & li[data-kind='same']::before {
+    border: 2px solid var(--ds-color-text-subtle);
+    background: none;
+  }
+
+  & li > * {
+    grid-column: 2;
+  }
+}
+
+.migration-hint {
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-minus-1);
 }
 
 .migration-page {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-3);
+}
+
+/* Groups a component's changes by whether they look different */
+.migration-change-kind {
+  margin-block-start: var(--ds-size-2);
+  color: var(--ds-color-text-subtle);
+  font-weight: var(--ds-font-weight-medium);
 }
 
 .migration-pages {
