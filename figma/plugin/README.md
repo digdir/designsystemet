@@ -44,7 +44,6 @@ Other scripts, run in this folder:
 
 - [src/plugin](./src/plugin): runs in Figma and reads and writes the file. [code.ts](./src/plugin/code.ts) handles the messages from the UI.
   - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file.
-  - [export](./src/plugin/export): reads the file and creates a config.
 - [src/ui](./src/ui): the plugin window, in React with Designsystemet. It's built into one HTML file, as Figma requires.
 - [src/types.ts](./src/types.ts): the messages between the UI and the plugin.
 
