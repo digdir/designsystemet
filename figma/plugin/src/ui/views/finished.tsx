@@ -1,14 +1,34 @@
-import { Heading, Paragraph } from '@digdir/designsystemet-react';
-import { CheckmarkCircleIcon } from '@navikt/aksel-icons';
+import { Card, Heading, Paragraph } from '@digdir/designsystemet-react';
+import {
+  CheckmarkCircleIcon,
+  ChevronRightIcon,
+  TasklistIcon,
+} from '@navikt/aksel-icons';
 
-// Shown when the import has finished. Warnings and what changed are in the import log.
+// Shown when the import has finished, with a card that opens the import log: what changed, and the warnings.
 export function FinishedView({
   message,
+  changeCount,
   warningCount,
+  onShowLog,
 }: {
   message: string;
+  /** How many changes the import made. */
+  changeCount: number;
   warningCount: number;
+  /** Opens the import log. */
+  onShowLog: () => void;
 }): React.JSX.Element {
+  const summary = [
+    changeCount === 0
+      ? 'Nothing was changed'
+      : `${changeCount.toLocaleString('en')} ${changeCount === 1 ? 'change' : 'changes'}`,
+    warningCount > 0 &&
+      `${warningCount} ${warningCount === 1 ? 'warning' : 'warnings'}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <div className='status-view'>
       <CheckmarkCircleIcon className='finished-icon' data-size='lg' />
@@ -16,12 +36,26 @@ export function FinishedView({
         Import finished
       </Heading>
       <Paragraph>{message}</Paragraph>
-      {warningCount > 0 && (
-        <Paragraph data-color='warning'>
-          {warningCount} {warningCount === 1 ? 'warning' : 'warnings'}. See the
-          import log for details.
-        </Paragraph>
-      )}
+      <Card asChild className='finished-log-card'>
+        <button type='button' onClick={onShowLog}>
+          <span aria-hidden className='home-card-icon'>
+            <TasklistIcon />
+          </span>
+          <span className='finished-log-card-text'>
+            <Heading level={3} data-size='xs'>
+              See what has changed
+            </Heading>
+            <Paragraph
+              data-size='sm'
+              data-color={warningCount > 0 ? 'warning' : undefined}
+              className='finished-log-card-summary'
+            >
+              {summary}
+            </Paragraph>
+          </span>
+          <ChevronRightIcon aria-hidden className='finished-log-card-arrow' />
+        </button>
+      </Card>
     </div>
   );
 }
