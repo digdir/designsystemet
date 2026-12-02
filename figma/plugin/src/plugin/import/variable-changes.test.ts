@@ -211,6 +211,25 @@ describe('logVariableChanges', () => {
     expect(await changes(state(colors()), state(colors()))).toEqual([]);
   });
 
+  it('logs a variable the import takes over as updated, not created', async () => {
+    const before = colors();
+    before.background.managed = false;
+    expect(await changes(state(before), state(colors()))).toEqual([]);
+    expect(await changes(state(before), state(colors(green)))).toEqual([
+      expect.objectContaining({
+        action: 'updated',
+        name: 'color/accent/background-default',
+      }),
+    ]);
+  });
+
+  it('logs nothing for a variable that only gets or loses its scopes', async () => {
+    const hidden = colors();
+    hidden.background.scopes = [];
+    expect(await changes(state(hidden), state(colors()))).toEqual([]);
+    expect(await changes(state(colors()), state(hidden))).toEqual([]);
+  });
+
   it('logs new and deleted variables, but not hidden ones or the user’s own', async () => {
     const before = state({
       ...colors(),
