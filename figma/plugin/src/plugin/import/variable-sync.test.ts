@@ -248,7 +248,11 @@ describe('syncVariables', () => {
     vi.stubGlobal('figma', {
       variables: {
         getLocalVariablesAsync: async () => [existing],
-        createVariable: (name: string) => fakeVariable('VariableID:2', name),
+        // Like Figma, a new variable has a value in every mode before anything is written.
+        createVariable: (name: string) =>
+          fakeVariable(`VariableID:new-${name}`, name, {
+            m0: { r: 1, g: 1, b: 1, a: 1 },
+          }),
         createVariableAlias: (variable: Variable) => ({
           type: 'VARIABLE_ALIAS',
           id: variable.id,
@@ -283,6 +287,12 @@ describe('syncVariables', () => {
           collection: 'Color',
           name: 'color/accent',
         }),
+        // The target isn't in the config, so the value isn't written and Figma's default is left.
+        color('color/broken', {
+          kind: 'alias',
+          collection: 'Color',
+          name: 'color/missing',
+        }),
       ]),
     };
     const log = createImportLog();
@@ -299,6 +309,11 @@ describe('syncVariables', () => {
             to: { text: 'color/accent', alias: true },
           },
         ],
+      }),
+      expect.objectContaining({
+        action: 'created',
+        name: 'color/broken',
+        values: [{ field: 'value in Light', to: undefined }],
       }),
       expect.objectContaining({
         action: 'updated',

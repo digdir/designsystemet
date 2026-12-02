@@ -153,11 +153,15 @@ export async function syncVariables(
   // Values are only written when they differ from what the variable has, so an unchanged value is left alone.
   let valuesWritten = 0;
   let valuesUnchanged = 0;
+  // The modes each variable has a value from the config in, written or already the same. A new variable has
+  // Figma's default in the others, e.g. where an alias's target is missing, which the log doesn't show as its value.
+  const valuesFromConfig = new Set<string>();
   const writeValue = (
     variable: Variable,
     modeId: string,
     value: VariableValue,
   ): void => {
+    valuesFromConfig.add(`${variable.id}|${modeId}`);
     if (sameValue(variable.valuesByMode[modeId], value)) {
       valuesUnchanged++;
       return;
@@ -392,7 +396,9 @@ export async function syncVariables(
   for (const { variable, collection, change } of createdChecks) {
     change.values = collection.modes.map((mode) => ({
       field: `value in ${mode.name}`,
-      to: describeValue(variable.valuesByMode[mode.modeId], variableName),
+      to: valuesFromConfig.has(`${variable.id}|${mode.modeId}`)
+        ? describeValue(variable.valuesByMode[mode.modeId], variableName)
+        : undefined,
     }));
     await pause(() => 'Checking what changed');
   }
