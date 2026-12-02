@@ -1,53 +1,71 @@
 import { Heading, Link, List, Paragraph } from '@digdir/designsystemet-react';
-import { version } from '../../../package.json';
 import { postToPlugin } from '../plugin-messages';
 
 const SLACK_URL = 'https://www.designsystemet.no/slack';
 const FIGMA_PRICING_URL = 'https://www.figma.com/pricing/';
 
-// Explains what the plugin's tools do to the file. Opened from the start view. Keep in sync with the README.
+// Explains what the plugin's tools do to the file, in short groups that are easy to scan. Opened with How it works
+// on the start view. Keep in sync with the README.
 export function AboutView(): React.JSX.Element {
   return (
     <div className='about-view'>
+      <Paragraph className='about-intro'>
+        The plugin has two tools. Both save a version of your file before they
+        change anything, so you can go back.
+      </Paragraph>
+
       <section className='about-section' aria-labelledby='about-import'>
         <Heading level={2} data-size='xs' id='about-import'>
           Import theme
         </Heading>
         <Paragraph>
-          Makes the variables and styles in this file match your config.
+          Makes the variables and styles in this file match your config file
+          from the theme builder.
         </Paragraph>
-        <List.Unordered>
+        <AboutGroup title='What it changes'>
           <List.Item>
-            Saves a version of the file first, named "Before theme import". You
-            can restore it from the file's version history.
+            Adds the variable collections, modes, variables, text styles and
+            effect styles in your config.
           </List.Item>
           <List.Item>
-            Creates the variable collections, modes, variables, text styles and
-            effect styles in the config.
+            Updates the ones that are already there. They’re matched by name, so
+            layers that use them stay connected.
           </List.Item>
           <List.Item>
-            Updates the ones that already exist, matched by name, so layers
-            using them stay connected. Values you changed by hand are replaced.
+            Replaces values you’ve changed by hand with the ones in your config.
           </List.Item>
           <List.Item>
-            Deletes what earlier imports made that isn't in the config any more.
+            Deletes what an earlier import added that isn’t in your config any
+            more.
+          </List.Item>
+        </AboutGroup>
+        <AboutGroup title='What it keeps'>
+          <List.Item>
+            Variables and styles you’ve added yourself, and ones you’ve renamed
+            or duplicated after an import. The ones that aren’t in your config
+            are listed after the import.
+          </List.Item>
+          <List.Item>Other collections and styles.</List.Item>
+        </AboutGroup>
+        <AboutGroup title='Good to know'>
+          <List.Item>
+            The version it saves is called “Before theme import”. You find it
+            under File → Show version history.
           </List.Item>
           <List.Item>
-            Keeps what you added by hand, renamed or duplicated, and lists what
-            isn't in the config. Other collections and styles are left alone.
+            If you add a variable or style with a name from your config, the
+            import takes it over and updates it.
           </List.Item>
-        </List.Unordered>
-        <Paragraph data-size='sm' className='about-note'>
-          A variable or style you added with a name from the config is updated
-          by the import, and counts as the import's from then on. Imports with
-          older versions of this plugin didn't record what they made, so what
-          they left behind is kept and listed instead.
-        </Paragraph>
-        <Paragraph data-size='sm' className='about-note'>
-          Each theme, color scheme and size becomes a mode. Figma limits how
-          many modes a collection can have, depending on your plan. See{' '}
-          <ExternalLink href={FIGMA_PRICING_URL}>Figma's plans</ExternalLink>.
-        </Paragraph>
+          <List.Item>
+            Older versions of the plugin didn’t keep track of what they added.
+            What they left behind is kept and listed after the import.
+          </List.Item>
+          <List.Item>
+            Each theme, color scheme and size becomes a mode. How many modes you
+            can have depends on your Figma plan. See{' '}
+            <ExternalLink href={FIGMA_PRICING_URL}>Figma’s plans</ExternalLink>.
+          </List.Item>
+        </AboutGroup>
       </section>
 
       <section className='about-section' aria-labelledby='about-update'>
@@ -56,31 +74,36 @@ export function AboutView(): React.JSX.Element {
         </Heading>
         <Paragraph>
           Changes the components in your copy of the UI kit when a new release
-          changes which variables they use. Import the new config first.
+          changes which variables they use. Import your new config first.
         </Paragraph>
-        <List.Unordered>
+        <AboutGroup title='Steps' ordered>
           <List.Item>
-            Shows what will change in each component before anything is changed.
+            Choose an update. The number on the Update UI kit card shows how
+            many this file hasn’t had yet.
           </List.Item>
           <List.Item>
-            Saves a version of the file first, named after the update, e.g.
-            "Before UI kit update: Muted colors". Undo in Figma takes back the
-            whole update.
+            Check the preview. Nothing changes until you click Apply changes.
           </List.Item>
           <List.Item>
-            Changes the UI kit's own components, including layers you added
-            inside them. Renamed pages are found by their components, and you
-            can choose pages yourself.
+            Apply it. The version it saves is named after the update, e.g.
+            “Before UI kit update: Muted colors”, and Undo in Figma takes back
+            the whole update.
+          </List.Item>
+        </AboutGroup>
+        <AboutGroup title='What it changes'>
+          <List.Item>
+            The UI kit’s own components, including layers you’ve added inside
+            them.
           </List.Item>
           <List.Item>
-            Leaves your own components and layers alone. Instances keep the
-            colors you changed yourself.
+            Pages you’ve renamed are found by their components. If one isn’t
+            found, you can choose it yourself.
           </List.Item>
-          <List.Item>
-            Remembers which updates this file has had. The number on the card
-            shows the ones not applied yet.
-          </List.Item>
-        </List.Unordered>
+        </AboutGroup>
+        <AboutGroup title='What it keeps'>
+          <List.Item>Your own components and layers.</List.Item>
+          <List.Item>Colors you’ve changed on instances.</List.Item>
+        </AboutGroup>
       </section>
 
       <section className='about-section' aria-labelledby='about-help'>
@@ -92,10 +115,27 @@ export function AboutView(): React.JSX.Element {
           community.
         </Paragraph>
       </section>
+    </div>
+  );
+}
 
-      <Paragraph data-size='sm' className='about-version'>
-        Version {version}
-      </Paragraph>
+// A small heading and a list, e.g. what a tool changes.
+function AboutGroup({
+  title,
+  ordered = false,
+  children,
+}: {
+  title: string;
+  ordered?: boolean;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const ListOf = ordered ? List.Ordered : List.Unordered;
+  return (
+    <div className='about-group'>
+      <Heading level={3} data-size='2xs' className='about-group-title'>
+        {title}
+      </Heading>
+      <ListOf>{children}</ListOf>
     </div>
   );
 }
