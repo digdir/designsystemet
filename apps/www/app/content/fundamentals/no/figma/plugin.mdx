@@ -2,7 +2,7 @@
 title: Figma-pluginen til Designsystemet
 sidebar_title: Figma-plugin
 description: Importer temaet ditt fra Temabyggeren til Figma med Designsystemet-pluginen.
-date: 2026-12-01
+date: 2026-12-02
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -38,7 +38,7 @@ Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/
 - **Endrer bare det som er endret.** Når du importerer en oppdatert config-fil, skrives bare det som er annerledes. Det går derfor raskt å importere på nytt, og en uendret config-fil endrer ingenting.
 - **Lagrer en versjon først.** Før en import endrer noe, lagrer pluginen filen i versjonshistorikken som «Before theme import». Hvis resultatet ikke ble som du ville, kan du gjenopprette den versjonen fra **File → Show version history** i Figma.
 - **Stemmer med koden.** Hver variabel viser navnet på CSS-variabelen den tilsvarer i koden, så utviklere ser riktige navn i Dev Mode. Variablene blir også bare foreslått der de hører hjemme, for eksempel fargevariabler for fyll.
-- **Forteller deg hva som skjedde.** Etter importen får du en liste over hva som ble laget, oppdatert og slettet, og over det som ikke kunne importeres.
+- **Forteller deg hva som skjedde.** Etter importen teller importloggen opp hva som ble laget, oppdatert og slettet, og viser det per collection, med det som ble slettet først. Den viser også det som ikke kunne importeres.
 
 ## Oppdater kopien din av UI-kitet
 
@@ -65,6 +65,7 @@ Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette.
 
 ## Greit å vite
 
+- **About**, ved siden av tittelen på startsiden i pluginen, oppsummerer hva Import theme og Update UI kit gjør, og hvor du kan få hjelp.
 - Hvert tema, hver fargemodus og hver størrelse blir en mode i Figma, og hvor mange modes en collection kan ha, avhenger av Figma-abonnementet ditt. Sjekk at abonnementet ditt har nok modes for config-filen din.
 - Fontene i temaet ditt må være tilgjengelige i Figma. Hvis én ikke er det, stopper pluginen før den endrer noe.
 - Tekststiler og effektstiler kan ikke ha modes i Figma, så de får verdiene til det første temaet, i lys fargemodus.

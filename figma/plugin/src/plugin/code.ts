@@ -161,17 +161,12 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
     savedVersion = await saveVersion('Before theme import');
 
     await importToFigma(tokenModel, log, onStep, onDetail);
-    // Always give feedback, so an import that changed nothing still has a log to show.
-    if (log.info.length === 0) {
-      log.info.push('No changes');
-    }
-
     postMessage('import-result', {
       status: 'success',
       message: `You can now close this window. Check your variables and styles in Figma to make sure they were updated correctly.${
         savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
       }`,
-      info: log.info,
+      changes: log.changes,
       warnings: log.warnings,
       timings: finishTimings(),
     });
@@ -182,7 +177,7 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
       message: `${label ? `${label} failed: ` : ''}${errorMessage}${
         savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
       }`,
-      info: log.info,
+      changes: log.changes,
       warnings: log.warnings,
       timings: finishTimings(),
     });

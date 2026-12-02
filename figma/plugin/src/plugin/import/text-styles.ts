@@ -48,7 +48,11 @@ export async function syncTextStyles(
   );
   for (const style of leftovers.remove) {
     style.remove();
-    log.info.push(`Deleted text style ${style.name}`);
+    log.changes.push({
+      action: 'deleted',
+      kind: 'text-style',
+      name: style.name,
+    });
   }
   if (leftovers.keep.length > 0) {
     log.warnings.push(
@@ -102,7 +106,11 @@ export async function syncTextStyles(
     if (!style) {
       style = figma.createTextStyle();
       style.name = styleName;
-      log.info.push(`Created text style ${styleName}`);
+      log.changes.push({
+        action: 'created',
+        kind: 'text-style',
+        name: styleName,
+      });
     }
     // An existing style with a name from the config becomes the import's too, as it's updated from the config.
     markManaged(style);
@@ -207,7 +215,12 @@ export async function syncTextStyles(
     if (before) {
       const changed = changedFields(before, snapshotTextStyle(style));
       if (changed.length > 0) {
-        log.info.push(`Updated text style ${styleName}: ${changed.join(', ')}`);
+        log.changes.push({
+          action: 'updated',
+          kind: 'text-style',
+          name: styleName,
+          fields: changed,
+        });
       }
     }
   }
