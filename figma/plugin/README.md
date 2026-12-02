@@ -26,7 +26,7 @@ The plugin explains this and Update UI kit to users in [the about view](./src/ui
 
 When a release changes which variables the UI kit's components use, users with their own copy of the UI kit need their layers updated too. An import can't do this, as it only updates variables and styles. A migration does: **Update UI kit** in the plugin lists the migrations, the user chooses which to run, sees a summary of what will change in each component, and then applies them. Before applying, the plugin saves a version of the file to its version history, named after the migrations. Undo in Figma takes back all of it at once. The file records which migrations were applied, and when.
 
-A migration finds the UI kit's components by page and name (see [Finding the UI kit's pages](#finding-the-ui-kits-pages)), and rebinds the color variables on their layers by rules (see [rebind.ts](./src/plugin/migrate/rebind.ts)). It changes main components first. Layers in instances of those components follow them, so only their overrides are changed there. Layers in instances of other components, e.g. text from Typography in Dialog, are changed in place, which overrides them in that component.
+A migration finds the UI kit's components by page and name (see [Finding the UI kit's pages](#finding-the-ui-kits-pages)), and rebinds the color variables on their layers by rules (see [rebind.ts](./src/plugin/migrate/rebind.ts)). It changes main components first. Layers in instances of those components follow them, so only their overrides are changed there, and layers whose rule in the instance's component differs, e.g. text from Typography in Error summary, which is danger. The rules see the variable such a layer had before the migration. Layers in instances of other components, e.g. text from Typography in Dialog, are changed in place, which overrides them in that component.
 
 What a migration leaves alone, which the plugin and the changeset tell users:
 
@@ -49,7 +49,7 @@ People may rename pages and components in their copy of the UI kit. A migration 
 
 1. The page stamped with the migration's page name, e.g. `Dialog`.
 2. The page with that name. Only letters and numbers are compared, without case, so `❖  Dialog`, `🛑 Dialog` and `dialog` are the same page, and so are `Avatar stack` and `AvatarStack`.
-3. The page with the most of that page's components, if it has at least half of them, and one that no other page in the migration lists. `_Header` is on both the Dialog and Card pages, so it can't find a page on its own. This loads the pages not found by 1 or 2, so it's only done when a page is missing.
+3. The page with the most of that page's components, if it has at least half of them and at least two, and one that no other page in the migration lists. `_Header` is on both the Dialog and Card pages, so it can't find a page on its own. A page with one component, e.g. Divider, isn't found this way, as the user may have a component of their own with that name; they can choose the page instead. This loads the pages not found by 1 or 2, so it's only done when a page is missing.
 
 On a page, a component is found by its stamp, or else by its name. If no component has the exact name, one that only differs in spaces and case is used, e.g. `Avatar Stack` for `Avatar stack`. Symbols count, as `_Header` and `Header` are different components. When a page has another name than the migration's, the summary says so, e.g. "Dialog (page ‘Modal’)".
 
