@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Card,
   Heading,
   Paragraph,
@@ -25,6 +26,7 @@ type Utility = {
 // when onStampUiKit is given, in its own section for maintainers.
 export function HomeView({
   onImport,
+  onAbout,
   onUpdateKit,
   pendingMigrations = 0,
   onStampUiKit,
@@ -32,6 +34,8 @@ export function HomeView({
   stampedPages = null,
 }: {
   onImport: () => void;
+  /** Opens the about view: what the tools do, help and the version. */
+  onAbout: () => void;
   onUpdateKit: () => void;
   /** The number of migrations not applied to this file yet. */
   pendingMigrations?: number;
@@ -74,9 +78,15 @@ export function HomeView({
   return (
     <div className='home-view'>
       <div className='home-intro'>
-        <Heading level={1} data-size='sm'>
-          Designsystemet
-        </Heading>
+        <div className='home-title'>
+          <Heading level={1} data-size='sm'>
+            Designsystemet
+          </Heading>
+          {/* Out of the way at the end of the title, as it's only needed now and then. */}
+          <Button variant='tertiary' data-size='sm' onClick={onAbout}>
+            About
+          </Button>
+        </div>
         <Paragraph>
           Import your theme and keep the components in your Figma files up to
           date.
