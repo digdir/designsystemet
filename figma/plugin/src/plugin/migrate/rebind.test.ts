@@ -24,6 +24,11 @@ const VARIABLES = [
     name: 'color/neutral/text-default',
     variableCollectionId: 'semantic',
   },
+  {
+    id: 'danger-text',
+    name: 'color/danger/text-default',
+    variableCollectionId: 'semantic',
+  },
   { id: 'border-muted', name: 'border-muted', variableCollectionId: 'color' },
   { id: 'text-default', name: 'text-default', variableCollectionId: 'color' },
 ];
@@ -271,21 +276,176 @@ describe('rebindComponents', () => {
     expect(log.warnings[0]).toMatch(/^Color\/surface-muted is missing/);
   });
 
+  describe('a layer that follows a layer the run changes', () => {
+    /**
+     * Paragraph, and Error summary with an instance of it. The instance's text follows Paragraph's: it reads
+     * Paragraph's fills until it's given its own, as in Figma.
+     */
+    function setupFollowing() {
+      setup();
+      const text = node({
+        id: '5:5',
+        name: 'Text',
+        type: 'RECTANGLE',
+        fills: [bound('n-text')],
+      });
+      const paragraph = node({
+        id: '4:4',
+        name: 'Paragraph',
+        type: 'COMPONENT',
+        children: [text],
+        parent: { type: 'PAGE' },
+      });
+      let own: unknown[] | null = null;
+      const follows = node({ id: 'I6:6;5:5', name: 'Text', type: 'RECTANGLE' });
+      Object.defineProperty(follows, 'fills', {
+        get: () => own ?? text.fills,
+        set: (fills: unknown[]) => {
+          own = fills;
+        },
+      });
+      const instance = node({
+        id: '6:6',
+        name: 'Paragraph',
+        type: 'INSTANCE',
+        children: [follows],
+      });
+      follows.parent = instance;
+      const errorSummary = node({
+        id: '7:7',
+        name: 'Error summary',
+        type: 'COMPONENT',
+        children: [instance],
+        parent: { type: 'PAGE' },
+      });
+      const { root } = (
+        globalThis as unknown as {
+          figma: { root: { children: unknown[] } };
+        }
+      ).figma;
+      root.children.push({
+        id: '0:2',
+        name: 'Error summary',
+        loadAsync: async () => {},
+        getSharedPluginData,
+        findAllWithCriteria: () => [paragraph, errorSummary],
+      });
+      return { text, follows, hasOwnFills: () => own !== null };
+    }
+
+    const targets = [
+      { page: 'Error summary', name: 'Paragraph' },
+      { page: 'Error summary', name: 'Error summary' },
+    ];
+    // Like the muted colors migration: text in Error summary is danger, the rest moves to the same step.
+    const errorSummaryRules: RebindRules = {
+      paint: (context) =>
+        context.component === 'Error summary' &&
+        context.variable.name === 'color/neutral/text-default'
+          ? { collection: 'Semantic', name: 'color/danger/text-default' }
+          : rules.paint(context),
+    };
+
+    it('gets its own rule when it differs from the one the layer it follows got', async () => {
+      const { text, follows } = setupFollowing();
+
+      await rebindComponents(targets, errorSummaryRules, {
+        dryRun: false,
+        log: newLog(),
+        pause: noPause,
+      });
+
+      expect(boundId(text.fills as never)).toEqual(['text-default']);
+      expect(boundId(follows.fills as never)).toEqual(['danger-text']);
+    });
+
+    it('shows that change in the preview, from the variable it had before', async () => {
+      setupFollowing();
+      const log = newLog();
+
+      await rebindComponents(targets, errorSummaryRules, {
+        dryRun: true,
+        log,
+        pause: noPause,
+      });
+
+      expect(
+        [...log.changes.values()].filter(
+          (change) => change.component === 'Error summary',
+        ),
+      ).toEqual([
+        {
+          page: 'Error summary',
+          component: 'Error summary',
+          what: 'Fill',
+          from: 'neutral text-default',
+          to: 'danger text-default',
+          looksDifferent: true,
+          count: 1,
+        },
+      ]);
+    });
+
+    it('keeps following, and isn’t counted, when its rule gives the same', async () => {
+      const { follows, hasOwnFills } = setupFollowing();
+      const log = newLog();
+
+      await rebindComponents(targets, rules, {
+        dryRun: true,
+        log,
+        pause: noPause,
+      });
+      expect(
+        [...log.changes.values()].some(
+          (change) => change.component === 'Error summary',
+        ),
+      ).toBe(false);
+
+      await rebindComponents(targets, rules, {
+        dryRun: false,
+        log: newLog(),
+        pause: noPause,
+      });
+      expect(hasOwnFills()).toBe(false);
+      expect(boundId(follows.fills as never)).toEqual(['text-default']);
+    });
+  });
+
   it('finds a renamed page by its components, and names it in the preview', async () => {
     setup();
     const { root } = (
       globalThis as unknown as {
-        figma: { root: { children: Array<{ name: string }> } };
+        figma: {
+          root: {
+            children: Array<{
+              name: string;
+              findAllWithCriteria: () => unknown[];
+            }>;
+          };
+        };
       }
     ).figma;
-    root.children[0].name = '❖  Modal';
+    // A page is only found by its components with two of them, so it has a second one.
+    const page = root.children[0];
+    const components = page.findAllWithCriteria();
+    const header = node({
+      id: '5:5',
+      name: '_Header',
+      type: 'COMPONENT',
+      parent: { type: 'PAGE' },
+    });
+    page.findAllWithCriteria = () => [...components, header];
+    page.name = '❖  Modal';
     const log = newLog();
 
-    await rebindComponents([{ page: 'Dialog', name: 'Dialog' }], rules, {
-      dryRun: true,
-      log,
-      pause: noPause,
-    });
+    await rebindComponents(
+      [
+        { page: 'Dialog', name: 'Dialog' },
+        { page: 'Dialog', name: '_Header' },
+      ],
+      rules,
+      { dryRun: true, log, pause: noPause },
+    );
 
     expect(log.warnings).toEqual([]);
     expect([...log.changes.values()].map((change) => change.page)).toEqual([
@@ -657,16 +817,26 @@ describe('matchPagesByComponents', () => {
   });
 
   it('finds a renamed page by components whose names differ in spaces and case', () => {
-    const avatarStack = [{ page: 'Avatar stack', name: 'Avatar stack' }];
+    const avatarStack = ['Avatar stack', 'Avatar group'].map((name) => ({
+      page: 'Avatar stack',
+      name,
+    }));
     for (const name of ['Avatar Stack', 'AvatarStack']) {
       expect(
         matchPagesByComponents(
           avatarStack,
           ['Avatar stack'],
-          [card, new Set([name])],
+          [card, new Set([name, 'avatar group'])],
         ),
       ).toEqual(new Map([['Avatar stack', [1]]]));
     }
+  });
+
+  it('doesn’t find a page with one component by its components, as the user may have one with that name', () => {
+    const divider = [{ page: 'Divider', name: 'Divider' }];
+    expect(
+      matchPagesByComponents(divider, ['Divider'], [new Set(['Divider'])]).size,
+    ).toBe(0);
   });
 
   it('doesn’t match on names that other pages use too', () => {

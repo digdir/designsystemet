@@ -59,6 +59,18 @@ type Root = {
   pageLabel?: string;
 };
 
+/** A layer this run changed; see `changedLayers` in rebindComponents. */
+type ChangedLayer = { signature: string; targets: Map<string, string> };
+
+/**
+ * The changed layer a layer in an instance follows: what its paints were changed to, by what they had before,
+ * and the other way round, to find what a following layer had before the run.
+ */
+type Follow = { targets: Map<string, string>; before: Map<string, string> };
+
+/** In `ChangedLayer.targets`, a paint the rules removed. */
+const REMOVED = 'removed';
+
 /** A change to one paint: what it was bound to, and what it's bound to now (or `removed`). */
 type PaintChange = {
   property: PaintProperty;
@@ -99,24 +111,42 @@ export async function rebindComponents(
   const overrides = createOverrideIndex();
   const warn = createWarn(log);
 
-  // The variables each changed layer used before, by layer ID and property. In a dry run, a layer in an instance
-  // still matches the layer it comes from. If it isn't overridden, it changes with that layer, so it isn't
-  // counted again.
-  const changedLayers = new Map<string, string>();
+  // The layers this run changed, by layer ID and property: their paints' signature after the change (before it,
+  // in a dry run), and what each paint was changed to, by the ID of the variable it had before, or `hex:<hex>`
+  // for a paint without one. A layer in an instance that isn't overridden follows the layer it comes from.
+  const changedLayers = new Map<string, ChangedLayer>();
 
-  // The paints with the rules applied, and what changed, or null if nothing did.
+  // The paints with the rules applied, what changed, and what each paint was changed to (see changedLayers), or
+  // null if nothing changed. A layer that follows a changed one is checked with the variables it had before the
+  // run, and only changed when its own rule gives something else, e.g. a Heading in Error summary.
   const rebindPaints = async (
     paints: readonly Paint[],
     layer: LayerContext,
     property: PaintProperty,
-  ): Promise<{ paints: Paint[]; changes: PaintChange[] } | null> => {
+    follow?: Follow,
+  ): Promise<{
+    paints: Paint[];
+    changes: PaintChange[];
+    targets: Map<string, string>;
+  } | null> => {
     const result: Paint[] = [];
     const changes: PaintChange[] = [];
+    const targets = new Map<string, string>();
     for (const paint of paints) {
-      const id =
+      const currentId =
         paint.type === 'SOLID' ? paint.boundVariables?.color?.id : undefined;
+      // What the paint had before the run. After a change, a following layer has the new variable.
+      const id = (currentId && follow?.before.get(currentId)) || currentId;
+      if (id?.startsWith('hex:')) {
+        result.push(paint);
+        continue;
+      }
       if (paint.type === 'SOLID' && !id && rules.unboundPaint) {
         const hex = toHex(paint.color);
+        if (follow?.targets.has(`hex:${hex}`)) {
+          result.push(paint);
+          continue;
+        }
         const target = rules.unboundPaint({ ...layer, property, hex });
         const replacement = target && variables.find(target);
         if (target && !replacement) {
@@ -131,6 +161,7 @@ export async function rebindComponents(
             to: describeVariable(target),
             looksDifferent: true,
           });
+          targets.set(`hex:${hex}`, replacement.id);
           result.push(
             figma.variables.setBoundVariableForPaint(
               paint,
@@ -142,18 +173,31 @@ export async function rebindComponents(
         }
       }
       const variable = id ? await variables.resolve(id) : null;
+      const current =
+        currentId === id
+          ? variable
+          : currentId
+            ? await variables.resolve(currentId)
+            : null;
       const target = variable
         ? rules.paint({ ...layer, property, variable })
         : null;
+      const followed = id && follow?.targets.get(id);
       if (
+        !id ||
         !variable ||
+        !current ||
         !target ||
-        (target !== 'remove' && sameRef(target, variable))
+        (target !== 'remove' && sameRef(target, current)) ||
+        (followed &&
+          followed ===
+            (target === 'remove' ? REMOVED : variables.find(target)?.id))
       ) {
         result.push(paint);
         continue;
       }
       if (target === 'remove') {
+        targets.set(id, REMOVED);
         changes.push({
           property,
           from: describeVariable(variable),
@@ -176,6 +220,7 @@ export async function rebindComponents(
         to: describeVariable(target),
         looksDifferent: !sameStep(variable, target),
       });
+      targets.set(id, replacement.id);
       result.push(
         figma.variables.setBoundVariableForPaint(
           paint as SolidPaint,
@@ -184,7 +229,7 @@ export async function rebindComponents(
         ),
       );
     }
-    return changes.length > 0 ? { paints: result, changes } : null;
+    return changes.length > 0 ? { paints: result, changes, targets } : null;
   };
 
   const count = (layer: LayerContext, changes: PaintChange[]) => {
@@ -193,34 +238,37 @@ export async function rebindComponents(
     }
   };
 
-  // Rebinds a layer's fills (text colors for text) or strokes, and counts the changes. Returns whether any were made.
+  // Rebinds a layer's fills (text colors for text) or strokes, and counts the changes. Returns what each paint
+  // was changed to (see changedLayers), or null if nothing was.
   const rebindProperty = async (
     node: SceneNode,
     layer: LayerContext,
     property: 'fill' | 'stroke',
-  ): Promise<boolean> => {
+    follow?: Follow,
+  ): Promise<Map<string, string> | null> => {
     if (property === 'stroke') {
-      if (!('strokes' in node)) return false;
-      const strokes = await rebindPaints(node.strokes, layer, 'stroke');
-      if (!strokes) return false;
+      if (!('strokes' in node)) return null;
+      const strokes = await rebindPaints(node.strokes, layer, 'stroke', follow);
+      if (!strokes) return null;
       if (!dryRun) node.strokes = strokes.paints;
       count(layer, strokes.changes);
-      return true;
+      return strokes.targets;
     }
-    if (!('fills' in node)) return false;
+    if (!('fills' in node)) return null;
     if (node.type !== 'TEXT') {
-      if (node.fills === figma.mixed) return false;
-      const fills = await rebindPaints(node.fills, layer, 'fill');
-      if (!fills) return false;
+      if (node.fills === figma.mixed) return null;
+      const fills = await rebindPaints(node.fills, layer, 'fill', follow);
+      if (!fills) return null;
       if (!dryRun) node.fills = fills.paints;
       count(layer, fills.changes);
-      return true;
+      return fills.targets;
     }
     // Text can have different colors in different ranges.
     const updates: Array<{ start: number; end: number; paints: Paint[] }> = [];
     const changes: PaintChange[] = [];
+    const targets = new Map<string, string>();
     for (const segment of node.getStyledTextSegments(['fills'])) {
-      const fills = await rebindPaints(segment.fills, layer, 'text');
+      const fills = await rebindPaints(segment.fills, layer, 'text', follow);
       if (!fills) continue;
       updates.push({
         start: segment.start,
@@ -228,15 +276,16 @@ export async function rebindComponents(
         paints: fills.paints,
       });
       changes.push(...fills.changes);
+      for (const [from, to] of fills.targets) targets.set(from, to);
     }
-    if (updates.length === 0) return false;
+    if (updates.length === 0) return null;
     // Text can only be changed with its fonts loaded. Loading changes nothing, so a dry run checks it too.
     const missingFont = await fonts.load(node);
     if (missingFont) {
       warn(
         `Skipped text in ${layer.component}, as the font ${missingFont} isn't available.`,
       );
-      return false;
+      return null;
     }
     if (!dryRun) {
       for (const { start, end, paints } of updates) {
@@ -244,38 +293,49 @@ export async function rebindComponents(
       }
     }
     count(layer, changes);
-    return true;
+    return targets;
   };
 
   const rebindLayer = async (node: SceneNode, layer: LayerContext) => {
     for (const property of ['fill', 'stroke'] as const) {
       const signature = paintSignature(node, property);
       if (!signature) continue;
-      if (dryRun && followsChangedLayer(node, property, signature)) continue;
-      if (await rebindProperty(node, layer, property)) {
-        changedLayers.set(`${node.id}|${property}`, signature);
+      const follow = followedLayer(node, property, signature);
+      const targets = await rebindProperty(node, layer, property, follow);
+      if (targets) {
+        changedLayers.set(`${node.id}|${property}`, {
+          signature: dryRun ? signature : paintSignature(node, property),
+          targets,
+        });
       }
     }
   };
 
-  // Whether a layer in an instance will change with a layer it comes from, which this run changes. Follows the
-  // chain of layers back to the main component, as a layer in between may have been skipped for following too,
-  // e.g. text in Dialog's instance of _Content, which follows _Content's Paragraph, which follows Paragraph.
-  const followsChangedLayer = (
+  // The changed layer a layer in an instance follows, if it isn't overridden: the one it comes from. Follows the
+  // chain of layers back to the main component, as a layer in between may not have changed, e.g. text in
+  // Dialog's instance of _Content, which follows _Content's Paragraph, which follows Paragraph.
+  const followedLayer = (
     node: SceneNode,
     property: 'fill' | 'stroke',
     signature: string,
-  ): boolean => {
+  ): Follow | undefined => {
     for (
       let source = sourceLayerId(node.id);
       source !== null;
       source = sourceLayerId(source)
     ) {
-      if (changedLayers.get(`${source}|${property}`) === signature) {
-        return !overrides.isOverridden(node, property);
+      const changed = changedLayers.get(`${source}|${property}`);
+      if (changed?.signature === signature) {
+        if (overrides.isOverridden(node, property)) return undefined;
+        return {
+          targets: changed.targets,
+          before: new Map(
+            [...changed.targets].map(([before, after]) => [after, before]),
+          ),
+        };
       }
     }
-    return false;
+    return undefined;
   };
 
   const clearModes = async (node: SceneNode, layer: LayerContext) => {
@@ -576,8 +636,10 @@ function topLevelComponents(
 /**
  * For each of the migration's pages not found by stamp or name, the file's pages that hold its components, by
  * index in `pages` (the component names on each page). A page qualifies with at least half of the components
- * the migration lists for it, including one no other page in the migration lists, so a shared name like
- * `_Header` can't match alone. The page with the most wins; pages that tie, e.g. a duplicate, are all used.
+ * the migration lists for it, and at least two, including one no other page in the migration lists, so a shared
+ * name like `_Header` can't match alone. One name isn't enough, as the user may have a component of their own
+ * with it, e.g. `Divider`; the user can choose such a page instead. The page with the most wins; pages that tie,
+ * e.g. a duplicate, are all used.
  */
 export function matchPagesByComponents(
   targets: ComponentTarget[],
@@ -602,7 +664,7 @@ export function matchPagesByComponents(
         ([other, otherNames]) => other === pageName || !otherNames.has(name),
       ),
     );
-    const needed = Math.ceil(names.length / 2);
+    const needed = Math.max(2, Math.ceil(names.length / 2));
     let best = 0;
     let indexes: number[] = [];
     looseNames.forEach((onPage, index) => {
