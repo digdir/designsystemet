@@ -3,7 +3,7 @@ name: Visual tests
 on:
   # pr runs ONLY when the pr is in review, and on new pushes to that pr
   pull_request:
-    branches: [main, next]
+    branches: [main, next, feat-v2]
     types: [opened, ready_for_review, synchronize, reopened]
     paths:
       - .github/workflows/test-visual.yml
@@ -13,15 +13,20 @@ on:
       - "packages/**/*.stories.tsx?"
       - "apps/storybook/**"
 
-  # main gets a push run so chromatic can auto-accept baselines there
+  # trunks get a push run so chromatic can auto-accept baselines there:
+  # main for v1, feat-v2 for the upcoming v2 (remove it when feat-v2 is merged)
   push:
-    branches: [main]
+    branches: [main, feat-v2]
     paths:
       - "packages/**/*.tsx?"
       - "packages/**/*.css"
       - "packages/**/package.json"
       - "packages/**/*.stories.tsx?"
       - "apps/storybook/**"
+
+  # rebuild a trunk baseline by hand, e.g. after feat-v2 is rebased onto main
+  workflow_dispatch:
+
 permissions:
   contents: write
   pull-requests: write
@@ -62,8 +67,12 @@ jobs:
           exitZeroOnChanges: true
           onlyChanged: true
 
-  main-visual-tests:
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/main') }}
+  trunk-visual-tests:
+    # only on trunks, so a manual run on any other branch can't auto-accept
+    if: ${{ github.event_name != 'pull_request' && contains(fromJSON('["main", "feat-v2"]'), github.ref_name) }}
+    concurrency:
+      group: visual-trunk-${{ github.ref_name }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,7 +89,7 @@ jobs:
         run: pnpm build
       - name: Build storybook
         run: pnpm build:storybook
-      - name: Chromatic (auto-accept on main)
+      - name: Chromatic (auto-accept on trunk)
         uses: chromaui/action@9cb4d65a86fe1c4c67a76a8d90f35a51a118e55f # v18.15.1
         with:
           workingDir: apps/storybook
