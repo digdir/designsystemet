@@ -26,6 +26,11 @@ const VARIABLES = [
     variableCollectionId: 'semantic',
   },
   {
+    id: 'n-text-subtle',
+    name: 'color/neutral/text-subtle',
+    variableCollectionId: 'semantic',
+  },
+  {
     id: 'danger-text',
     name: 'color/danger/text-default',
     variableCollectionId: 'semantic',
@@ -380,6 +385,37 @@ describe('rebindComponents', () => {
           to: 'danger text-default',
           count: 1,
         },
+      ]);
+    });
+
+    it('finds what each paint had before, also when two were changed to the same variable', async () => {
+      const { text, follows } = setupFollowing();
+      text.fills = [bound('n-text'), bound('n-text-subtle')];
+      // Both become text-default, and only text-subtle becomes danger in Error summary.
+      const sameStepRules: RebindRules = {
+        paint: (context) => {
+          if (context.variable.name !== 'color/neutral/text-subtle') {
+            return rules.paint(context);
+          }
+          return context.component === 'Error summary'
+            ? { collection: 'Semantic', name: 'color/danger/text-default' }
+            : { collection: 'Color', name: 'text-default' };
+        },
+      };
+
+      await rebindComponents(targets, sameStepRules, {
+        dryRun: false,
+        log: newLog(),
+        pause: noPause,
+      });
+
+      expect(boundId(text.fills as never)).toEqual([
+        'text-default',
+        'text-default',
+      ]);
+      expect(boundId(follows.fills as never)).toEqual([
+        'text-default',
+        'danger-text',
       ]);
     });
 
