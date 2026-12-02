@@ -148,6 +148,7 @@ export function MigrationsView({
             done={done}
           />
         ))}
+        <NotFound warnings={notFound(summaries)} />
         {!done && (
           <OtherPages
             pages={otherPages(summaries)}
@@ -211,6 +212,38 @@ function otherPages(summaries: MigrationSummary[]): MigrationPage[] {
 
 /** A name in quotes, e.g. a page's: “Icons”. */
 const quoted = (name: string): string => `“${name}”`;
+
+/** What the migrations didn't find, e.g. a page or a variable, without duplicates. */
+function notFound(summaries: MigrationSummary[]): string[] {
+  return [
+    ...new Set(
+      summaries.flatMap(({ warnings, error }) => (error ? [] : warnings)),
+    ),
+  ];
+}
+
+// After the pages, just above "Did you rename a UI kit page?", which is how to include a renamed page.
+function NotFound({
+  warnings,
+}: {
+  warnings: string[];
+}): React.JSX.Element | null {
+  if (warnings.length === 0) return null;
+  return (
+    <Alert data-color='info' className='migration-not-found'>
+      <span className='alert-title'>
+        {warnings.length === 1
+          ? 'Not found:'
+          : `Not found (${warnings.length}):`}
+      </span>
+      <ul className='detail-list'>
+        {warnings.map((warning) => (
+          <li key={warning}>{warning}</li>
+        ))}
+      </ul>
+    </Alert>
+  );
+}
 
 /** The UI kit pages the previewed migrations didn't find, without duplicates. */
 function missingPages(summaries: MigrationSummary[]): string[] {
@@ -334,7 +367,7 @@ function MigrationSummaryView({
   summary: MigrationSummary;
   done: boolean;
 }): React.JSX.Element {
-  const { title, description, pages, total, warnings, error } = summary;
+  const { title, description, pages, total, error } = summary;
   const components = pages.reduce((n, page) => n + page.components.length, 0);
 
   return (
@@ -362,20 +395,6 @@ function MigrationSummaryView({
           </Paragraph>
         )}
       </div>
-      {warnings.length > 0 && (
-        <Alert data-color='warning'>
-          <span className='alert-title'>
-            {warnings.length === 1
-              ? 'Not changed:'
-              : `Not changed (${warnings.length}):`}
-          </span>
-          <ul className='detail-list'>
-            {warnings.map((warning, index) => (
-              <li key={index}>{warning}</li>
-            ))}
-          </ul>
-        </Alert>
-      )}
       {pages.length > 0 && (
         <Heading level={4} data-size='2xs' className='group-list-heading'>
           Changes by page

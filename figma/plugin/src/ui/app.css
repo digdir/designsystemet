@@ -642,6 +642,10 @@ textarea {
   white-space: nowrap;
 }
 
+.migration-not-found {
+  margin-block-start: var(--ds-size-4);
+}
+
 .migration-pages {
   display: flex;
   flex-direction: column;
