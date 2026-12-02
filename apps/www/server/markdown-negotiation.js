@@ -66,7 +66,7 @@ function extractMainContent(html, pageUrl) {
   for (const section of content.querySelectorAll('section[aria-label]')) {
     const reactEditor = section.querySelector('.live-editor pre');
     const htmlEditor = section.querySelector(
-      'pre[data-code-block][data-language="html"], pre.prism-code.language-html',
+      'pre[data-code-block][data-language="html"]',
     );
     if (!reactEditor && !htmlEditor) continue;
 
@@ -74,7 +74,7 @@ function extractMainContent(html, pageUrl) {
 
     if (reactEditor) {
       // node-html-parser treats <pre> contents as raw text;
-      // re-parse the innerHTML to strip the prism <span> wrappers.
+      // re-parse the innerHTML to strip the <code> wrapper and decode entities.
       const code = parse(reactEditor.innerHTML).textContent.trim();
       if (
         code &&

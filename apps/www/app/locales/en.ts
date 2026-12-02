@@ -7,6 +7,10 @@ export default {
     message:
       'This documentation covers Designsystemet {{version}}, which is an older version. For the latest version, see',
   },
+  'redirect-banner': {
+    message:
+      'You got here through an old link ({{from}}) that stops working on {{date}}. Please update your link or bookmark to the address of this page.',
+  },
   frontpage: {
     heading: 'Designsystemet helps you build better digital services',
     'get-started': {
@@ -279,14 +283,13 @@ export default {
     'pause-video': 'Pause video',
   },
   'live-component': {
-    activateA: 'Press',
-    activateB: 'Enter',
-    activateC: 'to start editing',
-    'show-code': 'Show code',
-    'hide-code': 'Hide code',
+    'edit-code': 'Edit React code',
+    code: 'Code',
+    'code-error': 'The code has an error. It is shown under the example.',
     'invert-color-scheme': 'invert color scheme',
-    language: 'Language',
+    language: 'Code language',
     copy: 'Copy',
+    copied: 'Copied',
     reset: 'Reset',
   },
   toc: {

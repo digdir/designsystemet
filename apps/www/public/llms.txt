@@ -16,7 +16,6 @@ The component index links to each component's overview. Component pages include 
 - [CSS](https://designsystemet.no/en/fundamentals/code/css.md): Layers, data attributes, helpers and Tailwind integration.
 - [Colors](https://designsystemet.no/en/fundamentals/code/colors.md): Theme colors and color schemes.
 - [Sizes](https://designsystemet.no/en/fundamentals/code/sizes.md): Component sizing and spacing.
-- [React](https://designsystemet.no/en/fundamentals/code/react.md): React-specific usage.
 - [Components](https://designsystemet.no/en/components.md): Find component overview, code and accessibility pages.
 - [Accessibility](https://designsystemet.no/en/components/accessibility.md): General accessibility guidance.
 - [Changelog](https://designsystemet.no/en/changelog.md): Changes between releases.

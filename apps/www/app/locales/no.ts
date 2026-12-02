@@ -6,6 +6,10 @@ export default {
     message:
       'Denne dokumentasjonen gjelder Designsystemet {{version}}, som er en eldre versjon. For den nyeste versjonen, se',
   },
+  'redirect-banner': {
+    message:
+      'Du kom hit via en gammel lenke ({{from}}) som slutter å virke {{date}}. Oppdater lenken eller bokmerket ditt til adressen på denne siden.',
+  },
   frontpage: {
     heading: 'Designsystemet hjelper deg å lage gode digitale tjenester',
     'get-started': {
@@ -278,14 +282,13 @@ export default {
     'pause-video': 'Sett video på pause',
   },
   'live-component': {
-    activateA: 'Trykk',
-    activateB: 'Enter',
-    activateC: 'for å redigere',
-    'show-code': 'Vis kode',
-    'hide-code': 'Skjul kode',
+    'edit-code': 'Rediger React-kode',
+    code: 'Kode',
+    'code-error': 'Koden har en feil. Den vises under eksempelet.',
     'invert-color-scheme': 'flipp mellom mørk og lys modus',
-    language: 'Språk',
+    language: 'Kodespråk',
     copy: 'Kopier',
+    copied: 'Kopiert',
     reset: 'Nullstill',
   },
   toc: {
