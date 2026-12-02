@@ -10,5 +10,6 @@ const meta = preview.meta({
 export const Preview = meta.story({
   args: {
     children: 'Fødselsnummer (11 sifre)',
+    weight: 'medium',
   },
 });

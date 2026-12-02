@@ -34,6 +34,7 @@ export const Preview = meta.story({
     'aria-invalid': false,
     width: 'full',
     disabled: false,
+    readOnly: false,
   },
 });
 

@@ -104,6 +104,29 @@ export const WithRef = meta.story({
   },
 });
 
+export const DeprecatedTriggerContext = meta.story({
+  render: (args) => (
+    <Dialog.TriggerContext>
+      <Dialog.Trigger
+        data-color={args['data-color']}
+        data-size={args['data-size']}
+      >
+        Open Dialog
+      </Dialog.Trigger>
+      <Dialog {...args} onClose={console.log}>
+        <Heading style={{ marginBottom: 'var(--ds-size-2)' }}>
+          Dialog header
+        </Heading>
+        <Paragraph style={{ marginBottom: 'var(--ds-size-2)' }}>
+          Lorem ipsum dolor sit, amet consectetur adipisicing elit. Blanditiis
+          doloremque obcaecati assumenda odio ducimus sunt et.
+        </Paragraph>
+        <Paragraph data-size='sm'>Dialog footer</Paragraph>
+      </Dialog>
+    </Dialog.TriggerContext>
+  ),
+});
+
 export const DialogWithOpenProp = meta.story({
   render: (args) => {
     const [open, setOpen] = useState(false);

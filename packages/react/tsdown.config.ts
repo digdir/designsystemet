@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: ['./src/index.ts'],
+  // TODO: @deprecated remove separate colors.ts entry. Ref. https://github.com/digdir/designsystemet/pull/3867
+  entry: ['./src/index.ts', './src/colors.ts'],
   unbundle: true,
   sourcemap: false,
   tsconfig: './tsconfig.lib.json',

@@ -64,4 +64,26 @@ describe('Dropdown', async () => {
     expect(screen.getByText('Anchor')).toHaveAttribute('href', '/');
     expect(screen.getByText('Anchor').tagName).toBe('A');
   });
+
+  /* Deprecated, remove with TriggerContext in the next major version */
+  it('should open with TriggerContext', async () => {
+    render(
+      <Dropdown.TriggerContext>
+        <Dropdown.Trigger>Dropdown</Dropdown.Trigger>
+        <Dropdown>
+          <Dropdown.List>
+            <Dropdown.Item>
+              <Dropdown.Button>Item</Dropdown.Button>
+            </Dropdown.Item>
+          </Dropdown.List>
+        </Dropdown>
+      </Dropdown.TriggerContext>,
+    );
+
+    expect(screen.getByText('Item')).not.toBeVisible();
+    await act(async () =>
+      screen.getByRole('button', { name: 'Dropdown' }).click(),
+    );
+    expect(screen.getByText('Item')).toBeVisible();
+  });
 });

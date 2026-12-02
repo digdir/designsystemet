@@ -56,6 +56,27 @@ export const Preview = meta.story({
   },
 });
 
+export const DeprecatedTriggerContext = meta.story({
+  render: (args) => {
+    return (
+      <Popover.TriggerContext>
+        <Popover.Trigger>Mine varsler</Popover.Trigger>
+        <Popover {...args}>Du har ingen varsler</Popover>
+      </Popover.TriggerContext>
+    );
+  },
+
+  args: {
+    placement: 'top',
+  },
+
+  parameters: {
+    customStyles: {
+      paddingTop: '5rem',
+    },
+  },
+});
+
 export const Interactive = meta.story({
   render: () => {
     return (

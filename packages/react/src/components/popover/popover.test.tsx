@@ -189,6 +189,23 @@ describe('Popover', () => {
     expect(screen.getByText(contentText)).toBeVisible();
   });
 
+  /* Deprecated, remove with TriggerContext in the next major version */
+  it('should connect Trigger and Popover with TriggerContext', async () => {
+    render(
+      <Popover.TriggerContext>
+        <Popover.Trigger>trigger</Popover.Trigger>
+        <Popover>{contentText}</Popover>
+      </Popover.TriggerContext>,
+    );
+    const trigger = screen.getByRole('button');
+    const popover = screen.getByText(contentText);
+
+    expect(trigger.getAttribute('popovertarget')).toBe(popover.id);
+
+    await act(async () => trigger.click());
+    expect(popover).toBeVisible();
+  });
+
   it('should be able to change content inside Popover trigger element but still toggle when controlled', async () => {
     const { container } = render(<CompControlled />);
     const content = screen.getByText('Content');

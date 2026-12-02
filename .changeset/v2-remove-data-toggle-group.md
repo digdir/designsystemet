@@ -1,7 +1,5 @@
 ---
-"@digdir/designsystemet-react": major
 "@digdir/designsystemet-web": major
-"@digdir/designsystemet-css": major
 ---
 
-**ToggleGroup**: Removed `data-toggle-group` and `--dsc-togglegroup-label`, which no longer give the group a name. Use `focusgroup="radiogroup"` with `aria-label` or `aria-labelledby` instead; in React, set `aria-label` or `aria-labelledby` on `ToggleGroup`.
+**ToggleGroup**: `data-toggle-group` is no longer turned into `focusgroup="radiogroup"` and an `aria-label`, and `--dsc-togglegroup-label` is no longer read. Use `focusgroup="radiogroup"` with `aria-label` or `aria-labelledby` instead.

@@ -1,11 +1,12 @@
 import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
 import type { HTMLAttributes } from 'react';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useContext, useEffect, useRef, useState } from 'react';
 import '@digdir/designsystemet-web'; // Import _ds-floating functionality
 import type { DefaultProps, Placement } from '../../types';
 import type { MergeRight } from '../../utilities';
 import { useMergeRefs } from '../../utilities/hooks';
+import { Context } from './popover-trigger-context';
 
 const IS_DROPDOWN = /(?:^|\s)ds-dropdown(?:\s|$)/;
 
@@ -81,6 +82,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
     const Component = asChild ? Slot : 'div';
     const popoverRef = useRef<HTMLDivElement>(null);
     const mergedRefs = useMergeRefs([popoverRef, ref]);
+    const { popoverId, setPopoverId } = useContext(Context);
     const [internalOpen, setInternalOpen] = useState(false);
     const controlledOpen = open ?? internalOpen;
 
@@ -142,13 +144,18 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       };
     }, [controlledOpen]);
 
+    // Update context with id
+    useEffect(() => {
+      if (id) setPopoverId?.(id);
+    }, [id]);
+
     return (
       <Component
         className={
           // Prevent double className when using Dropdown component
           cl(IS_DROPDOWN.test(className) ? undefined : 'ds-popover', className)
         }
-        id={id}
+        id={id || popoverId}
         popover='manual'
         data-placement={placement}
         data-variant={variant}
