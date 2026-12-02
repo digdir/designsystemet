@@ -1,9 +1,10 @@
 name: Visual tests
 
-# Each trunk (main, feat-v2) has its own Chromatic baseline.
-# To make a long-lived branch a trunk (next major, bigger visual changes),
-# list it in pull_request.branches, push.branches and the trunk-visual-tests
-# `if`, then run this workflow on it by hand once. Remove it when merged.
+# Each trunk has its own Chromatic baseline.
+# To make a long-lived branch a trunk (next major version, bigger visual
+# changes), list it in pull_request.branches, push.branches and the
+# trunk-visual-tests `if`, then run this workflow on it by hand once.
+# Remove it when the branch is merged.
 
 on:
   # pr runs ONLY when the pr is in review, and on new pushes to that pr
