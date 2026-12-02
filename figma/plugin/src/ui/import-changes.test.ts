@@ -45,10 +45,14 @@ describe('groupImportChanges', () => {
       },
       variable('deleted', 'Theme', 'color/gammel/1'),
       variable('updated', 'Theme', 'border-radius/md', {
-        fields: ['value in Light'],
+        values: [
+          { field: 'value in Light', from: { text: '4' }, to: { text: '8' } },
+        ],
       }),
       variable('updated', 'Theme', 'border-radius/lg', {
-        fields: ['value in Light'],
+        values: [
+          { field: 'value in Light', from: { text: '8' }, to: { text: '12' } },
+        ],
       }),
     ]);
 
@@ -76,6 +80,28 @@ describe('groupImportChanges', () => {
             names: 'md, lg',
             note: 'value in Light',
             count: 2,
+            items: [
+              {
+                name: 'md',
+                values: [
+                  {
+                    field: 'value in Light',
+                    from: { text: '4' },
+                    to: { text: '8' },
+                  },
+                ],
+              },
+              {
+                name: 'lg',
+                values: [
+                  {
+                    field: 'value in Light',
+                    from: { text: '8' },
+                    to: { text: '12' },
+                  },
+                ],
+              },
+            ],
           },
         ],
       },
@@ -94,6 +120,44 @@ describe('groupImportChanges', () => {
         rows: [{ label: 'Modes', names: 'default-forbruker', count: 1 }],
       },
     ]);
+  });
+});
+
+describe('groupImportChanges with values', () => {
+  it('puts names with different changes in one row, naming every field that changed', () => {
+    const [group] = groupImportChanges([
+      variable('updated', 'Theme', 'color/accent/1', {
+        values: [
+          {
+            field: 'value in Light',
+            from: { text: '#000000' },
+            to: { text: '#111111' },
+          },
+        ],
+      }),
+      variable('updated', 'Theme', 'color/accent/2', {
+        values: [
+          {
+            field: 'value in Dark',
+            from: { text: '#222222' },
+            to: { text: '#333333' },
+          },
+        ],
+      }),
+    ]);
+    const [row] = group.sections[0].rows;
+    expect(row.note).toBe('value in Light, value in Dark');
+    expect(row.items?.map((item) => item.name)).toEqual(['1', '2']);
+  });
+
+  it('only has items when every name has values, e.g. not for a log from an older plugin', () => {
+    const [group] = groupImportChanges([
+      variable('created', 'Theme', 'gap/1', {
+        values: [{ field: 'value in Light', to: { text: '4' } }],
+      }),
+      variable('created', 'Theme', 'gap/2'),
+    ]);
+    expect(group.sections[0].rows[0].items).toBeUndefined();
   });
 });
 
@@ -138,8 +202,34 @@ describe('formatImportChange', () => {
         action: 'updated',
         kind: 'text-style',
         name: 'heading/md',
-        fields: ['font size', 'line height'],
+        values: [
+          { field: 'font size', from: { text: '18' }, to: { text: '20' } },
+          {
+            field: 'font size variable',
+            from: { text: 'font-size/4', alias: true },
+          },
+        ],
       }),
-    ).toBe('Updated text style heading/md: font size, line height');
+    ).toBe(
+      'Updated text style heading/md: font size 18 -> 20; font size variable {font-size/4} -> none',
+    );
+    expect(
+      formatImportChange(
+        variable('created', 'Color scheme', 'color/accent/1', {
+          values: [
+            {
+              field: 'value in Light',
+              to: { text: '#F1F5FA', color: 'rgb(241 245 250 / 1)' },
+            },
+            {
+              field: 'value in Dark',
+              to: { text: 'color/neutral/1', alias: true },
+            },
+          ],
+        }),
+      ),
+    ).toBe(
+      'Created variable Color scheme/color/accent/1: value in Light #F1F5FA; value in Dark {color/neutral/1}',
+    );
   });
 });

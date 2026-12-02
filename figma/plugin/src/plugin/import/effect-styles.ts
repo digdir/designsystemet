@@ -1,5 +1,5 @@
 import { parseColorValue } from './color';
-import { changedFields, type ImportLog } from './log';
+import { changedValues, type ImportLog } from './log';
 import {
   isManaged,
   keptWarning,
@@ -85,15 +85,15 @@ export async function syncEffectStyles(
       .map((shadow) => toShadowEffect(shadow))
       .filter((effect): effect is Effect => effect !== null);
 
-    if (
-      before &&
-      changedFields(before, { effects: style.effects }).length > 0
-    ) {
+    const values = before
+      ? changedValues(before, { effects: style.effects })
+      : [];
+    if (values.length > 0) {
       log.changes.push({
         action: 'updated',
         kind: 'effect-style',
         name: styleName,
-        fields: ['effects'],
+        values,
       });
     }
   }
