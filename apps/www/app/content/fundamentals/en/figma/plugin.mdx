@@ -2,7 +2,7 @@
 title: Designsystemet Figma plugin
 sidebar_title: Figma plugin
 description: Import your theme from the Theme Builder into Figma with the Designsystemet plugin
-date: 2026-12-01
+date: 2026-12-02
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -38,7 +38,7 @@ Get the plugin from [Figma Community (figma.com)](https://www.figma.com/communit
 - **Only changes what has changed.** Importing an updated configuration file only writes what's different, so importing again is quick, and an unchanged configuration file changes nothing.
 - **Saves a version first.** Before an import changes anything, the plugin saves the file to its version history as "Before theme import". If the result isn't what you wanted, you can restore that version from **File → Show version history** in Figma.
 - **Matches your code.** Each variable shows the name of the CSS variable it matches in code, so developers see the right names in Dev Mode. Variables are also only suggested where they belong, such as colour variables for fills.
-- **Tells you what happened.** After the import, you get a list of what was created, updated and deleted, and of anything that couldn't be imported.
+- **Tells you what happened.** After the import, the import log counts what was created, updated and deleted, and lists it by collection, with deletions first. It also lists anything that couldn't be imported.
 
 ## Update your copy of the UI kit
 
@@ -65,6 +65,7 @@ If you use the UI kit as a library, without a copy of your own, you don't need t
 
 ## Good to know
 
+- **About**, next to the title on the plugin's start page, sums up what Import theme and Update UI kit do, and where to get help.
 - Each theme, colour scheme and size is a mode in Figma, and how many modes a collection can have depends on your Figma plan. Check that yours allows enough for your configuration file.
 - The fonts in your theme must be available in Figma. If one isn't, the plugin stops before changing anything.
 - Text styles and effect styles can't have modes in Figma, so they get the values of the first theme, in the light colour scheme.

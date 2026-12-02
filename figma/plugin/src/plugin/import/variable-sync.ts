@@ -35,7 +35,12 @@ export async function syncCollections(
         collection,
         collection.modes.map((mode) => mode.modeId),
       );
-      log.info.push(`Created collection: ${spec.name}`);
+      log.changes.push({
+        action: 'created',
+        kind: 'collection',
+        collection: spec.name,
+        name: spec.name,
+      });
     }
 
     await ensureModes(collection, spec.modeNames, log, pause);
@@ -63,22 +68,36 @@ export async function ensureModes(
   if (plan.rename) {
     collection.renameMode(plan.rename.mode.modeId, plan.rename.to);
     saveManaged();
-    log.info.push(
-      `Renamed mode ${plan.rename.mode.name} -> ${plan.rename.to} in ${collection.name}`,
-    );
+    log.changes.push({
+      action: 'renamed',
+      kind: 'mode',
+      collection: collection.name,
+      name: plan.rename.mode.name,
+      to: plan.rename.to,
+    });
   }
 
   // Modes are removed before others are added, so replacing a mode works in a collection at Figma's mode limit.
   for (const mode of plan.remove) {
     collection.removeMode(mode.modeId);
-    log.info.push(`Deleted mode ${mode.name} from ${collection.name}`);
+    log.changes.push({
+      action: 'deleted',
+      kind: 'mode',
+      collection: collection.name,
+      name: mode.name,
+    });
     await pause(() => `Importing modes in ${collection.name}`);
   }
 
   for (const modeName of plan.add) {
     managed.add(collection.addMode(modeName));
     saveManaged();
-    log.info.push(`Created mode ${modeName} in ${collection.name}`);
+    log.changes.push({
+      action: 'created',
+      kind: 'mode',
+      collection: collection.name,
+      name: modeName,
+    });
     // Each new mode gets a value for every variable in the collection, so this can be slow.
     await pause(() => `Importing modes in ${collection.name}`);
   }
@@ -173,7 +192,12 @@ export async function syncVariables(
     );
     for (const variable of leftovers.remove) {
       variable.remove();
-      log.info.push(`Deleted variable ${collection.name}/${variable.name}`);
+      log.changes.push({
+        action: 'deleted',
+        kind: 'variable',
+        collection: collection.name,
+        name: variable.name,
+      });
       await pause(variablesDetail);
     }
     if (leftovers.keep.length > 0) {
@@ -204,9 +228,13 @@ export async function syncVariables(
           continue;
         }
         variable.remove();
-        log.info.push(
-          `Deleted variable ${collection.name}/${desired.name} because type changed to ${desired.type}`,
-        );
+        log.changes.push({
+          action: 'deleted',
+          kind: 'variable',
+          collection: collection.name,
+          name: desired.name,
+          reason: `type changed to ${desired.type}`,
+        });
         variable = undefined;
       }
 
@@ -216,7 +244,12 @@ export async function syncVariables(
           collection,
           desired.type,
         );
-        log.info.push(`Created variable ${collection.name}/${desired.name}`);
+        log.changes.push({
+          action: 'created',
+          kind: 'variable',
+          collection: collection.name,
+          name: desired.name,
+        });
       } else {
         // Snapshot existing variables before anything is written, so they can be logged as updated.
         updateChecks.push({
@@ -328,9 +361,13 @@ export async function syncVariables(
       snapshotVariable(variable, collection),
     );
     if (changed.length > 0) {
-      log.info.push(
-        `Updated variable ${collection.name}/${variable.name}: ${changed.join(', ')}`,
-      );
+      log.changes.push({
+        action: 'updated',
+        kind: 'variable',
+        collection: collection.name,
+        name: variable.name,
+        fields: changed,
+      });
     }
     await pause(() => 'Checking what changed');
   }

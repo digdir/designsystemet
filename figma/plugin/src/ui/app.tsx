@@ -4,6 +4,7 @@ import { Button, Heading } from '@digdir/designsystemet-react';
 import { useEffect, useReducer, useState } from 'react';
 import type {
   FigmaMessages,
+  ImportChange,
   MigrationInfo,
   MigrationSummary,
   Notification,
@@ -37,7 +38,10 @@ type UiState = {
   progress: Progress | null;
   /** The last import's outcome, shown in the finished view. */
   result: { status: 'success' | 'error'; message: string } | null;
+  /** The last import's errors, warnings and timings. */
   notifications: Notification[];
+  /** What the last import changed, for the import log. */
+  changes: ImportChange[];
   /** Choosing, previewing and applying migrations, in the migrations view. */
   migrations: MigrationsState;
 };
@@ -52,6 +56,7 @@ const initialState: UiState = {
   progress: null,
   result: null,
   notifications: [],
+  changes: [],
   migrations: {
     available: null,
     selected: [],
@@ -69,6 +74,7 @@ type Action =
       type: 'import-finished';
       result: NonNullable<UiState['result']>;
       notifications: Notification[];
+      changes: ImportChange[];
     }
   | { type: 'show-import' }
   | { type: 'show-notifications' }
@@ -100,6 +106,7 @@ function reducer(state: UiState, action: Action): UiState {
         progress: null,
         result: null,
         notifications: [],
+        changes: [],
       };
     case 'import-progress':
       return { ...state, progress: action.progress };
@@ -111,6 +118,7 @@ function reducer(state: UiState, action: Action): UiState {
         progress: null,
         result: action.result,
         notifications: action.notifications,
+        changes: action.changes,
       };
     case 'show-import':
       return { ...state, view: 'import' };
@@ -207,12 +215,11 @@ function viewTitle(view: View): string {
   }
 }
 
-/** Turns an import result into notifications: the error, the warnings, the import log, and the timings. */
+/** Turns an import result into notifications: the error, the warnings and the timings. The changes are shown on their own. */
 function toNotifications(
   msg: Extract<FigmaMessages, { type: 'import-result' }>,
 ): Notification[] {
   const warnings = msg.warnings ?? [];
-  const info = msg.info ?? [];
   const timings = msg.timings ?? [];
   return [
     ...(msg.status === 'error'
@@ -227,17 +234,14 @@ function toNotifications(
           },
         ]
       : []),
-    ...(info.length > 0
+    ...(timings.length > 0
       ? [
           {
             kind: 'info' as const,
-            text: `Import log (${info.length})`,
-            details: info,
+            text: 'Timings, for debugging',
+            details: timings,
           },
         ]
-      : []),
-    ...(timings.length > 0
-      ? [{ kind: 'info' as const, text: 'Timings', details: timings }]
       : []),
   ];
 }
@@ -269,6 +273,7 @@ function App() {
             type: 'import-finished',
             result: { status: msg.status, message: msg.message },
             notifications: toNotifications(msg),
+            changes: msg.changes ?? [],
           });
           break;
         case 'stamp-status':
@@ -396,7 +401,10 @@ function App() {
           />
         )}
         {state.view === 'notifications' && (
-          <NotificationsView notifications={state.notifications} />
+          <NotificationsView
+            notifications={state.notifications}
+            changes={state.changes}
+          />
         )}
         {state.view === 'migrations' && (
           <MigrationsView
@@ -475,7 +483,7 @@ function App() {
               Apply changes
             </Button>
           )}
-        {state.view === 'finished' && state.notifications.length > 0 && (
+        {state.view === 'finished' && (
           <Button
             onClick={() => dispatch({ type: 'show-notifications' })}
             variant='tertiary'

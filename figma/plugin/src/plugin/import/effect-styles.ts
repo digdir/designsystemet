@@ -37,7 +37,11 @@ export async function syncEffectStyles(
   );
   for (const style of leftovers.remove) {
     style.remove();
-    log.info.push(`Deleted effect style ${style.name}`);
+    log.changes.push({
+      action: 'deleted',
+      kind: 'effect-style',
+      name: style.name,
+    });
   }
   if (leftovers.keep.length > 0) {
     log.warnings.push(
@@ -68,7 +72,11 @@ export async function syncEffectStyles(
     if (!style) {
       style = figma.createEffectStyle();
       style.name = styleName;
-      log.info.push(`Created effect style ${styleName}`);
+      log.changes.push({
+        action: 'created',
+        kind: 'effect-style',
+        name: styleName,
+      });
     }
     // An existing style with a name from the config becomes the import's too, as it's updated from the config.
     markManaged(style);
@@ -81,7 +89,12 @@ export async function syncEffectStyles(
       before &&
       changedFields(before, { effects: style.effects }).length > 0
     ) {
-      log.info.push(`Updated effect style ${styleName}: effects`);
+      log.changes.push({
+        action: 'updated',
+        kind: 'effect-style',
+        name: styleName,
+        fields: ['effects'],
+      });
     }
   }
 }
