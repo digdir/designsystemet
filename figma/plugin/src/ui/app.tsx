@@ -404,6 +404,7 @@ function App() {
           <NotificationsView
             notifications={state.notifications}
             changes={state.changes}
+            failed={state.result?.status === 'error'}
           />
         )}
         {state.view === 'migrations' && (
