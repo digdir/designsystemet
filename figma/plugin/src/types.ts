@@ -15,13 +15,29 @@ type ImportProgress = {
   note?: string;
 };
 
+/** One thing an import did to the file. The UI groups them by collection, and can write each as a line of text. */
+export type ImportChange = {
+  action: 'created' | 'updated' | 'deleted' | 'renamed';
+  kind: 'collection' | 'mode' | 'variable' | 'text-style' | 'effect-style';
+  /** The collection's name. Not set for styles. */
+  collection?: string;
+  /** The full name, e.g. `color/accent/base-default`. The collection's name when kind is 'collection'. */
+  name: string;
+  /** The new name, when renamed. */
+  to?: string;
+  /** What changed, when updated, e.g. ['font size', 'line height']. */
+  fields?: string[];
+  /** Why, e.g. 'type changed to FLOAT'. */
+  reason?: string;
+};
+
 // Plugin -> UI: sent once when the import has finished or failed.
 type ImportResult = {
   type: 'import-result';
   status: 'success' | 'error';
   message: string;
-  // What the import did (created, renamed, deleted, ...).
-  info?: string[];
+  // What the import did (created, renamed, deleted, ...), in the order it did it.
+  changes?: ImportChange[];
   // What was skipped or could not be applied (unresolved aliases, skipped styles, rejected scopes, ...).
   warnings?: string[];
   // How long each step, and some parts of steps, took. For debugging slow imports.

@@ -108,7 +108,7 @@ Import a config into an empty file, and into a file that has had an earlier impo
 3. **Text styles:** every typography style is there, and its font family, font weight and font size are bound to variables.
 4. **Effect styles:** every shadow is there.
 5. **Code syntax:** edit a variable in the Semantic collection. Its code syntax for Web is the CSS variable, e.g. `var(--ds-color-background-default)`.
-6. **Importing again:** import the same config again. The import log says "No changes", and Timings says no variable values were written.
+6. **Importing again:** import the same config again. The import log says "Nothing was changed.", and Timings says no variable values were written.
 7. **Migrations:** in a copy of the UI kit from before a migration, import a config, click **Update UI kit**, and preview the migration. Check the summary, apply it, and compare the components with the updated UI kit. Preview it again: there's nothing to change.
 
 ## Versions and publishing

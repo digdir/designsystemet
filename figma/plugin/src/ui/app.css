@@ -295,6 +295,97 @@ textarea {
   padding-left: 18px;
 }
 
+/* What the import changed: the totals, in the same tinted box as the migrations' overview */
+.import-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  padding: var(--ds-size-4);
+  border: 1px solid var(--ds-color-border-muted);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-surface-tinted);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.import-counts {
+  --dsc-table-background: transparent;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+
+  & :is(td, thead th) {
+    min-width: 5rem;
+    text-align: end;
+  }
+
+  & tbody th {
+    padding-inline-end: var(--ds-size-6);
+    font-weight: var(--ds-font-weight-regular);
+  }
+
+  & td[data-zero] {
+    color: var(--ds-color-text-subtle);
+  }
+}
+
+/* A collection's changes: a heading per action, then a row per path */
+.import-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+
+  & section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  & .migration-change-kind {
+    margin: 0;
+  }
+
+  /* Deleting is the change to check, so it's in the warning color, as well as named */
+  & .migration-change-kind[data-action='deleted'] {
+    color: var(--ds-color-warning-text-default);
+  }
+}
+
+.import-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) 1fr;
+    column-gap: var(--ds-size-4);
+  }
+}
+
+.import-row-label {
+  color: var(--ds-color-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.import-row-names {
+  overflow-wrap: anywhere;
+}
+
+.import-row-note {
+  color: var(--ds-color-text-subtle);
+}
+
+.import-log-text {
+  min-height: 12rem;
+  font-size: var(--ds-font-size-minus-1);
+}
+
 .finished-icon {
   height: var(--ds-size-14);
   width: var(--ds-size-14);
