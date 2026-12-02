@@ -90,7 +90,7 @@ export const MUTED_COLOR_COMPONENTS: ComponentTarget[] = [
   { page: 'Textfield', name: 'Textfield' },
   { page: 'Textarea', name: 'Textarea' },
   { page: 'Select', name: 'Select' },
-  { page: 'Search', name: 'Search - ⚠️Deprecated' },
+  { page: 'Search', name: 'Search' },
   { page: 'Tabs', name: '_tab elements base' },
   { page: 'Tabs', name: 'Tabs' },
   { page: 'Tooltip', name: 'Tooltip' },
