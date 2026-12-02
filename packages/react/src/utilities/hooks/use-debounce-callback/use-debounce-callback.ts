@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 type DebounceFunction<T> = (...args: T[]) => void;
 
-// @deprecated v2
+// Internal: only used by Combobox and stories, not exported from the package
 export function useDebounceCallback<T>(
   callback: DebounceFunction<T>,
   delay = 50,

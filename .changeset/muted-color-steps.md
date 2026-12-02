@@ -3,7 +3,7 @@
 "@digdir/designsystemet-css": minor
 ---
 
-**Colors:** Every color has three new muted steps. They are close to grey, with a hint of the color, for parts that should be quieter than the rest of the component.
+**Colors**: Every color has three new muted steps. They are close to grey, with a hint of the color, for parts that should be quieter than the rest of the component.
 
 | Step            | Use for                                               | Contrast        | Forced colors  |
 | --------------- | ----------------------------------------------------- | --------------- | -------------- |

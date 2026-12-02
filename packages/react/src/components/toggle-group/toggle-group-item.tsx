@@ -16,7 +16,7 @@ export type ToggleGroupItemProps = {
    **/
   value?: string;
   /**
-   * @deprecated Icon prop is deprecated
+   * @deprecated Icon prop is deprecated. Use `data-icon` instead
    **/
   icon?: boolean;
 } & DefaultProps &
@@ -70,7 +70,7 @@ export const ToggleGroupItem = forwardRef<
       ref={ref}
       aria-disabled={ariaDisabled ?? disabled}
       className={cl('ds-button', className)}
-      data-variant='tertiary' // @deprecated v2 No need to set data-variant, just kept for backwards compatibility
+      data-icon={icon ? true : undefined}
       {...labelProps}
     >
       <input
