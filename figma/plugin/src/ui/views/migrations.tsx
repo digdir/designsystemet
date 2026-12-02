@@ -209,6 +209,9 @@ function otherPages(summaries: MigrationSummary[]): MigrationPage[] {
   return [...pages.values()];
 }
 
+/** A name in quotes, e.g. a page's: “Icons”. */
+const quoted = (name: string): string => `“${name}”`;
+
 /** The UI kit pages the previewed migrations didn't find, without duplicates. */
 function missingPages(summaries: MigrationSummary[]): string[] {
   return [
@@ -247,12 +250,9 @@ function OtherPages({
       <Details.Content className='migration-pages'>
         {missing.length > 0 && (
           <Paragraph>
-            The update didn't find{' '}
-            {missing.length === 1 ? 'the page' : 'these pages'}{' '}
-            {listOf(missing)}.{' '}
             {missing.length === 1
-              ? 'If you renamed it, choose it below and update the preview.'
-              : 'If you renamed one, choose it below and update the preview.'}
+              ? `There’s no ${listOf(missing.map(quoted))} page in this file. If you renamed it, choose it below and click Update preview.`
+              : `There are no ${listOf(missing.map(quoted))} pages in this file. If you renamed one of them, choose it below and click Update preview.`}
           </Paragraph>
         )}
         <Paragraph>
