@@ -80,8 +80,17 @@ export async function logVariableChanges(
   log: ImportLog,
   pause: Pause,
 ): Promise<void> {
-  const loggedBefore = await loggedVariables(before, pause);
-  const loggedAfter = await loggedVariables(after, pause, unwritten);
+  // The import marks every variable with a name from the config as its own, and sets its scopes. So whether a
+  // variable is the import's, and whether it's hidden, comes from after the import for one that's still there.
+  // Otherwise a variable from before marking existed, or one that got scopes, would be logged as created.
+  const ours = (variable: VariableEntry) =>
+    after.variables.get(variable.id)?.managed ?? variable.managed;
+  const visible = (variable: VariableEntry) =>
+    (after.variables.get(variable.id)?.scopes ?? variable.scopes).length > 0;
+  const include = (variable: VariableEntry) =>
+    ours(variable) && visible(variable);
+  const loggedBefore = await loggedVariables(before, include, pause);
+  const loggedAfter = await loggedVariables(after, include, pause, unwritten);
 
   for (const [key, variable] of loggedBefore) {
     if (!loggedAfter.has(key)) {
@@ -124,6 +133,7 @@ type LoggedVariable = {
 /** The variables to log, by a key that's the same before and after the import. */
 async function loggedVariables(
   state: VariableState,
+  include: (variable: VariableEntry) => boolean,
   pause: Pause,
   unwritten: Set<string> = new Set(),
 ): Promise<Map<string, LoggedVariable>> {
@@ -139,8 +149,7 @@ async function loggedVariables(
     const collection = state.collections.get(variable.collectionId);
     if (
       !collection ||
-      !variable.managed ||
-      variable.scopes.length === 0 ||
+      !include(variable) ||
       isSemanticColor(collection.name, variable.name)
     ) {
       continue;
