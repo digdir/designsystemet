@@ -13,25 +13,6 @@ const meta = preview.meta({
 export const Preview = meta.story({
   render: (args) => (
     <ErrorSummary {...args}>
-      <Heading>For å gå videre må du rette opp følgende feil:</Heading>
-      <List.Unordered>
-        <List.Item>
-          <Link href='#'>Fødselsdato kan ikke være etter år 2005</Link>
-        </List.Item>
-        <List.Item>
-          <Link href='#'>Telefonnummer kan kun inneholde siffer</Link>
-        </List.Item>
-        <List.Item>
-          <Link href='#'>E-post må være gyldig</Link>
-        </List.Item>
-      </List.Unordered>
-    </ErrorSummary>
-  ),
-});
-
-export const WithSubComponents = meta.story({
-  render: (args) => (
-    <ErrorSummary {...args}>
       <ErrorSummary.Heading>
         For å gå videre må du rette opp følgende feil:
       </ErrorSummary.Heading>
@@ -71,15 +52,21 @@ export const WithForm = meta.story({
       />
 
       <ErrorSummary>
-        <Heading>For å gå videre må du rette opp følgende feil:</Heading>
-        <List.Unordered>
-          <List.Item>
-            <Link href='#fornavn'>Fornavn må være minst 2 tegn</Link>
-          </List.Item>
-          <List.Item>
-            <Link href='#telefon'>Telefonnummer kan kun inneholde siffer</Link>
-          </List.Item>
-        </List.Unordered>
+        <ErrorSummary.Heading>
+          For å gå videre må du rette opp følgende feil:
+        </ErrorSummary.Heading>
+        <ErrorSummary.List>
+          <ErrorSummary.Item>
+            <ErrorSummary.Link href='#fornavn'>
+              Fornavn må være minst 2 tegn
+            </ErrorSummary.Link>
+          </ErrorSummary.Item>
+          <ErrorSummary.Item>
+            <ErrorSummary.Link href='#telefon'>
+              Telefonnummer kan kun inneholde siffer
+            </ErrorSummary.Link>
+          </ErrorSummary.Item>
+        </ErrorSummary.List>
       </ErrorSummary>
     </>
   ),
@@ -124,17 +111,21 @@ export const ShowHideReact = meta.story({
         </div>
         {show && (
           <ErrorSummary data-testid='show-hide' ref={summaryRef}>
-            <Heading>For å gå videre må du rette opp følgende feil:</Heading>
-            <List.Unordered>
-              <List.Item>
-                <Link href='#fornavn'>Fornavn må være minst 2 tegn</Link>
-              </List.Item>
-              <List.Item>
-                <Link href='#telefon'>
+            <ErrorSummary.Heading>
+              For å gå videre må du rette opp følgende feil:
+            </ErrorSummary.Heading>
+            <ErrorSummary.List>
+              <ErrorSummary.Item>
+                <ErrorSummary.Link href='#fornavn'>
+                  Fornavn må være minst 2 tegn
+                </ErrorSummary.Link>
+              </ErrorSummary.Item>
+              <ErrorSummary.Item>
+                <ErrorSummary.Link href='#telefon'>
                   Telefonnummer kan kun inneholde siffer
-                </Link>
-              </List.Item>
-            </List.Unordered>
+                </ErrorSummary.Link>
+              </ErrorSummary.Item>
+            </ErrorSummary.List>
           </ErrorSummary>
         )}
       </>

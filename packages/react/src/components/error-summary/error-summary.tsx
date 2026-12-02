@@ -1,10 +1,16 @@
 import type { DSErrorSummaryElement } from '@digdir/designsystemet-web';
+import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { forwardRef } from 'react';
 import type { DefaultProps } from '../../types';
 
-export type ErrorSummaryProps = HTMLAttributes<DSErrorSummaryElement> &
+export type ErrorSummaryProps = {
+  /**
+   * @deprecated This is not supported anymore, as the element needs to be `ds-error-summary`
+   */
+  asChild?: ReactNode;
+} & HTMLAttributes<DSErrorSummaryElement> &
   DefaultProps;
 
 /**
@@ -12,24 +18,28 @@ export type ErrorSummaryProps = HTMLAttributes<DSErrorSummaryElement> &
  *
  * @example
  * <ErrorSummary>
- *   <Heading>Heading</Heading>
- *   <List.Unordered>
- *     <List.Item>
- *       <Link href='#'>Error 1</Link>
- *     </List.Item>
- *     <List.Item>
- *       <Link href='#'>Error 2</Link>
- *     </List.Item>
- *   </List.Unordered>
+ *   <ErrorSummary.Heading>Heading</ErrorSummary.Heading>
+ *   <ErrorSummary.List>
+ *     <ErrorSummary.Item>
+ *       <ErrorSummary.Link href='#'>Error 1</ErrorSummary.Link>
+ *     </ErrorSummary.Item>
+ *     <ErrorSummary.Item>
+ *       <ErrorSummary.Link href='#'>Error 2</ErrorSummary.Link>
+ *     </ErrorSummary.Item>
+ *   </ErrorSummary.List>
  * </ErrorSummary>
  */
 export const ErrorSummary = forwardRef<
   DSErrorSummaryElement,
   ErrorSummaryProps
->(function ErrorSummary({ className, ...rest }, ref) {
+>(function ErrorSummary({ asChild, className, ...rest }, ref) {
+  const Component = asChild ? Slot : 'ds-error-summary';
+
   return (
-    <ds-error-summary
-      class={cl('ds-error-summary', className)} // Using "class" since React does not translate className on custom elements
+    <Component
+      {...(asChild
+        ? { className: cl('ds-error-summary', className) }
+        : { class: cl('ds-error-summary', className) })}
       ref={ref}
       suppressHydrationWarning
       {...rest}
