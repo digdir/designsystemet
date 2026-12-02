@@ -2,7 +2,7 @@ import type { DSErrorSummaryElement } from '@digdir/designsystemet-web';
 import { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import preview from '../../../../../apps/storybook/.storybook/preview';
-import { Button, Heading, Link, List, Textfield } from '../';
+import { Button, Textfield } from '../';
 import { ErrorSummary } from './';
 
 const meta = preview.meta({
