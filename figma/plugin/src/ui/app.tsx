@@ -45,7 +45,7 @@ type UiState = {
 const START_VIEW: View = 'home';
 // Feature toggle: stamping the UI kit's source file for migrations; see plugin/stamps/stamps.ts. Maintainers
 // turn it on in a local build before a release.
-const FEAT_STAMP_UI_KIT = true;
+const FEAT_STAMP_UI_KIT = false;
 
 const initialState: UiState = {
   view: START_VIEW,
@@ -178,9 +178,10 @@ function reducer(state: UiState, action: Action): UiState {
 
 function previousView(state: UiState): View {
   switch (state.view) {
-    // The import views go back to the config, except the log of a successful import, which goes back to its result.
+    // The about view goes back to the start view, where it's opened from. The import views go back to the config,
+    // except the log of a successful import, which goes back to its result.
     case 'about':
-      return 'import';
+      return START_VIEW;
     // A finished import or migration goes back to the start.
     case 'finished':
     case 'migrations':
@@ -199,6 +200,8 @@ function viewTitle(view: View): string {
       return 'Designsystemet';
     case 'migrations':
       return 'Update UI kit';
+    case 'about':
+      return 'About the plugin';
     default:
       return 'Import';
   }
@@ -371,6 +374,7 @@ function App() {
         {state.view === 'home' && (
           <HomeView
             onImport={() => dispatch({ type: 'show-import' })}
+            onAbout={() => dispatch({ type: 'show-about' })}
             onUpdateKit={showMigrations}
             pendingMigrations={pendingMigrations}
             onStampUiKit={FEAT_STAMP_UI_KIT ? stampUiKit : undefined}
@@ -445,21 +449,13 @@ function App() {
                 </Button>
               </>
             ) : (
-              <>
-                <Button
-                  variant='tertiary'
-                  onClick={() => dispatch({ type: 'show-about' })}
-                >
-                  What does importing do?
-                </Button>
-                <Button
-                  data-color='accent'
-                  onClick={importConfig}
-                  disabled={!configText.trim()}
-                >
-                  Import
-                </Button>
-              </>
+              <Button
+                data-color='accent'
+                onClick={importConfig}
+                disabled={!configText.trim()}
+              >
+                Import
+              </Button>
             )}
           </div>
         )}

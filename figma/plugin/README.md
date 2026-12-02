@@ -14,7 +14,7 @@ An import makes the file match the config:
 
 After the import, the plugin shows what it did, what it skipped, and how long each step took.
 
-The plugin explains this to users in [the about view](./src/ui/views/about.tsx). Keep the two in sync.
+The plugin explains this and Update UI kit to users in [the about view](./src/ui/views/about.tsx), opened from the start view. Keep the two in sync.
 
 ### Limitations
 

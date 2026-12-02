@@ -117,6 +117,30 @@ textarea {
   overflow-y: auto;
 }
 
+/* One section per tool, well apart, with lines short enough to read */
+.about-view {
+  gap: var(--ds-size-8);
+}
+
+.about-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & li + li {
+    margin-block-start: var(--ds-size-2);
+  }
+}
+
+.about-note {
+  color: var(--ds-color-text-subtle);
+}
+
 .about-version {
   margin-top: auto;
   color: var(--ds-color-text-muted);
@@ -136,10 +160,25 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-2);
-  max-width: 32rem;
 
   & .ds-paragraph {
+    max-width: 32rem;
     color: var(--ds-color-text-muted);
+  }
+}
+
+/* The title with the about button at the end, their text on the same baseline */
+.home-title {
+  display: flex;
+  align-items: last baseline;
+  justify-content: space-between;
+  gap: var(--ds-size-4);
+
+  /* Its text lines up with the content's end, and it doesn't make the title taller */
+  & .ds-button {
+    margin-block: calc(var(--ds-size-3) * -1);
+    margin-inline-end: calc(var(--ds-size-4) * -1);
+    color: var(--ds-color-text-subtle);
   }
 }
 
