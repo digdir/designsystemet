@@ -34,7 +34,7 @@ const ACTION_NAMES: Record<ImportAction, string> = {
 
 // The import log: errors and warnings first, then what the import changed, grouped by collection and style
 // type, then the whole log as text for copying, and the timings for debugging.
-export function NotificationsView({
+export function ImportLogView({
   notifications,
   changes,
   failed = false,
@@ -48,7 +48,7 @@ export function NotificationsView({
   const logs = notifications.filter((n) => n.kind === 'info');
 
   return (
-    <div className='notifications-view'>
+    <div className='import-log-view'>
       <Heading level={2} data-size='sm'>
         Import log
       </Heading>
@@ -62,7 +62,7 @@ export function NotificationsView({
         >
           <span className='alert-title'>{notification.text}</span>
           {notification.details && notification.details.length > 0 && (
-            <ul className='notification-details'>
+            <ul className='detail-list'>
               {notification.details.map((line, lineIndex) => (
                 <li key={lineIndex}>{line}</li>
               ))}
@@ -88,7 +88,7 @@ export function NotificationsView({
         <Details key={index}>
           <Details.Summary>{notification.text}</Details.Summary>
           <Details.Content>
-            <ul className='notification-details'>
+            <ul className='detail-list'>
               {notification.details?.map((line, lineIndex) => (
                 <li key={lineIndex}>{line}</li>
               ))}
@@ -167,21 +167,21 @@ function ImportChanges({
           </Table.Body>
         </Table>
         {removed > 0 && (
-          <Paragraph data-size='sm' className='migration-muted'>
+          <Paragraph data-size='sm' className='text-subtle'>
             {replaced > 0
               ? 'Most deleted ones were made by an earlier import and aren’t in the config any more.'
               : 'Deleted ones were made by an earlier import and aren’t in the config any more.'}
           </Paragraph>
         )}
         {replaced > 0 && (
-          <Paragraph data-size='sm' className='migration-muted'>
+          <Paragraph data-size='sm' className='text-subtle'>
             {replaced === 1
               ? 'A variable whose type changed was deleted and created again.'
               : `${number(replaced)} variables whose type changed were deleted and created again.`}
           </Paragraph>
         )}
         {failed && (
-          <Paragraph data-size='sm' className='migration-muted'>
+          <Paragraph data-size='sm' className='text-subtle'>
             The import stopped before it finished, so this may not list
             everything it changed.
           </Paragraph>
@@ -228,7 +228,7 @@ function ImportChangeGroupView({
     >
       <Details.Summary>
         {group.title}
-        <span className='migration-muted'> · {countsText(group.counts)}</span>
+        <span className='text-subtle'> · {countsText(group.counts)}</span>
       </Details.Summary>
       <Details.Content className='import-group'>
         {opened &&

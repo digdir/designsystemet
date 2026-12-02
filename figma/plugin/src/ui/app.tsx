@@ -16,13 +16,13 @@ import { AboutView } from './views/about';
 import { FinishedView } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
+import { ImportLogView } from './views/import-log';
 import { ImportingView, type Progress } from './views/importing';
 import {
   type MigrationsState,
   MigrationsView,
   pagesChanged,
 } from './views/migrations';
-import { NotificationsView } from './views/notifications';
 
 // One view is shown at a time, each replacing the main area.
 type View =
@@ -31,7 +31,7 @@ type View =
   | 'about'
   | 'importing'
   | 'finished'
-  | 'notifications'
+  | 'import-log'
   | 'migrations';
 
 type UiState = {
@@ -78,7 +78,7 @@ type Action =
       changes: ImportChange[];
     }
   | { type: 'show-import' }
-  | { type: 'show-notifications' }
+  | { type: 'show-import-log' }
   | { type: 'show-about' }
   | { type: 'show-migrations' }
   | { type: 'migrations-listed'; available: MigrationInfo[] }
@@ -115,7 +115,7 @@ function reducer(state: UiState, action: Action): UiState {
       return {
         ...state,
         // A failed import has nothing to show in the finished view, so go straight to what went wrong.
-        view: action.result.status === 'success' ? 'finished' : 'notifications',
+        view: action.result.status === 'success' ? 'finished' : 'import-log',
         progress: null,
         result: action.result,
         notifications: action.notifications,
@@ -123,8 +123,8 @@ function reducer(state: UiState, action: Action): UiState {
       };
     case 'show-import':
       return { ...state, view: 'import' };
-    case 'show-notifications':
-      return { ...state, view: 'notifications' };
+    case 'show-import-log':
+      return { ...state, view: 'import-log' };
     case 'show-about':
       return { ...state, view: 'about' };
     case 'show-migrations':
@@ -195,7 +195,7 @@ function previousView(state: UiState): View {
     case 'finished':
     case 'migrations':
       return START_VIEW;
-    case 'notifications':
+    case 'import-log':
       return state.result?.status === 'success' ? 'finished' : 'import';
     default:
       return 'home';
@@ -399,11 +399,11 @@ function App() {
             message={state.result.message}
             changeCount={state.changes.length}
             warningCount={warningCount}
-            onShowLog={() => dispatch({ type: 'show-notifications' })}
+            onShowLog={() => dispatch({ type: 'show-import-log' })}
           />
         )}
-        {state.view === 'notifications' && (
-          <NotificationsView
+        {state.view === 'import-log' && (
+          <ImportLogView
             notifications={state.notifications}
             changes={state.changes}
             failed={state.result?.status === 'error'}
