@@ -1,3 +1,7 @@
+/* ------------------------------------------------------------------------------------------------------------------
+ * Base: the page, header, footer and the elements used across views
+ * ---------------------------------------------------------------------------------------------------------------- */
+
 :root {
   color-scheme: light dark;
 }
@@ -28,9 +32,20 @@ footer {
   justify-content: space-between;
   gap: var(--ds-size-2);
   padding: var(--ds-size-4) var(--view-padding-inline);
+
   &:has(button) {
     border-top: 1px solid var(--ds-color-border-subtle);
   }
+}
+
+.footer-version {
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+}
+
+.footer-actions {
+  display: flex;
+  gap: var(--ds-size-2);
 }
 
 details {
@@ -47,6 +62,7 @@ details {
   }
 }
 
+/* Configs and logs: monospace, and a fixed size that scrolls inside, where Designsystemet's grows with its content. */
 textarea {
   flex: 1 1 auto;
   min-height: 160px;
@@ -54,6 +70,10 @@ textarea {
   resize: none;
   field-sizing: fixed;
 }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Layout: header, the current view, footer
+ * ---------------------------------------------------------------------------------------------------------------- */
 
 .app {
   /* Padding around each view's content. Header and footer use the same inline padding, so they line up. */
@@ -64,17 +84,210 @@ textarea {
   height: 100vh;
 }
 
-.import-view {
+/* The views that scroll: a column with padding. Each sets its own gap below. */
+:is(.home-view, .import-view, .import-log-view, .about-view, .migrations-view) {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-size-4);
   box-sizing: border-box;
   height: 100%;
   padding: var(--view-padding);
   overflow-y: auto;
 }
 
-/* The upload button, with the name of the loaded file next to it. */
+/* Importing and finished: centered, with a message, progress or a result. */
+.status-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-size-3);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--ds-size-8) var(--ds-size-30);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Shared by several views
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* Secondary text, e.g. counts after a title. Regular weight, also inside a heading or summary. */
+.text-subtle {
+  color: var(--ds-color-text-subtle);
+  font-weight: var(--ds-font-weight-regular);
+}
+
+/* The first line of an alert with a list, e.g. "Not changed (5):", so it reads as the list's heading */
+.alert-title {
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* A bulleted list in an alert or a disclosure, e.g. warnings or timings */
+.detail-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* The totals of an import or an update, in a tinted box above the list of changes */
+:is(.import-overview, .migration-overview) {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-size-4);
+  border: 1px solid var(--ds-color-border-muted);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-surface-tinted);
+}
+
+/* "Changes by page" and "Changes by collection": the heading over a list of disclosures, with room above it,
+   so it isn't squeezed between the box before it and the first disclosure. */
+.group-list-heading {
+  margin-block: var(--ds-size-4) var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* Cards that are buttons: their text aligned like other cards, not centered as in buttons. */
+:is(.home-view, .migrations-view) button.ds-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: start;
+}
+
+/* A card that opens another view: icon, text and an arrow in a row */
+.status-view button.row-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ds-size-4);
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.row-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.row-card-summary {
+  color: var(--ds-color-text-subtle);
+
+  &[data-color='warning'] {
+    color: var(--ds-color-warning-text-default);
+  }
+}
+
+.row-card-arrow {
+  flex: none;
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Home
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+.home-view {
+  gap: var(--ds-size-7);
+}
+
+.home-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & .ds-paragraph {
+    max-width: 32rem;
+    color: var(--ds-color-text-muted);
+  }
+}
+
+/* The home cards space their content with gap, instead of the card's margins between children. */
+.home-view button.ds-card > * {
+  margin-block: 0;
+}
+
+/* The main action: icon on the left, text on the right. */
+.home-view button.home-main-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--ds-size-4);
+}
+
+.home-main-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.home-card-icon {
+  flex: none;
+  display: flex;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.home-utilities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+  /* A step more space above the utilities than between the intro and the import card. */
+  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
+}
+
+/* Three columns, so a utility takes a third of the width however many there are. */
+.home-utility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-size-4);
+}
+
+/* Centered, with room for the badge in the card's corner. */
+.home-view button.home-utility-card {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-size-3);
+  min-height: 9rem;
+  text-align: center;
+}
+
+.home-utility-label {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+/* A short status under a utility's label, e.g. how much of the file is stamped. */
+.home-utility-note {
+  margin-top: calc(var(--ds-size-2) * -1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-minus-1);
+}
+
+.home-utility-badge {
+  position: absolute;
+  inset-block-start: var(--ds-size-3);
+  inset-inline-end: var(--ds-size-3);
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Import: upload or paste the config
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+.import-view {
+  gap: var(--ds-size-4);
+}
+
+/* The intro, then the upload button with the size limit next to it, then an error. */
 .import-upload {
   --dsc-field-description-color: var(--ds-color-text-subtle);
   display: flex;
@@ -111,29 +324,18 @@ textarea {
   flex: 1 1 auto;
   flex-direction: column;
 
-  /* Designsystemet's textarea grows with its content, which made the view scroll as well as the textarea. Here it
-     keeps the size of the space it's given, from a basis of 0, and only scrolls inside. */
+  /* From a basis of 0, so a long config doesn't make the view scroll too. */
   & textarea {
-    field-sizing: fixed;
     flex: 1 1 0;
     height: auto;
     min-height: 300px;
-    resize: none;
     font-size: 16px;
   }
 }
 
-.status-view {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-size-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--ds-size-8) var(--ds-size-30);
-  text-align: center;
-}
+/* ------------------------------------------------------------------------------------------------------------------
+ * Importing and finished
+ * ---------------------------------------------------------------------------------------------------------------- */
 
 .progress {
   width: min(400px, 100%);
@@ -141,217 +343,28 @@ textarea {
   accent-color: var(--ds-color-accent-base-default);
 }
 
-.notifications-view,
-.about-view {
-  display: flex;
-  flex-direction: column;
+.finished-icon {
+  height: var(--ds-size-14);
+  width: var(--ds-size-14);
+  color: var(--ds-color-success-base-default);
+}
+
+/* "See what has changed", set apart from the message above it */
+.status-view button.finished-log-card {
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-4);
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Import log
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+.import-log-view {
   gap: var(--ds-size-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--view-padding);
-  overflow-y: auto;
 }
 
-/* One section per tool, well apart, with lines short enough to read */
-.about-view {
-  gap: var(--ds-size-10);
-}
-
-.about-intro {
-  max-width: 38rem;
-  margin: 0;
-}
-
-.about-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-5);
-  max-width: 38rem;
-
-  & > * {
-    margin-block: 0;
-  }
-}
-
-/* A small heading and its list, e.g. what a tool changes */
-.about-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2);
-
-  & > * {
-    margin-block: 0;
-  }
-
-  & li + li {
-    margin-block-start: var(--ds-size-3);
-  }
-}
-
-.about-group-title {
-  font-weight: var(--ds-font-weight-medium);
-}
-
-.home-view {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-7);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--view-padding);
-  overflow-y: auto;
-}
-
-.home-intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2);
-
-  & .ds-paragraph {
-    max-width: 32rem;
-    color: var(--ds-color-text-muted);
-  }
-}
-
-.home-utilities {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-4);
-  /* A step more space above the utilities than between the intro and the import card. */
-  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
-}
-
-/* Three columns, so a utility takes a third of the width however many there are. */
-.home-utility-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ds-size-4);
-}
-
-/* Cards that are buttons: their text aligned like other cards, not centered as in buttons. */
-:is(.home-view, .migrations-view) button.ds-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  width: 100%;
-  text-align: start;
-}
-
-/* The home cards space their content with gap, instead of the card's margins between children. */
-.home-view button.ds-card > * {
-  margin-block: 0;
-}
-
-/* The main action: icon on the left, text on the right. */
-.home-view button.home-main-card {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--ds-size-4);
-}
-
-.home-main-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
-}
-
-.home-view button.home-utility-card {
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-size-3);
-  min-height: 9rem;
-  text-align: center;
-}
-
-.home-utility-label {
-  font-weight: var(--ds-font-weight-medium);
-}
-
-/* A short status under a utility's label, e.g. how much of the file is stamped. */
-.home-utility-note {
-  margin-top: calc(var(--ds-size-2) * -1);
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-minus-1);
-}
-
-/* Room for the badge in the card's corner. */
-.home-view button.home-utility-card {
-  position: relative;
-}
-
-.home-utility-badge {
-  position: absolute;
-  inset-block-start: var(--ds-size-3);
-  inset-inline-end: var(--ds-size-3);
-}
-
-.home-card-icon {
-  flex: none;
-  display: flex;
-  width: var(--ds-size-8);
-  height: var(--ds-size-8);
-
-  & svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.migration-status {
-  color: var(--ds-color-text-muted);
-}
-
-.migration-status--applied {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-size-1);
-  color: var(--ds-color-success-text-default);
-  font-weight: var(--ds-font-weight-semibold);
-
-  & svg {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    color: var(--ds-color-success-base-default);
-  }
-}
-
-.footer-version {
-  margin: 0;
-  color: var(--ds-color-text-subtle);
-}
-
-.footer-actions {
-  display: flex;
-  gap: var(--ds-size-2);
-}
-
-/* "Changes by page" and "Changes by collection": the heading over a list of disclosures, with room above it,
-   so it isn't squeezed between the box before it and the first disclosure. */
-.group-list-heading {
-  margin-block: var(--ds-size-4) var(--ds-size-1);
-  font-weight: var(--ds-font-weight-semibold);
-}
-
-/* The first line of an alert with a list, e.g. "Not changed (5):", so it reads as the list's heading */
-.alert-title {
-  font-weight: var(--ds-font-weight-semibold);
-}
-
-.notification-details {
-  margin: 6px 0 0;
-  padding-left: 18px;
-}
-
-/* What the import changed: the totals, in the same tinted box as the migrations' overview */
 .import-overview {
-  display: flex;
-  flex-direction: column;
   gap: var(--ds-size-3);
-  padding: var(--ds-size-4);
-  border: 1px solid var(--ds-color-border-muted);
-  border-radius: var(--ds-border-radius-md);
-  background: var(--ds-color-surface-tinted);
 
   & > * {
     margin-block: 0;
@@ -509,65 +522,62 @@ textarea {
     repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
 }
 
+/* The whole log as text, for copying */
 .import-log-text {
   min-height: 12rem;
   font-size: var(--ds-font-size-minus-1);
 }
 
-.finished-icon {
-  height: var(--ds-size-14);
-  width: var(--ds-size-14);
-  color: var(--ds-color-success-base-default);
+/* ------------------------------------------------------------------------------------------------------------------
+ * How it works
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* One section per tool, well apart, with lines short enough to read */
+.about-view {
+  gap: var(--ds-size-10);
 }
 
-/* A card that opens another view: icon, text and an arrow in a row */
-.status-view button.row-card {
+.about-intro {
+  max-width: 38rem;
+  margin: 0;
+}
+
+.about-section {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--ds-size-4);
-  text-align: start;
+  flex-direction: column;
+  gap: var(--ds-size-5);
+  max-width: 38rem;
 
   & > * {
     margin-block: 0;
   }
 }
 
-.row-card-text {
+/* A small heading and its list, e.g. what a tool changes */
+.about-group {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--ds-size-1);
-}
+  gap: var(--ds-size-2);
 
-.row-card-summary {
-  color: var(--ds-color-text-subtle);
+  & > * {
+    margin-block: 0;
+  }
 
-  &[data-color='warning'] {
-    color: var(--ds-color-warning-text-default);
+  & li + li {
+    margin-block-start: var(--ds-size-3);
   }
 }
 
-.row-card-arrow {
-  flex: none;
-  width: var(--ds-size-6);
-  height: var(--ds-size-6);
+.about-group-title {
+  font-weight: var(--ds-font-weight-medium);
 }
 
-/* Set apart from the message above it */
-.status-view button.finished-log-card {
-  width: min(28rem, 100%);
-  margin-block-start: var(--ds-size-4);
-}
+/* ------------------------------------------------------------------------------------------------------------------
+ * Update UI kit
+ * ---------------------------------------------------------------------------------------------------------------- */
 
 .migrations-view {
-  display: flex;
-  flex-direction: column;
   gap: var(--ds-size-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--view-padding);
-  overflow-y: auto;
 }
 
 /* Sets the list of migrations apart from the introduction above it */
@@ -609,6 +619,25 @@ textarea {
   }
 }
 
+.migration-status {
+  color: var(--ds-color-text-muted);
+}
+
+.migration-status--applied {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+  color: var(--ds-color-success-text-default);
+  font-weight: var(--ds-font-weight-semibold);
+
+  & svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--ds-color-success-base-default);
+  }
+}
+
 .migration-summary {
   display: flex;
   flex-direction: column;
@@ -617,18 +646,7 @@ textarea {
 
 /* The update's title, description and totals, set apart from the list of pages below */
 .migration-overview {
-  display: flex;
-  flex-direction: column;
   gap: var(--ds-size-2);
-  padding: var(--ds-size-4);
-  border: 1px solid var(--ds-color-border-muted);
-  border-radius: var(--ds-border-radius-md);
-  background: var(--ds-color-surface-tinted);
-}
-
-.migration-muted {
-  color: var(--ds-color-text-subtle);
-  font-weight: var(--ds-font-weight-regular);
 }
 
 .migration-total {
