@@ -159,10 +159,6 @@ textarea {
 
 .row-card-summary {
   color: var(--ds-color-text-subtle);
-
-  &[data-color='warning'] {
-    color: var(--ds-color-warning-text-default);
-  }
 }
 
 .row-card-arrow {
@@ -306,13 +302,13 @@ textarea {
 .progress {
   width: min(400px, 100%);
   height: var(--ds-size-6);
-  accent-color: var(--ds-color-accent-base-default);
+  accent-color: var(--ds-color-base-default);
 }
 
 .finished-icon {
   height: var(--ds-size-14);
   width: var(--ds-size-14);
-  color: var(--ds-color-success-base-default);
+  color: var(--ds-color-base-default);
 }
 
 .status-view button.finished-log-card {
@@ -563,14 +559,14 @@ textarea {
   display: flex;
   align-items: center;
   gap: var(--ds-size-1);
-  color: var(--ds-color-success-text-default);
+  color: var(--ds-color-text-default);
   font-weight: var(--ds-font-weight-semibold);
 
   & svg {
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    color: var(--ds-color-success-base-default);
+    color: var(--ds-color-base-default);
   }
 }
 

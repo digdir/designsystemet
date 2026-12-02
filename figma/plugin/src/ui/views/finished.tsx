@@ -31,7 +31,11 @@ export function FinishedView({
 
   return (
     <div className='status-view'>
-      <CheckmarkCircleIcon className='finished-icon' data-size='lg' />
+      <CheckmarkCircleIcon
+        className='finished-icon'
+        data-color='success'
+        data-size='lg'
+      />
       <Heading level={2} data-size='sm'>
         Import finished
       </Heading>
