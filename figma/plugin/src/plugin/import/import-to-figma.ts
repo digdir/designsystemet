@@ -11,8 +11,9 @@ import {
 import { createImportLog, type ImportLog } from './log';
 import { createPause } from './pause';
 import { getTokenSetLookupOrder } from './resolver';
-import { syncTextStyles } from './text-styles';
+import { readTextStyles, syncTextStyles } from './text-styles';
 import type { TokenModel } from './types';
+import { logVariableChanges, readVariables } from './variable-changes';
 import { syncCollections, syncVariables } from './variable-sync';
 
 /** Called before each step of the import. Resolves once the UI has had time to show the step. */
@@ -70,15 +71,30 @@ export async function importToFigma(
 
   // Adding a mode makes Figma fill in a value for every variable already in the collection.
   await onStep('Importing variable collections', MAY_FREEZE_NOTE);
+  // Read before anything changes, so the log can compare what variables end up with, and what text styles bound
+  // to them get from them.
+  const variablesBefore = await readVariables(pause);
+  const textStylesBefore = await readTextStyles();
   const collectionMap = await syncCollections(collectionSpecs, log, pause);
 
   // Writes every variable's value in every mode in one go.
   await onStep('Importing variables', MAY_FREEZE_NOTE);
-  const variableLookup = await syncVariables(
+  const { lookup: variableLookup, unwritten } = await syncVariables(
     collectionSpecs,
     collectionMap,
     log,
     pause,
+  );
+  const checkStarted = Date.now();
+  await logVariableChanges(
+    variablesBefore,
+    await readVariables(pause),
+    unwritten,
+    log,
+    pause,
+  );
+  log.timings.push(
+    `Variable changes: checked in ${Date.now() - checkStarted} ms`,
   );
 
   await onStep('Importing text styles');
@@ -89,6 +105,7 @@ export async function importToFigma(
     fontCache,
     log,
     pause,
+    textStylesBefore,
   );
 
   await onStep('Importing effect styles');

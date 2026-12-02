@@ -7,12 +7,7 @@ import {
   Textarea,
 } from '@digdir/designsystemet-react';
 import { useState } from 'react';
-import type {
-  ImportChange,
-  ImportValue,
-  ImportValueChange,
-  Notification,
-} from '../../types';
+import type { ImportChange, ImportValue, Notification } from '../../types';
 import {
   ACTIONS,
   type ActionCounts,
@@ -124,10 +119,8 @@ function ImportChanges({
   const actions = ACTIONS.filter((action) =>
     [...counts.values()].some((forKind) => forKind[action] > 0),
   );
-  // A variable whose type changed is deleted and created again, so it's still in the config.
-  const deleted = changes.filter((c) => c.action === 'deleted');
-  const removed = deleted.filter((c) => !c.reason).length;
-  const replaced = deleted.length - removed;
+  const deleted = changes.some((c) => c.action === 'deleted');
+  const variables = changes.some((c) => c.kind === 'variable');
 
   return (
     <>
@@ -166,18 +159,18 @@ function ImportChanges({
             ))}
           </Table.Body>
         </Table>
-        {removed > 0 && (
+        {variables && (
           <Paragraph data-size='sm' className='text-subtle'>
-            {replaced > 0
-              ? 'Most deleted ones were made by an earlier import and aren’t in the config any more.'
-              : 'Deleted ones were made by an earlier import and aren’t in the config any more.'}
+            Variables are shown with the value they end up with in each mode.
+            Colors are listed under Color, by color, and not again under
+            Semantic. Variables hidden from Figma’s pickers, which only connect
+            the modes, aren’t listed.
           </Paragraph>
         )}
-        {replaced > 0 && (
+        {deleted && (
           <Paragraph data-size='sm' className='text-subtle'>
-            {replaced === 1
-              ? 'A variable whose type changed was deleted and created again.'
-              : `${number(replaced)} variables whose type changed were deleted and created again.`}
+            Deleted ones were made by an earlier import and aren’t in the config
+            any more.
           </Paragraph>
         )}
         {failed && (
@@ -242,19 +235,19 @@ function ImportChangeGroupView({
               >
                 {ACTION_NAMES[action]}
               </Heading>
-              <ul className='import-rows'>
+              <ul
+                className='import-rows'
+                data-paths={rows.some((row) => row.label) || undefined}
+              >
                 {rows.map((row, index) => (
                   <li key={index}>
-                    <span className='import-row-label'>{row.label}</span>
+                    {row.label && (
+                      <span className='import-row-label'>{row.label}</span>
+                    )}
                     {row.items ? (
                       <ImportValues items={row.items} action={action} />
                     ) : (
-                      <span className='import-row-names'>
-                        {row.names}
-                        {row.note && (
-                          <span className='import-row-note'> · {row.note}</span>
-                        )}
-                      </span>
+                      <span className='import-row-names'>{row.names}</span>
                     )}
                   </li>
                 ))}
@@ -282,7 +275,7 @@ function ImportValues({
           <ul>
             {item.values.map((value) => (
               <li key={value.field}>
-                <span className='import-value-field'>{fieldName(value)}</span>
+                <span className='import-value-field'>{value.field}</span>
                 <span className='import-value-change'>
                   {action === 'updated' && (
                     <>
@@ -302,13 +295,13 @@ function ImportValues({
   );
 }
 
-/** A value, with a swatch for a color. An alias looks like a variable, as in Figma. */
+/** A value, with a swatch for a color. */
 function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   if (!value) {
     return <span className='import-value import-value-none'>none</span>;
   }
   return (
-    <span className='import-value' data-alias={value.alias || undefined}>
+    <span className='import-value'>
       {value.color && (
         <span
           className='import-swatch'
@@ -320,12 +313,6 @@ function Value({ value }: { value?: ImportValue }): React.JSX.Element {
     </span>
   );
 }
-
-/** The mode for a variable's value, e.g. "Light" for "value in Light", as the field is in a collection. */
-const fieldName = ({ field }: ImportValueChange): string =>
-  field.startsWith('value in ')
-    ? field.slice('value in '.length)
-    : capitalize(field);
 
 /** E.g. "180 created, 4 updated, 8 deleted". Deleted is written last, so it's easy to find. */
 function countsText(counts: ActionCounts): string {

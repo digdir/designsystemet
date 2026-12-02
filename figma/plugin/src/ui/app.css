@@ -1,6 +1,4 @@
-/* ------------------------------------------------------------------------------------------------------------------
- * Base: the page, header, footer and the elements used across views
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Base */
 
 :root {
   color-scheme: light dark;
@@ -62,7 +60,7 @@ details {
   }
 }
 
-/* Configs and logs: monospace, and a fixed size that scrolls inside, where Designsystemet's grows with its content. */
+/* Fixed size that scrolls inside; Designsystemet's textarea grows with its content. */
 textarea {
   flex: 1 1 auto;
   min-height: 160px;
@@ -71,12 +69,9 @@ textarea {
   field-sizing: fixed;
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Layout: header, the current view, footer
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Layout */
 
 .app {
-  /* Padding around each view's content. Header and footer use the same inline padding, so they line up. */
   --view-padding-inline: var(--ds-size-6);
   --view-padding: var(--ds-size-5) var(--view-padding-inline);
   display: grid;
@@ -84,7 +79,6 @@ textarea {
   height: 100vh;
 }
 
-/* The views that scroll: a column with padding. Each sets its own gap below. */
 :is(.home-view, .import-view, .import-log-view, .about-view, .migrations-view) {
   display: flex;
   flex-direction: column;
@@ -94,7 +88,6 @@ textarea {
   overflow-y: auto;
 }
 
-/* Importing and finished: centered, with a message, progress or a result. */
 .status-view {
   display: flex;
   flex-direction: column;
@@ -107,28 +100,22 @@ textarea {
   text-align: center;
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Shared by several views
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Shared by several views */
 
-/* Secondary text, e.g. counts after a title. Regular weight, also inside a heading or summary. */
 .text-subtle {
   color: var(--ds-color-text-subtle);
   font-weight: var(--ds-font-weight-regular);
 }
 
-/* The first line of an alert with a list, e.g. "Not changed (5):", so it reads as the list's heading */
 .alert-title {
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* A bulleted list in an alert or a disclosure, e.g. warnings or timings */
 .detail-list {
   margin: 6px 0 0;
   padding-left: 18px;
 }
 
-/* The totals of an import or an update, in a tinted box above the list of changes */
 :is(.import-overview, .migration-overview) {
   display: flex;
   flex-direction: column;
@@ -138,14 +125,11 @@ textarea {
   background: var(--ds-color-surface-tinted);
 }
 
-/* "Changes by page" and "Changes by collection": the heading over a list of disclosures, with room above it,
-   so it isn't squeezed between the box before it and the first disclosure. */
 .group-list-heading {
   margin-block: var(--ds-size-4) var(--ds-size-1);
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* Cards that are buttons: their text aligned like other cards, not centered as in buttons. */
 :is(.home-view, .migrations-view) button.ds-card {
   display: flex;
   flex-direction: column;
@@ -154,7 +138,6 @@ textarea {
   text-align: start;
 }
 
-/* A card that opens another view: icon, text and an arrow in a row */
 .status-view button.row-card {
   display: flex;
   flex-direction: row;
@@ -188,9 +171,7 @@ textarea {
   height: var(--ds-size-6);
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Home
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Home */
 
 .home-view {
   gap: var(--ds-size-7);
@@ -207,12 +188,10 @@ textarea {
   }
 }
 
-/* The home cards space their content with gap, instead of the card's margins between children. */
 .home-view button.ds-card > * {
   margin-block: 0;
 }
 
-/* The main action: icon on the left, text on the right. */
 .home-view button.home-main-card {
   flex-direction: row;
   align-items: flex-start;
@@ -241,18 +220,15 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-4);
-  /* A step more space above the utilities than between the intro and the import card. */
   margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
 }
 
-/* Three columns, so a utility takes a third of the width however many there are. */
 .home-utility-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-size-4);
 }
 
-/* Centered, with room for the badge in the card's corner. */
 .home-view button.home-utility-card {
   position: relative;
   align-items: center;
@@ -266,7 +242,6 @@ textarea {
   font-weight: var(--ds-font-weight-medium);
 }
 
-/* A short status under a utility's label, e.g. how much of the file is stamped. */
 .home-utility-note {
   margin-top: calc(var(--ds-size-2) * -1);
   color: var(--ds-color-text-muted);
@@ -279,15 +254,12 @@ textarea {
   inset-inline-end: var(--ds-size-3);
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Import: upload or paste the config
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Import */
 
 .import-view {
   gap: var(--ds-size-4);
 }
 
-/* The intro, then the upload button with the size limit next to it, then an error. */
 .import-upload {
   --dsc-field-description-color: var(--ds-color-text-subtle);
   display: flex;
@@ -295,36 +267,32 @@ textarea {
   align-items: center;
   gap: var(--ds-size-3);
 
-  /* Spaced by the gap, not by the margins Field puts between its children. */
   & > * {
     margin-block: 0;
   }
 
-  /* Field makes its <label> a semibold block. This one is the button, so it gets the button's own display and weight. */
+  /* Field makes its <label> a semibold block; this one is a button. */
   & > .ds-button {
     display: flex;
     font-weight: var(--ds-font-weight-medium);
   }
 
-  /* The intro goes on its own line, above the button, in the text's own color rather than the hint's. */
   & > .import-intro {
     flex-basis: 100%;
     color: var(--ds-color-text-default);
   }
 
-  /* An error goes on its own line, below the button. */
   & > [data-field='validation'] {
     flex-basis: 100%;
   }
 }
 
-/* The textarea takes the rest of the view, and scrolls inside when the config is longer. */
 .import-field {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
 
-  /* From a basis of 0, so a long config doesn't make the view scroll too. */
+  /* A basis of 0, so a long config scrolls the textarea, not the view. */
   & textarea {
     flex: 1 1 0;
     height: auto;
@@ -333,9 +301,7 @@ textarea {
   }
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Importing and finished
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Importing and finished */
 
 .progress {
   width: min(400px, 100%);
@@ -349,15 +315,12 @@ textarea {
   color: var(--ds-color-success-base-default);
 }
 
-/* "See what has changed", set apart from the message above it */
 .status-view button.finished-log-card {
   width: min(28rem, 100%);
   margin-block-start: var(--ds-size-4);
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Import log
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Import log */
 
 .import-log-view {
   gap: var(--ds-size-3);
@@ -391,7 +354,6 @@ textarea {
   }
 }
 
-/* A collection's changes: a heading per action, then a row per path */
 .import-group {
   display: flex;
   flex-direction: column;
@@ -403,20 +365,16 @@ textarea {
     gap: var(--ds-size-2);
   }
 
-  /* Deleted, Renamed, Updated, Created */
   & .import-action {
     margin: 0;
     font-weight: var(--ds-font-weight-medium);
   }
 }
 
-/*
- * Path | name | mode or field | value. Each li, and the lists of values in it, is a subgrid, so names, modes and
- * values line up across the rows of a section.
- */
+/* Path | name | mode | value, in subgrids so they line up across a section. */
 .import-rows {
   display: grid;
-  grid-template-columns: fit-content(12rem) max-content max-content minmax(0, 1fr);
+  grid-template-columns: max-content max-content minmax(0, 1fr);
   column-gap: var(--ds-size-3);
   row-gap: var(--ds-size-2);
   margin: 0;
@@ -424,43 +382,41 @@ textarea {
   list-style: none;
   font-size: var(--ds-font-size-minus-1);
 
-  /* More space between paths than between the lines in them. */
+  &[data-paths] {
+    grid-template-columns: fit-content(12rem) max-content max-content minmax(0, 1fr);
+  }
+
+  & :is(.import-row-names, .import-values) {
+    grid-column: 1 / -1;
+  }
+
+  &[data-paths] :is(.import-row-names, .import-values) {
+    grid-column: 2 / -1;
+  }
+
   & > li + li {
     margin-block-start: var(--ds-size-4);
   }
 
-  /* Only the columns are shared. The rows are each list's own, so they need the row gap too. */
+  /* Subgrids share columns only, so each needs its own row gap. */
   & :is(ul, li) {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     row-gap: var(--ds-size-2);
-    align-items: baseline;
+    /* Not baseline: in Figma it hides the values in these nested subgrids. */
+    align-items: start;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 }
 
-.import-row-label {
-  color: var(--ds-color-text-subtle);
+:is(.import-row-label, .import-row-names) {
   overflow-wrap: anywhere;
 }
 
-.import-row-names {
-  grid-column: 2 / -1;
-  overflow-wrap: anywhere;
-}
-
-.import-row-note {
-  color: var(--ds-color-text-subtle);
-}
-
-/* A row's names with their values: the names' li span name to value, the inner ul and li mode to value. */
 .import-rows .import-values {
-  grid-column: 2 / -1;
-
-  /* More space between names than between the modes of one name. */
   & > li + li {
     margin-block-start: var(--ds-size-2);
   }
@@ -482,36 +438,27 @@ textarea {
 .import-value-change {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   column-gap: var(--ds-size-2);
   min-width: 0;
 }
 
 .import-value {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--ds-size-1);
   min-width: 0;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-
-  /* An alias is a variable's name, shown as a pill as in Figma. */
-  &[data-alias] {
-    padding-inline: var(--ds-size-1);
-    border: 1px solid var(--ds-color-border-subtle);
-    border-radius: var(--ds-border-radius-sm);
-    background: var(--ds-color-surface-tinted);
-  }
 }
 
 .import-value-none {
   color: var(--ds-color-text-subtle);
 }
 
-/* The color over a checkerboard, so transparency shows, with an outline so white and black show on any background. */
+/* Checkerboard under the color, so transparency shows. */
 .import-swatch {
   flex: none;
-  align-self: center;
   width: 0.875rem;
   height: 0.875rem;
   border-radius: var(--ds-border-radius-sm);
@@ -522,17 +469,13 @@ textarea {
     repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
 }
 
-/* The whole log as text, for copying */
 .import-log-text {
   min-height: 12rem;
   font-size: var(--ds-font-size-minus-1);
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * How it works
- * ---------------------------------------------------------------------------------------------------------------- */
+/* How it works */
 
-/* One section per tool, well apart, with lines short enough to read */
 .about-view {
   gap: var(--ds-size-10);
 }
@@ -553,7 +496,6 @@ textarea {
   }
 }
 
-/* A small heading and its list, e.g. what a tool changes */
 .about-group {
   display: flex;
   flex-direction: column;
@@ -572,20 +514,16 @@ textarea {
   font-weight: var(--ds-font-weight-medium);
 }
 
-/* ------------------------------------------------------------------------------------------------------------------
- * Update UI kit
- * ---------------------------------------------------------------------------------------------------------------- */
+/* Update UI kit */
 
 .migrations-view {
   gap: var(--ds-size-3);
 }
 
-/* Sets the list of migrations apart from the introduction above it */
 .migrations-view > h2 {
   margin-block-start: var(--ds-size-4);
 }
 
-/* Choosing an update: a short intro, then the updates, with room between them */
 .migrations-choose {
   gap: var(--ds-size-5);
 
@@ -609,11 +547,9 @@ textarea {
   }
 }
 
-/* The update's title, description and status, a little apart */
 .migrations-view button.migration-card {
   gap: var(--ds-size-2);
 
-  /* The card spaces its children with margins; here the gap does */
   & > * {
     margin-block: 0;
   }
@@ -644,7 +580,6 @@ textarea {
   gap: var(--ds-size-3);
 }
 
-/* The update's title, description and totals, set apart from the list of pages below */
 .migration-overview {
   gap: var(--ds-size-2);
 }
@@ -660,7 +595,6 @@ textarea {
   gap: var(--ds-size-4);
 }
 
-/* A component in a page's changes: its name, then its changes, set apart from the one before by a line */
 .migration-component {
   display: flex;
   flex-direction: column;
@@ -680,7 +614,6 @@ textarea {
   }
 }
 
-/* One row per change, in columns that line up across the rows: what, from → to, layers */
 .migration-changes {
   display: grid;
   grid-template-columns: auto 1fr auto;
