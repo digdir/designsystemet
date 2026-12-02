@@ -1,4 +1,5 @@
-import type { ImportChange } from '../../types';
+import type { ImportChange, ImportValueChange } from '../../types';
+import { describeValue, type VariableNames } from './describe-value';
 
 // The import log has three channels: `changes` for what was done (created, renamed, deleted, ...),
 // `warnings` for what was skipped or could not be applied, and `timings` for how long parts of the
@@ -27,4 +28,17 @@ export function changedFields(
   return [...names].filter(
     (name) => JSON.stringify(before[name]) !== JSON.stringify(after[name]),
   );
+}
+
+// The fields that differ between two snapshots, with their values before and after, as the log shows them.
+export function changedValues(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  nameOf?: VariableNames,
+): ImportValueChange[] {
+  return changedFields(before, after).map((field) => ({
+    field,
+    from: describeValue(before[field], nameOf),
+    to: describeValue(after[field], nameOf),
+  }));
 }

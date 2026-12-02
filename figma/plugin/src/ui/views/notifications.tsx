@@ -6,7 +6,13 @@ import {
   Table,
   Textarea,
 } from '@digdir/designsystemet-react';
-import type { ImportChange, Notification } from '../../types';
+import { useState } from 'react';
+import type {
+  ImportChange,
+  ImportValue,
+  ImportValueChange,
+  Notification,
+} from '../../types';
 import {
   ACTIONS,
   type ActionCounts,
@@ -15,6 +21,7 @@ import {
   groupImportChanges,
   type ImportAction,
   type ImportChangeGroup,
+  type ImportChangeRow,
   kindName,
 } from '../import-changes';
 
@@ -207,42 +214,118 @@ function ImportChangeGroupView({
   group: ImportChangeGroup;
   defaultOpen: boolean;
 }): React.JSX.Element {
+  // A first import logs thousands of variables with their values, so a group's rows are only rendered once it's
+  // opened. They're kept when it's closed again.
+  const [opened, setOpened] = useState(defaultOpen);
   return (
-    <Details defaultOpen={defaultOpen}>
+    <Details
+      defaultOpen={defaultOpen}
+      onToggle={(event) => {
+        if ((event.currentTarget as HTMLDetailsElement | null)?.open) {
+          setOpened(true);
+        }
+      }}
+    >
       <Details.Summary>
         {group.title}
         <span className='migration-muted'> · {countsText(group.counts)}</span>
       </Details.Summary>
       <Details.Content className='import-group'>
-        {group.sections.map(({ action, rows }) => (
-          <section key={action}>
-            <Heading
-              level={4}
-              data-size='2xs'
-              className='import-action'
-              data-action={action}
-            >
-              {ACTION_NAMES[action]}
-            </Heading>
-            <ul className='import-rows'>
-              {rows.map((row, index) => (
-                <li key={index}>
-                  <span className='import-row-label'>{row.label}</span>
-                  <span className='import-row-names'>
-                    {row.names}
-                    {row.note && (
-                      <span className='import-row-note'> · {row.note}</span>
+        {opened &&
+          group.sections.map(({ action, rows }) => (
+            <section key={action}>
+              <Heading
+                level={4}
+                data-size='2xs'
+                className='import-action'
+                data-action={action}
+              >
+                {ACTION_NAMES[action]}
+              </Heading>
+              <ul className='import-rows'>
+                {rows.map((row, index) => (
+                  <li key={index}>
+                    <span className='import-row-label'>{row.label}</span>
+                    {row.items ? (
+                      <ImportValues items={row.items} action={action} />
+                    ) : (
+                      <span className='import-row-names'>
+                        {row.names}
+                        {row.note && (
+                          <span className='import-row-note'> · {row.note}</span>
+                        )}
+                      </span>
                     )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
       </Details.Content>
     </Details>
   );
 }
+
+/** Each name in a row with its values: from → to when updated, and the values it got when created. */
+function ImportValues({
+  items,
+  action,
+}: {
+  items: NonNullable<ImportChangeRow['items']>;
+  action: ImportAction;
+}): React.JSX.Element {
+  return (
+    <ul className='import-values'>
+      {items.map((item) => (
+        <li key={item.name}>
+          <span className='import-value-name'>{item.name}</span>
+          <ul>
+            {item.values.map((value) => (
+              <li key={value.field}>
+                <span className='import-value-field'>{fieldName(value)}</span>
+                <span className='import-value-change'>
+                  {action === 'updated' && (
+                    <>
+                      <Value value={value.from} />
+                      <span aria-hidden='true'>→</span>
+                      <span className='ds-sr-only'>to</span>
+                    </>
+                  )}
+                  <Value value={value.to} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A value, with a swatch for a color. An alias looks like a variable, as in Figma. */
+function Value({ value }: { value?: ImportValue }): React.JSX.Element {
+  if (!value) {
+    return <span className='import-value import-value-none'>none</span>;
+  }
+  return (
+    <span className='import-value' data-alias={value.alias || undefined}>
+      {value.color && (
+        <span
+          className='import-swatch'
+          aria-hidden='true'
+          style={{ '--swatch': value.color } as React.CSSProperties}
+        />
+      )}
+      {value.text}
+    </span>
+  );
+}
+
+/** The mode for a variable's value, e.g. "Light" for "value in Light", as the field is in a collection. */
+const fieldName = ({ field }: ImportValueChange): string =>
+  field.startsWith('value in ')
+    ? field.slice('value in '.length)
+    : capitalize(field);
 
 /** E.g. "180 created, 4 updated, 8 deleted". Deleted is written last, so it's easy to find. */
 function countsText(counts: ActionCounts): string {

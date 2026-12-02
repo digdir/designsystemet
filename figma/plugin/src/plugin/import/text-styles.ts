@@ -5,7 +5,7 @@ import {
   findFontName,
   preloadAllFonts,
 } from './fonts';
-import { changedFields, type ImportLog } from './log';
+import { changedValues, type ImportLog } from './log';
 import {
   isManaged,
   keptWarning,
@@ -34,6 +34,14 @@ export async function syncTextStyles(
   );
 
   const existing = await figma.getLocalTextStylesAsync();
+  // For the log, which names the variables a style is bound to.
+  const variableNames = new Map(
+    [...variableLookup.values()].map((variable) => [
+      variable.id,
+      variable.name,
+    ]),
+  );
+  const variableName = (id: string) => variableNames.get(id);
   const desiredNames = new Set(desired.map((token) => token.figmaName));
 
   // Only styles the import created, under the name it gave them, are deleted; see ownership.ts. One renamed or
@@ -213,13 +221,17 @@ export async function syncTextStyles(
     await bindIfChanged(style, 'letterSpacing', null, beforeWrite);
 
     if (before) {
-      const changed = changedFields(before, snapshotTextStyle(style));
-      if (changed.length > 0) {
+      const values = changedValues(
+        before,
+        snapshotTextStyle(style),
+        variableName,
+      );
+      if (values.length > 0) {
         log.changes.push({
           action: 'updated',
           kind: 'text-style',
           name: styleName,
-          fields: changed,
+          values,
         });
       }
     }
@@ -273,13 +285,17 @@ function snapshotTextStyle(style: TextStyle): Record<string, unknown> {
     'paragraph indent': style.paragraphIndent,
     'text case': style.textCase,
     'text decoration': style.textDecoration,
-    'font family variable': style.boundVariables?.fontFamily?.id ?? null,
-    'font weight variable': style.boundVariables?.fontStyle?.id ?? null,
-    'font size variable': style.boundVariables?.fontSize?.id ?? null,
-    'line height variable': style.boundVariables?.lineHeight?.id ?? null,
-    'letter spacing variable': style.boundVariables?.letterSpacing?.id ?? null,
+    // As aliases, so the log names the variables.
+    'font family variable': boundAlias(style.boundVariables?.fontFamily),
+    'font weight variable': boundAlias(style.boundVariables?.fontStyle),
+    'font size variable': boundAlias(style.boundVariables?.fontSize),
+    'line height variable': boundAlias(style.boundVariables?.lineHeight),
+    'letter spacing variable': boundAlias(style.boundVariables?.letterSpacing),
   };
 }
+
+const boundAlias = (alias: VariableAlias | undefined): VariableAlias | null =>
+  alias ? { type: 'VARIABLE_ALIAS', id: alias.id } : null;
 
 function normalizeFontSizeReference(value: unknown): string | null {
   if (typeof value !== 'string') {
