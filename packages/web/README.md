@@ -199,13 +199,7 @@ You can add a counter to inputs and textareas by adding the `data-field="counter
 
 ## `fieldset`
 
-An observer looks for `fieldset` elements with a direct child `data-field="description"`, and combines the `legend` and descriptions into `aria-labelledby` on the `fieldset`, so the description is announced together with the legend.
-The `aria-labelledby` is kept in sync when descriptions are added, removed or hidden.
-
-Nothing is set if the `fieldset`:
-- only has a `legend`, as this natively names the `fieldset`
-- has `aria-label`
-- already has `aria-labelledby`
+An observer combines the `legend` and every direct child `data-field="description"` into `aria-labelledby` on the `fieldset`, so the description is announced together with the legend. If the `fieldset` has `aria-label`, this is used instead of the `legend`.
 
 ```html
 <fieldset>

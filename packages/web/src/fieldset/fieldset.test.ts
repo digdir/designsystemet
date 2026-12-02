@@ -68,7 +68,7 @@ describe('Fieldset behavior', () => {
     expect(fieldset).toHaveAttribute('aria-labelledby', description?.id);
   });
 
-  it('should not set aria-labelledby when only legend exists', async () => {
+  it('should set aria-labelledby from legend when no description exists', async () => {
     document.body.innerHTML = `
 			<fieldset>
 				<legend>Address type</legend>
@@ -80,8 +80,21 @@ describe('Fieldset behavior', () => {
     const legend = document.querySelector('legend');
 
     await tick(); // Let mutation observer run
-    expect(fieldset).not.toHaveAttribute('aria-labelledby');
-    expect(legend?.id).toBe('');
+    expect(legend?.id).toBeTruthy();
+    expect(document.querySelector('p')?.id).toBe('');
+    expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
+  });
+
+  it('should not set aria-labelledby when fieldset is empty', async () => {
+    document.body.innerHTML = `
+			<fieldset>
+				<label><input type="radio" name="address" /> Home</label>
+			</fieldset>`;
+
+    await tick(); // Let mutation observer run
+    expect(document.querySelector('fieldset')).not.toHaveAttribute(
+      'aria-labelledby',
+    );
   });
 
   it('should not use descriptions that are not direct children', async () => {
@@ -91,23 +104,65 @@ describe('Fieldset behavior', () => {
 				<div><p data-field="description">Belongs to a field</p></div>
 			</fieldset>`;
 
+    const legend = document.querySelector('legend');
+
     await tick(); // Let mutation observer run
-    expect(document.querySelector('fieldset')).not.toHaveAttribute(
+    expect(document.querySelector('p')?.id).toBe('');
+    expect(document.querySelector('fieldset')).toHaveAttribute(
       'aria-labelledby',
+      legend?.id,
     );
   });
 
-  it('should not set aria-labelledby when aria-label exists', async () => {
+  // aria-labelledby overrules aria-label, so the fieldset references itself to keep its aria-label in the name,
+  // and aria-label natively overrules legend, so the legend is skipped
+  it('should reference itself instead of legend when aria-label and description exists', async () => {
     document.body.innerHTML = `
 			<fieldset aria-label="Payment method">
 				<legend>Payment</legend>
 				<p data-field="description">Select one</p>
+				<p data-field="description">You can change this later</p>
+			</fieldset>`;
+
+    const fieldset = document.querySelector('fieldset');
+    const [first, second] = document.querySelectorAll('p');
+
+    await tick(); // Let mutation observer run
+    expect(fieldset?.id).toBeTruthy();
+    expect(document.querySelector('legend')?.id).toBe('');
+    expect(fieldset).toHaveAttribute(
+      'aria-labelledby',
+      `${fieldset?.id} ${first.id} ${second.id}`,
+    );
+  });
+
+  it('should respect existing id when referencing itself', async () => {
+    document.body.innerHTML = `
+			<fieldset id="my-fieldset" aria-label="Payment method">
+				<p data-field="description">Select one</p>
+			</fieldset>`;
+
+    const description = document.querySelector('p');
+
+    await tick(); // Let mutation observer run
+    expect(document.querySelector('fieldset')).toHaveAttribute(
+      'aria-labelledby',
+      `my-fieldset ${description?.id}`,
+    );
+  });
+
+  it('should not set aria-labelledby when aria-label exists without description', async () => {
+    document.body.innerHTML = `
+			<fieldset aria-label="Payment method">
+				<legend>Payment</legend>
+				<label><input type="radio" name="payment" /> Card</label>
 			</fieldset>`;
 
     const fieldset = document.querySelector('fieldset');
 
     await tick(); // Let mutation observer run
     expect(fieldset).not.toHaveAttribute('aria-labelledby');
+    expect(fieldset?.id).toBe('');
     expect(document.querySelector('legend')?.id).toBe('');
   });
 
@@ -118,10 +173,48 @@ describe('Fieldset behavior', () => {
 				<p data-field="description">Select one</p>
 			</fieldset>`;
 
+    const fieldset = document.querySelector('fieldset');
+    const legend = document.querySelector('legend');
+    const description = document.querySelector('p');
+
     await tick(); // Let mutation observer run
-    expect(document.querySelector('fieldset')).toHaveAttribute(
+    expect(fieldset?.id).toBe('');
+    expect(fieldset).toHaveAttribute(
       'aria-labelledby',
+      `${legend?.id} ${description?.id}`,
     );
+  });
+
+  it('should sync when aria-label changes', async () => {
+    document.body.innerHTML = `
+			<fieldset>
+				<legend>Payment</legend>
+				<p data-field="description">Select one</p>
+			</fieldset>`;
+
+    const fieldset = document.querySelector('fieldset');
+    const legend = document.querySelector('legend');
+    const description = document.querySelector('p');
+
+    await tick(); // Let mutation observer run
+    const withLegend = `${legend?.id} ${description?.id}`;
+    expect(fieldset).toHaveAttribute('aria-labelledby', withLegend);
+
+    fieldset?.setAttribute('aria-label', 'Payment method');
+    await tick(); // Let mutation observer run
+    expect(fieldset).toHaveAttribute(
+      'aria-labelledby',
+      `${fieldset?.id} ${description?.id}`,
+    );
+
+    description?.remove();
+    await tick(); // Let mutation observer run
+    expect(fieldset).not.toHaveAttribute('aria-labelledby');
+
+    fieldset?.append(description as Node);
+    fieldset?.removeAttribute('aria-label');
+    await tick(); // Let mutation observer run
+    expect(fieldset).toHaveAttribute('aria-labelledby', withLegend);
   });
 
   it('should not overwrite existing aria-labelledby', async () => {
@@ -160,7 +253,7 @@ describe('Fieldset behavior', () => {
     expect(fieldset).toHaveAttribute('aria-labelledby', 'custom-id');
   });
 
-  it('should keep aria-labelledby in sync when descriptions are added and removed', async () => {
+  it('should keep aria-labelledby in sync when legend and descriptions are added and removed', async () => {
     document.body.innerHTML = `
 			<fieldset>
 				<legend>Notifications</legend>
@@ -173,7 +266,8 @@ describe('Fieldset behavior', () => {
     const second = createDescription('You can change this later');
 
     await tick(); // Let mutation observer run
-    expect(fieldset).not.toHaveAttribute('aria-labelledby');
+    expect(legend?.id).toBeTruthy();
+    expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
 
     legend?.after(first);
     await tick(); // Let mutation observer run
@@ -197,6 +291,10 @@ describe('Fieldset behavior', () => {
     );
 
     second.remove();
+    await tick(); // Let mutation observer run
+    expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
+
+    legend?.remove();
     await tick(); // Let mutation observer run
     expect(fieldset).not.toHaveAttribute('aria-labelledby');
   });
@@ -241,7 +339,7 @@ describe('Fieldset behavior', () => {
     const description = document.querySelector('p');
 
     await tick(); // Let mutation observer run
-    expect(fieldset).not.toHaveAttribute('aria-labelledby');
+    expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
 
     description?.setAttribute('data-field', 'description');
     await tick(); // Let mutation observer run
@@ -252,26 +350,6 @@ describe('Fieldset behavior', () => {
 
     description?.removeAttribute('data-field');
     await tick(); // Let mutation observer run
-    expect(fieldset).not.toHaveAttribute('aria-labelledby');
-  });
-
-  it('should only use the first legend', async () => {
-    document.body.innerHTML = `
-			<fieldset>
-				<legend>First</legend>
-				<legend>Second</legend>
-				<p data-field="description">Select one</p>
-			</fieldset>`;
-
-    const fieldset = document.querySelector('fieldset');
-    const [first, second] = document.querySelectorAll('legend');
-    const description = document.querySelector('p');
-
-    await tick(); // Let mutation observer run
-    expect(second.id).toBe('');
-    expect(fieldset).toHaveAttribute(
-      'aria-labelledby',
-      `${first.id} ${description?.id}`,
-    );
+    expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
   });
 });

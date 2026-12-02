@@ -2,4 +2,4 @@
 "@digdir/designsystemet-web": major
 ---
 
-**Fieldset**: `aria-labelledby` is now only set on `<fieldset>` when it has direct child `data-field="description"`, and is kept in sync when descriptions are added or removed. It is no longer set when the `<fieldset>` only has a `<legend>`, or when it has `aria-label`. Descriptions in `legend + p` are no longer automatically connected.
+**Fieldset:** `aria-labelledby` on `<fieldset>` is now kept in sync when a `<legend>`, a direct child `data-field="description"` or `aria-label` is added or removed. `aria-label` is respected if set. Descriptions in `legend + p` are no longer automatically connected, so add `data-field="description"` to them.

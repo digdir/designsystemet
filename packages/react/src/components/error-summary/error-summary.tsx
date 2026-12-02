@@ -33,7 +33,7 @@ export const ErrorSummary = forwardRef<HTMLFieldSetElement, ErrorSummaryProps>(
       <fieldset
         className={cl('ds-error-summary', className)}
         ref={ref}
-        suppressHydrationWarning
+        suppressHydrationWarning // Since @digdir/designsystemet-web adds attributes
         {...rest}
       />
     );

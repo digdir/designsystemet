@@ -25,26 +25,26 @@ const handleFieldsetMutations = () => {
     const prev = attr(fieldset, ARIA_LABELLEDBY);
     if (prev && prev !== MANAGED.get(fieldset)) continue; // Skip if aria-labelledby is set by consumer
 
-    // aria-labelledby overrules aria-label, so only look for elements when consumer has not provided aria-label
-    const els = [];
-    let legend: Element | undefined;
-    if (!attr(fieldset, ARIA_LABEL)?.trim())
-      for (const el of fieldset.children) {
-        if (el.nodeName === 'LEGEND') legend ??= el;
-        else if (attr(el, ATTR_FIELD) === 'description') els.push(el);
-      }
+    let ids = '';
+    const hasLabel = attr(fieldset, ARIA_LABEL)?.trim(); // Using attribute as Happy DOM does not support .ariaLabel
+    for (const el of fieldset.children) {
+      const isLegend = !hasLabel && el.nodeName === 'LEGEND'; // Skip <legend> if aria-label
+      if (isLegend || attr(el, ATTR_FIELD) === 'description')
+        ids += (ids ? ' ' : '') + useId(el);
+    }
 
-    if (legend && els.length) els.unshift(legend); // Only name the fieldset when it has a description
-    const next = els.map(useId).join(' ');
-    attr(fieldset, ARIA_LABELLEDBY, next || null);
-    if (next) MANAGED.set(fieldset, next);
+    // aria-labelledby overrules aria-label, so let <fieldset> reference itself to use its aria-label as the first part of the name.
+    if (hasLabel && ids) ids = `${useId(fieldset)} ${ids}`;
+
+    attr(fieldset, ARIA_LABELLEDBY, ids || null);
+    if (ids) MANAGED.set(fieldset, ids);
     else MANAGED.delete(fieldset);
   }
 };
 
 onHotReload('fieldset', () => [
   onMutation(document, handleFieldsetMutations, {
-    attributeFilter: [ATTR_FIELD], // Sync add or remove description
+    attributeFilter: [ATTR_FIELD, ARIA_LABEL], // Sync add or remove description or aria-label
     attributes: true,
     childList: true,
     subtree: true,
