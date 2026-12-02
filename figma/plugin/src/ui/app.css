@@ -3,6 +3,8 @@
 }
 
 body {
+  --ds-size: var(--ds-size--sm);
+
   font-family: 'Inter', sans-serif;
   font-feature-settings: 'cv05' 1; /* Enable lowercase l with tail */
   margin: 0;
@@ -17,7 +19,7 @@ header {
   flex-direction: column;
   align-items: flex-start;
   padding: var(--ds-size-4) var(--view-padding-inline);
-  border-bottom: 1px solid var(--ds-color-border-muted);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
 }
 
 footer {
@@ -27,7 +29,7 @@ footer {
   gap: var(--ds-size-2);
   padding: var(--ds-size-4) var(--view-padding-inline);
   &:has(button) {
-    border-top: 1px solid var(--ds-color-border-muted);
+    border-top: 1px solid var(--ds-color-border-subtle);
   }
 }
 
@@ -84,7 +86,9 @@ textarea {
   flex-direction: column;
 
   & textarea {
-    max-height: 155px;
+    min-height: 210px;
+    max-height: 210px;
+    font-size: 16px;
   }
 }
 
@@ -119,31 +123,42 @@ textarea {
 
 /* One section per tool, well apart, with lines short enough to read */
 .about-view {
-  gap: var(--ds-size-8);
+  gap: var(--ds-size-10);
+}
+
+.about-intro {
+  max-width: 38rem;
+  margin: 0;
 }
 
 .about-section {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-size-3);
+  gap: var(--ds-size-5);
   max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+/* A small heading and its list, e.g. what a tool changes */
+.about-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
 
   & > * {
     margin-block: 0;
   }
 
   & li + li {
-    margin-block-start: var(--ds-size-2);
+    margin-block-start: var(--ds-size-3);
   }
 }
 
-.about-note {
-  color: var(--ds-color-text-subtle);
-}
-
-.about-version {
-  margin-top: auto;
-  color: var(--ds-color-text-muted);
+.about-group-title {
+  font-weight: var(--ds-font-weight-medium);
 }
 
 .home-view {
@@ -164,21 +179,6 @@ textarea {
   & .ds-paragraph {
     max-width: 32rem;
     color: var(--ds-color-text-muted);
-  }
-}
-
-/* The title with the about button at the end, their text on the same baseline */
-.home-title {
-  display: flex;
-  align-items: last baseline;
-  justify-content: space-between;
-  gap: var(--ds-size-4);
-
-  /* Its text lines up with the content's end, and it doesn't make the title taller */
-  & .ds-button {
-    margin-block: calc(var(--ds-size-3) * -1);
-    margin-inline-end: calc(var(--ds-size-4) * -1);
-    color: var(--ds-color-text-subtle);
   }
 }
 
@@ -285,9 +285,26 @@ textarea {
   }
 }
 
+.footer-version {
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+}
+
 .footer-actions {
   display: flex;
   gap: var(--ds-size-2);
+}
+
+/* "Changes by page" and "Changes by collection": the heading over a list of disclosures, with room above it,
+   so it isn't squeezed between the box before it and the first disclosure. */
+.group-list-heading {
+  margin-block: var(--ds-size-4) var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* The first line of an alert with a list, e.g. "Not changed (5):", so it reads as the list's heading */
+.alert-title {
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .notification-details {
@@ -342,8 +359,10 @@ textarea {
     gap: var(--ds-size-2);
   }
 
-  & .migration-change-kind {
+  /* Deleted, Renamed, Updated, Created */
+  & .import-action {
     margin: 0;
+    font-weight: var(--ds-font-weight-medium);
   }
 }
 
@@ -387,14 +406,12 @@ textarea {
   color: var(--ds-color-success-base-default);
 }
 
-/* Opens the import log: icon, text and an arrow in a row, set apart from the message above it */
-.status-view button.finished-log-card {
+/* A card that opens another view: icon, text and an arrow in a row */
+.status-view button.row-card {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--ds-size-4);
-  width: min(28rem, 100%);
-  margin-block-start: var(--ds-size-4);
   text-align: start;
 
   & > * {
@@ -402,14 +419,14 @@ textarea {
   }
 }
 
-.finished-log-card-text {
+.row-card-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--ds-size-1);
 }
 
-.finished-log-card-summary {
+.row-card-summary {
   color: var(--ds-color-text-subtle);
 
   &[data-color='warning'] {
@@ -417,10 +434,16 @@ textarea {
   }
 }
 
-.finished-log-card-arrow {
+.row-card-arrow {
   flex: none;
   width: var(--ds-size-6);
   height: var(--ds-size-6);
+}
+
+/* Set apart from the message above it */
+.status-view button.finished-log-card {
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-4);
 }
 
 .migrations-view {
@@ -436,6 +459,40 @@ textarea {
 /* Sets the list of migrations apart from the introduction above it */
 .migrations-view > h2 {
   margin-block-start: var(--ds-size-4);
+}
+
+/* Choosing an update: a short intro, then the updates, with room between them */
+.migrations-choose {
+  gap: var(--ds-size-5);
+
+  & > h2 {
+    margin-block-start: var(--ds-size-3);
+  }
+}
+
+.migrations-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & li + li {
+    margin-block-start: var(--ds-size-2);
+  }
+}
+
+/* The update's title, description and status, a little apart */
+.migrations-view button.migration-card {
+  gap: var(--ds-size-2);
+
+  /* The card spaces its children with margins; here the gap does */
+  & > * {
+    margin-block: 0;
+  }
 }
 
 .migration-summary {
@@ -465,58 +522,59 @@ textarea {
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* How many changes look different, and how many look about the same, one per line with a marker */
-.migration-kinds {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  & li {
-    display: grid;
-    grid-template-columns: var(--ds-size-2) 1fr;
-    column-gap: var(--ds-size-2);
-  }
-
-  /* A filled dot for changes that look different, a ring for the ones that look about the same */
-  & li::before {
-    content: '';
-    box-sizing: border-box;
-    width: var(--ds-size-2);
-    height: var(--ds-size-2);
-    margin-block-start: 0.5lh;
-    translate: 0 -50%;
-    border-radius: 50%;
-    background: var(--ds-color-accent-base-default);
-  }
-
-  & li[data-kind='same']::before {
-    border: 2px solid var(--ds-color-text-subtle);
-    background: none;
-  }
-
-  & li > * {
-    grid-column: 2;
-  }
-}
-
-.migration-hint {
-  color: var(--ds-color-text-subtle);
-  font-size: var(--ds-font-size-minus-1);
-}
-
 .migration-page {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-size-3);
+  gap: var(--ds-size-4);
 }
 
-/* Groups a component's changes by whether they look different */
-.migration-change-kind {
-  margin-block-start: var(--ds-size-2);
-  font-weight: var(--ds-font-weight-medium);
+/* A component in a page's changes: its name, then its changes, set apart from the one before by a line */
+.migration-component {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & + & {
+    padding-block-start: var(--ds-size-4);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & h5 {
+    font-weight: var(--ds-font-weight-semibold);
+  }
+}
+
+/* One row per change, in columns that line up across the rows: what, from → to, layers */
+.migration-changes {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: var(--ds-size-3);
+  row-gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  & li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+}
+
+.migration-change-what {
+  color: var(--ds-color-text-subtle);
+}
+
+.migration-change-count {
+  color: var(--ds-color-text-subtle);
+  text-align: end;
+  white-space: nowrap;
 }
 
 .migration-pages {

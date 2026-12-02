@@ -123,11 +123,6 @@ export type MigrationChangeSummary = {
   what: string;
   from: string;
   to: string;
-  /**
-   * Whether the layers get another color. False when they only move from a neutral variable to the same step in
-   * the component's color, or their neutral mode is cleared: they look the same or almost the same.
-   */
-  looksDifferent: boolean;
   /** How many times: one per layer, or per text range in text with several colors. */
   count: number;
 };

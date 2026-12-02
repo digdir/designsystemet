@@ -1,7 +1,8 @@
 import '@digdir/designsystemet-css/theme';
 import '@digdir/designsystemet-css';
-import { Button, Heading } from '@digdir/designsystemet-react';
+import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
 import { useEffect, useReducer, useState } from 'react';
+import { version } from '../../package.json';
 import type {
   FigmaMessages,
   ImportChange,
@@ -209,7 +210,7 @@ function viewTitle(view: View): string {
     case 'migrations':
       return 'Update UI kit';
     case 'about':
-      return 'About the plugin';
+      return 'How it works';
     default:
       return 'Import';
   }
@@ -379,7 +380,6 @@ function App() {
         {state.view === 'home' && (
           <HomeView
             onImport={() => dispatch({ type: 'show-import' })}
-            onAbout={() => dispatch({ type: 'show-about' })}
             onUpdateKit={showMigrations}
             pendingMigrations={pendingMigrations}
             onStampUiKit={FEAT_STAMP_UI_KIT ? stampUiKit : undefined}
@@ -429,6 +429,21 @@ function App() {
       </div>
       {/* Go back is always on the left, the view's actions on the right. */}
       <footer>
+        {/* The start view's footer: How it works on the left, the version on the right. */}
+        {state.view === 'home' && (
+          <>
+            <Button
+              data-color='accent'
+              variant='tertiary'
+              onClick={() => dispatch({ type: 'show-about' })}
+            >
+              How it works
+            </Button>
+            <Paragraph data-size='sm' className='footer-version'>
+              Version {version}
+            </Paragraph>
+          </>
+        )}
         {canGoBack && (
           <Button
             data-color='accent'

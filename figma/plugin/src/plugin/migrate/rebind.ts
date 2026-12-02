@@ -76,7 +76,6 @@ type PaintChange = {
   property: PaintProperty;
   from: string;
   to: string;
-  looksDifferent: boolean;
 };
 
 /** Rebinds the paints in the target components. In a dry run, only logs what would change. */
@@ -159,7 +158,6 @@ export async function rebindComponents(
             property,
             from: `${hex} (no variable)`,
             to: describeVariable(target),
-            looksDifferent: true,
           });
           targets.set(`hex:${hex}`, replacement.id);
           result.push(
@@ -202,7 +200,6 @@ export async function rebindComponents(
           property,
           from: describeVariable(variable),
           to: 'removed',
-          looksDifferent: true,
         });
         continue;
       }
@@ -218,7 +215,6 @@ export async function rebindComponents(
         property,
         from: describeVariable(variable),
         to: describeVariable(target),
-        looksDifferent: !sameStep(variable, target),
       });
       targets.set(id, replacement.id);
       result.push(
@@ -233,8 +229,8 @@ export async function rebindComponents(
   };
 
   const count = (layer: LayerContext, changes: PaintChange[]) => {
-    for (const { property, from, to, looksDifferent } of changes) {
-      countChange(log, layer, WHAT[property], from, to, looksDifferent);
+    for (const { property, from, to } of changes) {
+      countChange(log, layer, WHAT[property], from, to);
     }
   };
 
@@ -354,14 +350,7 @@ export async function rebindComponents(
       )
         continue;
       // Figma shows a layer without its own mode as Auto. The layer then follows the mode set around it.
-      countChange(
-        log,
-        layer,
-        `${collection.name} mode`,
-        mode.name,
-        'Auto',
-        false,
-      );
+      countChange(log, layer, `${collection.name} mode`, mode.name, 'Auto');
       if (!dryRun) node.clearExplicitVariableModeForCollection(collection);
     }
   };
@@ -501,13 +490,14 @@ export async function findComponents(
     if (!pages) {
       log.missingPages = [...(log.missingPages ?? []), pageName];
       warn(
-        `Could not find the page ${pageName}, so its components were left as they are: ${onPage.map((t) => t.name.trim()).join(', ')}.`,
+        `No “${pageName}” page in this file (symbols in front of page names are ignored), so ${pageComponents(onPage)} updated. If you renamed the page, choose it under “Did you rename a UI kit page?”.`,
       );
       continue;
     }
+    // A page found by its components, under another name, is named as the user named it.
     const where = pages.some(({ label }) => label)
-      ? `for ${pageName}, on the page ${pages.map(({ page }) => `‘${pageTitle(page.name)}’`).join(' or ')}`
-      : `on the page ${pageName}`;
+      ? `on the ${pages.map(({ page }) => `“${pageTitle(page.name)}”`).join(' or ')} page (used as the “${pageName}” page)`
+      : `on the “${pageName}” page`;
     for (const target of onPage) {
       const onPages: Array<{
         node: ComponentNode | ComponentSetNode;
@@ -536,7 +526,7 @@ export async function findComponents(
       }
       if (matches.length === 0) {
         warn(
-          `Could not find the component ${target.name.trim()} ${where}, so it was left as it is.`,
+          `No “${target.name.trim()}” component ${where}, so it wasn’t updated.`,
         );
       }
     }
@@ -579,7 +569,7 @@ async function findComponentsOnChosenPages(
     const title = pageTitle(page.name);
     const components = topLevelComponents(page);
     if (components.length === 0) {
-      warn(`The page ‘${title}’ has no components, so nothing changes there.`);
+      warn(`The “${title}” page has no components, so nothing changes there.`);
       continue;
     }
     for (const node of components) {
@@ -683,6 +673,35 @@ export function matchPagesByComponents(
 }
 
 /**
+ * The components of a page that wasn't found, for a warning, with "weren't" or "wasn't": e.g. `its components
+ * “Avatar” and “Badge” weren't`. The UI kit's internal helpers, whose names start with `.` or `_` and which Figma
+ * doesn't publish, are counted instead of named, as users don't know them.
+ */
+export function pageComponents(targets: ComponentTarget[]): string {
+  const names = targets.map((target) => `${target.name.trim()}`);
+  const internal = names.filter((name) => /^[._]/.test(name)).length;
+  const named = names
+    .filter((name) => !/^[._]/.test(name))
+    .map((name) => `“${name}”`);
+  const verb = names.length === 1 ? 'wasn’t' : 'weren’t';
+  if (named.length === 0) {
+    return `its ${internal === 1 ? 'internal component' : `${internal} internal components`} ${verb}`;
+  }
+  const parts =
+    internal > 0
+      ? [
+          ...named,
+          internal === 1 ? 'an internal one' : `${internal} internal ones`,
+        ]
+      : named;
+  const list =
+    parts.length === 1
+      ? parts[0]
+      : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `its ${names.length === 1 ? 'component' : 'components'} ${list} ${verb}`;
+}
+
+/**
  * A page name's letters and numbers, without case. The UI kit's page names start with symbols, e.g. `❖  Dialog`,
  * and people write them their own way in a copy, e.g. `🛑 Dialog`, or `AvatarStack` for `Avatar stack`.
  */
@@ -746,15 +765,6 @@ const WHAT: Record<PaintProperty, string> = {
   text: 'Text',
 };
 
-/**
- * Whether a variable moves to the same step in the Color collection, e.g. `neutral text-default` to
- * `text-default`. In the component's color the layer looks the same or almost the same.
- */
-const sameStep = (from: VariableRef, to: VariableRef): boolean =>
-  from.collection === 'Semantic' &&
-  to.collection === 'Color' &&
-  /^color\/[^/]+\/(.+)$/.exec(from.name)?.[1] === to.name;
-
 /** Counts one more layer with this change, in the layer's component, on the page that holds it. */
 function countChange(
   log: MigrationLog,
@@ -762,7 +772,6 @@ function countChange(
   what: string,
   from: string,
   to: string,
-  looksDifferent: boolean,
 ): void {
   const page = layer.pageLabel ?? layer.page;
   const { component } = layer;
@@ -773,7 +782,6 @@ function countChange(
     what,
     from,
     to,
-    looksDifferent,
     count: 0,
   };
   change.count += 1;

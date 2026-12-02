@@ -6,10 +6,12 @@ import {
   Details,
   Fieldset,
   Heading,
+  List,
   Paragraph,
   Spinner,
 } from '@digdir/designsystemet-react';
 import { CheckmarkCircleFillIcon } from '@navikt/aksel-icons';
+import { useLayoutEffect, useRef } from 'react';
 import type {
   MigrationChangeSummary,
   MigrationInfo,
@@ -63,6 +65,12 @@ export function MigrationsView({
   onChoosePages: (pageIds: string[]) => void;
 }): React.JSX.Element {
   const { available, status, summaries, savedVersion, error } = state;
+  // The result is shown in the same scrolling view as the preview, so it would open where the preview was
+  // scrolled to. It starts at the top instead, where it says what was done.
+  const viewRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (status === 'done') viewRef.current?.scrollTo({ top: 0 });
+  }, [status]);
 
   if (!available || status === 'previewing' || status === 'running') {
     return (
@@ -85,9 +93,8 @@ export function MigrationsView({
   if (status === 'preview' || status === 'done') {
     const done = status === 'done';
     const changed = summaries.some((s) => !s.error && s.total > 0);
-    const sameLook = summaries.some((s) => countChanges(s).sameLook > 0);
     return (
-      <div className='migrations-view'>
+      <div className='migrations-view' ref={viewRef}>
         {done ? (
           <>
             <Alert data-color={changed ? 'success' : 'info'}>
@@ -110,16 +117,11 @@ export function MigrationsView({
                   What to check
                 </Heading>
                 <ul className='notification-details'>
+                  <li>Open the pages below, and check the components.</li>
                   <li>
-                    Open the pages below, and check the components that look
-                    different.
+                    Set a Color mode on an instance of one of them. It now
+                    follows that color.
                   </li>
-                  {sameLook && (
-                    <li>
-                      Set a Color mode on an instance of one of them. It now
-                      follows that color.
-                    </li>
-                  )}
                   <li>
                     If this file is a library, publish it, so the files that use
                     it get the changes.
@@ -160,29 +162,35 @@ export function MigrationsView({
   }
 
   return (
-    <div className='migrations-view'>
-      <Paragraph>
-        Updates change the components in your copy of the UI kit to match a new
-        release. Import your new config first.
-      </Paragraph>
-      <Paragraph>
-        Only the UI kit's own components are changed, including layers you added
-        inside them. Your own components and layers are left as they are, unless
-        you choose a page for the update yourself. Instances of the UI kit's
-        components follow the change, unless you changed their colors yourself.
-      </Paragraph>
+    <div className='migrations-view migrations-choose'>
+      {/* Short, as How it works on the start view has the details. */}
+      <div className='migrations-intro'>
+        <Paragraph>
+          Bring the components in your copy of the UI kit up to date with a new
+          release.
+        </Paragraph>
+        <List.Unordered data-size='sm'>
+          <List.Item>Import your new config first.</List.Item>
+          <List.Item>
+            You see what changes before anything is applied.
+          </List.Item>
+          <List.Item>
+            Only the UI kit’s own components change. Your own components, and
+            colors you changed on instances, are kept.
+          </List.Item>
+        </List.Unordered>
+      </div>
       {error && <Alert data-color='danger'>{error}</Alert>}
       <Heading level={2} data-size='xs'>
         Choose an update
       </Heading>
-      <Paragraph>You can see what changes before you apply it.</Paragraph>
       {available.map((migration) => (
-        <Card key={migration.id} asChild>
+        <Card key={migration.id} asChild className='migration-card'>
           <button type='button' onClick={() => onChoose(migration.id)}>
             <Heading level={3} data-size='xs'>
               {migration.title}
             </Heading>
-            <Paragraph>{migration.description}</Paragraph>
+            <Paragraph data-size='sm'>{migration.description}</Paragraph>
             <MigrationStatus appliedAt={migration.appliedAt} />
           </button>
         </Card>
@@ -319,25 +327,6 @@ function MigrationStatus({
   );
 }
 
-/** How many changes look different, and how many look the same or almost the same. */
-function countChanges({ pages, error }: MigrationSummary): {
-  looksDifferent: number;
-  sameLook: number;
-} {
-  let looksDifferent = 0;
-  let sameLook = 0;
-  if (error) return { looksDifferent, sameLook };
-  for (const page of pages) {
-    for (const component of page.components) {
-      for (const change of component.changes) {
-        if (change.looksDifferent) looksDifferent += change.count;
-        else sameLook += change.count;
-      }
-    }
-  }
-  return { looksDifferent, sameLook };
-}
-
 function MigrationSummaryView({
   summary,
   done,
@@ -347,8 +336,6 @@ function MigrationSummaryView({
 }): React.JSX.Element {
   const { title, description, pages, total, warnings, error } = summary;
   const components = pages.reduce((n, page) => n + page.components.length, 0);
-  const { looksDifferent, sameLook } = countChanges(summary);
-  const will = done ? '' : 'will ';
 
   return (
     <section className='migration-summary'>
@@ -369,42 +356,19 @@ function MigrationSummaryView({
             components in this file are already up to date.
           </Paragraph>
         ) : (
-          <>
-            <Paragraph className='migration-total'>
-              {done ? 'Made' : 'Will make'} {plural(total, 'change')} to{' '}
-              {plural(components, 'component')} on{' '}
-              {plural(pages.length, 'page')}
-            </Paragraph>
-            <ul className='migration-kinds'>
-              {looksDifferent > 0 && (
-                <li data-kind='different'>
-                  <span>
-                    <strong>{number(looksDifferent)}</strong> {will}look
-                    different
-                  </span>
-                </li>
-              )}
-              {sameLook > 0 && (
-                <li data-kind='same'>
-                  <span>
-                    <strong>{number(sameLook)}</strong> {will}look the same or
-                    almost the same
-                  </span>
-                  <span className='migration-hint'>
-                    They now use the component's own color instead of neutral,
-                    so they follow the Color mode you set on an instance.
-                  </span>
-                </li>
-              )}
-            </ul>
-          </>
+          <Paragraph className='migration-total'>
+            {done ? 'Made' : 'Will make'} {plural(total, 'change')} to{' '}
+            {plural(components, 'component')} on {plural(pages.length, 'page')}
+          </Paragraph>
         )}
       </div>
       {warnings.length > 0 && (
         <Alert data-color='warning'>
-          {warnings.length === 1
-            ? 'Not changed:'
-            : `Not changed (${warnings.length}):`}
+          <span className='alert-title'>
+            {warnings.length === 1
+              ? 'Not changed:'
+              : `Not changed (${warnings.length}):`}
+          </span>
           <ul className='notification-details'>
             {warnings.map((warning, index) => (
               <li key={index}>{warning}</li>
@@ -413,7 +377,7 @@ function MigrationSummaryView({
         </Alert>
       )}
       {pages.length > 0 && (
-        <Heading level={4} data-size='2xs' className='migration-muted'>
+        <Heading level={4} data-size='2xs' className='group-list-heading'>
           Changes by page
         </Heading>
       )}
@@ -427,22 +391,11 @@ function MigrationSummaryView({
           </Details.Summary>
           <Details.Content className='migration-page'>
             {page.components.map((component) => (
-              <section key={component.name}>
+              <section key={component.name} className='migration-component'>
                 <Heading level={5} data-size='2xs'>
                   {component.name}
                 </Heading>
-                <ChangeList
-                  label={done ? 'Looks different' : 'Will look different'}
-                  changes={component.changes.filter((c) => c.looksDifferent)}
-                />
-                <ChangeList
-                  label={
-                    done
-                      ? 'Looks the same or almost the same'
-                      : 'Will look the same or almost the same'
-                  }
-                  changes={component.changes.filter((c) => !c.looksDifferent)}
-                />
+                <ChangeList changes={component.changes} />
               </section>
             ))}
           </Details.Content>
@@ -452,28 +405,26 @@ function MigrationSummaryView({
   );
 }
 
+/** A component's changes, one row each, in columns that line up: what changed, from and to, and how many layers. */
 function ChangeList({
-  label,
   changes,
 }: {
-  label: string;
   changes: MigrationChangeSummary[];
-}): React.JSX.Element | null {
-  if (changes.length === 0) return null;
+}): React.JSX.Element {
   return (
-    <>
-      <Paragraph data-size='sm' className='migration-change-kind'>
-        {label}
-      </Paragraph>
-      <ul className='notification-details'>
-        {changes.map((change, index) => (
-          <li key={index}>
-            {change.what}: {change.from} → {change.to} (
-            {plural(change.count, 'layer')})
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul className='migration-changes'>
+      {changes.map((change, index) => (
+        <li key={index}>
+          <span className='migration-change-what'>{change.what}</span>
+          <span>
+            {change.from} → {change.to}
+          </span>
+          <span className='migration-change-count'>
+            {plural(change.count, 'layer')}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
