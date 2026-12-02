@@ -18,6 +18,18 @@ import type { TokenModel } from './types';
 import { parseNumber, pathToFigmaName, sameValue } from './utils';
 import { findVariable } from './variable-sync';
 
+/** Each text style's values by its ID, as the log names them. See readTextStyles. */
+export type TextStyleSnapshots = Map<string, Record<string, unknown>>;
+
+/**
+ * The text styles' values before the import. Read before variables are written, as a style bound to a variable
+ * changes as soon as the variable does, e.g. its font when the font family variable gets another font.
+ */
+export async function readTextStyles(): Promise<TextStyleSnapshots> {
+  const styles = await figma.getLocalTextStylesAsync();
+  return new Map(styles.map((style) => [style.id, snapshotTextStyle(style)]));
+}
+
 // Figma text styles are not mode-aware, so theme-dependent values (the font family)
 // are written for the first theme; see getTokenSetLookupOrder.
 export async function syncTextStyles(
@@ -27,6 +39,8 @@ export async function syncTextStyles(
   fontCache: FontCache,
   log: ImportLog,
   pause: Pause,
+  /** From readTextStyles, before variables were written. */
+  stylesBefore: TextStyleSnapshots,
 ): Promise<void> {
   const desired = model.flatTokens.filter(
     (token) =>
@@ -34,14 +48,6 @@ export async function syncTextStyles(
   );
 
   const existing = await figma.getLocalTextStylesAsync();
-  // For the log, which names the variables a style is bound to.
-  const variableNames = new Map(
-    [...variableLookup.values()].map((variable) => [
-      variable.id,
-      variable.name,
-    ]),
-  );
-  const variableName = (id: string) => variableNames.get(id);
   const desiredNames = new Set(desired.map((token) => token.figmaName));
 
   // Only styles the import created, under the name it gave them, are deleted; see ownership.ts. One renamed or
@@ -110,7 +116,8 @@ export async function syncTextStyles(
     const letterSpacing = toLetterSpacing(styleValue.letterSpacing);
 
     let style = existing.find((item) => item.name === styleName);
-    const before = style && snapshotTextStyle(style);
+    const before =
+      style && (stylesBefore.get(style.id) ?? snapshotTextStyle(style));
     if (!style) {
       style = figma.createTextStyle();
       style.name = styleName;
@@ -221,11 +228,7 @@ export async function syncTextStyles(
     await bindIfChanged(style, 'letterSpacing', null, beforeWrite);
 
     if (before) {
-      const values = changedValues(
-        before,
-        snapshotTextStyle(style),
-        variableName,
-      );
+      const values = changedValues(before, snapshotTextStyle(style));
       if (values.length > 0) {
         log.changes.push({
           action: 'updated',
@@ -274,28 +277,20 @@ async function bindIfChanged(
   }
 }
 
-// The parts of a text style the import writes, keyed by how they are named in the log.
+// The parts of a text style the import writes, keyed by how they are named in the log. A value bound to a variable
+// is the variable's value, so which variable it's bound to isn't logged.
 function snapshotTextStyle(style: TextStyle): Record<string, unknown> {
   return {
-    font: style.fontName,
-    'font size': style.fontSize,
-    'line height': style.lineHeight,
-    'letter spacing': style.letterSpacing,
-    'paragraph spacing': style.paragraphSpacing,
-    'paragraph indent': style.paragraphIndent,
-    'text case': style.textCase,
-    'text decoration': style.textDecoration,
-    // As aliases, so the log names the variables.
-    'font family variable': boundAlias(style.boundVariables?.fontFamily),
-    'font weight variable': boundAlias(style.boundVariables?.fontStyle),
-    'font size variable': boundAlias(style.boundVariables?.fontSize),
-    'line height variable': boundAlias(style.boundVariables?.lineHeight),
-    'letter spacing variable': boundAlias(style.boundVariables?.letterSpacing),
+    Font: style.fontName,
+    'Font size': style.fontSize,
+    'Line height': style.lineHeight,
+    'Letter spacing': style.letterSpacing,
+    'Paragraph spacing': style.paragraphSpacing,
+    'Paragraph indent': style.paragraphIndent,
+    'Text case': style.textCase,
+    'Text decoration': style.textDecoration,
   };
 }
-
-const boundAlias = (alias: VariableAlias | undefined): VariableAlias | null =>
-  alias ? { type: 'VARIABLE_ALIAS', id: alias.id } : null;
 
 function normalizeFontSizeReference(value: unknown): string | null {
   if (typeof value !== 'string') {

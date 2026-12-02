@@ -15,18 +15,18 @@ type ImportProgress = {
   note?: string;
 };
 
-/** One thing an import did to the file. The UI groups them by collection, and can write each as a line of text. */
-/** A value as the import log shows it. */
+/** A value as the import log shows it. A variable's value is the one its aliases end up with. */
 export type ImportValue = {
-  /** E.g. `#0062BA`, `16`, `Inter Medium`, or the name of the variable an alias points to. */
+  /** E.g. `#0062BA`, `16` or `Inter Medium`. */
   text: string;
   /** A CSS color, when the value is or has a color, so the log can show a swatch. */
   color?: string;
-  /** Whether text is the name of a variable, as the value is an alias or a bound variable. */
-  alias?: boolean;
 };
 
-/** A field that changed, e.g. 'value in Light' or 'font size', or a value a new variable got. */
+/**
+ * A value that changed, or a value a new variable got. `field` is the modes for a variable, e.g. "accent · Light",
+ * and what changed for a style, e.g. "Font size".
+ */
 export type ImportValueChange = {
   field: string;
   /** Not set for a new variable, or when the field had no value. */
@@ -35,6 +35,10 @@ export type ImportValueChange = {
   to?: ImportValue;
 };
 
+/**
+ * One thing an import did to the file. The UI groups them by collection, and can write each as a line of text.
+ * Variables are only the ones designers can pick, not those hidden as they only connect modes.
+ */
 export type ImportChange = {
   action: 'created' | 'updated' | 'deleted' | 'renamed';
   kind: 'collection' | 'mode' | 'variable' | 'text-style' | 'effect-style';
@@ -46,8 +50,6 @@ export type ImportChange = {
   to?: string;
   /** What changed and how, when updated. The values a new variable got, when created. */
   values?: ImportValueChange[];
-  /** Why, e.g. 'type changed to FLOAT'. */
-  reason?: string;
 };
 
 // Plugin -> UI: sent once when the import has finished or failed.

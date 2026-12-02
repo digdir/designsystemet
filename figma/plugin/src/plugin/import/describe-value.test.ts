@@ -13,18 +13,6 @@ describe('describeValue', () => {
     });
   });
 
-  it('names the variable an alias points to', () => {
-    const names = new Map([['VariableID:1', 'color/accent/base-default']]);
-    expect(
-      describeValue({ type: 'VARIABLE_ALIAS', id: 'VariableID:1' }, (id) =>
-        names.get(id),
-      ),
-    ).toEqual({ text: 'color/accent/base-default', alias: true });
-    expect(
-      describeValue({ type: 'VARIABLE_ALIAS', id: 'VariableID:2' }),
-    ).toEqual({ text: 'unknown variable', alias: true });
-  });
-
   it('hides the noise of 32-bit floats', () => {
     expect(describeValue(0.10000000149011612)).toEqual({ text: '0.1' });
   });

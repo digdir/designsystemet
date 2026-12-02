@@ -1,5 +1,5 @@
 import type { ImportChange, ImportValueChange } from '../../types';
-import { describeValue, type VariableNames } from './describe-value';
+import { describeValue } from './describe-value';
 
 // The import log has three channels: `changes` for what was done (created, renamed, deleted, ...),
 // `warnings` for what was skipped or could not be applied, and `timings` for how long parts of the
@@ -34,11 +34,10 @@ export function changedFields(
 export function changedValues(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
-  nameOf?: VariableNames,
 ): ImportValueChange[] {
   return changedFields(before, after).map((field) => ({
     field,
-    from: describeValue(before[field], nameOf),
-    to: describeValue(after[field], nameOf),
+    from: describeValue(before[field]),
+    to: describeValue(after[field]),
   }));
 }

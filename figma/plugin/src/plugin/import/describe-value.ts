@@ -1,18 +1,10 @@
 import type { ImportValue } from '../../types';
 
-/** The name of a variable by its ID, for aliases and bound variables. Undefined when it's not known. */
-export type VariableNames = (id: string) => string | undefined;
-
-const noNames: VariableNames = () => undefined;
-
 /**
- * A value from Figma as the import log shows it: colors as hex, with a CSS color for a swatch, aliases as the
- * name of the variable, fonts, line heights, shadows and lists as short text. Undefined for no value.
+ * A value from Figma as the import log shows it: colors as hex, with a CSS color for a swatch, and fonts, line
+ * heights, shadows and lists as short text. Undefined for no value.
  */
-export function describeValue(
-  value: unknown,
-  nameOf: VariableNames = noNames,
-): ImportValue | undefined {
+export function describeValue(value: unknown): ImportValue | undefined {
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -27,7 +19,7 @@ export function describeValue(
   }
   if (Array.isArray(value)) {
     const parts = value
-      .map((item) => describeValue(item, nameOf))
+      .map((item) => describeValue(item))
       .filter((item): item is ImportValue => item !== undefined);
     if (parts.length === 0) {
       return { text: 'none' };
@@ -39,9 +31,6 @@ export function describeValue(
   }
   if (typeof value === 'object') {
     const object = value as Record<string, unknown>;
-    if (object.type === 'VARIABLE_ALIAS' && typeof object.id === 'string') {
-      return { text: nameOf(object.id) ?? 'unknown variable', alias: true };
-    }
     if (isColor(object)) {
       return describeColor(object);
     }

@@ -68,7 +68,7 @@ export async function syncEffectStyles(
     }
 
     let style = existing.find((item) => item.name === styleName);
-    const before = style && { effects: style.effects };
+    const before = style && { Shadows: style.effects };
     if (!style) {
       style = figma.createEffectStyle();
       style.name = styleName;
@@ -86,7 +86,7 @@ export async function syncEffectStyles(
       .filter((effect): effect is Effect => effect !== null);
 
     const values = before
-      ? changedValues(before, { effects: style.effects })
+      ? changedValues(before, { Shadows: style.effects })
       : [];
     if (values.length > 0) {
       log.changes.push({
