@@ -223,10 +223,14 @@ function isDialogCloseButtonIcon({ page, path }: LayerContext): boolean {
 
 /**
  * Dialog's close button icon has a hard-coded `#262626` inside its shape. It gets `text-subtle`, like the
- * neutral `text-default` on the shape itself, which `mutedColorRule` handles.
+ * neutral `text-default` on the shape itself, which `mutedColorRule` handles. Other hard-coded colors are kept.
  */
-export function closeButtonIconRule(context: LayerContext): VariableRef | null {
-  return isDialogCloseButtonIcon(context) ? color('text-subtle') : null;
+export function closeButtonIconRule(
+  context: LayerContext & { hex: string },
+): VariableRef | null {
+  return isDialogCloseButtonIcon(context) && context.hex === '#262626'
+    ? color('text-subtle')
+    : null;
 }
 
 /**

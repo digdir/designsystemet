@@ -59,14 +59,16 @@ type Root = {
   pageLabel?: string;
 };
 
-/** A layer this run changed; see `changedLayers` in rebindComponents. */
-type ChangedLayer = { signature: string; targets: Map<string, string> };
-
 /**
- * The changed layer a layer in an instance follows: what its paints were changed to, by what they had before,
- * and the other way round, to find what a following layer had before the run.
+ * The changed layer a layer in an instance follows: what its paints were changed to, by what they had before, and
+ * what each paint had before the run, in order (see paintSignature). A following layer has the same paints in the
+ * same order, so its paint at a position had what the changed layer's paint there had. By position, as two paints
+ * can be changed to the same variable.
  */
-type Follow = { targets: Map<string, string>; before: Map<string, string> };
+type Follow = { targets: Map<string, string>; before: string[] };
+
+/** A layer this run changed; see `changedLayers` in rebindComponents. */
+type ChangedLayer = Follow & { signature: string };
 
 /** In `ChangedLayer.targets`, a paint the rules removed. */
 const REMOVED = 'removed';
@@ -123,6 +125,8 @@ export async function rebindComponents(
     layer: LayerContext,
     property: PaintProperty,
     follow?: Follow,
+    /** Where these paints start among the layer's, for text with several segments. */
+    offset = 0,
   ): Promise<{
     paints: Paint[];
     changes: PaintChange[];
@@ -131,11 +135,11 @@ export async function rebindComponents(
     const result: Paint[] = [];
     const changes: PaintChange[] = [];
     const targets = new Map<string, string>();
-    for (const paint of paints) {
+    for (const [index, paint] of paints.entries()) {
       const currentId =
         paint.type === 'SOLID' ? paint.boundVariables?.color?.id : undefined;
       // What the paint had before the run. After a change, a following layer has the new variable.
-      const id = (currentId && follow?.before.get(currentId)) || currentId;
+      const id = (currentId && previousId(follow, offset + index)) || currentId;
       if (id?.startsWith('hex:')) {
         result.push(paint);
         continue;
@@ -263,8 +267,16 @@ export async function rebindComponents(
     const updates: Array<{ start: number; end: number; paints: Paint[] }> = [];
     const changes: PaintChange[] = [];
     const targets = new Map<string, string>();
+    let offset = 0;
     for (const segment of node.getStyledTextSegments(['fills'])) {
-      const fills = await rebindPaints(segment.fills, layer, 'text', follow);
+      const fills = await rebindPaints(
+        segment.fills,
+        layer,
+        'text',
+        follow,
+        offset,
+      );
+      offset += segment.fills.length;
       if (!fills) continue;
       updates.push({
         start: segment.start,
@@ -302,6 +314,7 @@ export async function rebindComponents(
         changedLayers.set(`${node.id}|${property}`, {
           signature: dryRun ? signature : paintSignature(node, property),
           targets,
+          before: signature.split(','),
         });
       }
     }
@@ -323,12 +336,7 @@ export async function rebindComponents(
       const changed = changedLayers.get(`${source}|${property}`);
       if (changed?.signature === signature) {
         if (overrides.isOverridden(node, property)) return undefined;
-        return {
-          targets: changed.targets,
-          before: new Map(
-            [...changed.targets].map(([before, after]) => [after, before]),
-          ),
-        };
+        return changed;
       }
     }
     return undefined;
@@ -816,6 +824,16 @@ function toHex({ r, g, b }: RGB): string {
         .padStart(2, '0'),
     )
     .join('')}`;
+}
+
+/**
+ * What a following layer's paint at `position` had before the run: a variable ID, or `hex:` and the hex of a paint
+ * without a variable, which a rule bound. Undefined without a layer to follow.
+ */
+function previousId(follow: Follow | undefined, position: number) {
+  const previous = follow?.before[position];
+  if (!previous) return undefined;
+  return previous.startsWith('#') ? `hex:${previous}` : previous;
 }
 
 /**
