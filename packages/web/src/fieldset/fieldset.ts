@@ -25,12 +25,9 @@ const handleFieldsetMutation = (fieldset: HTMLFieldSetElement) => {
   let ids = '';
   const hasLabel = attr(fieldset, ARIA_LABEL)?.trim(); // Using attribute as Happy DOM does not support .ariaLabel
   for (const el of fieldset.children) {
-    const isLegendOrDescription =
-      (!hasLabel && el.nodeName === 'LEGEND') || // Skip <legend> if aria-label
-      attr(el, ATTR_FIELD) === 'description' ||
-      (el.nodeName === 'P' && el.previousElementSibling?.nodeName === 'LEGEND'); // @deprecated v2 Backwards compatibility
-
-    if (isLegendOrDescription) ids += (ids ? ' ' : '') + useId(el);
+    const isLegend = !hasLabel && el.nodeName === 'LEGEND'; // Skip <legend> if aria-label
+    if (isLegend || attr(el, ATTR_FIELD) === 'description')
+      ids += (ids ? ' ' : '') + useId(el);
   }
 
   // aria-labelledby overrules aria-label, so let <fieldset> reference itself to use its aria-label as the first part of the name.
