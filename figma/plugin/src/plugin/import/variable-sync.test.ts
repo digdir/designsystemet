@@ -217,7 +217,7 @@ describe('syncVariables', () => {
     expect(isManaged(created)).toBe(true);
   });
 
-  it('logs the values an updated variable had and got, and the values a new one got', async () => {
+  it('writes values only when they differ, and returns the values new variables were left without', async () => {
     /** A stand-in for a Figma variable that keeps what's written to it. */
     const fakeVariable = (
       id: string,
@@ -295,37 +295,18 @@ describe('syncVariables', () => {
         }),
       ]),
     };
-    const log = createImportLog();
+    const { lookup, unwritten } = await syncVariables(
+      [spec],
+      new Map([['Color', collection]]),
+      createImportLog(),
+      noPause,
+    );
 
-    await syncVariables([spec], new Map([['Color', collection]]), log, noPause);
-
-    expect(log.changes).toEqual([
-      expect.objectContaining({
-        action: 'created',
-        name: 'color/link',
-        values: [
-          {
-            field: 'value in Light',
-            to: { text: 'color/accent', alias: true },
-          },
-        ],
-      }),
-      expect.objectContaining({
-        action: 'created',
-        name: 'color/broken',
-        values: [{ field: 'value in Light', to: undefined }],
-      }),
-      expect.objectContaining({
-        action: 'updated',
-        name: 'color/accent',
-        values: [
-          {
-            field: 'value in Light',
-            from: { text: '#FF0000', color: 'rgb(255 0 0 / 1)' },
-            to: { text: '#0000FF', color: 'rgb(0 0 255 / 1)' },
-          },
-        ],
-      }),
-    ]);
+    expect(existing.valuesByMode).toEqual({ m0: { r: 0, g: 0, b: 1, a: 1 } });
+    expect(lookup.get('Color::color/link')?.valuesByMode).toEqual({
+      m0: { type: 'VARIABLE_ALIAS', id: 'VariableID:1' },
+    });
+    // The target isn't in the config, so the new variable keeps Figma's default, which isn't a value to log.
+    expect(unwritten).toEqual(new Set(['VariableID:new-color/broken|m0']));
   });
 });

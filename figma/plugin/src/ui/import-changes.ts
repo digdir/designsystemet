@@ -40,13 +40,10 @@ const noCounts = (): ActionCounts => ({
 
 /** One row in a group: e.g. the variables created in `color/accent`, with their last names shortened. */
 export type ImportChangeRow = {
-  /** What the names are in, e.g. `color/accent` or "Modes". "(top level)" for names without a path. */
-  label: string;
+  /** What the names are in, e.g. `color/accent` or "Modes". Not set for names without a path. */
+  label?: string;
   /** The names, e.g. "1–18" or "base-default, base-hover". */
   names: string;
-  /** What changed or why, e.g. "font size, line height". */
-  note?: string;
-  count: number;
   /** Each name with its values: from and to when updated, the values it got when created. */
   items?: Array<{ name: string; values: ImportValueChange[] }>;
 };
@@ -75,15 +72,13 @@ export function formatImportChange(change: ImportChange): string {
         kind === 'variable' ? `${collection}/${name}` : `${name}`.trim();
       const details = change.values?.length
         ? `: ${change.values.map((value) => formatValueChange(value, action === 'updated')).join('; ')}`
-        : change.reason
-          ? ` because ${change.reason}`
-          : '';
+        : '';
       return `${verb} ${KIND_NAMES[kind].one} ${full}${details}`;
     }
   }
 }
 
-/** E.g. "value in Light #0062BA -> #0A71C0", or "value in Light {color/accent/1}" for a new variable. */
+/** E.g. "accent · Light #0062BA -> #0A71C0", or "accent · Light #0062BA" for a new variable. */
 function formatValueChange(
   { field, from, to }: ImportValueChange,
   updated: boolean,
@@ -93,9 +88,9 @@ function formatValueChange(
     : `${field} ${valueText(to)}`;
 }
 
-/** A value as text, with an alias's variable in braces as in tokens. "none" for no value. */
-export const valueText = (value: ImportValue | undefined): string =>
-  value ? (value.alias ? `{${value.text}}` : value.text) : 'none';
+/** A value as text, "none" for no value. */
+const valueText = (value: ImportValue | undefined): string =>
+  value?.text ?? 'none';
 
 /** How many of each kind were created, updated, renamed and deleted. */
 export function countImportChanges(
@@ -165,46 +160,25 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
   const rows = new Map<
     string,
     {
-      label: string;
       names: string[];
-      reason?: string;
-      fields: Set<string>;
       items: Array<{ name: string; values: ImportValueChange[] }>;
     }
   >();
-  const add = (
-    key: string,
-    label: string,
-    name: string,
-    change?: ImportChange,
-  ) => {
-    const row = rows.get(key) ?? {
-      label,
-      names: [],
-      reason: change?.reason,
-      fields: new Set(),
-      items: [],
-    };
+  const add = (label: string, name: string, change?: ImportChange) => {
+    const row = rows.get(label) ?? { names: [], items: [] };
     row.names.push(name);
     if (change?.values) {
       row.items.push({ name, values: change.values });
-      // Only what changed is named, not the values a new variable got.
-      if (change.action === 'updated') {
-        for (const value of change.values) {
-          row.fields.add(value.field);
-        }
-      }
     }
-    rows.set(key, row);
+    rows.set(label, row);
   };
 
   for (const change of changes) {
     if (change.kind === 'collection') {
-      add('collection', 'Collection', change.name);
+      add(COLLECTION, change.name);
     } else if (change.kind === 'mode') {
       add(
-        'modes',
-        'Modes',
+        MODES,
         change.action === 'renamed'
           ? `${change.name} → ${change.to}`
           : change.name,
@@ -213,20 +187,16 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
       const slash = change.name.lastIndexOf('/');
       const label = slash === -1 ? TOP_LEVEL : change.name.slice(0, slash);
       const leaf = change.name.slice(slash + 1);
-      add(`${label}\n${change.reason ?? ''}`, label, leaf, change);
+      add(label, leaf, change);
     }
   }
 
   // The collection and its modes first, as they change the collection itself, then names at the top level.
   return [...rows.entries()]
     .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([, row]) => ({
-      label: row.label,
+    .map(([label, row]) => ({
+      label: label || undefined,
       names: shortenNames(row.names),
-      note:
-        row.reason ??
-        (row.fields.size > 0 ? [...row.fields].join(', ') : undefined),
-      count: row.names.length,
       // Only when every name has its values, e.g. not for a log from an older version of the plugin.
       items:
         row.items.length > 0 && row.items.length === row.names.length
@@ -235,17 +205,15 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
     }));
 }
 
-/** The label for names without a path, e.g. `gap`. */
-const TOP_LEVEL = '(top level)';
+/** The key for names without a path, e.g. `gap`, which have no label. */
+const TOP_LEVEL = '';
+const COLLECTION = 'Collection';
+const MODES = 'Modes';
 
-const rank = (key: string) =>
-  key === 'collection'
-    ? 0
-    : key === 'modes'
-      ? 1
-      : key.startsWith(`${TOP_LEVEL}\n`)
-        ? 2
-        : 3;
+// The collection and its modes first, then names without a path, then paths in the order they came.
+const FIRST = [COLLECTION, MODES, TOP_LEVEL];
+const rank = (label: string) =>
+  FIRST.includes(label) ? FIRST.indexOf(label) : FIRST.length;
 
 /** Joins names with commas, and writes runs of three or more numbers as a range, e.g. "1–18". */
 export function shortenNames(names: string[]): string {
