@@ -2,4 +2,4 @@
 "figma-plugin": patch
 ---
 
-**About:** the about page now explains both Import theme and Update UI kit, in short sections that are easier to read. Open it with **About** next to the title on the start page. It's no longer in the import view.
+**How it works:** a short page that explains what Import theme and Update UI kit do, and where to get help. Open it with **How it works** at the bottom left of the start page. The plugin's version is at the bottom right. It replaces **What does importing do?** in the import view.

@@ -36,24 +36,24 @@ export function FinishedView({
         Import finished
       </Heading>
       <Paragraph>{message}</Paragraph>
-      <Card asChild className='finished-log-card'>
+      <Card asChild className='row-card finished-log-card'>
         <button type='button' onClick={onShowLog}>
           <span aria-hidden className='home-card-icon'>
             <TasklistIcon />
           </span>
-          <span className='finished-log-card-text'>
+          <span className='row-card-text'>
             <Heading level={3} data-size='xs'>
               See what has changed
             </Heading>
             <Paragraph
               data-size='sm'
               data-color={warningCount > 0 ? 'warning' : undefined}
-              className='finished-log-card-summary'
+              className='row-card-summary'
             >
               {summary}
             </Paragraph>
           </span>
-          <ChevronRightIcon aria-hidden className='finished-log-card-arrow' />
+          <ChevronRightIcon aria-hidden className='row-card-arrow' />
         </button>
       </Card>
     </div>

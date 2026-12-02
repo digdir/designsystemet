@@ -5,6 +5,7 @@ import {
   looseComponentName,
   matchPagesByComponents,
   normalizePageName,
+  pageComponents,
   type RebindRules,
   rebindComponents,
   sourceLayerId,
@@ -180,7 +181,6 @@ describe('rebindComponents', () => {
         what: 'Stroke',
         from: 'neutral border-subtle',
         to: 'border-muted',
-        looksDifferent: true,
         count: 1,
       },
       {
@@ -189,7 +189,6 @@ describe('rebindComponents', () => {
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
-        looksDifferent: false,
         count: 1,
       },
     ]);
@@ -243,7 +242,6 @@ describe('rebindComponents', () => {
       what: 'Fill',
       from: '#262626 (no variable)',
       to: 'text-default',
-      looksDifferent: true,
       count: 1,
     });
   });
@@ -380,7 +378,6 @@ describe('rebindComponents', () => {
           what: 'Fill',
           from: 'neutral text-default',
           to: 'danger text-default',
-          looksDifferent: true,
           count: 1,
         },
       ]);
@@ -701,7 +698,6 @@ describe('rebindComponents', () => {
       what: 'Stroke',
       from: 'neutral border-subtle',
       to: 'border-muted',
-      looksDifferent: true,
       count: 1,
     });
     // Still listed, so it stays ticked in the next preview.
@@ -762,9 +758,28 @@ describe('rebindComponents', () => {
     );
 
     expect(log.warnings).toEqual([
-      'Could not find the component Modal on the page Dialog, so it was left as it is.',
-      'Could not find the page Tooltip, so its components were left as they are: Tooltip.',
+      'No “Modal” component on the “Dialog” page, so it wasn’t updated.',
+      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed the page, choose it under “Did you rename a UI kit page?”.',
     ]);
+  });
+});
+
+describe('pageComponents', () => {
+  const on = (...names: string[]) =>
+    names.map((name) => ({ page: 'Icons', name }));
+
+  it('names the components, and counts the internal ones', () => {
+    expect(pageComponents(on('Avatar'))).toBe('its component “Avatar” wasn’t');
+    expect(pageComponents(on('Avatar', 'Badge', 'Chip'))).toBe(
+      'its components “Avatar”, “Badge” and “Chip” weren’t',
+    );
+    expect(pageComponents(on('Avatar', '.table-avatar'))).toBe(
+      'its components “Avatar” and an internal one weren’t',
+    );
+    expect(
+      pageComponents(on('.INTERNAL ICONS', '.Scalable checkmark/medium')),
+    ).toBe('its 2 internal components weren’t');
+    expect(pageComponents(on('_Header'))).toBe('its internal component wasn’t');
   });
 });
 
@@ -1029,7 +1044,6 @@ describe('rebindComponents in a dry run', () => {
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
-        looksDifferent: false,
         count: 1,
       },
     ]);

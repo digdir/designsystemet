@@ -53,7 +53,7 @@ export function NotificationsView({
             notification.kind === 'error' ? 'danger' : notification.kind
           }
         >
-          {notification.text}
+          <span className='alert-title'>{notification.text}</span>
           {notification.details && notification.details.length > 0 && (
             <ul className='notification-details'>
               {notification.details.map((line, lineIndex) => (
@@ -181,7 +181,7 @@ function ImportChanges({
         )}
       </section>
 
-      <Heading level={3} data-size='2xs' className='migration-muted'>
+      <Heading level={3} data-size='2xs' className='group-list-heading'>
         Changes by collection
       </Heading>
       {groups.map((group) => (
@@ -219,7 +219,7 @@ function ImportChangeGroupView({
             <Heading
               level={4}
               data-size='2xs'
-              className='migration-change-kind'
+              className='import-action'
               data-action={action}
             >
               {ACTION_NAMES[action]}

@@ -30,7 +30,6 @@ describe('summarize', () => {
         what,
         from: 'a',
         to: 'b',
-        looksDifferent: true,
         count,
       });
     add('Divider', 'Divider', 'Border', 1);
@@ -51,14 +50,12 @@ describe('summarize', () => {
                   what: 'Fill',
                   from: 'a',
                   to: 'b',
-                  looksDifferent: true,
                   count: 2,
                 },
                 {
                   what: 'Border',
                   from: 'a',
                   to: 'b',
-                  looksDifferent: true,
                   count: 3,
                 },
               ],
@@ -70,7 +67,6 @@ describe('summarize', () => {
                   what: 'Fill',
                   from: 'a',
                   to: 'b',
-                  looksDifferent: true,
                   count: 4,
                 },
               ],
@@ -87,7 +83,6 @@ describe('summarize', () => {
                   what: 'Border',
                   from: 'a',
                   to: 'b',
-                  looksDifferent: true,
                   count: 1,
                 },
               ],
