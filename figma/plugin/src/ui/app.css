@@ -345,11 +345,6 @@ textarea {
   & .migration-change-kind {
     margin: 0;
   }
-
-  /* Deleting is the change to check, so it's in the warning color, as well as named */
-  & .migration-change-kind[data-action='deleted'] {
-    color: var(--ds-color-warning-text-default);
-  }
 }
 
 .import-rows {
@@ -390,6 +385,42 @@ textarea {
   height: var(--ds-size-14);
   width: var(--ds-size-14);
   color: var(--ds-color-success-base-default);
+}
+
+/* Opens the import log: icon, text and an arrow in a row, set apart from the message above it */
+.status-view button.finished-log-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ds-size-4);
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-4);
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.finished-log-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.finished-log-card-summary {
+  color: var(--ds-color-text-subtle);
+
+  &[data-color='warning'] {
+    color: var(--ds-color-warning-text-default);
+  }
+}
+
+.finished-log-card-arrow {
+  flex: none;
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
 }
 
 .migrations-view {
@@ -485,7 +516,6 @@ textarea {
 /* Groups a component's changes by whether they look different */
 .migration-change-kind {
   margin-block-start: var(--ds-size-2);
-  color: var(--ds-color-text-subtle);
   font-weight: var(--ds-font-weight-medium);
 }
 

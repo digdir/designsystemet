@@ -40,7 +40,7 @@ const noCounts = (): ActionCounts => ({
 
 /** One row in a group: e.g. the variables created in `color/accent`, with their last names shortened. */
 export type ImportChangeRow = {
-  /** What the names are in, e.g. `color/accent` or "Modes". Empty for names at the top level. */
+  /** What the names are in, e.g. `color/accent` or "Modes". "(top level)" for names without a path. */
   label: string;
   /** The names, e.g. "1–18" or "base-default, base-hover". */
   names: string;
@@ -169,14 +169,14 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
       );
     } else {
       const slash = change.name.lastIndexOf('/');
-      const label = slash === -1 ? '' : change.name.slice(0, slash);
+      const label = slash === -1 ? TOP_LEVEL : change.name.slice(0, slash);
       const leaf = change.name.slice(slash + 1);
       const note = change.fields?.join(', ') ?? change.reason;
       add(`${label}\n${note ?? ''}`, label, leaf, note);
     }
   }
 
-  // Modes and the collection first, as they change the collection itself.
+  // The collection and its modes first, as they change the collection itself, then names at the top level.
   return [...rows.entries()]
     .sort(([a], [b]) => rank(a) - rank(b))
     .map(([, row]) => ({
@@ -187,8 +187,17 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
     }));
 }
 
+/** The label for names without a path, e.g. `gap`. */
+const TOP_LEVEL = '(top level)';
+
 const rank = (key: string) =>
-  key === 'collection' ? 0 : key === 'modes' ? 1 : 2;
+  key === 'collection'
+    ? 0
+    : key === 'modes'
+      ? 1
+      : key.startsWith(`${TOP_LEVEL}\n`)
+        ? 2
+        : 3;
 
 /** Joins names with commas, and writes runs of three or more numbers as a range, e.g. "1–18". */
 export function shortenNames(names: string[]): string {

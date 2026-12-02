@@ -36,6 +36,7 @@ describe('groupImportChanges', () => {
       variable('created', 'Theme', 'color/forbruker/2'),
       variable('created', 'Theme', 'color/forbruker/3'),
       variable('created', 'Theme', 'color/naering/1'),
+      variable('created', 'Theme', 'gap'),
       {
         action: 'deleted',
         kind: 'mode',
@@ -57,7 +58,7 @@ describe('groupImportChanges', () => {
       'Text styles',
     ]);
     expect(groups[0].counts).toEqual({
-      created: 4,
+      created: 5,
       updated: 2,
       deleted: 1,
       renamed: 0,
@@ -81,6 +82,7 @@ describe('groupImportChanges', () => {
       {
         action: 'created',
         rows: [
+          { label: '(top level)', names: 'gap', count: 1 },
           { label: 'color/forbruker', names: '1–3', count: 3 },
           { label: 'color/naering', names: '1', count: 1 },
         ],
