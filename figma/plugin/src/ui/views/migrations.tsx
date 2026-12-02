@@ -116,7 +116,7 @@ export function MigrationsView({
                 <Heading level={3} data-size='xs'>
                   What to check
                 </Heading>
-                <ul className='notification-details'>
+                <ul className='detail-list'>
                   <li>Open the pages below, and check the components.</li>
                   <li>
                     Set a Color mode on an instance of one of them. It now
@@ -135,7 +135,7 @@ export function MigrationsView({
             <Heading level={2} data-size='sm'>
               What will change
             </Heading>
-            <Paragraph data-size='sm' className='migration-muted'>
+            <Paragraph data-size='sm' className='text-subtle'>
               Nothing has changed yet. Afterwards, Undo in Figma takes back the
               whole update.
             </Paragraph>
@@ -344,7 +344,7 @@ function MigrationSummaryView({
           {title}
         </Heading>
         {!done && (
-          <Paragraph data-size='sm' className='migration-muted'>
+          <Paragraph data-size='sm' className='text-subtle'>
             {description}
           </Paragraph>
         )}
@@ -369,7 +369,7 @@ function MigrationSummaryView({
               ? 'Not changed:'
               : `Not changed (${warnings.length}):`}
           </span>
-          <ul className='notification-details'>
+          <ul className='detail-list'>
             {warnings.map((warning, index) => (
               <li key={index}>{warning}</li>
             ))}
@@ -385,7 +385,7 @@ function MigrationSummaryView({
         <Details key={page.name}>
           <Details.Summary>
             {page.name}{' '}
-            <span className='migration-muted'>
+            <span className='text-subtle'>
               {plural(page.components.length, 'component')}
             </span>
           </Details.Summary>
