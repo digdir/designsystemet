@@ -24,6 +24,7 @@ export function ImportingView({
         <>
           <progress
             className='progress'
+            data-color='accent'
             max={progress.total}
             value={progress.step}
             aria-label={`Step ${progress.step} of ${progress.total}`}
