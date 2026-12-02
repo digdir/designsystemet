@@ -1,4 +1,5 @@
 import {
+  ARIA_LABEL,
   ARIA_LABELLEDBY,
   attr,
   isBrowser,
@@ -7,7 +8,9 @@ import {
   useId,
 } from '../utils/utils';
 
+const ATTR_FIELD = 'data-field';
 const FIELDSETS = isBrowser() ? document.getElementsByTagName('fieldset') : [];
+const MANAGED = new WeakMap<Element, string>(); // Keep track of aria-labelledby values we have set, so we never overwrite values set by consumer
 
 // NOTE:
 // <fieldset> descriptions should be accessible to screen reader users. However, using aria-describedby
@@ -19,24 +22,30 @@ const FIELDSETS = isBrowser() ? document.getElementsByTagName('fieldset') : [];
 // This approach is also verified by the chief of accessibility at NRK and the accessibility expert at NAV
 const handleFieldsetMutations = () => {
   for (const fieldset of FIELDSETS) {
-    if (fieldset.hasAttribute(ARIA_LABELLEDBY)) continue; // Speed up by skipping labelled fieldsets
+    const prev = attr(fieldset, ARIA_LABELLEDBY);
+    if (prev && prev !== MANAGED.get(fieldset)) continue; // Skip if aria-labelledby is set by consumer
 
-    let labelledby = '';
+    let ids = '';
+    const hasLabel = attr(fieldset, ARIA_LABEL)?.trim(); // Using attribute as Happy DOM does not support .ariaLabel
     for (const el of fieldset.children) {
-      const name = el.nodeName;
-      const isLegendOrDescription =
-        name === 'LEGEND' ||
-        el.getAttribute('data-field') === 'description' ||
-        (name === 'P' && el.previousElementSibling?.nodeName === 'LEGEND'); // Backwards compatibility
-
-      if (isLegendOrDescription) labelledby += `${useId(el)} `;
+      const isLegend = !hasLabel && el.nodeName === 'LEGEND'; // Skip <legend> if aria-label
+      if (isLegend || attr(el, ATTR_FIELD) === 'description')
+        ids += (ids ? ' ' : '') + useId(el);
     }
-    attr(fieldset, ARIA_LABELLEDBY, labelledby.trim() || null);
+
+    // aria-labelledby overrules aria-label, so let <fieldset> reference itself to use its aria-label as the first part of the name.
+    if (hasLabel && ids) ids = `${useId(fieldset)} ${ids}`;
+
+    attr(fieldset, ARIA_LABELLEDBY, ids || null);
+    if (ids) MANAGED.set(fieldset, ids);
+    else MANAGED.delete(fieldset);
   }
 };
 
 onHotReload('fieldset', () => [
   onMutation(document, handleFieldsetMutations, {
+    attributeFilter: [ATTR_FIELD, ARIA_LABEL], // Sync add or remove description or aria-label
+    attributes: true,
     childList: true,
     subtree: true,
   }),
