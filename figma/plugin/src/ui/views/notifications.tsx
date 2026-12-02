@@ -227,7 +227,6 @@ function ImportChangeGroupView({
             <ul className='import-rows'>
               {rows.map((row, index) => (
                 <li key={index}>
-                  {/* Names at the top level have no path, so their label is left empty. */}
                   <span className='import-row-label'>{row.label}</span>
                   <span className='import-row-names'>
                     {row.names}

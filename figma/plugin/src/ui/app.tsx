@@ -397,7 +397,9 @@ function App() {
         {state.view === 'finished' && state.result && (
           <FinishedView
             message={state.result.message}
+            changeCount={state.changes.length}
             warningCount={warningCount}
+            onShowLog={() => dispatch({ type: 'show-notifications' })}
           />
         )}
         {state.view === 'notifications' && (
@@ -484,14 +486,6 @@ function App() {
               Apply changes
             </Button>
           )}
-        {state.view === 'finished' && (
-          <Button
-            onClick={() => dispatch({ type: 'show-notifications' })}
-            variant='tertiary'
-          >
-            Show import log
-          </Button>
-        )}
       </footer>
     </div>
   );
