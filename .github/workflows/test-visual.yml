@@ -1,5 +1,12 @@
 name: Visual tests
 
+# Trunks: main, plus any long-lived branch for an upcoming major version or
+# other larger visual changes (now feat-v2). Each trunk has its own Chromatic
+# baseline, so PRs to it are compared against it instead of main.
+# To add a trunk, list it in pull_request.branches, push.branches and the
+# trunk-visual-tests `if`, then run this workflow by hand on it once.
+# Remove it again when the branch is merged.
+
 on:
   # pr runs ONLY when the pr is in review, and on new pushes to that pr
   pull_request:
@@ -13,8 +20,7 @@ on:
       - "packages/**/*.stories.tsx?"
       - "apps/storybook/**"
 
-  # trunks get a push run so chromatic can auto-accept baselines there:
-  # main for v1, feat-v2 for the upcoming v2 (remove it when feat-v2 is merged)
+  # trunks get a push run so chromatic can auto-accept baselines there
   push:
     branches: [main, feat-v2]
     paths:
@@ -24,7 +30,8 @@ on:
       - "packages/**/*.stories.tsx?"
       - "apps/storybook/**"
 
-  # rebuild a trunk baseline by hand, e.g. after feat-v2 is rebased onto main
+  # rebuild a trunk's baseline by hand, e.g. after it is rebased onto main,
+  # since a force-push may not start a run because of the paths filter
   workflow_dispatch:
 
 permissions:
@@ -68,7 +75,8 @@ jobs:
           onlyChanged: true
 
   trunk-visual-tests:
-    # only on trunks, so a manual run on any other branch can't auto-accept
+    # only on trunks (same list as push.branches), so a manual run on any
+    # other branch can't auto-accept
     if: ${{ github.event_name != 'pull_request' && contains(fromJSON('["main", "feat-v2"]'), github.ref_name) }}
     concurrency:
       group: visual-trunk-${{ github.ref_name }}
