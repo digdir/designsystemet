@@ -74,20 +74,51 @@ textarea {
   overflow-y: auto;
 }
 
-/* Compact, so the textarea below keeps most of the space. */
+/* The upload button, with the name of the loaded file next to it. */
 .import-upload {
-  --dsc-file-upload-padding: var(--ds-size-4);
-  --dsc-file-upload-icon-size: var(--ds-size-6);
+  --dsc-field-description-color: var(--ds-color-text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-3);
+
+  /* Spaced by the gap, not by the margins Field puts between its children. */
+  & > * {
+    margin-block: 0;
+  }
+
+  /* Field makes its <label> a semibold block. This one is the button, so it gets the button's own display and weight. */
+  & > .ds-button {
+    display: flex;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  /* The intro goes on its own line, above the button, in the text's own color rather than the hint's. */
+  & > .import-intro {
+    flex-basis: 100%;
+    color: var(--ds-color-text-default);
+  }
+
+  /* An error goes on its own line, below the button. */
+  & > [data-field='validation'] {
+    flex-basis: 100%;
+  }
 }
 
+/* The textarea takes the rest of the view, and scrolls inside when the config is longer. */
 .import-field {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
 
+  /* Designsystemet's textarea grows with its content, which made the view scroll as well as the textarea. Here it
+     keeps the size of the space it's given, from a basis of 0, and only scrolls inside. */
   & textarea {
-    min-height: 210px;
-    max-height: 210px;
+    field-sizing: fixed;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 300px;
+    resize: none;
     font-size: 16px;
   }
 }
@@ -366,19 +397,35 @@ textarea {
   }
 }
 
+/*
+ * Path | name | mode or field | value. Each li, and the lists of values in it, is a subgrid, so names, modes and
+ * values line up across the rows of a section.
+ */
 .import-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
+  display: grid;
+  grid-template-columns: fit-content(12rem) max-content max-content minmax(0, 1fr);
+  column-gap: var(--ds-size-3);
+  row-gap: var(--ds-size-2);
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--ds-font-size-minus-1);
 
-  & li {
+  /* More space between paths than between the lines in them. */
+  & > li + li {
+    margin-block-start: var(--ds-size-4);
+  }
+
+  /* Only the columns are shared. The rows are each list's own, so they need the row gap too. */
+  & :is(ul, li) {
     display: grid;
-    grid-template-columns: minmax(0, 12rem) 1fr;
-    column-gap: var(--ds-size-4);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--ds-size-2);
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 }
 
@@ -388,11 +435,78 @@ textarea {
 }
 
 .import-row-names {
+  grid-column: 2 / -1;
   overflow-wrap: anywhere;
 }
 
 .import-row-note {
   color: var(--ds-color-text-subtle);
+}
+
+/* A row's names with their values: the names' li span name to value, the inner ul and li mode to value. */
+.import-rows .import-values {
+  grid-column: 2 / -1;
+
+  /* More space between names than between the modes of one name. */
+  & > li + li {
+    margin-block-start: var(--ds-size-2);
+  }
+
+  & ul {
+    grid-column: 2 / -1;
+  }
+}
+
+.import-value-name {
+  font-weight: var(--ds-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.import-value-field {
+  color: var(--ds-color-text-subtle);
+}
+
+.import-value-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ds-size-2);
+  min-width: 0;
+}
+
+.import-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ds-size-1);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  /* An alias is a variable's name, shown as a pill as in Figma. */
+  &[data-alias] {
+    padding-inline: var(--ds-size-1);
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-border-radius-sm);
+    background: var(--ds-color-surface-tinted);
+  }
+}
+
+.import-value-none {
+  color: var(--ds-color-text-subtle);
+}
+
+/* The color over a checkerboard, so transparency shows, with an outline so white and black show on any background. */
+.import-swatch {
+  flex: none;
+  align-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: var(--ds-border-radius-sm);
+  outline: 1px solid var(--ds-color-border-default);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--swatch), var(--swatch)),
+    repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
 }
 
 .import-log-text {

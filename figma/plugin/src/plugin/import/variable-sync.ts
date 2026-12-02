@@ -1,5 +1,7 @@
+import type { ImportChange } from '../../types';
 import type { CollectionSpec } from './collection-specs';
-import { changedFields, type ImportLog } from './log';
+import { describeValue } from './describe-value';
+import { changedValues, type ImportLog } from './log';
 import {
   isManaged,
   keptWarning,
@@ -123,6 +125,11 @@ export async function syncVariables(
   pause: Pause,
 ): Promise<Map<string, Variable>> {
   const allVariables = await figma.variables.getLocalVariablesAsync();
+  // For the log, which names the variables aliases point to. Read now, as a deleted variable's name can't be.
+  const variableNames = new Map(
+    allVariables.map((variable) => [variable.id, variable.name]),
+  );
+  const variableName = (id: string) => variableNames.get(id);
   // Counts for the progress label shown while the import pauses.
   const variableCount = specs.reduce(
     (sum, spec) => sum + spec.variables.size,
@@ -169,6 +176,12 @@ export async function syncVariables(
     variable: Variable;
     collection: VariableCollection;
     before: VariableSnapshot;
+  }[] = [];
+  // New variables, whose values are logged once their aliases are written too.
+  const createdChecks: {
+    variable: Variable;
+    collection: VariableCollection;
+    change: ImportChange;
   }[] = [];
 
   for (const spec of specs) {
@@ -244,12 +257,15 @@ export async function syncVariables(
           collection,
           desired.type,
         );
-        log.changes.push({
+        variableNames.set(variable.id, variable.name);
+        const change: ImportChange = {
           action: 'created',
           kind: 'variable',
           collection: collection.name,
           name: desired.name,
-        });
+        };
+        log.changes.push(change);
+        createdChecks.push({ variable, collection, change });
       } else {
         // Snapshot existing variables before anything is written, so they can be logged as updated.
         updateChecks.push({
@@ -356,19 +372,28 @@ export async function syncVariables(
   );
 
   for (const { variable, collection, before } of updateChecks) {
-    const changed = changedFields(
+    const values = changedValues(
       before,
       snapshotVariable(variable, collection),
+      variableName,
     );
-    if (changed.length > 0) {
+    if (values.length > 0) {
       log.changes.push({
         action: 'updated',
         kind: 'variable',
         collection: collection.name,
         name: variable.name,
-        fields: changed,
+        values,
       });
     }
+    await pause(() => 'Checking what changed');
+  }
+
+  for (const { variable, collection, change } of createdChecks) {
+    change.values = collection.modes.map((mode) => ({
+      field: `value in ${mode.name}`,
+      to: describeValue(variable.valuesByMode[mode.modeId], variableName),
+    }));
     await pause(() => 'Checking what changed');
   }
 
@@ -377,15 +402,13 @@ export async function syncVariables(
 
 type VariableSnapshot = Record<string, unknown>;
 
-// The parts of a variable the import writes, keyed by how they are named in the log.
+// The values of a variable, keyed by how they are named in the log. Code syntax and scopes are left out: the
+// plugin sets them, not the config, so they are not what a designer needs to check.
 function snapshotVariable(
   variable: Variable,
   collection: VariableCollection,
 ): VariableSnapshot {
-  const snapshot: VariableSnapshot = {
-    'code syntax': variable.codeSyntax.WEB ?? null,
-    scopes: variable.scopes,
-  };
+  const snapshot: VariableSnapshot = {};
   for (const mode of collection.modes) {
     snapshot[`value in ${mode.name}`] = variable.valuesByMode[mode.modeId];
   }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CollectionSpec } from './collection-specs';
+import type { ValueSpec } from '../types';
+import type { CollectionSpec, VariableSpec } from './collection-specs';
 import { createImportLog } from './log';
 import { isManaged, managedModeIds } from './ownership';
 import type { Pause } from './pause';
@@ -214,5 +215,102 @@ describe('syncVariables', () => {
     ).rejects.toThrow('Figma closed the plugin');
 
     expect(isManaged(created)).toBe(true);
+  });
+
+  it('logs the values an updated variable had and got, and the values a new one got', async () => {
+    /** A stand-in for a Figma variable that keeps what's written to it. */
+    const fakeVariable = (
+      id: string,
+      name: string,
+      valuesByMode: Record<string, VariableValue> = {},
+    ) => {
+      const pluginData = new Map<string, string>();
+      return {
+        id,
+        name,
+        resolvedType: 'COLOR',
+        variableCollectionId: 'collection',
+        codeSyntax: {},
+        scopes: [],
+        valuesByMode,
+        setValueForMode(modeId: string, value: VariableValue) {
+          this.valuesByMode = { ...this.valuesByMode, [modeId]: value };
+        },
+        getPluginData: (key: string) => pluginData.get(key) ?? '',
+        setPluginData: (key: string, value: string) => {
+          pluginData.set(key, value);
+        },
+      };
+    };
+    const existing = fakeVariable('VariableID:1', 'color/accent', {
+      m0: { r: 1, g: 0, b: 0, a: 1 },
+    });
+    vi.stubGlobal('figma', {
+      variables: {
+        getLocalVariablesAsync: async () => [existing],
+        createVariable: (name: string) => fakeVariable('VariableID:2', name),
+        createVariableAlias: (variable: Variable) => ({
+          type: 'VARIABLE_ALIAS',
+          id: variable.id,
+        }),
+      },
+    });
+    const collection = {
+      id: 'collection',
+      name: 'Color',
+      modes: [{ modeId: 'm0', name: 'Light' }],
+    } as unknown as VariableCollection;
+    const color = (name: string, value: ValueSpec): [string, VariableSpec] => [
+      name,
+      {
+        name,
+        type: 'COLOR',
+        codeSyntax: null,
+        scopes: [],
+        valuesByMode: new Map([['Light', value]]),
+      },
+    ];
+    const spec: CollectionSpec = {
+      name: 'Color',
+      modeNames: ['Light'],
+      variables: new Map([
+        color('color/accent', {
+          kind: 'raw',
+          value: { r: 0, g: 0, b: 1, a: 1 },
+        }),
+        color('color/link', {
+          kind: 'alias',
+          collection: 'Color',
+          name: 'color/accent',
+        }),
+      ]),
+    };
+    const log = createImportLog();
+
+    await syncVariables([spec], new Map([['Color', collection]]), log, noPause);
+
+    expect(log.changes).toEqual([
+      expect.objectContaining({
+        action: 'created',
+        name: 'color/link',
+        values: [
+          {
+            field: 'value in Light',
+            to: { text: 'color/accent', alias: true },
+          },
+        ],
+      }),
+      expect.objectContaining({
+        action: 'updated',
+        name: 'color/accent',
+        values: [
+          {
+            field: 'value in Light',
+            from: { text: '#FF0000', color: 'rgb(255 0 0 / 1)' },
+            to: { text: '#0000FF', color: 'rgb(0 0 255 / 1)' },
+          },
+        ],
+      }),
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import type { ImportChange } from '../types';
+import type { ImportChange, ImportValue, ImportValueChange } from '../types';
 
 export type ImportAction = ImportChange['action'];
 export type ImportKind = ImportChange['kind'];
@@ -47,6 +47,8 @@ export type ImportChangeRow = {
   /** What changed or why, e.g. "font size, line height". */
   note?: string;
   count: number;
+  /** Each name with its values: from and to when updated, the values it got when created. */
+  items?: Array<{ name: string; values: ImportValueChange[] }>;
 };
 
 /** A collection, or the text or effect styles, with its changes by action. */
@@ -71,8 +73,8 @@ export function formatImportChange(change: ImportChange): string {
     default: {
       const full =
         kind === 'variable' ? `${collection}/${name}` : `${name}`.trim();
-      const details = change.fields?.length
-        ? `: ${change.fields.join(', ')}`
+      const details = change.values?.length
+        ? `: ${change.values.map((value) => formatValueChange(value, action === 'updated')).join('; ')}`
         : change.reason
           ? ` because ${change.reason}`
           : '';
@@ -80,6 +82,20 @@ export function formatImportChange(change: ImportChange): string {
     }
   }
 }
+
+/** E.g. "value in Light #0062BA -> #0A71C0", or "value in Light {color/accent/1}" for a new variable. */
+function formatValueChange(
+  { field, from, to }: ImportValueChange,
+  updated: boolean,
+): string {
+  return updated
+    ? `${field} ${valueText(from)} -> ${valueText(to)}`
+    : `${field} ${valueText(to)}`;
+}
+
+/** A value as text, with an alias's variable in braces as in tokens. "none" for no value. */
+export const valueText = (value: ImportValue | undefined): string =>
+  value ? (value.alias ? `{${value.text}}` : value.text) : 'none';
 
 /** How many of each kind were created, updated, renamed and deleted. */
 export function countImportChanges(
@@ -148,11 +164,37 @@ export function groupImportChanges(
 function toRows(changes: ImportChange[]): ImportChangeRow[] {
   const rows = new Map<
     string,
-    { label: string; names: string[]; note?: string }
+    {
+      label: string;
+      names: string[];
+      reason?: string;
+      fields: Set<string>;
+      items: Array<{ name: string; values: ImportValueChange[] }>;
+    }
   >();
-  const add = (key: string, label: string, name: string, note?: string) => {
-    const row = rows.get(key) ?? { label, names: [], note };
+  const add = (
+    key: string,
+    label: string,
+    name: string,
+    change?: ImportChange,
+  ) => {
+    const row = rows.get(key) ?? {
+      label,
+      names: [],
+      reason: change?.reason,
+      fields: new Set(),
+      items: [],
+    };
     row.names.push(name);
+    if (change?.values) {
+      row.items.push({ name, values: change.values });
+      // Only what changed is named, not the values a new variable got.
+      if (change.action === 'updated') {
+        for (const value of change.values) {
+          row.fields.add(value.field);
+        }
+      }
+    }
     rows.set(key, row);
   };
 
@@ -171,8 +213,7 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
       const slash = change.name.lastIndexOf('/');
       const label = slash === -1 ? TOP_LEVEL : change.name.slice(0, slash);
       const leaf = change.name.slice(slash + 1);
-      const note = change.fields?.join(', ') ?? change.reason;
-      add(`${label}\n${note ?? ''}`, label, leaf, note);
+      add(`${label}\n${change.reason ?? ''}`, label, leaf, change);
     }
   }
 
@@ -182,8 +223,15 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
     .map(([, row]) => ({
       label: row.label,
       names: shortenNames(row.names),
-      note: row.note,
+      note:
+        row.reason ??
+        (row.fields.size > 0 ? [...row.fields].join(', ') : undefined),
       count: row.names.length,
+      // Only when every name has its values, e.g. not for a log from an older version of the plugin.
+      items:
+        row.items.length > 0 && row.items.length === row.names.length
+          ? row.items
+          : undefined,
     }));
 }
 
