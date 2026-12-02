@@ -447,14 +447,20 @@ describe('mutedColorRule for Dialog’s close button', () => {
 });
 
 describe('closeButtonIconRule', () => {
-  it('binds the hard-coded color in Dialog’s close button icon to text-subtle', () => {
-    const at = (page: string, path: string) =>
-      closeButtonIconRule({ page, component: '_Header', variant: '', path });
-    expect(at('Dialog', '/close button/Icon button/Icon/shape/shape')).toEqual(
-      color('text-subtle'),
-    );
+  it('binds the hard-coded #262626 in Dialog’s close button icon to text-subtle', () => {
+    const icon = '/close button/Icon button/Icon/shape/shape';
+    const at = (page: string, path: string, hex = '#262626') =>
+      closeButtonIconRule({
+        page,
+        component: '_Header',
+        variant: '',
+        path,
+        hex,
+      });
+    expect(at('Dialog', icon)).toEqual(color('text-subtle'));
+    expect(at('Dialog', icon, '#ffffff')).toBeNull();
     expect(at('Dialog', '/content/Heading')).toBeNull();
-    expect(at('Card', '/close button/Icon button/Icon/shape/shape')).toBeNull();
+    expect(at('Card', icon)).toBeNull();
   });
 });
 
