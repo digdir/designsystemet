@@ -30,9 +30,12 @@ const ACTION_NAMES: Record<ImportAction, string> = {
 export function NotificationsView({
   notifications,
   changes,
+  failed = false,
 }: {
   notifications: Notification[];
   changes: ImportChange[];
+  /** Whether the import stopped with an error, so the log may not have everything it changed. */
+  failed?: boolean;
 }): React.JSX.Element {
   const alerts = notifications.filter((n) => n.kind !== 'info');
   const logs = notifications.filter((n) => n.kind === 'info');
@@ -60,7 +63,7 @@ export function NotificationsView({
           )}
         </Alert>
       ))}
-      <ImportChanges changes={changes} />
+      <ImportChanges changes={changes} failed={failed} />
       {changes.length > 0 && (
         <Details>
           <Details.Summary>Whole log as text</Details.Summary>
@@ -92,11 +95,21 @@ export function NotificationsView({
 
 function ImportChanges({
   changes,
+  failed,
 }: {
   changes: ImportChange[];
+  failed: boolean;
 }): React.JSX.Element {
+  // Updated variables are only logged once all values are written, so a failed import can have changed
+  // values that aren't in the log.
   if (changes.length === 0) {
-    return <Paragraph>Nothing was changed.</Paragraph>;
+    return (
+      <Paragraph>
+        {failed
+          ? 'Nothing was logged before the import stopped, but some values may have changed already.'
+          : 'Nothing was changed.'}
+      </Paragraph>
+    );
   }
   const counts = countImportChanges(changes);
   const groups = groupImportChanges(changes);
@@ -104,7 +117,10 @@ function ImportChanges({
   const actions = ACTIONS.filter((action) =>
     [...counts.values()].some((forKind) => forKind[action] > 0),
   );
-  const deleted = changes.filter((c) => c.action === 'deleted').length;
+  // A variable whose type changed is deleted and created again, so it's still in the config.
+  const deleted = changes.filter((c) => c.action === 'deleted');
+  const removed = deleted.filter((c) => !c.reason).length;
+  const replaced = deleted.length - removed;
 
   return (
     <>
@@ -143,10 +159,24 @@ function ImportChanges({
             ))}
           </Table.Body>
         </Table>
-        {deleted > 0 && (
+        {removed > 0 && (
           <Paragraph data-size='sm' className='migration-muted'>
-            Deleted ones were made by an earlier import and aren't in the config
-            any more.
+            {replaced > 0
+              ? 'Most deleted ones were made by an earlier import and aren’t in the config any more.'
+              : 'Deleted ones were made by an earlier import and aren’t in the config any more.'}
+          </Paragraph>
+        )}
+        {replaced > 0 && (
+          <Paragraph data-size='sm' className='migration-muted'>
+            {replaced === 1
+              ? 'A variable whose type changed was deleted and created again.'
+              : `${number(replaced)} variables whose type changed were deleted and created again.`}
+          </Paragraph>
+        )}
+        {failed && (
+          <Paragraph data-size='sm' className='migration-muted'>
+            The import stopped before it finished, so this may not list
+            everything it changed.
           </Paragraph>
         )}
       </section>
