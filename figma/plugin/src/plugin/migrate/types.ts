@@ -1,7 +1,7 @@
 // Migrations update the layers in a copy of the UI kit when a release changes which variables its components
 // use, e.g. when they stop using the neutral color. An import only updates variables and styles.
 //
-// A migration runs as a preview first, which changes nothing and lists what it would do, and then for real.
+// A migration first runs as a preview, which lists what it would do without changing anything, then for real.
 
 import type { MigrationChangeSummary, MigrationPage } from '../../types';
 import type { Pause } from '../import/pause';

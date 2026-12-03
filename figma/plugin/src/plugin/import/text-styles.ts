@@ -22,8 +22,8 @@ import { findVariable } from './variable-sync';
 export type TextStyleSnapshots = Map<string, Record<string, unknown>>;
 
 /**
- * The text styles' values before the import. Read before variables are written, as a style bound to a variable
- * changes as soon as the variable does, e.g. its font when the font family variable gets another font.
+ * Reads the text styles' values. Call it before variables are written, as a style bound to a variable changes
+ * with it, e.g. its font when the font family variable changes.
  */
 export async function readTextStyles(): Promise<TextStyleSnapshots> {
   const styles = await figma.getLocalTextStylesAsync();

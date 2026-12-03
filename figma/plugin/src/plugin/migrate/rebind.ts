@@ -1,10 +1,9 @@
 // Rebinds the color variables on layers in UI kit components, following a migration's rules.
 //
-// Each layer's fills, strokes and text colors are passed to the rules, which name the variable to use instead,
-// if any. Main components are changed first. A layer in an instance of a target component follows that change
-// unless it's overridden, so only overrides are changed there. So does the instance's own fill and stroke, e.g.
-// those of the _Header instance in Dialog. Layers in instances of other components, e.g. text from Typography in
-// Dialog, are changed in place, which overrides them.
+// The rules get each fill, stroke and text color, and name the variable to use instead, if any. Main components
+// are changed first. Layers in instances of a target component follow them, so only overrides are changed there.
+// That includes the instance's own fill and stroke, e.g. the _Header instance in Dialog. Layers in instances of
+// other components, e.g. text from Typography in Dialog, are changed in place, which overrides them.
 
 import { describeValue } from '../import/describe-value';
 import { componentName, pageStamp, pageTitle } from '../stamps/stamps';
@@ -23,9 +22,9 @@ export type ComponentTarget = {
 
 /** Where a layer is: the target component, the variant it's in, and its path below the variant. */
 export type LayerContext = {
-  /** The page the target component is on, as the migration names it, e.g. `Checkbox`. Rules use it. */
+  /** The component's page, as the migration names it, e.g. `Checkbox`. */
   page: string;
-  /** The page's name in the preview, when the file's page is named differently, e.g. `Dialog (page ‘Modal’)`. */
+  /** The page's name in the preview, when it differs, e.g. `Dialog (page ‘Modal’)`. */
   pageLabel?: string;
   component: string;
   /** The variant's name, e.g. `state=read-only`, or '' for a component that isn't a set. */
@@ -47,7 +46,7 @@ export type PaintTarget = VariableRef | 'remove' | null;
 
 export type RebindRules = {
   paint: (context: PaintContext) => PaintTarget;
-  /** The variable to bind a solid paint without one to, e.g. a hard-coded hex, or null to leave it. */
+  /** For a solid paint without a variable (a hard-coded hex): the variable to bind, or null to leave it. */
   unboundPaint?: (
     context: LayerContext & { property: PaintProperty; hex: string },
   ) => VariableRef | null;
@@ -62,31 +61,27 @@ export type RebindRules = {
 type Root = {
   target: ComponentTarget;
   node: ComponentNode | ComponentSetNode;
-  /** Set when the component was found on a page with another name than the migration's. */
+  /** See `LayerContext.pageLabel`. Also set for a page the user chose. */
   pageLabel?: string;
 };
 
 /**
- * The changed layer a layer in an instance follows: what its paints were changed to, by what they had before, and
- * what each paint had before the run, in order (see paintSignature). A following layer has the same paints in the
- * same order, so its paint at a position had what the changed layer's paint there had. By position, as two paints
- * can be changed to the same variable.
+ * The changed layer that a layer in an instance follows. `targets` maps what each paint had before (a variable ID
+ * or `hex:<hex>`) to its new variable ID. `before` lists what each paint had before the run, by position, as two
+ * paints can be changed to the same variable. A following layer has the same paints in the same order.
  */
 type Follow = { targets: Map<string, string>; before: string[] };
 
 /** A layer this run changed; see `changedLayers` in rebindComponents. */
 type ChangedLayer = Follow & { signature: string };
 
-/** What a layer's paints were changed to (see `changedLayers`), and the positions of the paints removed. */
+/** What a layer's paints were changed to (as in `Follow`), and the positions of the paints removed. */
 type RebindResult = { targets: Map<string, string>; removed: number[] };
 
 /** In `ChangedLayer.targets`, a paint the rules removed. */
 const REMOVED = 'removed';
 
-/**
- * A change to one paint: what it was bound to, and what it's bound to now (or `removed`), with their colors for a
- * swatch in the preview; see `ChangeColors`.
- */
+/** A change to one paint, with colors for the swatches in the preview. `to` is `removed` for a removed paint. */
 type PaintChange = ChangeColors & {
   property: PaintProperty;
   from: string;
@@ -112,8 +107,8 @@ export async function rebindComponents(
       log,
     )),
   );
-  // The pages the user can choose to include: when one of the migration's pages wasn't found, e.g. because it
-  // was renamed, the other pages with components on them. And the pages already chosen, so they stay ticked.
+  // Pages the user can choose to include: if a page is missing, e.g. renamed, the other pages with components.
+  // Pages already chosen stay listed, so they stay ticked.
   const chosen = new Set(context.pageIds ?? []);
   const missingPage = (log.missingPages ?? []).length > 0;
   log.otherPages = figma.root.children
@@ -127,15 +122,13 @@ export async function rebindComponents(
   const overrides = createOverrideIndex();
   const warn = createWarn(log);
 
-  // The layers this run changed, by layer ID and property: their paints' signature after the change (before it,
-  // in a dry run), and what each paint was changed to, by the ID of the variable it had before, or `hex:<hex>`
-  // for a paint without one. A layer in an instance that isn't overridden follows the layer it comes from.
+  // The layers this run changed, by `<layer ID>|<property>`. The signature is the one a following layer has now:
+  // after the change, or before it in a dry run, which changes nothing.
   const changedLayers = new Map<string, ChangedLayer>();
 
-  // The paints with the rules applied, what changed, what each paint was changed to (see changedLayers), and the
-  // positions of the paints removed, or null if nothing changed. A layer that follows a changed one is checked
-  // with the variables it had before the run, and only changed when its own rule gives something else, e.g. a
-  // Heading in Error summary.
+  // Applies the rules to paints. Null if nothing changed. A layer that follows a changed one is checked with the
+  // variables it had before the run, and only changed when its own rule gives something else, e.g. a Heading in
+  // Error summary.
   const rebindPaints = async (
     paints: readonly Paint[],
     layer: LayerContext,
@@ -153,7 +146,7 @@ export async function rebindComponents(
     for (const [index, paint] of paints.entries()) {
       const currentId =
         paint.type === 'SOLID' ? paint.boundVariables?.color?.id : undefined;
-      // What the paint had before the run. After a change, a following layer has the new variable.
+      // After Apply, a following layer already has the new variable, so use what it had before the run.
       const id = (currentId && previousId(follow, offset + index)) || currentId;
       if (id?.startsWith('hex:')) {
         result.push(paint);
@@ -262,8 +255,7 @@ export async function rebindComponents(
     }
   };
 
-  // Rebinds a layer's fills (text colors for text) or strokes, and counts the changes. Returns what each paint
-  // was changed to (see changedLayers) and the paints removed, or null if nothing changed.
+  // Rebinds a layer's fills (text colors for text) or strokes, and counts the changes. Null if nothing changed.
   const rebindProperty = async (
     node: SceneNode,
     layer: LayerContext,
@@ -344,8 +336,8 @@ export async function rebindComponents(
       const follow = await followedLayer(node, property, signature);
       const changed = await rebindProperty(node, layer, property, follow);
       if (!changed) continue;
-      // What each paint had before the run. A following layer has the paints the layer has after this run, so
-      // after Apply, the removed ones are left out, and the paints after them move up.
+      // What each paint had before the run. After Apply, following layers lose the removed paints too, so they're
+      // left out here, and the paints after them move up.
       const before = follow?.before ?? signature.split(',');
       const removed = new Set(changed.removed);
       changedLayers.set(`${node.id}|${property}`, {
@@ -359,10 +351,10 @@ export async function rebindComponents(
     }
   };
 
-  // The changed layer a layer in an instance follows, if it isn't overridden: the one it comes from. Follows the
-  // chain of layers back to the main component, as a layer in between may not have changed, e.g. text in
-  // Dialog's instance of _Content, which follows _Content's Paragraph, which follows Paragraph. An instance's
-  // own fills and strokes come from its main component.
+  // The changed layer that a layer in an instance follows, unless it's overridden. Walks the sourceLayerId chain
+  // back to the main component, as a layer in between may not have changed, e.g. text in Dialog's _Content
+  // instance follows _Content's Paragraph, which follows Paragraph. An instance's own fills and strokes come from
+  // its main component.
   const followedLayer = async (
     node: SceneNode,
     property: 'fill' | 'stroke',
@@ -403,14 +395,13 @@ export async function rebindComponents(
         })
       )
         continue;
-      // Figma shows a layer without its own mode as Auto. The layer then follows the mode set around it.
+      // Figma shows a cleared mode as Auto: the layer follows the mode set around it.
       countChange(log, layer, `${collection.name} mode`, mode.name, 'Auto');
       if (!dryRun) node.clearExplicitVariableModeForCollection(collection);
     }
   };
 
-  // First the layers in the main components, collecting the layers in instances, and the instances, for
-  // afterwards, as they follow their main components.
+  // Main components first. Instances and the layers in them wait, as they follow their main components.
   const inInstances: Array<{ node: SceneNode; layer: LayerContext }> = [];
   const visitLayer = async (
     node: SceneNode,
@@ -453,8 +444,8 @@ export async function rebindComponents(
     }
   }
 
-  // Then the layers in instances. Shallow ones first, so a layer nested deeper is handled after the layer it
-  // comes from, e.g. one in an instance of _Header in Dialog after the same layer in _Header itself.
+  // Then instances, shallow ones first, so a layer comes after the one it follows, e.g. a layer in Dialog's
+  // _Header instance after the same layer in _Header.
   const depth = (node: SceneNode) => node.id.split(';').length;
   inInstances.sort((a, b) => depth(a.node) - depth(b.node));
   for (const { node, layer } of inInstances) {
@@ -466,12 +457,9 @@ export async function rebindComponents(
 /**
  * Finds the target components in the file, and warns about each one that isn't there.
  *
- * A page is found by its stamp (see stamps.ts), or else by its name. A page found neither way, e.g. one renamed
- * in a copy made before the UI kit was stamped, is looked for by its components; see `matchPagesByComponents`.
- * That loads the pages not found, which can be slow, so it's only done when a page is missing. On a page,
- * components are found by their stamp, or else by their name.
- *
- * Returns the components, and the pages they were looked for on.
+ * Pages and components are found by stamp (see stamps.ts), or else by name. A page found neither way, e.g. one
+ * renamed in a copy made before the UI kit was stamped, is looked for by its components (see
+ * `matchPagesByComponents`). That loads pages, which can be slow, so it's only done when a page is missing.
  */
 export async function findComponents(
   targets: ComponentTarget[],
@@ -479,7 +467,7 @@ export async function findComponents(
 ): Promise<{
   roots: Root[];
   pages: Set<PageNode>;
-  /** The pages searched that have components on them. When a page is missing, that is every page. */
+  /** The pages searched that have components. When a page is missing, every page is searched. */
   withComponents: Set<PageNode>;
 }> {
   const warn = createWarn(log);
@@ -497,7 +485,7 @@ export async function findComponents(
     return components;
   };
 
-  // The pages to search for each of the migration's pages, by stamp or name, see `pagesFor`.
+  // The pages to search for each of the migration's pages, by stamp or name.
   const found = new Map<string, Array<{ page: PageNode; label?: string }>>();
   const labelled = (pageName: string, page: PageNode) =>
     normalizePageName(page.name) === normalizePageName(pageName)
@@ -513,7 +501,7 @@ export async function findComponents(
     }
   }
 
-  // Then by their components, among the pages that weren't found. Only these are loaded for it.
+  // Then by components, among the pages not found yet. Only those are loaded here.
   const missing = pageNames.filter((pageName) => !found.has(pageName));
   if (missing.length > 0) {
     const foundByName = new Set(
@@ -549,7 +537,7 @@ export async function findComponents(
       );
       continue;
     }
-    // A page found by its components, under another name, is named as the user named it.
+    // A page with another name, e.g. found by its stamp or components, is named as the user named it.
     const where = pages.some(({ label }) => label)
       ? `on the ${pages.map(({ page }) => `“${pageTitle(page.name)}”`).join(' or ')} page (used as the “${pageName}” page)`
       : `on the “${pageName}” page`;
@@ -598,9 +586,9 @@ export async function findComponents(
 }
 
 /**
- * The components on the pages the user chose that the migration didn't find itself. A component named like one
- * of the migration's components gets that component's rules, unless several of the migration's pages have one
- * with that name, like `_Header` in Dialog and Card. The rest get the rules without a page or a known component.
+ * The components on the pages the user chose that the migration didn't find itself. One named like a migration
+ * component gets its rules, unless several of the migration's pages have that name, like `_Header` in Dialog and
+ * Card. The rest get no page, and their own name.
  */
 async function findComponentsOnChosenPages(
   targets: ComponentTarget[],
@@ -666,7 +654,7 @@ export function hasAnyPage(pageNames: string[]): boolean {
   return pageNames.some((pageName) => pagesFor(pageName).length > 0);
 }
 
-/** The component sets and the components that aren't variants on a page, which must be loaded. */
+/** A page's component sets, and its components that aren't variants. The page must be loaded. */
 function topLevelComponents(
   page: PageNode,
 ): Array<ComponentNode | ComponentSetNode> {
@@ -679,12 +667,12 @@ function topLevelComponents(
 }
 
 /**
- * For each of the migration's pages not found by stamp or name, the file's pages that hold its components, by
- * index in `pages` (the component names on each page). A page qualifies with at least half of the components
- * the migration lists for it, and at least two, including one no other page in the migration lists, so a shared
- * name like `_Header` can't match alone. One name isn't enough, as the user may have a component of their own
- * with it, e.g. `Divider`; the user can choose such a page instead. The page with the most wins; pages that tie,
- * e.g. a duplicate, are all used.
+ * For each of the migration's pages not found by stamp or name, the file's pages that hold its components, as
+ * indexes into `pages` (the component names on each page).
+ *
+ * A page needs at least half of the components, and at least two, one of them not listed for another page. So a
+ * shared name like `_Header` can't match alone, nor a single name the user may also use, e.g. `Divider`; the user
+ * can choose such a page instead. The page with the most wins; pages that tie, e.g. a duplicate, are all used.
  */
 export function matchPagesByComponents(
   targets: ComponentTarget[],
@@ -728,9 +716,9 @@ export function matchPagesByComponents(
 }
 
 /**
- * The components of a page that wasn't found, for a warning, with "weren't" or "wasn't": e.g. `its components
- * “Avatar” and “Badge” weren't`. The UI kit's internal helpers, whose names start with `.` or `_` and which Figma
- * doesn't publish, are counted instead of named, as users don't know them.
+ * The components of a missing page, for a warning, e.g. `its components “Avatar” and “Badge” weren't`. Internal
+ * helpers (names starting with `.` or `_`, which Figma doesn't publish) are counted, not named, as users don't
+ * know them.
  */
 export function pageComponents(targets: ComponentTarget[]): string {
   const names = targets.map((target) => `${target.name.trim()}`);
@@ -807,8 +795,8 @@ export async function createVariableIndex() {
       return resolved.get(id) ?? null;
     },
     /**
-     * A variable's color as CSS, for a swatch, with its aliases followed in each collection's default mode, e.g.
-     * Light, and the first color for a variable in the Color collection. Undefined if it has none.
+     * A variable's color as CSS, for a swatch. Aliases are followed in each collection's default mode, e.g. Light,
+     * or the first color in the Color collection. Undefined if it has none.
      */
     color: async (id: string): Promise<string | undefined> => {
       if (!colors.has(id)) {
@@ -910,8 +898,8 @@ function toHex({ r, g, b }: RGB): string {
 }
 
 /**
- * What a following layer's paint at `position` had before the run: a variable ID, or `hex:` and the hex of a paint
- * without a variable, which a rule bound. Undefined without a layer to follow.
+ * What a following layer's paint at `position` had before the run: a variable ID, or `hex:<hex>` for a paint
+ * without one. Undefined without a layer to follow.
  */
 function previousId(follow: Follow | undefined, position: number) {
   const previous = follow?.before[position];
@@ -937,7 +925,6 @@ function paintSignature(node: SceneNode, property: 'fill' | 'stroke'): string {
               .flatMap((segment) => segment.fills)
           : [];
   }
-  // Variable IDs, or the hex of a solid paint without one, which a rule can bind.
   const ids = paints.map((paint) =>
     paint.type === 'SOLID'
       ? (paint.boundVariables?.color?.id ?? toHex(paint.color))
@@ -957,7 +944,10 @@ export function sourceLayerId(id: string): string | null {
   return parts.length === 2 ? parts[1] : `I${parts.slice(1).join(';')}`;
 }
 
-/** Whether a layer's fills or strokes were overridden in one of the instances it's in, or in itself, for an instance. */
+/**
+ * Whether a layer's fills or strokes are overridden in an instance it's in. An instance's overrides include its own
+ * fields, so an instance checks itself too.
+ */
 function createOverrideIndex() {
   const byInstance = new Map<string, Map<string, Set<string>>>();
   const fieldsOf = (instance: InstanceNode) => {
@@ -997,10 +987,10 @@ function createOverrideIndex() {
 function createFontLoader() {
   const loaded = new Set<string>();
   const missing = new Set<string>();
-  /** Loads the fonts in a text layer. Returns the name of a font that can't be loaded, if any. */
   return {
+    /** Loads the fonts in a text layer. Returns the name of a font that can't be loaded, if any. */
     load: async (node: TextNode): Promise<string | null> => {
-      // Empty text has its font, without a range.
+      // Empty text has no ranges, only `fontName`.
       const fonts =
         node.characters.length > 0
           ? node.getRangeAllFontNames(0, node.characters.length)

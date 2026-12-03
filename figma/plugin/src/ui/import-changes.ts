@@ -61,7 +61,7 @@ export type ImportChangeGroup = {
   sections: Array<{ action: ImportAction; rows: ImportChangeRow[] }>;
 };
 
-/** One line of text per change, as the plugin logged them before, for copying into a bug report. */
+/** One line of text per change, for copying into a bug report. */
 export function formatImportChange(change: ImportChange): string {
   const { action, kind, collection, name } = change;
   const verb = action[0].toUpperCase() + action.slice(1);
@@ -114,7 +114,6 @@ function formatValueChange(
     : `${field} ${valueText(to)}`;
 }
 
-/** A value as text, "none" for no value. */
 const valueText = (value: ImportValue | undefined): string =>
   value?.text ?? 'none';
 
@@ -137,9 +136,8 @@ export function countImportChanges(
 }
 
 /**
- * Groups the changes by collection, then text styles and effect styles, in the order the import made them.
- * In a group, variables and styles are put in rows by the path before their last name, so hundreds of
- * changes become a few rows.
+ * Groups the changes by collection, then by style type, in the order the import made them. In a group, names
+ * share a row by the path before their last name, so hundreds of changes become a few rows.
  */
 export function groupImportChanges(
   changes: ImportChange[],
@@ -217,7 +215,6 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
     }
   }
 
-  // The collection and its modes first, as they change the collection itself, then names at the top level.
   return [...rows.entries()]
     .sort(([a], [b]) => rank(a) - rank(b))
     .map(([label, row]) => ({
@@ -236,12 +233,13 @@ const TOP_LEVEL = '';
 const COLLECTION = 'Collection';
 const MODES = 'Modes';
 
-// The collection and its modes first, then names without a path, then paths in the order they came.
+// The collection and its modes first, as they change the collection itself, then names without a path, then
+// paths in the order they came.
 const FIRST = [COLLECTION, MODES, TOP_LEVEL];
 const rank = (label: string) =>
   FIRST.includes(label) ? FIRST.indexOf(label) : FIRST.length;
 
-/** Joins names with commas, and writes runs of three or more numbers as a range, e.g. "1–18". */
+/** Joins names with commas. When all are numbers, runs of three or more become a range, e.g. "1–18". */
 export function shortenNames(names: string[]): string {
   if (!names.every((name) => /^\d+$/.test(name))) {
     return names.join(', ');

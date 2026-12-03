@@ -5,14 +5,14 @@ import type { ImportLog } from './log';
 import { isManaged } from './ownership';
 import type { Pause } from './pause';
 
-// The log lists the variables designers use, with the values they end up with. Most variables the import makes only
-// connect the modes, e.g. a color in the Color collection points to the theme's color, which points to its value in
-// Light and Dark. Those are hidden from Figma's pickers (they have no scopes), so they're left out, and the values
-// are followed through every alias. The variables are read before and after the import, and compared.
+// The log lists the variables designers can pick, with the values they end up with. Most variables the import makes
+// only connect modes, e.g. a Color variable points to the theme's color, which points to its Light and Dark values.
+// They have no scopes, so they're hidden from Figma's pickers and left out, and aliases are followed to the value.
+// Variables are read before and after the import, and compared.
 //
-// The Color collection has a mode for each color, so its variables are logged once per color, as e.g.
-// `color/accent/background-default`. The Semantic collection has the same colors as variables of their own, e.g.
-// `color/accent/background-default`, so those are left out, and each color is listed once.
+// The Color collection has a mode per color, so its variables are logged once per color, e.g.
+// `color/accent/background-default`. The Semantic collection's own copies of those colors are left out, so each
+// color is listed once.
 
 /** The variables in the file, as read before or after the import. */
 export type VariableState = {
@@ -28,7 +28,7 @@ type VariableEntry = {
   collectionId: string;
   /** Hidden from Figma's pickers when empty, as the variable only connects modes. */
   scopes: VariableScope[];
-  /** Whether the import made it, so the log only has the import's variables, not the user's own. */
+  /** Whether the import made it, so the user's own variables aren't logged. */
   managed: boolean;
   valuesByMode: Record<string, VariableValue>;
 };
@@ -66,12 +66,11 @@ export async function readVariables(pause: Pause): Promise<VariableState> {
 }
 
 /**
- * Logs the variables the import created, updated and deleted, among those designers can pick. An updated variable
- * has each value that changed; a new one, every value it got. A variable replaced because its type changed has the
- * same name, so it's updated.
+ * Logs the variables designers can pick that the import created, updated or deleted, with each value that changed
+ * (every value for a new one). A variable replaced because its type changed keeps its name, so it's updated.
  *
  * @param unwritten `${variable id}|${mode id}` for values the import left out of new variables, e.g. an alias to
- *   a variable that's missing. They have Figma's default, which isn't a value from the config, so they show as none.
+ *   a missing variable. They hold Figma's default, not a value from the config, so they show as none.
  */
 export async function logVariableChanges(
   before: VariableState,
@@ -80,9 +79,8 @@ export async function logVariableChanges(
   log: ImportLog,
   pause: Pause,
 ): Promise<void> {
-  // The import marks every variable with a name from the config as its own, and sets its scopes. So whether a
-  // variable is the import's, and whether it's hidden, comes from after the import for one that's still there.
-  // Otherwise a variable from before marking existed, or one that got scopes, would be logged as created.
+  // The import marks variables as its own and sets their scopes, so both are read from after the import when the
+  // variable is still there. Otherwise a variable it just marked, or just gave scopes, would be logged as created.
   const ours = (variable: VariableEntry) =>
     after.variables.get(variable.id)?.managed ?? variable.managed;
   const visible = (variable: VariableEntry) =>
@@ -124,8 +122,8 @@ export async function logVariableChanges(
 }
 
 /**
- * Runs `sync` and logs the variables it created, updated and deleted. They're logged also when it fails, as it may
- * have deleted or created some by then, and the log is shown with the error.
+ * Runs `sync` and logs the variables it changed. They're logged also when it fails, as it may have changed some by
+ * then, and the log is shown with the error.
  *
  * @param read Reads the variables in the file after `sync`.
  */
@@ -158,7 +156,7 @@ export async function logVariableChangesOf<
   return result;
 }
 
-/** A variable as the log names it, with its values. A variable in the Color collection is one per color. */
+/** A variable as the log names it, with its values. A Color collection variable is logged once per color. */
 type LoggedVariable = {
   collection: string;
   name: string;
@@ -221,9 +219,9 @@ type ResolvedValue = {
 };
 
 /**
- * A variable's values with every alias followed, keyed by the modes they're in. An alias to a variable in another
- * collection has a value in each of its modes, so a color in the Color collection has one for each color, theme
- * and color scheme. Modes are named when their collection has more than one, e.g. "accent · Light".
+ * A variable's values with every alias followed, keyed by their modes. An alias into another collection has a value
+ * in each of its modes, so a Color variable has one per color, theme and color scheme. A mode is named in the label
+ * when its collection has more than one, e.g. "accent · Light".
  *
  * @param ownModeId Only the values in this mode of the variable's own collection, which then isn't named, e.g. "Light"
  *   for the accent color's values.
@@ -275,20 +273,36 @@ export function resolvedValues(
   return values;
 }
 
-/** The values that differ before and after. Values in a mode the import created or deleted are left out, as the mode is logged. */
+/**
+ * The values that differ. Values in a mode the import created or deleted are left out, as the mode is logged. If the
+ * aliases now go through other collections, the modes differ, so values are compared by label, e.g. "Light" with
+ * "Light".
+ */
 function changedValues(
   before: VariableState,
   from: Map<string, ResolvedValue>,
   after: VariableState,
   to: Map<string, ResolvedValue>,
 ): ImportValueChange[] {
+  const rewired =
+    [...to].some(
+      ([key, { modes }]) => !from.has(key) && hasModes(before, modes),
+    ) ||
+    [...from].some(
+      ([key, { modes }]) => !to.has(key) && hasModes(after, modes),
+    );
+  if (rewired) {
+    from = byLabel(from);
+    to = byLabel(to);
+  }
   const changes: ImportValueChange[] = [];
   for (const key of new Set([...to.keys(), ...from.keys()])) {
     const old = from.get(key);
     const current = to.get(key);
-    // E.g. a color's values in a new color scheme: the new mode is logged instead.
-    if (!old && current && !hasModes(before, current.modes)) continue;
-    if (!current && old && !hasModes(after, old.modes)) continue;
+    if (!rewired) {
+      if (!old && current && !hasModes(before, current.modes)) continue;
+      if (!current && old && !hasModes(after, old.modes)) continue;
+    }
     if (JSON.stringify(old?.value) === JSON.stringify(current?.value)) {
       continue;
     }
@@ -300,6 +314,11 @@ function changedValues(
   }
   return changes;
 }
+
+const byLabel = (
+  values: Map<string, ResolvedValue>,
+): Map<string, ResolvedValue> =>
+  new Map([...values.values()].map((value) => [value.label, value]));
 
 // The same modes give the same key in any order. Figma's IDs have colons, so they're joined as JSON.
 const modesKey = (modes: Map<string, string>): string =>

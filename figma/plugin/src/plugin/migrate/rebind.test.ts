@@ -535,7 +535,7 @@ describe('rebindComponents', () => {
         };
       }
     ).figma;
-    // A page is only found by its components with two of them, so it has a second one.
+    // Finding a page by its components takes two of them, so add a second one.
     const page = root.children[0];
     const components = page.findAllWithCriteria();
     const header = node({
@@ -1151,7 +1151,7 @@ describe('rebindComponents in a dry run', () => {
 
     expect([...log.changes.values()]).toEqual([
       {
-        // _Header is on the Dialog page, so its changes are listed under Dialog, as _Header's.
+        // _Header is on the Dialog page, so it's listed under Dialog.
         page: 'Dialog',
         component: '_Header',
         what: 'Fill',
@@ -1163,8 +1163,8 @@ describe('rebindComponents in a dry run', () => {
   });
 
   it('doesn’t count a layer that follows its main component through an instance in between', async () => {
-    // Paragraph's fill changes. _Content has an instance of Paragraph, and Dialog one of _Content, so both have
-    // the same fill, following Paragraph. Only Paragraph's own layer is counted.
+    // _Content has an instance of Paragraph, and Dialog one of _Content. Both follow Paragraph's fill, so only
+    // Paragraph's own layers are counted.
     const paragraph = node({
       id: '5:6',
       name: 'Paragraph',

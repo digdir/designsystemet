@@ -5,8 +5,8 @@
 }
 
 /*
- * The app fills the plugin window, and only its views scroll. By percentage, not 100vh, which in Figma can be
- * shorter than the window, e.g. on a small screen, and left an empty area and a second scrollbar below the app.
+ * The app fills the plugin window, and only its views scroll. 100%, not 100vh: in Figma, 100vh can be shorter
+ * than the window, e.g. on a small screen, which left a gap and a second scrollbar below the app.
  */
 html,
 body,
