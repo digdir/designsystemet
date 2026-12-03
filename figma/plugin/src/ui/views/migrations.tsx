@@ -18,6 +18,7 @@ import type {
   MigrationPage,
   MigrationSummary,
 } from '../../types';
+import { ValueChange } from '../value';
 
 export type MigrationsState = {
   /** The migrations, oldest first, or null until the plugin has listed them. */
@@ -396,9 +397,15 @@ function MigrationSummaryView({
         )}
       </div>
       {pages.length > 0 && (
-        <Heading level={4} data-size='2xs' className='group-list-heading'>
-          Changes by page
-        </Heading>
+        <>
+          <Heading level={4} data-size='2xs' className='group-list-heading'>
+            Changes by page
+          </Heading>
+          <Paragraph data-size='sm' className='text-subtle'>
+            Colors are shown in Light mode, and in your first color where the
+            component uses its own color.
+          </Paragraph>
+        </>
       )}
       {pages.map((page) => (
         <Details key={page.name}>
@@ -435,8 +442,11 @@ function ChangeList({
       {changes.map((change, index) => (
         <li key={index}>
           <span className='migration-change-what'>{change.what}</span>
-          <span>
-            {change.from} → {change.to}
+          <span className='migration-change-values'>
+            <ValueChange
+              from={{ text: change.from, color: change.fromColor }}
+              to={{ text: change.to, color: change.toColor }}
+            />
           </span>
           <span className='migration-change-count'>
             {plural(change.count, 'layer')}

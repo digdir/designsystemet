@@ -250,8 +250,61 @@ describe('rebindComponents', () => {
       what: 'Fill',
       from: '#262626 (no variable)',
       to: 'text-default',
+      fromColor: 'rgb(38 38 38 / 1)',
       count: 1,
     });
+  });
+
+  it('gives each change the colors for swatches, in the default modes', async () => {
+    setup();
+    const { variables } = (
+      globalThis as unknown as {
+        figma: { variables: Record<string, unknown> };
+      }
+    ).figma;
+    // Semantic has one mode, which points to Light in Color scheme; Color's default mode is accent.
+    const values: Record<string, Record<string, unknown>> = {
+      'n-border': { s: { type: 'VARIABLE_ALIAS', id: 'scheme-gray' } },
+      'scheme-gray': {
+        light: { r: 0.8, g: 0.8, b: 0.8, a: 1 },
+        dark: { r: 0.2, g: 0.2, b: 0.2, a: 1 },
+      },
+      'border-muted': {
+        neutral: { r: 0.5, g: 0.5, b: 0.5, a: 1 },
+        accent: { r: 0, g: 0, b: 1, a: 1 },
+      },
+    };
+    const all = [
+      ...VARIABLES,
+      { id: 'scheme-gray', name: 'gray', variableCollectionId: 'scheme' },
+    ].map((variable) => ({
+      ...variable,
+      valuesByMode: values[variable.id] ?? {},
+    }));
+    variables.getLocalVariableCollectionsAsync = async () => [
+      { id: 'semantic', name: 'Semantic', modes: [], defaultModeId: 's' },
+      { id: 'color', name: 'Color', modes: [], defaultModeId: 'accent' },
+      { id: 'scheme', name: 'Color scheme', modes: [], defaultModeId: 'light' },
+    ];
+    variables.getLocalVariablesAsync = async () => all;
+    variables.getVariableByIdAsync = async (id: string) =>
+      all.find((variable) => variable.id === id) ?? null;
+    const log = newLog();
+
+    await rebindComponents([{ page: 'Dialog', name: 'Dialog' }], rules, {
+      dryRun: true,
+      log,
+      pause: noPause,
+    });
+
+    expect([...log.changes.values()]).toContainEqual(
+      expect.objectContaining({
+        from: 'neutral border-subtle',
+        to: 'border-muted',
+        fromColor: 'rgb(204 204 204 / 1)',
+        toColor: 'rgb(0 0 255 / 1)',
+      }),
+    );
   });
 
   it('removes paints when the rules say so', async () => {

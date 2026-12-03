@@ -431,7 +431,7 @@ textarea {
   color: var(--ds-color-text-subtle);
 }
 
-.import-value-change {
+:is(.import-value-change, .migration-change-values) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -439,21 +439,25 @@ textarea {
   min-width: 0;
 }
 
-.import-value {
+/* Numbers line up in the import log. Not on names, as it spaces out their hyphens. */
+.import-value-change {
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-size-1);
   min-width: 0;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-.import-value-none {
+.value-none {
   color: var(--ds-color-text-subtle);
 }
 
 /* Checkerboard under the color, so transparency shows. */
-.import-swatch {
+.swatch {
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
@@ -585,16 +589,19 @@ textarea {
   font-weight: var(--ds-font-weight-semibold);
 }
 
+/* What | from → to | count, in subgrids so they line up across the components on a page. */
 .migration-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-4);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--ds-size-3);
+  row-gap: var(--ds-size-4);
 }
 
 .migration-component {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--ds-size-2);
 
   & + & {
     padding-block-start: var(--ds-size-4);
@@ -602,6 +609,7 @@ textarea {
   }
 
   & > * {
+    grid-column: 1 / -1;
     margin-block: 0;
   }
 
@@ -612,8 +620,7 @@ textarea {
 
 .migration-changes {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  column-gap: var(--ds-size-3);
+  grid-template-columns: subgrid;
   row-gap: var(--ds-size-2);
   margin: 0;
   padding: 0;
@@ -624,7 +631,8 @@ textarea {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
-    align-items: baseline;
+    /* Not baseline: a swatch first in the values has no text to line up with. */
+    align-items: start;
   }
 }
 
