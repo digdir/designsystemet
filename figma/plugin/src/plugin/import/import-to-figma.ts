@@ -11,8 +11,9 @@ import {
 import { createImportLog, type ImportLog } from './log';
 import { createPause } from './pause';
 import { getTokenSetLookupOrder } from './resolver';
-import { syncTextStyles } from './text-styles';
+import { readTextStyles, syncTextStyles } from './text-styles';
 import type { TokenModel } from './types';
+import { logVariableChangesOf, readVariables } from './variable-changes';
 import { syncCollections, syncVariables } from './variable-sync';
 
 /** Called before each step of the import. Resolves once the UI has had time to show the step. */
@@ -70,13 +71,19 @@ export async function importToFigma(
 
   // Adding a mode makes Figma fill in a value for every variable already in the collection.
   await onStep('Importing variable collections', MAY_FREEZE_NOTE);
-  const collectionMap = await syncCollections(collectionSpecs, log, pause);
-
-  // Writes every variable's value in every mode in one go.
-  await onStep('Importing variables', MAY_FREEZE_NOTE);
-  const variableLookup = await syncVariables(
-    collectionSpecs,
-    collectionMap,
+  // Read before anything changes, so the log can show what changed in variables and in text styles bound to them.
+  // Without a progress detail, so the label stays on this step.
+  const variablesBefore = await readVariables(() => pause());
+  const textStylesBefore = await readTextStyles();
+  const { lookup: variableLookup } = await logVariableChangesOf(
+    variablesBefore,
+    async () => {
+      const collectionMap = await syncCollections(collectionSpecs, log, pause);
+      // Writes every variable's value in every mode in one go.
+      await onStep('Importing variables', MAY_FREEZE_NOTE);
+      return syncVariables(collectionSpecs, collectionMap, log, pause);
+    },
+    readVariables,
     log,
     pause,
   );
@@ -89,6 +96,7 @@ export async function importToFigma(
     fontCache,
     log,
     pause,
+    textStylesBefore,
   );
 
   await onStep('Importing effect styles');

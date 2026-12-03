@@ -1,27 +1,74 @@
-import { Heading, Paragraph } from '@digdir/designsystemet-react';
-import { CheckmarkCircleIcon } from '@navikt/aksel-icons';
+import { Card, Heading, Paragraph } from '@digdir/designsystemet-react';
+import {
+  CheckmarkCircleIcon,
+  ChevronRightIcon,
+  TasklistIcon,
+} from '@navikt/aksel-icons';
 
-// Shown when the import has finished. Warnings and the import log are in the notifications view.
+// Shown when an import or a UI kit update has finished, with a card that opens what it changed.
 export function FinishedView({
+  title,
   message,
-  warningCount,
+  summary,
+  warning = false,
+  onShowLog,
 }: {
+  title: string;
   message: string;
-  warningCount: number;
+  /** What changed in short, on the card, e.g. `1,045 changes, 2 warnings`. */
+  summary: string;
+  /** Whether there are warnings, which colors the summary. */
+  warning?: boolean;
+  /** Opens what changed. */
+  onShowLog: () => void;
 }): React.JSX.Element {
   return (
     <div className='status-view'>
-      <CheckmarkCircleIcon className='finished-icon' data-size='lg' />
+      <CheckmarkCircleIcon
+        className='finished-icon'
+        data-color='success'
+        data-size='lg'
+      />
       <Heading level={2} data-size='sm'>
-        Import finished
+        {title}
       </Heading>
       <Paragraph>{message}</Paragraph>
-      {warningCount > 0 && (
-        <Paragraph data-color='warning'>
-          {warningCount} {warningCount === 1 ? 'warning' : 'warnings'}. See the
-          notifications for details.
-        </Paragraph>
-      )}
+      <Card asChild className='row-card finished-log-card'>
+        <button type='button' onClick={onShowLog}>
+          <span aria-hidden className='home-card-icon'>
+            <TasklistIcon />
+          </span>
+          <span className='row-card-text'>
+            <Heading level={3} data-size='xs'>
+              See what has changed
+            </Heading>
+            <Paragraph
+              data-size='sm'
+              data-color={warning ? 'warning' : undefined}
+              className='row-card-summary'
+            >
+              {summary}
+            </Paragraph>
+          </span>
+          <ChevronRightIcon aria-hidden className='row-card-arrow' />
+        </button>
+      </Card>
     </div>
   );
+}
+
+/** An import's changes and warnings in short, e.g. `93 changes, 2 warnings`. */
+export function importSummary(
+  changeCount: number,
+  warningCount: number,
+): string {
+  return [
+    changeCount === 0
+      ? 'Nothing was changed'
+      : `${changeCount.toLocaleString('en')} ${changeCount === 1 ? 'change' : 'changes'}`,
+    warningCount > 0 &&
+      `${warningCount} ${warningCount === 1 ? 'warning' : 'warnings'}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
