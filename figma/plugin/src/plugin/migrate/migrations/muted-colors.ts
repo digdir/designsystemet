@@ -14,9 +14,9 @@ import type { Migration, VariableRef } from '../types';
 const color = (name: string): VariableRef => ({ collection: 'Color', name });
 
 /**
- * Components without neutral in their own CSS. The UI kit bound them to neutral because base.css set `body` to
- * neutral. They move to the same step of their own color, without the muted steps, e.g. Card keeps
- * `border-subtle`. Subtle text becomes `text-default`, as base.css gives it.
+ * Components without neutral in their own CSS; the UI kit used neutral because base.css set it on `body`. They move
+ * to the same step of their own color, without muted steps, e.g. Card keeps `border-subtle`. Subtle text becomes
+ * `text-default`, as in base.css.
  */
 const PLAIN_COLOR_COMPONENTS: ComponentTarget[] = [
   ...['_Container', '_Header', '_Content', '_Footer', '_Card_title'].map(
@@ -195,7 +195,7 @@ export function mutedColorRule(context: PaintContext): PaintTarget {
     case 'surface-tinted':
       return color('surface-muted');
     case 'text-subtle':
-      // Field and group descriptions, and option descriptions in Suggestion, use the text color, as in the CSS.
+      // Descriptions use the text color, as in the CSS.
       if (isDescription || isOptionDescription) return color('text-default');
       if (
         /\/(prefix|suffix)\//.test(path) ||
@@ -229,8 +229,8 @@ function isDialogCloseButtonIcon({ page, path }: LayerContext): boolean {
 }
 
 /**
- * Dialog's close button icon has a hard-coded `#262626` inside its shape. It gets `text-subtle`, like the
- * neutral `text-default` on the shape itself, which `mutedColorRule` handles. Other hard-coded colors are kept.
+ * Dialog's close button icon has a hard-coded `#262626` inside its shape. It gets `text-subtle`, like the shape
+ * itself (see `mutedColorRule`). Other hard-coded colors are kept.
  */
 export function closeButtonIconRule(
   context: LayerContext & { hex: string },
@@ -241,8 +241,8 @@ export function closeButtonIconRule(
 }
 
 /**
- * Layers set to the neutral color mode, e.g. Dialog's close button, Card's footer button and Popover's button.
- * They follow the component's color instead.
+ * Whether to clear a layer's color mode. Layers set to neutral, e.g. Dialog's close button, Card's footer button
+ * and Popover's button, follow the component's color instead.
  */
 export function clearNeutralMode({
   collection,

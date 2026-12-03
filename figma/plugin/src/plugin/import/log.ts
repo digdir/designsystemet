@@ -30,7 +30,7 @@ export function changedFields(
   );
 }
 
-// The fields that differ between two snapshots, with their values before and after, as the log shows them.
+// The fields that differ between two snapshots, with both values as the log shows them.
 export function changedValues(
   before: Record<string, unknown>,
   after: Record<string, unknown>,

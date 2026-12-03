@@ -357,6 +357,81 @@ describe('logVariableChanges', () => {
     ]);
   });
 
+  describe('when a variable’s aliases now go through other collections', () => {
+    const scheme = (name: string): [string, Modes] => [
+      name,
+      [
+        ['light', 'Light'],
+        ['dark', 'Dark'],
+      ],
+    ];
+    const surface = (value: VariableValue): Record<string, Entry> => ({
+      surface: {
+        name: 'surface',
+        collection: 'tokens',
+        scopes: ['ALL_SCOPES'],
+        values: { t: value },
+      },
+    });
+    const fields = async (before: VariableState, after: VariableState) =>
+      (await changes(before, after)).flatMap((change) =>
+        'values' in change
+          ? (change.values ?? []).map(({ field, from, to }) => [
+              field,
+              from?.text ?? null,
+              to?.text ?? null,
+            ])
+          : [],
+      );
+
+    it('logs the values it got, not only that the old one is gone', async () => {
+      const tokens = { tokens: ['Tokens', [['t', 't']]] as [string, Modes] };
+      const before = state(surface(red), tokens);
+      const after = state(
+        {
+          ...surface(alias('light-dark')),
+          'light-dark': {
+            name: 'surface',
+            collection: 'scheme',
+            values: { light: blue, dark: green },
+          },
+        },
+        { ...tokens, scheme: scheme('Color scheme') },
+      );
+      expect(await fields(before, after)).toEqual([
+        ['Light', null, '#0000FF'],
+        ['Dark', null, '#00FF00'],
+        ['Value', '#FF0000', null],
+      ]);
+    });
+
+    it('compares values in modes with the same name', async () => {
+      const collections = {
+        tokens: ['Tokens', [['t', 't']]] as [string, Modes],
+        old: scheme('Old scheme'),
+        new: scheme('Color scheme'),
+      };
+      const target = (collection: string, light: RGBA) => ({
+        [collection]: {
+          name: 'surface',
+          collection,
+          values: { light, dark: green },
+        },
+      });
+      const before = state(
+        { ...surface(alias('old')), ...target('old', red) },
+        collections,
+      );
+      const after = state(
+        { ...surface(alias('new')), ...target('new', blue) },
+        collections,
+      );
+      expect(await fields(before, after)).toEqual([
+        ['Light', '#FF0000', '#0000FF'],
+      ]);
+    });
+  });
+
   it('logs a variable replaced as its type changed as updated', async () => {
     const collections = { size: ['Size', [['md', 'md']]] as [string, Modes] };
     const before = state(

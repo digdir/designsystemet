@@ -48,12 +48,12 @@ type UiState = {
 };
 
 const START_VIEW: View = 'home';
-// Dev flags, on in the watch build (`pnpm watch`, development mode) and off in the release build. By mode, as
-// `vite build` makes `import.meta.env.DEV` false in every mode.
+// Dev-only features: on in `pnpm watch` (development mode), off in the release build. Checks MODE, not DEV, as
+// `vite build` sets DEV to false in every mode.
 const DEV_MODE = import.meta.env.MODE === 'development';
 // The import log shows how long each step took.
 const SHOW_TIMINGS = DEV_MODE;
-// Stamping the UI kit's source file for migrations, for maintainers before a release; see plugin/stamps/stamps.ts.
+// The Stamp UI kit card, for maintainers before a release; see plugin/stamps/stamps.ts.
 const FEAT_STAMP_UI_KIT = DEV_MODE;
 
 const initialState: UiState = {
@@ -181,8 +181,8 @@ function reducer(state: UiState, action: Action): UiState {
         },
       };
     case 'go-back':
-      // From the preview, go back to choosing migrations, and from what they changed, to that they're done, as
-      // from an import's log. From that, go back to the start.
+      // The preview goes back to choosing, and the log to the finished view, as an import's log does. The finished
+      // view goes back to the start.
       if (state.view === 'migrations') {
         const { status } = state.migrations;
         if (status === 'preview' || status === 'log') {
@@ -201,14 +201,14 @@ function reducer(state: UiState, action: Action): UiState {
 
 function previousView(state: UiState): View {
   switch (state.view) {
-    // The about view goes back to the start view, where it's opened from. The import views go back to the config,
-    // except the log of a successful import, which goes back to its result.
+    // Opened from the start view.
     case 'about':
       return START_VIEW;
     // A finished import or migration goes back to the start.
     case 'finished':
     case 'migrations':
       return START_VIEW;
+    // A successful import's log goes back to its result, a failed one's to the config.
     case 'import-log':
       return state.result?.status === 'success' ? 'finished' : 'import';
     default:
@@ -230,10 +230,7 @@ function viewTitle(view: View): string {
   }
 }
 
-/**
- * Turns an import result into notifications: the error, the warnings, and the timings with SHOW_TIMINGS. The changes
- * are shown on their own.
- */
+/** Turns an import result into notifications: the error, the warnings, and the timings with SHOW_TIMINGS. */
 function toNotifications(
   msg: Extract<FigmaMessages, { type: 'import-result' }>,
 ): Notification[] {
@@ -267,9 +264,9 @@ function toNotifications(
 function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [configText, setConfigText] = useState('');
-  // Whether the UI kit is being stamped, for the spinner on its card. The result is shown with figma.notify.
+  // For the spinner on the Stamp UI kit card. The plugin shows the result with figma.notify.
   const [stamping, setStamping] = useState(false);
-  // How many pages in this file are stamped, shown on the Stamp UI kit card. Null until the plugin says.
+  // Stamped pages in this file, for the Stamp UI kit card. Null until the plugin says.
   const [stampedPages, setStampedPages] = useState<number | null>(null);
 
   useEffect(() => {
@@ -352,19 +349,18 @@ function App() {
     postToPlugin('run-migrations', { ids, dryRun, pageIds });
   };
 
-  // Something to apply: a previewed migration that can run and has changes, and no pages ticked or unticked
-  // since the preview, as the preview is what is applied.
+  // Only when the preview has changes and no pages were ticked or unticked since, as the preview is what's applied.
   const canApply =
     state.migrations.summaries.some(
       (summary) => !summary.error && summary.total > 0,
     ) && !pagesChanged(state.migrations);
 
-  // Migrations not applied yet, for the badge on the Update UI kit card. Only in a file with the UI kit's pages.
+  // For the badge on the Update UI kit card. Only migrations whose UI kit pages are in this file.
   const pendingMigrations =
     state.migrations.available?.filter((m) => m.inFile && !m.appliedAt)
       .length ?? 0;
 
-  // A finished import or applied migrations: the way back goes to the start view.
+  // After a finished import or update, the way back is "Back to start".
   const backToStart =
     state.view === 'finished' ||
     (state.view === 'migrations' && state.migrations.status === 'done');
@@ -451,7 +447,7 @@ function App() {
       </div>
       {/* Go back is always on the left, the view's actions on the right. */}
       <footer>
-        {/* The start view's footer: How it works on the left, the version on the right. */}
+        {/* How it works on the left, the version on the right. */}
         {state.view === 'home' && (
           <>
             <Button

@@ -44,8 +44,8 @@ export function listMigrations(): MigrationInfo[] {
 }
 
 /**
- * Saves a version of the file before the chosen migrations are applied, named after them. Returns the name of
- * the version, or undefined when none was saved; see `saveVersion`.
+ * Saves a version of the file named after the chosen migrations. Returns its name, or undefined if none was saved;
+ * see `saveVersion`.
  */
 export async function saveVersionBeforeMigrations(
   ids: string[],
@@ -79,8 +79,8 @@ export async function runMigrations(
     return summaries;
   }
 
-  // One undo step for all the migrations and the record of them, so the record and the layers stay in step.
-  // What a migration changed before failing partway is taken back by the same Undo.
+  // One undo step for all the migrations and their record, so one Undo takes back both, also after a migration
+  // fails partway.
   figma.commitUndo();
   try {
     for (const migration of chosen) {

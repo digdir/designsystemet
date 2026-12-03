@@ -28,11 +28,11 @@ type ImportViewProps = {
 // Where the config in the textarea came from, when it was uploaded.
 type Source =
   | { status: 'loaded' }
-  // Shown with what it's about, the file upload or the text, so that field links it and is marked invalid.
+  // `field` is where the message is shown, so that field links it and is marked invalid.
   | { status: 'error'; field: 'file' | 'text'; message: string }
   | null;
 
-// The initial view: upload designsystemet.config.json or paste it into the textarea.
+// Upload designsystemet.config.json or paste it into the textarea.
 // An uploaded file ends up in the textarea, so it can be checked and edited before importing.
 export function ImportView({
   value,
@@ -41,8 +41,8 @@ export function ImportView({
   const [source, setSource] = useState<Source>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Once a file is loaded, focus moves to its text, so it can be checked and the import is a Tab away. The cursor
-  // goes to the start, so the config is shown from the top. Runs after the text is rendered, for every file loaded.
+  // After each file loads, focus its text from the top, so it can be checked and Import is a Tab away. An effect,
+  // so it runs after the text is rendered.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (source?.status !== 'loaded' || !textarea) return;
@@ -131,7 +131,7 @@ export function ImportView({
             Upload file
           </label>
         </Button>
-        {/* Field links it to the input. */}
+        {/* Field links this description to the input. */}
         <Field.Description>JSON file, up to {MAX_SIZE_LABEL}</Field.Description>
         {source?.status === 'error' && source.field === 'file' && (
           <ValidationMessage>{source.message}</ValidationMessage>

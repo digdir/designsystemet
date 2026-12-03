@@ -15,13 +15,11 @@ type ImportProgress = {
   note?: string;
 };
 
-/**
- * A value as the import log and the UI kit update show it. A variable's value is the one its aliases end up with.
- */
+/** A value as the import log and the UI kit update show it. For a variable, the value its aliases resolve to. */
 export type ImportValue = {
   /** E.g. `#0062BA`, `16` or `Inter Medium`. */
   text: string;
-  /** A CSS color, when the value is or has a color, so the log can show a swatch. */
+  /** A CSS color for a swatch, when the value has one. */
   color?: string;
 };
 
@@ -38,8 +36,8 @@ export type ImportValueChange = {
 };
 
 /**
- * One thing an import did to the file. The UI groups them by collection, and can write each as a line of text.
- * Variables are only the ones designers can pick, not those hidden as they only connect modes.
+ * One thing an import did to the file. Only variables designers can pick are listed, not the hidden ones that only
+ * connect modes.
  */
 export type ImportChange = {
   action: 'created' | 'updated' | 'deleted' | 'renamed';
@@ -100,14 +98,14 @@ type MigrationsResult = {
   status: 'success' | 'error';
   /** One per migration that ran, oldest first. */
   summaries: MigrationSummary[];
-  /** The name of the version saved to the version history before the migrations were applied, if one was. */
+  /** The version saved to the version history before applying, if one was. */
   savedVersion?: string;
   /** What went wrong, on error. */
   message?: string;
 };
 
-// UI -> plugin: stamp the pages and components of the UI kit's source file, so migrations find them in copies
-// even after they're renamed. For maintainers; see plugin/stamps/stamps.ts. The result is shown with figma.notify.
+// UI -> plugin: stamp the UI kit's source file, so migrations find its pages and components in copies even after
+// they're renamed. For maintainers; see plugin/stamps/stamps.ts. The plugin shows the result with figma.notify.
 type StampUiKit = {
   type: 'stamp-ui-kit';
 };
@@ -129,7 +127,7 @@ export type MigrationInfo = {
   description: string;
   /** When the migration was applied to this file, as an ISO date, if it has been. */
   appliedAt?: string;
-  /** Whether the file has any of the UI kit pages the migration changes, so it has something to migrate. */
+  /** Whether the file has any of the UI kit pages the migration changes. */
   inFile: boolean;
 };
 
@@ -159,9 +157,8 @@ export type MigrationChangeSummary = {
 export type MigrationSummary = {
   id: string;
   title: string;
-  /** What the migration does. */
   description: string;
-  /** The changes by page, then by component on it, e.g. `_Header` on the Dialog page. Pages are sorted by name. */
+  /** The changes by page, then by component, e.g. `_Header` on the Dialog page. Pages are sorted by name. */
   pages: Array<{
     name: string;
     components: Array<{ name: string; changes: MigrationChangeSummary[] }>;
@@ -171,8 +168,8 @@ export type MigrationSummary = {
   /** What was skipped, e.g. components that aren't in the file. */
   warnings: string[];
   /**
-   * The pages the user can choose to include: when one of the migration's pages wasn't found, the other pages
-   * with components on them, and the pages already chosen.
+   * Pages the user can choose to include: if one of the migration's pages is missing, the other pages with
+   * components, plus the pages already chosen.
    */
   otherPages: MigrationPage[];
   /** Why the migration can't run, e.g. variables it needs are missing. Nothing is changed. */

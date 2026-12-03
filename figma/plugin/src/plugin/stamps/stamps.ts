@@ -1,13 +1,12 @@
-// Stamps mark the pages and components of the UI kit's source file with what migrations call them, e.g. the page
-// `Dialog` and the component `_Header`. They're shared plugin data, which follows a duplicated file and copied
-// components, so migrations find them after people rename them in their copy.
+// Stamps mark the UI kit's pages and components with the names migrations use, e.g. the page `Dialog` and the
+// component `_Header`. They're shared plugin data, which follows a duplicated file and copied components, so
+// migrations find them after people rename them in their copy.
 //
-// A stamp holds the ID of the node it was made for, and only counts on that node. A duplicated file keeps its
-// IDs, and so its stamps. A page or component duplicated within a file gets a new ID, so people's own copies
-// aren't taken for the UI kit's.
+// A stamp holds its node's ID and only counts on that node. A duplicated file keeps its IDs, and so its stamps;
+// a page or component duplicated within a file gets a new ID, so people's own copies aren't taken for the UI kit's.
 //
-// Maintainers stamp the source file with `stampUiKit` before a release. Existing stamps are never changed, so
-// they survive later renames in the source file.
+// Maintainers run `stampUiKit` on the source file before a release. It never changes a stamp, so stamps survive
+// later renames in the source file.
 
 const NAMESPACE = 'designsystemet';
 const PAGE_KEY = 'page';
@@ -55,8 +54,9 @@ export type StampResult = {
 };
 
 /**
- * Stamps every page with components, and every component set and component that isn't a variant, with its name.
- * Pages are stamped with their name without the symbols in front, e.g. `Dialog` for `❖  Dialog`. Loads every page.
+ * Stamps every page that has components, and every component set and non-variant component, with its name. Pages
+ * get their name without the symbols in front, e.g. `Dialog` for `❖  Dialog`. A stamp already there is kept.
+ * Loads every page.
  */
 export async function stampUiKit(): Promise<StampResult> {
   const result: StampResult = { pages: 0, components: 0, kept: 0 };

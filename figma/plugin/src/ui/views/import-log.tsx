@@ -29,8 +29,8 @@ const ACTION_NAMES: Record<ImportAction, string> = {
   created: 'Created',
 };
 
-// The import log: errors and warnings first, then what the import changed, grouped by collection and style
-// type, then the timings for debugging. Copy log in the footer copies the whole log as text.
+// Errors and warnings first, then what the import changed, by collection and style type, then the timings.
+// CopyLogButton in the footer copies it as text, without the timings.
 export function ImportLogView({
   notifications,
   changes,
@@ -85,8 +85,8 @@ export function ImportLogView({
 }
 
 /**
- * Copies the whole log as text, e.g. for a bug report, from the footer. The button says how it went: "Copied" for
- * a moment, or "Could not copy" until it's clicked again.
+ * Copies the log as text, e.g. for a bug report. Says "Copied" for a moment, or "Could not copy" until clicked
+ * again.
  */
 export function CopyLogButton({
   notifications,
@@ -97,7 +97,7 @@ export function CopyLogButton({
 }): React.JSX.Element {
   // Null before copying, then whether it was copied.
   const [copied, setCopied] = useState<boolean | null>(null);
-  // While copying, the button shows a spinner and says it's busy, and further clicks are ignored.
+  // While copying, the button shows a spinner and ignores clicks.
   const [copying, setCopying] = useState(false);
   const copy = async () => {
     if (copying) return;
@@ -138,13 +138,11 @@ function ImportChanges({
   changes: ImportChange[];
   failed: boolean;
 }): React.JSX.Element {
-  // Updated variables are only logged once all values are written, so a failed import can have changed
-  // values that aren't in the log.
   if (changes.length === 0) {
     return (
       <Paragraph>
         {failed
-          ? 'Nothing was logged before the import stopped, but some values may have changed already.'
+          ? 'The import stopped before anything was changed.'
           : 'Nothing was changed.'}
       </Paragraph>
     );
@@ -221,7 +219,7 @@ function ImportChanges({
         <ImportChangeGroupView
           key={group.id}
           group={group}
-          // Groups with deletions or renames are open, so the changes to check are in view. A short log is all open.
+          // Groups with deletions or renames open, as those are the changes to check. A short log opens all.
           defaultOpen={
             groups.length <= 2 ||
             group.counts.deleted > 0 ||
@@ -240,8 +238,7 @@ function ImportChangeGroupView({
   group: ImportChangeGroup;
   defaultOpen: boolean;
 }): React.JSX.Element {
-  // A first import logs thousands of variables with their values, so a group's rows are only rendered once it's
-  // opened. They're kept when it's closed again.
+  // A first import logs thousands of variables, so rows render only once the group is opened, and stay after.
   const [opened, setOpened] = useState(defaultOpen);
   return (
     <Details
@@ -292,7 +289,7 @@ function ImportChangeGroupView({
   );
 }
 
-/** Each name in a row with its values: from → to when updated, and the values it got when created. */
+/** Each name in a row with its values: from → to when updated, the values it got when created. */
 function ImportValues({
   items,
   action,
