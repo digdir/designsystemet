@@ -1,6 +1,6 @@
 import type { ImportValue } from '../types';
 
-/** A value, with a swatch for a color, as the import log and the UI kit update show it. */
+/** A value, with a swatch when it has a color. Used by the import log and the UI kit update. */
 export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   if (!value) {
     return <span className='value value-none'>none</span>;

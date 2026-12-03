@@ -15,10 +15,7 @@ import {
 import { savedVersionText, saveVersion } from './save-version';
 import { countStampedPages, stampUiKit } from './stamps/stamps';
 
-/**
- * Steps reported to the UI: validating, creating tokens, preparing the import, saving a version of the file, then the
- * Figma import's own steps.
- */
+/** Steps reported to the UI: validating, creating tokens, preparing the import, saving a version, then the import's own steps. */
 const TOTAL_STEPS = 4 + IMPORT_STEPS;
 
 if (figma.editorType === 'figma') {
@@ -69,11 +66,11 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
   }
 
   if (msg.type === 'run-migrations') {
+    // A restore point in the version history, saved before anything changes.
+    let savedVersion: string | undefined;
     try {
-      // A restore point in the file's version history, saved before anything changes.
-      const savedVersion = msg.dryRun
-        ? undefined
-        : await saveVersionBeforeMigrations(msg.ids);
+      if (!msg.dryRun)
+        savedVersion = await saveVersionBeforeMigrations(msg.ids);
       postMessage('migrations-result', {
         dryRun: msg.dryRun,
         status: 'success',
@@ -90,7 +87,10 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
         dryRun: msg.dryRun,
         status: 'error',
         summaries: [],
-        message: error instanceof Error ? error.message : String(error),
+        message: `${error instanceof Error ? error.message : String(error)}${
+          savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
+        }`,
+        savedVersion,
       });
       console.error('Error running migrations:', error);
     }
@@ -156,7 +156,7 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
     // Warnings from building the model (unresolved aliases etc.) are reported with the import's own warnings.
     log.warnings.push(...tokenModel.warnings);
 
-    // A restore point in the version history, saved once the config is known to be good and before the file changes.
+    // A restore point, saved once the config is known to be good and before the file changes.
     await onStep('Saving a version of the file');
     savedVersion = await saveVersion('Before theme import');
 

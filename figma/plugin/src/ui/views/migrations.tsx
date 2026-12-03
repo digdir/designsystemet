@@ -44,13 +44,13 @@ export type MigrationsState = {
   error?: string;
 };
 
-/** Whether pages were ticked or unticked since the preview, so it doesn't show what would be applied. */
+/** Whether pages were ticked or unticked since the preview, so the preview is out of date. */
 export const pagesChanged = ({ ticked, pageIds }: MigrationsState): boolean =>
   ticked.length !== pageIds.length ||
   ticked.some((id) => !pageIds.includes(id));
 
 // Updates the layers in a copy of the UI kit when a release changes the variables its components use.
-// The user clicks an update to see what it would change, and then applies it.
+// The user previews an update, then applies it.
 export function MigrationsView({
   state,
   onChoose,
@@ -221,7 +221,7 @@ function notFound(summaries: MigrationSummary[]): string[] {
   ];
 }
 
-// After the pages, just above "Did you rename a UI kit page?", which is how to include a renamed page.
+// Just above "Did you rename a UI kit page?", which is how to include a page that wasn't found.
 function NotFound({
   warnings,
 }: {
@@ -244,9 +244,8 @@ function NotFound({
   );
 }
 
-// For UI kit pages the migration didn't find, e.g. renamed ones: the user ticks pages, and the preview runs
-// again with every component on them included. Until it has, "Apply changes" is turned off, so ticked pages are
-// never silently left out.
+// For UI kit pages the migration didn't find, e.g. renamed ones. Ticked pages are only included once the preview
+// is updated. Until then "Apply changes" is off, so they're never silently left out.
 function OtherPages({
   pages,
   state,
@@ -313,7 +312,6 @@ function OtherPages({
   );
 }
 
-// Whether the migration has been applied to this file, and when: green with a checkmark once it has.
 function MigrationStatus({
   appliedAt,
 }: {
@@ -404,7 +402,7 @@ function MigrationSummaryView({
   );
 }
 
-/** A component's changes, one row each, in columns that line up: what changed, from and to, and how many layers. */
+/** A component's changes, one row each: what changed, from → to, and how many layers. */
 function ChangeList({
   changes,
 }: {

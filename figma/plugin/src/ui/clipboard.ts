@@ -1,10 +1,7 @@
-// Not the repo's ClipboardButton (@internal/components): it only uses the Clipboard API, has no failure state, and
-// brings react-i18next and CSS modules the plugin doesn't use.
+// Not the repo's ClipboardButton (@internal/components): it only uses the Clipboard API, which Figma blocks, has no
+// failure state, and brings react-i18next and CSS modules the plugin doesn't use.
 
-/**
- * Copies text to the clipboard. Figma's plugin iframe may not allow the Clipboard API, so when it fails the text
- * is copied from a hidden textarea instead. Returns whether it was copied.
- */
+/** Copies text to the clipboard, from a hidden textarea if the Clipboard API fails. Returns whether it worked. */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -22,14 +19,14 @@ export async function copyText(text: string): Promise<boolean> {
     document.body.append(textarea);
     textarea.select();
     try {
-      // Deprecated, but browsers still support it, and it's the only way to copy when the Clipboard API is
-      // blocked, as Figma's plugin iframe isn't allowed `clipboard-write`. Keep it until Figma allows that.
+      // Deprecated, but the only way to copy here: Figma's plugin iframe isn't allowed `clipboard-write`, so the
+      // Clipboard API fails. Keep it until Figma allows that.
       return document.execCommand('copy');
     } catch {
       return false;
     } finally {
       textarea.remove();
-      // Back to the button, which selecting the textarea took focus from.
+      // Selecting the textarea took focus from the button, so give it back.
       focused?.focus();
     }
   }

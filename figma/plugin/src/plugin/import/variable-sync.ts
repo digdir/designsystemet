@@ -120,13 +120,13 @@ export type SyncedVariables = {
   /** The import's variables by `${collection}::${name}`; see findVariable. */
   lookup: Map<string, Variable>;
   /**
-   * `${variable id}|${mode id}` for values new variables didn't get, e.g. an alias to a variable that's missing.
-   * They have Figma's default, so the log shows no value.
+   * `${variable id}|${mode id}` for values new variables didn't get, e.g. an alias to a missing variable. They keep
+   * Figma's default, so the log shows no value.
    */
   unwritten: Set<string>;
 };
 
-// Which variables changed is logged by logVariableChanges, from the values before and after.
+// Changes are logged by logVariableChanges, which compares the variables before and after.
 export async function syncVariables(
   specs: CollectionSpec[],
   collectionMap: Map<string, VariableCollection>,

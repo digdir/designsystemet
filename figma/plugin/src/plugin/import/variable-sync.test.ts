@@ -306,7 +306,7 @@ describe('syncVariables', () => {
     expect(lookup.get('Color::color/link')?.valuesByMode).toEqual({
       m0: { type: 'VARIABLE_ALIAS', id: 'VariableID:1' },
     });
-    // The target isn't in the config, so the new variable keeps Figma's default, which isn't a value to log.
+    // So the log doesn't show Figma's default as its value.
     expect(unwritten).toEqual(new Set(['VariableID:new-color/broken|m0']));
   });
 });

@@ -7,8 +7,7 @@ import {
 } from '@digdir/designsystemet-react';
 import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
 
-// A utility on the start page: a small card with an icon and a short label. Add new utilities to the list
-// in HomeView; the grid makes room for them.
+// A small card on the start view. Add new ones to the lists in HomeView; the grid makes room for them.
 type Utility = {
   label: string;
   icon: React.ReactNode;
@@ -21,8 +20,7 @@ type Utility = {
   busyLabel?: string;
 };
 
-// The start view: import a theme, and the utilities, e.g. updating a copy of the UI kit. Stamping is shown
-// when onStampUiKit is given, in its own section for maintainers.
+// The start view: import a theme, and utilities such as updating a copy of the UI kit.
 export function HomeView({
   onImport,
   onUpdateKit,
@@ -35,9 +33,8 @@ export function HomeView({
   onUpdateKit: () => void;
   /** The number of migrations not applied to this file yet. */
   pendingMigrations?: number;
-  /** Stamps the UI kit's source file for migrations. For maintainers. */
+  /** Stamps the UI kit's source file for migrations. The maintainers' section is only shown when it's given. */
   onStampUiKit?: () => void;
-  /** Whether the UI kit is being stamped. */
   stamping?: boolean;
   /** How many pages in this file are stamped, or null if not known yet. */
   stampedPages?: number | null;
@@ -53,7 +50,7 @@ export function HomeView({
       },
     },
   ];
-  // For the UI kit's maintainers, in their own section, so it's clear they aren't for everyone.
+  // In their own section, so it's clear they aren't for everyone.
   const maintainerUtilities: Utility[] = onStampUiKit
     ? [
         {
