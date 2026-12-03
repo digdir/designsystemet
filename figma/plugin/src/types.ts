@@ -175,8 +175,6 @@ export type MigrationSummary = {
    * with components on them, and the pages already chosen.
    */
   otherPages: MigrationPage[];
-  /** The migration's pages that weren't found in the file, e.g. because they were renamed. */
-  missingPages: string[];
   /** Why the migration can't run, e.g. variables it needs are missing. Nothing is changed. */
   error?: string;
 };

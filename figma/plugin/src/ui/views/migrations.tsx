@@ -11,7 +11,6 @@ import {
   Spinner,
 } from '@digdir/designsystemet-react';
 import { CheckmarkCircleFillIcon } from '@navikt/aksel-icons';
-import { useLayoutEffect, useRef } from 'react';
 import type {
   MigrationChangeSummary,
   MigrationInfo,
@@ -19,6 +18,7 @@ import type {
   MigrationSummary,
 } from '../../types';
 import { ValueChange } from '../value';
+import { FinishedView } from './finished';
 
 export type MigrationsState = {
   /** The migrations, oldest first, or null until the plugin has listed them. */
@@ -34,9 +34,9 @@ export type MigrationsState = {
   ticked: string[];
   /**
    * select: choosing migrations. previewing: finding what they would change. preview: showing it, before
-   * applying. running: applying them. done: showing what they changed.
+   * applying. running: applying them. done: that they're done, as after an import. log: what they changed.
    */
-  status: 'select' | 'previewing' | 'preview' | 'running' | 'done';
+  status: 'select' | 'previewing' | 'preview' | 'running' | 'done' | 'log';
   summaries: MigrationSummary[];
   /** The name of the version saved to the version history before the last run, if one was. */
   savedVersion?: string;
@@ -56,6 +56,7 @@ export function MigrationsView({
   onChoose,
   onTick,
   onChoosePages,
+  onShowLog,
 }: {
   state: MigrationsState;
   /** Previews a migration. */
@@ -64,14 +65,10 @@ export function MigrationsView({
   onTick: (pageIds: string[]) => void;
   /** Previews the migration again, with these pages included. */
   onChoosePages: (pageIds: string[]) => void;
+  /** Shows what the applied migrations changed. */
+  onShowLog: () => void;
 }): React.JSX.Element {
   const { available, status, summaries, savedVersion, error } = state;
-  // The result is shown in the same scrolling view as the preview, so it would open where the preview was
-  // scrolled to. It starts at the top instead, where it says what was done.
-  const viewRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (status === 'done') viewRef.current?.scrollTo({ top: 0 });
-  }, [status]);
 
   if (!available || status === 'previewing' || status === 'running') {
     return (
@@ -91,46 +88,51 @@ export function MigrationsView({
     );
   }
 
-  if (status === 'preview' || status === 'done') {
-    const done = status === 'done';
-    const changed = summaries.some((s) => !s.error && s.total > 0);
+  const changed = summaries.some((s) => !s.error && s.total > 0);
+
+  if (status === 'done') {
     return (
-      <div className='migrations-view' ref={viewRef}>
+      <FinishedView
+        title='Update finished'
+        message={
+          changed
+            ? `You can undo all of it at once with Undo in Figma.${
+                savedVersion
+                  ? ` The file as it was before is saved in its version history, as "${savedVersion}".`
+                  : ''
+              }`
+            : 'The components were already up to date.'
+        }
+        summary={resultSummary(summaries)}
+        onShowLog={onShowLog}
+      />
+    );
+  }
+
+  if (status === 'preview' || status === 'log') {
+    const done = status === 'log';
+    // Keyed by status, so the result opens at the top, not where the preview was scrolled to.
+    return (
+      <div className='migrations-view' key={status}>
         {done ? (
-          <>
-            <Alert data-color={changed ? 'success' : 'info'}>
+          changed && (
+            <section className='migration-summary'>
               <Heading level={2} data-size='xs'>
-                {changed ? 'Done' : 'Nothing was changed'}
+                What to check
               </Heading>
-              <Paragraph>
-                {changed
-                  ? `You can undo all of it at once with Undo in Figma.${
-                      savedVersion
-                        ? ` The file as it was before is saved in its version history, as "${savedVersion}".`
-                        : ''
-                    }`
-                  : 'The components were already up to date.'}
-              </Paragraph>
-            </Alert>
-            {changed && (
-              <section className='migration-summary'>
-                <Heading level={3} data-size='xs'>
-                  What to check
-                </Heading>
-                <ul className='detail-list'>
-                  <li>Open the pages below, and check the components.</li>
-                  <li>
-                    Set a Color mode on an instance of one of them. It now
-                    follows that color.
-                  </li>
-                  <li>
-                    If this file is a library, publish it, so the files that use
-                    it get the changes.
-                  </li>
-                </ul>
-              </section>
-            )}
-          </>
+              <ul className='detail-list'>
+                <li>Open the pages below, and check the components.</li>
+                <li>
+                  Set a Color mode on an instance of one of them. It now follows
+                  that color.
+                </li>
+                <li>
+                  If this file is a library, publish it, so the files that use
+                  it get the changes.
+                </li>
+              </ul>
+            </section>
+          )
         ) : (
           <>
             <Heading level={2} data-size='sm'>
@@ -153,7 +155,6 @@ export function MigrationsView({
         {!done && (
           <OtherPages
             pages={otherPages(summaries)}
-            missing={missingPages(summaries)}
             state={state}
             onTick={onTick}
             onChoosePages={onChoosePages}
@@ -211,9 +212,6 @@ function otherPages(summaries: MigrationSummary[]): MigrationPage[] {
   return [...pages.values()];
 }
 
-/** A name in quotes, e.g. a page's: “Icons”. */
-const quoted = (name: string): string => `“${name}”`;
-
 /** What the migrations didn't find, e.g. a page or a variable, without duplicates. */
 function notFound(summaries: MigrationSummary[]): string[] {
   return [
@@ -246,30 +244,16 @@ function NotFound({
   );
 }
 
-/** The UI kit pages the previewed migrations didn't find, without duplicates. */
-function missingPages(summaries: MigrationSummary[]): string[] {
-  return [
-    ...new Set(
-      summaries.flatMap(({ missingPages = [], error }) =>
-        error ? [] : missingPages,
-      ),
-    ),
-  ];
-}
-
 // For UI kit pages the migration didn't find, e.g. renamed ones: the user ticks pages, and the preview runs
 // again with every component on them included. Until it has, "Apply changes" is turned off, so ticked pages are
 // never silently left out.
 function OtherPages({
   pages,
-  missing,
   state,
   onTick,
   onChoosePages,
 }: {
   pages: MigrationPage[];
-  /** The UI kit pages that weren't found. */
-  missing: string[];
   state: MigrationsState;
   onTick: (pageIds: string[]) => void;
   onChoosePages: (pageIds: string[]) => void;
@@ -282,13 +266,6 @@ function OtherPages({
     <Details defaultOpen={state.pageIds.length > 0}>
       <Details.Summary>Did you rename a UI kit page?</Details.Summary>
       <Details.Content className='migration-pages'>
-        {missing.length > 0 && (
-          <Paragraph>
-            {missing.length === 1
-              ? `There’s no ${listOf(missing.map(quoted))} page in this file. If you renamed it, choose it below and click Update preview.`
-              : `There are no ${listOf(missing.map(quoted))} pages in this file. If you renamed one of them, choose it below and click Update preview.`}
-          </Paragraph>
-        )}
         <Paragraph>
           Every component on a page you choose is changed, also your own. A
           component the update doesn't know gets the general change, which may
@@ -399,11 +376,11 @@ function MigrationSummaryView({
       {pages.length > 0 && (
         <>
           <Heading level={4} data-size='2xs' className='group-list-heading'>
-            Changes by page
+            {done ? 'This changed' : 'This will change'}
           </Heading>
           <Paragraph data-size='sm' className='text-subtle'>
-            Colors are shown in Light mode, and in your first color where the
-            component uses its own color.
+            Colors are shown in Light mode. Both Light and Dark{' '}
+            {done ? 'were' : 'will be'} updated.
           </Paragraph>
         </>
       )}
@@ -463,8 +440,19 @@ const number = (count: number): string => count.toLocaleString('en');
 const plural = (count: number, word: string): string =>
   `${number(count)} ${word}${count === 1 ? '' : 's'}`;
 
-/** `A`, `A and B`, or `A, B and C`. */
-const listOf = (items: string[]): string =>
-  items.length < 2
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+/** What the applied migrations did, for the finished view's card, e.g. `1,045 changes to 55 components on 27 pages`. */
+function resultSummary(summaries: MigrationSummary[]): string {
+  const done = summaries.filter((summary) => !summary.error);
+  const total = done.reduce((n, summary) => n + summary.total, 0);
+  const pages = done.flatMap((summary) => summary.pages);
+  const components = pages.reduce((n, page) => n + page.components.length, 0);
+  const missing = notFound(summaries).length;
+  return [
+    total === 0
+      ? 'Nothing was changed'
+      : `${plural(total, 'change')} to ${plural(components, 'component')} on ${plural(pages.length, 'page')}`,
+    missing > 0 && `${number(missing)} not found`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}

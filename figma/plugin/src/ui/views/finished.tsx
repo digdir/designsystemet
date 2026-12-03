@@ -5,30 +5,23 @@ import {
   TasklistIcon,
 } from '@navikt/aksel-icons';
 
-// Shown when the import has finished, with a card that opens the import log: what changed, and the warnings.
+// Shown when an import or a UI kit update has finished, with a card that opens what it changed.
 export function FinishedView({
+  title,
   message,
-  changeCount,
-  warningCount,
+  summary,
+  warning = false,
   onShowLog,
 }: {
+  title: string;
   message: string;
-  /** How many changes the import made. */
-  changeCount: number;
-  warningCount: number;
-  /** Opens the import log. */
+  /** What changed in short, on the card, e.g. `1,045 changes, 2 warnings`. */
+  summary: string;
+  /** Whether there are warnings, which colors the summary. */
+  warning?: boolean;
+  /** Opens what changed. */
   onShowLog: () => void;
 }): React.JSX.Element {
-  const summary = [
-    changeCount === 0
-      ? 'Nothing was changed'
-      : `${changeCount.toLocaleString('en')} ${changeCount === 1 ? 'change' : 'changes'}`,
-    warningCount > 0 &&
-      `${warningCount} ${warningCount === 1 ? 'warning' : 'warnings'}`,
-  ]
-    .filter(Boolean)
-    .join(', ');
-
   return (
     <div className='status-view'>
       <CheckmarkCircleIcon
@@ -37,7 +30,7 @@ export function FinishedView({
         data-size='lg'
       />
       <Heading level={2} data-size='sm'>
-        Import finished
+        {title}
       </Heading>
       <Paragraph>{message}</Paragraph>
       <Card asChild className='row-card finished-log-card'>
@@ -51,7 +44,7 @@ export function FinishedView({
             </Heading>
             <Paragraph
               data-size='sm'
-              data-color={warningCount > 0 ? 'warning' : undefined}
+              data-color={warning ? 'warning' : undefined}
               className='row-card-summary'
             >
               {summary}
@@ -62,4 +55,20 @@ export function FinishedView({
       </Card>
     </div>
   );
+}
+
+/** An import's changes and warnings in short, e.g. `93 changes, 2 warnings`. */
+export function importSummary(
+  changeCount: number,
+  warningCount: number,
+): string {
+  return [
+    changeCount === 0
+      ? 'Nothing was changed'
+      : `${changeCount.toLocaleString('en')} ${changeCount === 1 ? 'change' : 'changes'}`,
+    warningCount > 0 &&
+      `${warningCount} ${warningCount === 1 ? 'warning' : 'warnings'}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }

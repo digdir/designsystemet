@@ -23,7 +23,7 @@ const TOTAL_STEPS = 4 + IMPORT_STEPS;
 
 if (figma.editorType === 'figma') {
   figma.showUI(__html__, {
-    width: 700,
+    width: 750,
     height: 700,
     title: 'Designsystemet',
     themeColors: true,

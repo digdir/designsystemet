@@ -13,7 +13,7 @@ import type {
 import './app.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
 import { AboutView } from './views/about';
-import { FinishedView } from './views/finished';
+import { FinishedView, importSummary } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
 import { ImportLogView } from './views/import-log';
@@ -89,6 +89,7 @@ type Action =
       pageIds: string[];
     }
   | { type: 'migrations-ticked'; pageIds: string[] }
+  | { type: 'show-migrations-log' }
   | {
       type: 'migrations-finished';
       dryRun: boolean;
@@ -158,6 +159,11 @@ function reducer(state: UiState, action: Action): UiState {
         ...state,
         migrations: { ...state.migrations, ticked: action.pageIds },
       };
+    case 'show-migrations-log':
+      return {
+        ...state,
+        migrations: { ...state.migrations, status: 'log' },
+      };
     case 'migrations-finished':
       return {
         ...state,
@@ -171,15 +177,19 @@ function reducer(state: UiState, action: Action): UiState {
         },
       };
     case 'go-back':
-      // From the preview, go back to choosing migrations. From the result, go back to the start.
-      if (
-        state.view === 'migrations' &&
-        state.migrations.status === 'preview'
-      ) {
-        return {
-          ...state,
-          migrations: { ...state.migrations, status: 'select' },
-        };
+      // From the preview, go back to choosing migrations, and from what they changed, to that they're done, as
+      // from an import's log. From that, go back to the start.
+      if (state.view === 'migrations') {
+        const { status } = state.migrations;
+        if (status === 'preview' || status === 'log') {
+          return {
+            ...state,
+            migrations: {
+              ...state.migrations,
+              status: status === 'preview' ? 'select' : 'done',
+            },
+          };
+        }
       }
       return { ...state, view: previousView(state) };
   }
@@ -396,9 +406,10 @@ function App() {
         )}
         {state.view === 'finished' && state.result && (
           <FinishedView
+            title='Import finished'
             message={state.result.message}
-            changeCount={state.changes.length}
-            warningCount={warningCount}
+            summary={importSummary(state.changes.length, warningCount)}
+            warning={warningCount > 0}
             onShowLog={() => dispatch({ type: 'show-import-log' })}
           />
         )}
@@ -419,13 +430,17 @@ function App() {
             onChoosePages={(pageIds) =>
               runMigrations(state.migrations.selected, true, pageIds)
             }
+            onShowLog={() => dispatch({ type: 'show-migrations-log' })}
           />
         )}
       </main>
       {/* Stays mounted across views, so screen readers announce the outcome when the view changes. */}
       <div className='ds-sr-only' role='status'>
-        {state.result &&
-          `${state.result.status === 'success' ? 'Import finished' : 'Import failed'}. ${state.result.message}`}
+        {state.view === 'migrations'
+          ? ['done', 'log'].includes(state.migrations.status) &&
+            'Update finished.'
+          : state.result &&
+            `${state.result.status === 'success' ? 'Import finished' : 'Import failed'}. ${state.result.message}`}
       </div>
       {/* Go back is always on the left, the view's actions on the right. */}
       <footer>

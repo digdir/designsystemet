@@ -120,7 +120,6 @@ async function runMigration(
     ...summarize(log),
     warnings: log.warnings,
     otherPages: log.otherPages ?? [],
-    missingPages: log.missingPages ?? [],
     error,
   });
 
