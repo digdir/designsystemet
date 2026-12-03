@@ -132,7 +132,7 @@ export async function logVariableChangesOf<
 >(
   before: VariableState,
   sync: () => Promise<T>,
-  read: () => Promise<VariableState>,
+  read: (pause: Pause) => Promise<VariableState>,
   log: ImportLog,
   pause: Pause,
 ): Promise<T> {
@@ -141,15 +141,29 @@ export async function logVariableChangesOf<
     result = await sync();
   } catch (error) {
     try {
-      // Which values it left out isn't known, so a new variable it didn't finish shows Figma's default.
-      await logVariableChanges(before, await read(), new Set(), log, pause);
+      // Without a progress detail, as the error is named after the last one. Which values the sync left out
+      // isn't known, so a new variable it didn't finish shows Figma's default.
+      const quiet: Pause = () => pause();
+      await logVariableChanges(
+        before,
+        await read(quiet),
+        new Set(),
+        log,
+        quiet,
+      );
     } catch {
       // The sync's own error is the one to show.
     }
     throw error;
   }
   const checkStarted = Date.now();
-  await logVariableChanges(before, await read(), result.unwritten, log, pause);
+  await logVariableChanges(
+    before,
+    await read(pause),
+    result.unwritten,
+    log,
+    pause,
+  );
   log.timings.push(
     `Variable changes: checked in ${Date.now() - checkStarted} ms`,
   );

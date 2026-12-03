@@ -138,11 +138,12 @@ function ImportChanges({
   changes: ImportChange[];
   failed: boolean;
 }): React.JSX.Element {
+  // Hidden variables aren't logged, so a failed import can have changed some without logging anything.
   if (changes.length === 0) {
     return (
       <Paragraph>
         {failed
-          ? 'The import stopped before anything was changed.'
+          ? 'Nothing was logged before the import stopped, but some variables may have changed.'
           : 'Nothing was changed.'}
       </Paragraph>
     );

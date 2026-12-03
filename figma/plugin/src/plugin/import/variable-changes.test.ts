@@ -575,6 +575,28 @@ describe('logVariableChangesOf', () => {
     ]);
   });
 
+  it('shows no progress detail after the sync fails, as its error is named after the last one', async () => {
+    const details: string[] = [];
+    const pause: Pause = async (detail) => {
+      if (detail) details.push(detail());
+    };
+    await expect(
+      logVariableChangesOf(
+        sized({ old: 4 }),
+        async () => {
+          throw new Error('Sync failed');
+        },
+        async (read) => {
+          await read(() => 'Reading');
+          return sized({ new: 8 });
+        },
+        createImportLog(),
+        pause,
+      ),
+    ).rejects.toThrow('Sync failed');
+    expect(details).toEqual([]);
+  });
+
   it('throws the sync’s error when reading the variables after it fails too', async () => {
     const error = new Error('Sync failed');
     await expect(
