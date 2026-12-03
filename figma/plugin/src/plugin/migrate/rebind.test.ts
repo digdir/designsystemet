@@ -58,6 +58,8 @@ type FakeNode = {
   parent?: FakeNode | { type: string };
   explicitVariableModes: Record<string, string>;
   overrides?: Array<{ id: string; overriddenFields: string[] }>;
+  /** For an instance, its main component. */
+  getMainComponentAsync: () => Promise<FakeNode | null>;
   /** Shared plugin data, e.g. a stamp, by key. */
   shared?: Record<string, string>;
   getSharedPluginData: (namespace: string, key: string) => string;
@@ -79,6 +81,7 @@ const node = (
   strokes: [],
   explicitVariableModes: {},
   getSharedPluginData,
+  getMainComponentAsync: async () => null,
   ...props,
 });
 
@@ -417,6 +420,27 @@ describe('rebindComponents', () => {
         'text-default',
         'danger-text',
       ]);
+    });
+
+    it('finds what each paint had before when a paint before it was removed', async () => {
+      const { text, follows } = setupFollowing();
+      text.fills = [bound('n-border'), bound('n-text')];
+      // The border paint is removed everywhere, so the text paint moves up in the layers that follow Paragraph.
+      const removingRules: RebindRules = {
+        paint: (context) =>
+          context.variable.name === 'color/neutral/border-subtle'
+            ? 'remove'
+            : errorSummaryRules.paint(context),
+      };
+
+      await rebindComponents(targets, removingRules, {
+        dryRun: false,
+        log: newLog(),
+        pause: noPause,
+      });
+
+      expect(boundId(text.fills as never)).toEqual(['text-default']);
+      expect(boundId(follows.fills as never)).toEqual(['danger-text']);
     });
 
     it('keeps following, and isn’t counted, when its rule gives the same', async () => {
@@ -1206,6 +1230,141 @@ describe('rebindComponents in a dry run', () => {
 
     expect([...log.changes.values()].map((change) => change.count)).toEqual([
       2,
+    ]);
+  });
+
+  describe('an instance in a target component', () => {
+    /**
+     * _Header, and Dialog with two instances of it: one with the fill it gets from _Header, and one with a fill of
+     * its own, which is overridden. Dialog comes first, so it's visited before _Header.
+     */
+    function setupInstances() {
+      const header = node({
+        id: '1:1',
+        name: '_Header',
+        type: 'COMPONENT',
+        fills: [bound('n-text')],
+      });
+      let own: unknown[] | null = null;
+      const follows = node({
+        id: '2:2',
+        name: '_Header',
+        type: 'INSTANCE',
+        getMainComponentAsync: async () => header,
+      });
+      Object.defineProperty(follows, 'fills', {
+        get: () => own ?? header.fills,
+        set: (fills: unknown[]) => {
+          own = fills;
+        },
+      });
+      const overridden = node({
+        id: '2:3',
+        name: '_Header',
+        type: 'INSTANCE',
+        fills: [bound('n-text')],
+        overrides: [{ id: '2:3', overriddenFields: ['fills'] }],
+        getMainComponentAsync: async () => header,
+      });
+      stubFile([
+        node({
+          id: '2:1',
+          name: 'Dialog',
+          type: 'COMPONENT',
+          children: [follows, overridden],
+        }),
+        header,
+      ]);
+      return { header, follows, overridden, hasOwnFills: () => own !== null };
+    }
+
+    const targets = [
+      { page: 'Dialog', name: 'Dialog' },
+      { page: 'Dialog', name: '_Header' },
+    ];
+
+    it('follows its main component, and only an overridden one is counted', async () => {
+      setupInstances();
+      const log = newLog();
+
+      await rebindComponents(targets, rules, {
+        dryRun: true,
+        log,
+        pause: noPause,
+      });
+
+      expect(
+        [...log.changes.values()].map(({ component, count }) => ({
+          component,
+          count,
+        })),
+      ).toEqual([
+        { component: '_Header', count: 1 },
+        { component: 'Dialog', count: 1 },
+      ]);
+    });
+
+    it('keeps following its main component, and an overridden one is changed', async () => {
+      const { header, follows, overridden, hasOwnFills } = setupInstances();
+
+      await rebindComponents(targets, rules, {
+        dryRun: false,
+        log: newLog(),
+        pause: noPause,
+      });
+
+      expect(boundId(header.fills as never)).toEqual(['text-default']);
+      expect(hasOwnFills()).toBe(false);
+      expect(boundId(follows.fills as never)).toEqual(['text-default']);
+      expect(boundId(overridden.fills as never)).toEqual(['text-default']);
+    });
+  });
+
+  it('changes the color of empty text', async () => {
+    const font = { family: 'Inter', style: 'Regular' };
+    const text = {
+      ...node({
+        id: '9:9',
+        name: 'Title',
+        type: 'TEXT',
+        fills: [bound('n-text')],
+      }),
+      characters: '',
+      fontName: font,
+      getStyledTextSegments: () => [],
+      getRangeAllFontNames: () => [],
+    };
+    const loadFontAsync = vi.fn(async () => {});
+    stubFile(
+      [
+        node({
+          id: '1:1',
+          name: 'Dialog',
+          type: 'COMPONENT',
+          children: [text],
+        }),
+      ],
+      { loadFontAsync },
+    );
+    const log = newLog();
+
+    await rebindComponents([{ page: 'Dialog', name: 'Dialog' }], rules, {
+      dryRun: false,
+      log,
+      pause: noPause,
+    });
+
+    expect(boundId(text.fills as never)).toEqual(['text-default']);
+    expect(loadFontAsync).toHaveBeenCalledWith(font);
+    expect([...log.changes.values()]).toEqual([
+      {
+        page: 'Dialog',
+        component: 'Dialog',
+        what: 'Text',
+        from: 'neutral text-default',
+        to: 'text-default',
+        count: 1,
+      },
     ]);
   });
 
