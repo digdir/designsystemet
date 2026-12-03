@@ -46,6 +46,7 @@ export const DontUnclearButtonText = () => {
         Du vil miste alle endringene du har gjort. Dette kan ikke angres.
       </Paragraph>
       <div
+        data-color='accent'
         style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-4)' }}
       >
         <Button>Ok</Button>
@@ -65,6 +66,7 @@ export const DoClearButtonText = () => {
         Du vil miste alle endringene du har gjort. Dette kan ikke angres.
       </Paragraph>
       <div
+        data-color='accent'
         style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-4)' }}
       >
         <Button data-color='danger'>
