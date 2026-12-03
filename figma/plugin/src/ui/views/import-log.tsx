@@ -149,10 +149,7 @@ function ImportChanges({
                   {capitalize(kindName(kind, 2))}
                 </Table.HeaderCell>
                 {actions.map((action) => (
-                  <Table.Cell
-                    key={action}
-                    data-zero={forKind[action] === 0 || undefined}
-                  >
+                  <Table.Cell key={action}>
                     {number(forKind[action])}
                   </Table.Cell>
                 ))}
@@ -161,7 +158,7 @@ function ImportChanges({
           </Table.Body>
         </Table>
         {variables && (
-          <Paragraph data-size='sm' className='text-subtle'>
+          <Paragraph data-size='sm'>
             Variables are shown with the value they end up with in each mode.
             Colors are listed under Color, by color, and not again under
             Semantic. Variables hidden from Figma’s pickers, which only connect
@@ -169,13 +166,13 @@ function ImportChanges({
           </Paragraph>
         )}
         {deleted && (
-          <Paragraph data-size='sm' className='text-subtle'>
+          <Paragraph data-size='sm'>
             Deleted ones were made by an earlier import and aren’t in the config
             any more.
           </Paragraph>
         )}
         {failed && (
-          <Paragraph data-size='sm' className='text-subtle'>
+          <Paragraph data-size='sm'>
             The import stopped before it finished, so this may not list
             everything it changed.
           </Paragraph>

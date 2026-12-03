@@ -138,7 +138,7 @@ export function MigrationsView({
             <Heading level={2} data-size='sm'>
               What will change
             </Heading>
-            <Paragraph data-size='sm' className='text-subtle'>
+            <Paragraph data-size='sm'>
               Nothing has changed yet. Afterwards, Undo in Figma takes back the
               whole update.
             </Paragraph>
@@ -354,11 +354,7 @@ function MigrationSummaryView({
         <Heading level={3} data-size='xs'>
           {title}
         </Heading>
-        {!done && (
-          <Paragraph data-size='sm' className='text-subtle'>
-            {description}
-          </Paragraph>
-        )}
+        {!done && <Paragraph data-size='sm'>{description}</Paragraph>}
         {error ? (
           <Alert data-color='danger'>{error}</Alert>
         ) : total === 0 ? (
@@ -378,7 +374,7 @@ function MigrationSummaryView({
           <Heading level={4} data-size='2xs' className='group-list-heading'>
             {done ? 'This changed' : 'This will change'}
           </Heading>
-          <Paragraph data-size='sm' className='text-subtle'>
+          <Paragraph data-size='sm'>
             Colors are shown in Light mode. Both Light and Dark{' '}
             {done ? 'were' : 'will be'} updated.
           </Paragraph>

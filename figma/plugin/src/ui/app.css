@@ -355,10 +355,6 @@ textarea {
     padding-inline-end: var(--ds-size-6);
     font-weight: var(--ds-font-weight-regular);
   }
-
-  & td[data-zero] {
-    color: var(--ds-color-text-subtle);
-  }
 }
 
 .import-group {
