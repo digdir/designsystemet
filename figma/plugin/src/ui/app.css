@@ -4,6 +4,17 @@
   color-scheme: light dark;
 }
 
+/*
+ * The app fills the plugin window, and only its views scroll. By percentage, not 100vh, which in Figma can be
+ * shorter than the window, e.g. on a small screen, and left an empty area and a second scrollbar below the app.
+ */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   --ds-size: var(--ds-size--sm);
 
@@ -76,7 +87,7 @@ textarea {
   --view-padding: var(--ds-size-5) var(--view-padding-inline);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh;
+  height: 100%;
 }
 
 :is(.home-view, .import-view, .import-log-view, .about-view, .migrations-view) {
@@ -371,7 +382,7 @@ textarea {
 .import-rows {
   display: grid;
   grid-template-columns: max-content max-content minmax(0, 1fr);
-  column-gap: var(--ds-size-3);
+  column-gap: var(--ds-size-6);
   row-gap: var(--ds-size-2);
   margin: 0;
   padding: 0;
@@ -593,7 +604,7 @@ textarea {
 .migration-page {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
-  column-gap: var(--ds-size-3);
+  column-gap: var(--ds-size-6);
   row-gap: var(--ds-size-4);
 }
 
