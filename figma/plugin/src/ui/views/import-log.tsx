@@ -1,18 +1,19 @@
 import {
   Alert,
+  Button,
   Details,
   Heading,
   Paragraph,
   Table,
-  Textarea,
 } from '@digdir/designsystemet-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ImportChange, Notification } from '../../types';
+import { copyText } from '../clipboard';
 import {
   ACTIONS,
   type ActionCounts,
   countImportChanges,
-  formatImportChange,
+  formatImportLog,
   groupImportChanges,
   type ImportAction,
   type ImportChangeGroup,
@@ -29,7 +30,7 @@ const ACTION_NAMES: Record<ImportAction, string> = {
 };
 
 // The import log: errors and warnings first, then what the import changed, grouped by collection and style
-// type, then the whole log as text for copying, and the timings for debugging.
+// type, then the timings for debugging. Copy log in the footer copies the whole log as text.
 export function ImportLogView({
   notifications,
   changes,
@@ -67,19 +68,6 @@ export function ImportLogView({
         </Alert>
       ))}
       <ImportChanges changes={changes} failed={failed} />
-      {changes.length > 0 && (
-        <Details>
-          <Details.Summary>Whole log as text</Details.Summary>
-          <Details.Content>
-            <Textarea
-              readOnly
-              aria-label='Whole log as text'
-              className='import-log-text'
-              value={changes.map(formatImportChange).join('\n')}
-            />
-          </Details.Content>
-        </Details>
-      )}
       {logs.map((notification, index) => (
         <Details key={index}>
           <Details.Summary>{notification.text}</Details.Summary>
@@ -93,6 +81,53 @@ export function ImportLogView({
         </Details>
       ))}
     </div>
+  );
+}
+
+/**
+ * Copies the whole log as text, e.g. for a bug report, from the footer. The button says how it went: "Copied" for
+ * a moment, or "Could not copy" until it's clicked again.
+ */
+export function CopyLogButton({
+  notifications,
+  changes,
+}: {
+  notifications: Notification[];
+  changes: ImportChange[];
+}): React.JSX.Element {
+  // Null before copying, then whether it was copied.
+  const [copied, setCopied] = useState<boolean | null>(null);
+  // While copying, the button shows a spinner and says it's busy, and further clicks are ignored.
+  const [copying, setCopying] = useState(false);
+  const copy = async () => {
+    if (copying) return;
+    setCopying(true);
+    try {
+      setCopied(await copyText(formatImportLog(notifications, changes)));
+    } finally {
+      setCopying(false);
+    }
+  };
+  useEffect(() => {
+    if (copied !== true) return;
+    const timeout = setTimeout(() => setCopied(null), 2000);
+    return () => clearTimeout(timeout);
+  }, [copied]);
+
+  return (
+    <Button
+      variant='secondary'
+      data-color='accent'
+      data-size='sm'
+      aria-busy={copying || undefined}
+      onClick={copy}
+    >
+      {copied === true
+        ? 'Copied'
+        : copied === false
+          ? 'Could not copy'
+          : 'Copy log'}
+    </Button>
   );
 }
 

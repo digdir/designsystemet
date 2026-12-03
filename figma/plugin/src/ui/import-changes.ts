@@ -1,4 +1,9 @@
-import type { ImportChange, ImportValue, ImportValueChange } from '../types';
+import type {
+  ImportChange,
+  ImportValue,
+  ImportValueChange,
+  Notification,
+} from '../types';
 
 export type ImportAction = ImportChange['action'];
 export type ImportKind = ImportChange['kind'];
@@ -76,6 +81,27 @@ export function formatImportChange(change: ImportChange): string {
       return `${verb} ${KIND_NAMES[kind].one} ${full}${details}`;
     }
   }
+}
+
+/**
+ * The whole log as text, for a bug report: the error and warnings, each with its lines, then one line per change.
+ * Timings and other info are left out.
+ */
+export function formatImportLog(
+  notifications: Notification[],
+  changes: ImportChange[],
+): string {
+  return [
+    ...notifications
+      .filter(({ kind }) => kind !== 'info')
+      .map(({ text, details = [] }) =>
+        [text, ...details.map((line) => `- ${line}`)].join('\n'),
+      ),
+    [
+      'Changes:',
+      ...(changes.length > 0 ? changes.map(formatImportChange) : ['none']),
+    ].join('\n'),
+  ].join('\n\n');
 }
 
 /** E.g. "accent · Light #0062BA -> #0A71C0", or "accent · Light #0062BA" for a new variable. */
