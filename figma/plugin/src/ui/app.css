@@ -476,11 +476,6 @@ textarea {
     repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
 }
 
-.import-log-text {
-  min-height: 12rem;
-  font-size: var(--ds-font-size-minus-1);
-}
-
 /* How it works */
 
 .about-view {
