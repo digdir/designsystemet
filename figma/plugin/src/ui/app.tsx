@@ -16,7 +16,7 @@ import { AboutView } from './views/about';
 import { FinishedView, importSummary } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
-import { ImportLogView } from './views/import-log';
+import { CopyLogButton, ImportLogView } from './views/import-log';
 import { ImportingView, type Progress } from './views/importing';
 import {
   type MigrationsState,
@@ -48,9 +48,13 @@ type UiState = {
 };
 
 const START_VIEW: View = 'home';
-// Feature toggle: stamping the UI kit's source file for migrations; see plugin/stamps/stamps.ts. Maintainers
-// turn it on in a local build before a release.
-const FEAT_STAMP_UI_KIT = false;
+// Dev flags, on in the watch build (`pnpm watch`, development mode) and off in the release build. By mode, as
+// `vite build` makes `import.meta.env.DEV` false in every mode.
+const DEV_MODE = import.meta.env.MODE === 'development';
+// The import log shows how long each step took.
+const SHOW_TIMINGS = DEV_MODE;
+// Stamping the UI kit's source file for migrations, for maintainers before a release; see plugin/stamps/stamps.ts.
+const FEAT_STAMP_UI_KIT = DEV_MODE;
 
 const initialState: UiState = {
   view: START_VIEW,
@@ -226,12 +230,15 @@ function viewTitle(view: View): string {
   }
 }
 
-/** Turns an import result into notifications: the error, the warnings and the timings. The changes are shown on their own. */
+/**
+ * Turns an import result into notifications: the error, the warnings, and the timings with SHOW_TIMINGS. The changes
+ * are shown on their own.
+ */
 function toNotifications(
   msg: Extract<FigmaMessages, { type: 'import-result' }>,
 ): Notification[] {
   const warnings = msg.warnings ?? [];
-  const timings = msg.timings ?? [];
+  const timings = SHOW_TIMINGS ? (msg.timings ?? []) : [];
   return [
     ...(msg.status === 'error'
       ? [{ kind: 'error' as const, text: msg.message }]
@@ -499,6 +506,12 @@ function App() {
               </Button>
             )}
           </div>
+        )}
+        {state.view === 'import-log' && (
+          <CopyLogButton
+            notifications={state.notifications}
+            changes={state.changes}
+          />
         )}
         {state.view === 'migrations' &&
           state.migrations.status === 'preview' && (

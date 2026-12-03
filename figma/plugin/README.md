@@ -62,7 +62,7 @@ When one of the migration's pages isn't found, the preview lists the file's othe
 
 The chosen pages are sent with the preview and with the run that applies it, and aren't stored in the file.
 
-Stamps are shared plugin data on the pages and components of the UI kit's source file ([stamps.ts](./src/plugin/stamps/stamps.ts)). They're copied with a duplicated file, so copies made after stamping are found even if both pages and components are renamed. A stamp only counts on the page or component it was made for, by its ID: duplicating a file keeps the IDs, but a page or component duplicated within a file gets a new one, so people's own copies aren't taken for the UI kit's. Before a release of the UI kit, stamp the source file: set `FEAT_STAMP_UI_KIT` to `true` in [app.tsx](./src/ui/app.tsx), run the plugin in the source file, and choose **Stamp UI kit** under **For maintainers** on the start page. It stamps the pages and components that don't have a stamp yet, and keeps existing stamps, so they stay the same when a page or component is renamed later. A migration lists its components by their stamps.
+Stamps are shared plugin data on the pages and components of the UI kit's source file ([stamps.ts](./src/plugin/stamps/stamps.ts)). They're copied with a duplicated file, so copies made after stamping are found even if both pages and components are renamed. A stamp only counts on the page or component it was made for, by its ID: duplicating a file keeps the IDs, but a page or component duplicated within a file gets a new one, so people's own copies aren't taken for the UI kit's. Before a release of the UI kit, stamp the source file: run the development build (`pnpm watch`) in the source file, and choose **Stamp UI kit** under **For maintainers** on the start page. It stamps the pages and components that don't have a stamp yet, and keeps existing stamps, so they stay the same when a page or component is renamed later. A migration lists its components by their stamps.
 
 | Migration | What it does |
 | --- | --- |
@@ -70,7 +70,7 @@ Stamps are shared plugin data on the pages and components of the UI kit's source
 
 ### Features that are turned off
 
-- **Stamp UI kit:** for maintainers, see [Finding the UI kit's pages](#finding-the-ui-kits-pages). Set `FEAT_STAMP_UI_KIT` to `true` in [app.tsx](./src/ui/app.tsx).
+- **Stamp UI kit:** for maintainers, see [Finding the UI kit's pages](#finding-the-ui-kits-pages). Only in the development build (`pnpm watch`), like the import's timings.
 
 ## Development
 
@@ -108,7 +108,7 @@ Import a config into an empty file, and into a file that has had an earlier impo
 3. **Text styles:** every typography style is there, and its font family, font weight and font size are bound to variables.
 4. **Effect styles:** every shadow is there.
 5. **Code syntax:** edit a variable in the Semantic collection. Its code syntax for Web is the CSS variable, e.g. `var(--ds-color-background-default)`.
-6. **Importing again:** import the same config again. The import log says "Nothing was changed.", and Timings says no variable values were written.
+6. **Importing again:** import the same config again. The import log says "Nothing was changed.", and Timings says no variable values were written. Timings are only shown in the development build (`pnpm watch`).
 7. **Migrations:** in a copy of the UI kit from before a migration, import a config, click **Update UI kit**, and preview the migration. Check the summary, apply it, and compare the components with the updated UI kit. Preview it again: there's nothing to change.
 
 ## Versions and publishing

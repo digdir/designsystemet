@@ -3,6 +3,7 @@ import type { ImportChange } from '../types';
 import {
   countImportChanges,
   formatImportChange,
+  formatImportLog,
   groupImportChanges,
   shortenNames,
 } from './import-changes';
@@ -219,5 +220,39 @@ describe('formatImportChange', () => {
     ).toBe(
       'Created variable Color/color/accent/1: Light #F1F5FA; Dark #1E2B3C',
     );
+  });
+});
+
+describe('formatImportLog', () => {
+  it('writes the warnings with their lines, then one line per change, without the timings', () => {
+    expect(
+      formatImportLog(
+        [
+          {
+            kind: 'warning',
+            text: '1 warning:',
+            details: ['Missing alias target Color/x for Semantic/y'],
+          },
+          {
+            kind: 'info',
+            text: 'Timings, for debugging',
+            details: ['a: 1 ms'],
+          },
+        ],
+        [variable('deleted', 'Size', 'gap')],
+      ),
+    ).toBe(
+      [
+        '1 warning:',
+        '- Missing alias target Color/x for Semantic/y',
+        '',
+        'Changes:',
+        'Deleted variable Size/gap',
+      ].join('\n'),
+    );
+  });
+
+  it('says so when nothing changed', () => {
+    expect(formatImportLog([], [])).toBe('Changes:\nnone');
   });
 });
