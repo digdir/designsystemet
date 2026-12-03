@@ -155,6 +155,35 @@ describe('mutedColorRule', () => {
     ).toEqual(color('text-default'));
   });
 
+  it('uses the text color for group descriptions under the legend', () => {
+    for (const [component, path] of [
+      ['Checkbox', '/label/legend and description/description'],
+      ['Search', '/label/legend and description/Description'],
+    ]) {
+      expect(
+        mutedColorRule(
+          paint({
+            component,
+            path,
+            property: 'text',
+            variable: neutral('text-subtle'),
+          }),
+        ),
+      ).toEqual(color('text-default'));
+    }
+    // Other text under the legend keeps its color.
+    expect(
+      mutedColorRule(
+        paint({
+          component: 'Checkbox',
+          path: '/label/legend and description/legend',
+          property: 'text',
+          variable: neutral('text-subtle'),
+        }),
+      ),
+    ).toEqual(color('text-subtle'));
+  });
+
   it('mutes affixes and tabs', () => {
     expect(
       mutedColorRule(
@@ -442,6 +471,9 @@ describe('mutedColorRule for Dialog’s close button', () => {
     expect(at('/close button/Icon button/Icon/shape')).toEqual(
       color('text-subtle'),
     );
+    expect(at('/close button/IconButton/Icon/shape')).toEqual(
+      color('text-subtle'),
+    );
     expect(at('/content/Heading')).toEqual(color('text-default'));
   });
 });
@@ -458,6 +490,9 @@ describe('closeButtonIconRule', () => {
         hex,
       });
     expect(at('Dialog', icon)).toEqual(color('text-subtle'));
+    expect(at('Dialog', '/close button/IconButton/Icon/shape/shape')).toEqual(
+      color('text-subtle'),
+    );
     expect(at('Dialog', icon, '#ffffff')).toBeNull();
     expect(at('Dialog', '/content/Heading')).toBeNull();
     expect(at('Card', icon)).toBeNull();

@@ -132,7 +132,9 @@ function isToggleIndicator(path: string): boolean {
 export function mutedColorRule(context: PaintContext): PaintTarget {
   const { component, variant, path, property, variable } = context;
   const readOnly = /read-?only/i.test(variant);
-  const isDescription = /^\/label and description\/description$/i.test(path);
+  // A field's description, or a group's under its legend, e.g. in Checkbox, Radio and Search.
+  const isDescription =
+    /^(\/label)?\/(label|legend) and description\/description$/i.test(path);
   // On the Suggestion page, so it also covers the options in Suggestion's own instances of them.
   const isOptionDescription =
     context.page === 'Suggestion' &&
@@ -193,7 +195,7 @@ export function mutedColorRule(context: PaintContext): PaintTarget {
     case 'surface-tinted':
       return color('surface-muted');
     case 'text-subtle':
-      // Field descriptions, and option descriptions in Suggestion, use the text color, as in the CSS.
+      // Field and group descriptions, and option descriptions in Suggestion, use the text color, as in the CSS.
       if (isDescription || isOptionDescription) return color('text-default');
       if (
         /\/(prefix|suffix)\//.test(path) ||
@@ -216,9 +218,14 @@ export function mutedColorRule(context: PaintContext): PaintTarget {
   }
 }
 
-/** Whether a layer is in the icon of Dialog's close button. */
+/**
+ * Whether a layer is in the icon of Dialog's close button. The button layer is `Icon button` in some copies of the
+ * UI kit and `IconButton` in others.
+ */
 function isDialogCloseButtonIcon({ page, path }: LayerContext): boolean {
-  return page === 'Dialog' && /\/close button\/Icon button\/Icon\//.test(path);
+  return (
+    page === 'Dialog' && /\/close button\/icon ?button\/icon\//i.test(path)
+  );
 }
 
 /**
