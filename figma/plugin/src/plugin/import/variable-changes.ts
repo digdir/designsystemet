@@ -123,6 +123,41 @@ export async function logVariableChanges(
   }
 }
 
+/**
+ * Runs `sync` and logs the variables it created, updated and deleted. They're logged also when it fails, as it may
+ * have deleted or created some by then, and the log is shown with the error.
+ *
+ * @param read Reads the variables in the file after `sync`.
+ */
+export async function logVariableChangesOf<
+  T extends { unwritten: Set<string> },
+>(
+  before: VariableState,
+  sync: () => Promise<T>,
+  read: () => Promise<VariableState>,
+  log: ImportLog,
+  pause: Pause,
+): Promise<T> {
+  let result: T;
+  try {
+    result = await sync();
+  } catch (error) {
+    try {
+      // Which values it left out isn't known, so a new variable it didn't finish shows Figma's default.
+      await logVariableChanges(before, await read(), new Set(), log, pause);
+    } catch {
+      // The sync's own error is the one to show.
+    }
+    throw error;
+  }
+  const checkStarted = Date.now();
+  await logVariableChanges(before, await read(), result.unwritten, log, pause);
+  log.timings.push(
+    `Variable changes: checked in ${Date.now() - checkStarted} ms`,
+  );
+  return result;
+}
+
 /** A variable as the log names it, with its values. A variable in the Color collection is one per color. */
 type LoggedVariable = {
   collection: string;
