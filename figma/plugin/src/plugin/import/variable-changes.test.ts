@@ -3,6 +3,7 @@ import { createImportLog } from './log';
 import type { Pause } from './pause';
 import {
   logVariableChanges,
+  logVariableChangesOf,
   resolvedValues,
   type VariableState,
 } from './variable-changes';
@@ -442,5 +443,77 @@ describe('logVariableChanges', () => {
         values: [{ field: 'Value', to: undefined }],
       }),
     ]);
+  });
+});
+
+describe('logVariableChangesOf', () => {
+  const sized = (variables: Record<string, number>) =>
+    state(
+      Object.fromEntries(
+        Object.entries(variables).map(([name, value]) => [
+          name,
+          {
+            name,
+            collection: 'size',
+            scopes: ['GAP'] as VariableScope[],
+            values: { md: value },
+          },
+        ]),
+      ),
+      { size: ['Size', [['md', 'md']]] },
+    );
+
+  it('logs what the sync changed and returns its result', async () => {
+    const log = createImportLog();
+    const result = { unwritten: new Set<string>() };
+    expect(
+      await logVariableChangesOf(
+        sized({ gap: 4 }),
+        async () => result,
+        async () => sized({ gap: 8 }),
+        log,
+        noPause,
+      ),
+    ).toBe(result);
+    expect(log.changes).toEqual([
+      expect.objectContaining({ action: 'updated', name: 'gap' }),
+    ]);
+  });
+
+  it('logs what the sync deleted and created before it failed, and throws its error', async () => {
+    const log = createImportLog();
+    const error = new Error('Sync failed');
+    await expect(
+      logVariableChangesOf(
+        sized({ old: 4 }),
+        async () => {
+          throw error;
+        },
+        async () => sized({ new: 8 }),
+        log,
+        noPause,
+      ),
+    ).rejects.toBe(error);
+    expect(log.changes).toEqual([
+      expect.objectContaining({ action: 'deleted', name: 'old' }),
+      expect.objectContaining({ action: 'created', name: 'new' }),
+    ]);
+  });
+
+  it('throws the sync’s error when reading the variables after it fails too', async () => {
+    const error = new Error('Sync failed');
+    await expect(
+      logVariableChangesOf(
+        sized({}),
+        async () => {
+          throw error;
+        },
+        async () => {
+          throw new Error('Read failed');
+        },
+        createImportLog(),
+        noPause,
+      ),
+    ).rejects.toBe(error);
   });
 });
