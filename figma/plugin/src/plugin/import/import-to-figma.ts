@@ -72,7 +72,8 @@ export async function importToFigma(
   // Adding a mode makes Figma fill in a value for every variable already in the collection.
   await onStep('Importing variable collections', MAY_FREEZE_NOTE);
   // Read before anything changes, so the log can show what changed in variables and in text styles bound to them.
-  const variablesBefore = await readVariables(pause);
+  // Without a progress detail, so the label stays on this step.
+  const variablesBefore = await readVariables(() => pause());
   const textStylesBefore = await readTextStyles();
   const { lookup: variableLookup } = await logVariableChangesOf(
     variablesBefore,
@@ -82,7 +83,7 @@ export async function importToFigma(
       await onStep('Importing variables', MAY_FREEZE_NOTE);
       return syncVariables(collectionSpecs, collectionMap, log, pause);
     },
-    () => readVariables(pause),
+    readVariables,
     log,
     pause,
   );
