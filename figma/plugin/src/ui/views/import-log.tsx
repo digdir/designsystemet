@@ -7,7 +7,7 @@ import {
   Textarea,
 } from '@digdir/designsystemet-react';
 import { useState } from 'react';
-import type { ImportChange, ImportValue, Notification } from '../../types';
+import type { ImportChange, Notification } from '../../types';
 import {
   ACTIONS,
   type ActionCounts,
@@ -19,6 +19,7 @@ import {
   type ImportChangeRow,
   kindName,
 } from '../import-changes';
+import { Value, ValueChange } from '../value';
 
 const ACTION_NAMES: Record<ImportAction, string> = {
   deleted: 'Deleted',
@@ -277,14 +278,11 @@ function ImportValues({
               <li key={value.field}>
                 <span className='import-value-field'>{value.field}</span>
                 <span className='import-value-change'>
-                  {action === 'updated' && (
-                    <>
-                      <Value value={value.from} />
-                      <span aria-hidden='true'>→</span>
-                      <span className='ds-sr-only'>to</span>
-                    </>
+                  {action === 'updated' ? (
+                    <ValueChange from={value.from} to={value.to} />
+                  ) : (
+                    <Value value={value.to} />
                   )}
-                  <Value value={value.to} />
                 </span>
               </li>
             ))}
@@ -292,25 +290,6 @@ function ImportValues({
         </li>
       ))}
     </ul>
-  );
-}
-
-/** A value, with a swatch for a color. */
-function Value({ value }: { value?: ImportValue }): React.JSX.Element {
-  if (!value) {
-    return <span className='import-value import-value-none'>none</span>;
-  }
-  return (
-    <span className='import-value'>
-      {value.color && (
-        <span
-          className='import-swatch'
-          aria-hidden='true'
-          style={{ '--swatch': value.color } as React.CSSProperties}
-        />
-      )}
-      {value.text}
-    </span>
   );
 }
 
