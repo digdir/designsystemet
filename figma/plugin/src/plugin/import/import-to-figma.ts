@@ -13,7 +13,7 @@ import { createPause } from './pause';
 import { getTokenSetLookupOrder } from './resolver';
 import { readTextStyles, syncTextStyles } from './text-styles';
 import type { TokenModel } from './types';
-import { logVariableChanges, readVariables } from './variable-changes';
+import { logVariableChangesOf, readVariables } from './variable-changes';
 import { syncCollections, syncVariables } from './variable-sync';
 
 /** Called before each step of the import. Resolves once the UI has had time to show the step. */
@@ -75,26 +75,17 @@ export async function importToFigma(
   // to them get from them.
   const variablesBefore = await readVariables(pause);
   const textStylesBefore = await readTextStyles();
-  const collectionMap = await syncCollections(collectionSpecs, log, pause);
-
-  // Writes every variable's value in every mode in one go.
-  await onStep('Importing variables', MAY_FREEZE_NOTE);
-  const { lookup: variableLookup, unwritten } = await syncVariables(
-    collectionSpecs,
-    collectionMap,
-    log,
-    pause,
-  );
-  const checkStarted = Date.now();
-  await logVariableChanges(
+  const { lookup: variableLookup } = await logVariableChangesOf(
     variablesBefore,
-    await readVariables(pause),
-    unwritten,
+    async () => {
+      const collectionMap = await syncCollections(collectionSpecs, log, pause);
+      // Writes every variable's value in every mode in one go.
+      await onStep('Importing variables', MAY_FREEZE_NOTE);
+      return syncVariables(collectionSpecs, collectionMap, log, pause);
+    },
+    () => readVariables(pause),
     log,
     pause,
-  );
-  log.timings.push(
-    `Variable changes: checked in ${Date.now() - checkStarted} ms`,
   );
 
   await onStep('Importing text styles');
