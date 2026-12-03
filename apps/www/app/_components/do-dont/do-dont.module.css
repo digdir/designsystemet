@@ -77,4 +77,8 @@
   > * {
     flex: 1 1 min(100%, 350px);
   }
+  /* Stack do and don't on top of each other, each using the full width */
+  &[data-direction='column'] > * {
+    flex-basis: 100%;
+  }
 }
