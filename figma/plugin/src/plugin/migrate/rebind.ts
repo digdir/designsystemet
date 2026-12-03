@@ -6,8 +6,14 @@
 // those of the _Header instance in Dialog. Layers in instances of other components, e.g. text from Typography in
 // Dialog, are changed in place, which overrides them.
 
+import { describeValue } from '../import/describe-value';
 import { componentName, pageStamp, pageTitle } from '../stamps/stamps';
-import type { MigrationContext, MigrationLog, VariableRef } from './types';
+import type {
+  MigrationChange,
+  MigrationContext,
+  MigrationLog,
+  VariableRef,
+} from './types';
 
 /** A component or component set in the UI kit, by its page and name. */
 export type ComponentTarget = {
@@ -77,12 +83,17 @@ type RebindResult = { targets: Map<string, string>; removed: number[] };
 /** In `ChangedLayer.targets`, a paint the rules removed. */
 const REMOVED = 'removed';
 
-/** A change to one paint: what it was bound to, and what it's bound to now (or `removed`). */
-type PaintChange = {
+/**
+ * A change to one paint: what it was bound to, and what it's bound to now (or `removed`), with their colors for a
+ * swatch in the preview; see `ChangeColors`.
+ */
+type PaintChange = ChangeColors & {
   property: PaintProperty;
   from: string;
   to: string;
 };
+
+type ChangeColors = Pick<MigrationChange, 'fromColor' | 'toColor'>;
 
 /** Rebinds the paints in the target components. In a dry run, only logs what would change. */
 export async function rebindComponents(
@@ -166,6 +177,9 @@ export async function rebindComponents(
             property,
             from: `${hex} (no variable)`,
             to: describeVariable(target),
+            fromColor: describeValue({ ...paint.color, a: paint.opacity })
+              ?.color,
+            toColor: await variables.color(replacement.id),
           });
           targets.set(`hex:${hex}`, replacement.id);
           result.push(
@@ -209,6 +223,7 @@ export async function rebindComponents(
           property,
           from: describeVariable(variable),
           to: 'removed',
+          fromColor: await variables.color(id),
         });
         continue;
       }
@@ -224,6 +239,8 @@ export async function rebindComponents(
         property,
         from: describeVariable(variable),
         to: describeVariable(target),
+        fromColor: await variables.color(id),
+        toColor: await variables.color(replacement.id),
       });
       targets.set(id, replacement.id);
       result.push(
@@ -240,8 +257,8 @@ export async function rebindComponents(
   };
 
   const count = (layer: LayerContext, changes: PaintChange[]) => {
-    for (const { property, from, to } of changes) {
-      countChange(log, layer, WHAT[property], from, to);
+    for (const { property, from, to, ...colors } of changes) {
+      countChange(log, layer, WHAT[property], from, to, colors);
     }
   };
 
@@ -767,6 +784,8 @@ export async function createVariableIndex() {
   }
 
   const resolved = new Map<string, VariableRef | null>();
+  const colors = new Map<string, string | undefined>();
+  const defaultModes = new Map(collections.map((c) => [c.id, c.defaultModeId]));
   return {
     find: (ref: VariableRef): Variable | undefined => local.get(refName(ref)),
     resolve: async (id: string): Promise<VariableRef | null> => {
@@ -787,8 +806,40 @@ export async function createVariableIndex() {
       }
       return resolved.get(id) ?? null;
     },
+    /**
+     * A variable's color as CSS, for a swatch, with its aliases followed in each collection's default mode, e.g.
+     * Light, and the first color for a variable in the Color collection. Undefined if it has none.
+     */
+    color: async (id: string): Promise<string | undefined> => {
+      if (!colors.has(id)) {
+        let color: string | undefined;
+        const seen = new Set<string>();
+        for (let next: string | undefined = id; next && !seen.has(next); ) {
+          seen.add(next);
+          const variable = await figma.variables.getVariableByIdAsync(next);
+          const modeId =
+            variable &&
+            (defaultModes.get(variable.variableCollectionId) ??
+              (
+                await figma.variables.getVariableCollectionByIdAsync(
+                  variable.variableCollectionId,
+                )
+              )?.defaultModeId);
+          const value = modeId ? variable?.valuesByMode[modeId] : undefined;
+          next = isAlias(value) ? value.id : undefined;
+          if (!next) color = describeValue(value)?.color;
+        }
+        colors.set(id, color);
+      }
+      return colors.get(id);
+    },
   };
 }
+
+const isAlias = (value: unknown): value is VariableAlias =>
+  typeof value === 'object' &&
+  value !== null &&
+  (value as VariableAlias).type === 'VARIABLE_ALIAS';
 
 export const refName = (ref: VariableRef): string =>
   `${ref.collection}/${ref.name}`;
@@ -810,6 +861,7 @@ function countChange(
   what: string,
   from: string,
   to: string,
+  colors: ChangeColors = {},
 ): void {
   const page = layer.pageLabel ?? layer.page;
   const { component } = layer;
@@ -820,6 +872,7 @@ function countChange(
     what,
     from,
     to,
+    ...colors,
     count: 0,
   };
   change.count += 1;

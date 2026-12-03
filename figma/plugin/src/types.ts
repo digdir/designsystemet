@@ -15,7 +15,9 @@ type ImportProgress = {
   note?: string;
 };
 
-/** A value as the import log shows it. A variable's value is the one its aliases end up with. */
+/**
+ * A value as the import log and the UI kit update show it. A variable's value is the one its aliases end up with.
+ */
 export type ImportValue = {
   /** E.g. `#0062BA`, `16` or `Inter Medium`. */
   text: string;
@@ -144,6 +146,12 @@ export type MigrationChangeSummary = {
   what: string;
   from: string;
   to: string;
+  /**
+   * The colors as CSS, for swatches, in each collection's default mode, e.g. Light and the first color. Not set
+   * for what has none, e.g. a mode or a removed paint.
+   */
+  fromColor?: string;
+  toColor?: string;
   /** How many times: one per layer, or per text range in text with several colors. */
   count: number;
 };
