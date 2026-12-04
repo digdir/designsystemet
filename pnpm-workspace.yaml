@@ -32,6 +32,6 @@ syncInjectedDepsAfterScripts:
   - build:www
   - build:themebuilder
   - build:storybook
-nodeVersion: "24.22.3"
+nodeVersion: "24.23.0"
 patchedDependencies:
   '@u-elements/u-combobox': patches/@u-elements__u-combobox.patch
