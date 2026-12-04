@@ -443,10 +443,8 @@ export const HTMLClickableRows = () => {
               className='ds-link'
               id='row-link'
               href='https://designsystemet.no'
-              target='_blank'
-              rel='noopener noreferrer'
             >
-              Go to website
+              designsystemet.no
             </a>
           </td>
           <td>Cell 2</td>

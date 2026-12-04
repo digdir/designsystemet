@@ -21,11 +21,6 @@ The plugin explains this to users in [the about view](./src/ui/views/about.tsx).
 - Text and effect styles can't have modes, so they get the values of the first theme, in the light color scheme.
 - The fonts in the config must be available in Figma. The import stops before writing anything if one isn't.
 
-### Features that are turned off
-
-- **Export:** creates a config from the variables and styles in the file. Set `START_VIEW` to `'home'` in [app.tsx](./src/ui/app.tsx) to choose between import and export when the plugin opens.
-- **Import from CSS:** creates a config from theme CSS built by Designsystemet, e.g. `designsystemet.css`. Set `FEAT_CSS_IMPORT` to `true` in [import.tsx](./src/ui/views/import.tsx).
-
 ## Development
 
 Build the plugin and rebuild it on changes, from the root of the repository:
@@ -49,7 +44,6 @@ Other scripts, run in this folder:
 
 - [src/plugin](./src/plugin): runs in Figma and reads and writes the file. [code.ts](./src/plugin/code.ts) handles the messages from the UI.
   - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file.
-  - [export](./src/plugin/export): reads the file and creates a config.
 - [src/ui](./src/ui): the plugin window, in React with Designsystemet. It's built into one HTML file, as Figma requires.
 - [src/types.ts](./src/types.ts): the messages between the UI and the plugin.
 
