@@ -1,5 +1,18 @@
 # @digdir/designsystemet-web
 
+## 1.25.0
+
+### Patch Changes
+
+- **readonly**: don't allow dropping files ([#5696](https://github.com/digdir/designsystemet/pull/5696))
+
+- Update npm non-major dependencies ([#5680](https://github.com/digdir/designsystemet/pull/5680))
+
+- 🎉 Thanks [@olros](https://github.com/olros) for their first contribution! 🎉
+- **Popover:** Positioned before it is first painted when opened with `popovertarget` or `commandfor`, so it no longer shows for a frame in the top left corner of the page, or where it was last open. The flash was most visible in Chromium, and with the fade-in animation turned off. ([#5678](https://github.com/digdir/designsystemet/pull/5678)) by [@olros](https://github.com/olros)
+
+- **tooltip**: now repositions when text changes ([#5679](https://github.com/digdir/designsystemet/pull/5679))
+
 ## 1.24.1
 
 ### Patch Changes

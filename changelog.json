@@ -1,6 +1,127 @@
 {
   "releases": [
     {
+      "version": "1.25.0",
+      "changes": [
+        {
+          "type": "minor",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "**Pattern: How to collect information from users.** Guidance on collecting information from users, from purpose and data sources to design, error handling, receipts and maintenance. Relevant recommendations from ELMER 3 are renewed and continued here. ([#5703](https://github.com/digdir/designsystemet/pull/5703))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "**Changelog:** The changelogs for the code packages and for Figma are now one page, at [designsystemet.no/en/changelog](https://designsystemet.no/en/changelog). Filter it by package, or link to a single version. The old changelog pages redirect to it. ([#5654](https://github.com/digdir/designsystemet/pull/5654))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "figma-ui-kit"
+          ],
+          "markdown": "**Checkbox, Radio, Suggestion, Switch, File upload:** The description now uses `text-default`, and on Checkbox,  Radio and Switch it has a smaller font size to match code. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5636#issuecomment-6943232559). ([#5636](https://github.com/digdir/designsystemet/issues/5636)) ([#5664](https://github.com/digdir/designsystemet/pull/5664)) by [@Thunear](https://github.com/Thunear)"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "figma-ui-kit"
+          ],
+          "markdown": "**Checkbox, Radio:** On disabled tiles, only the input is shown as disabled, not the label. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5614#issuecomment-7095824925). ([#5614](https://github.com/digdir/designsystemet/issues/5614)) ([#5664](https://github.com/digdir/designsystemet/pull/5664)) by [@Thunear](https://github.com/Thunear)"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "Links to files, like `/llms.txt` or a page's `.md` version, now open when clicked (thanks @tajakobsen) ([#5677](https://github.com/digdir/designsystemet/pull/5677))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "**Pattern: Date and time.** Nuanced the guidance on date pickers. A custom-built date picker is now presented as an option when the browser's built-in `type=\"date\"` does not cover the need. Also clarified when separate fields for day, month and year are a good fit, and that validation of start and end dates must work both ways. Fixed the examples for approximate and relative dates. ([#4985](https://github.com/digdir/designsystemet/pull/4985))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "**Pattern: Labeling links.** The screen reader link list examples now use our Do/Don't component instead of images with do and don't built in, and the English page has screenshots in English. The captions for the descriptive and non-descriptive link lists on the English page, which were swapped, are now under the right example. The image of download links is replaced by an example with code you can copy. ([#5718](https://github.com/digdir/designsystemet/pull/5718))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@web/www"
+          ],
+          "markdown": "**Pattern: Placement, order and language in buttons.** The do and don't examples for button placement and button text now use our Do/Don't component instead of images. ([#5717](https://github.com/digdir/designsystemet/pull/5717))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-react"
+          ],
+          "markdown": "**Popover**: fix `autoPlacement` not setting `data-autoplacement` ([#5724](https://github.com/digdir/designsystemet/pull/5724))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**Popover:** Positioned before it is first painted when opened with `popovertarget` or `commandfor`, so it no longer shows for a frame in the top left corner of the page, or where it was last open. The flash was most visible in Chromium, and with the fade-in animation turned off. ([#5678](https://github.com/digdir/designsystemet/pull/5678)) by [@olros](https://github.com/olros)",
+          "thanks": "🎉 Thanks [@olros](https://github.com/olros) for their first contribution! 🎉"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**readonly**: don't allow dropping files ([#5696](https://github.com/digdir/designsystemet/pull/5696))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "figma-ui-kit"
+          ],
+          "markdown": "**Size, Typography:** The tables on the Size and Typography pages now show the correct values after the 1.24.1 changes. Components are not affected. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5675#issuecomment-7159723556). ([#5675](https://github.com/digdir/designsystemet/issues/5675)) ([#5676](https://github.com/digdir/designsystemet/pull/5676)) by [@Thunear](https://github.com/Thunear)"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-react"
+          ],
+          "markdown": "**SuggestionList**: fix `autoPlacement` not setting `data-autoplacement` ([#5724](https://github.com/digdir/designsystemet/pull/5724))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**tooltip**: now repositions when text changes ([#5679](https://github.com/digdir/designsystemet/pull/5679))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "figma-ui-kit"
+          ],
+          "markdown": "**Tooltip**: The border radius now uses `border-radius-default` instead of `border-radius-sm`, so it follows the radius you set on your components. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5707). ([#5707](https://github.com/digdir/designsystemet/issues/5707)) ([#5715](https://github.com/digdir/designsystemet/pull/5715)) by [@Thunear](https://github.com/Thunear)"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css",
+            "@digdir/designsystemet-web",
+            "@digdir/designsystemet-react",
+            "@digdir/designsystemet"
+          ],
+          "markdown": "Update npm non-major dependencies ([#5680](https://github.com/digdir/designsystemet/pull/5680))"
+        }
+      ]
+    },
+    {
       "version": "1.24.1",
       "date": "2026-11-19",
       "changes": [
