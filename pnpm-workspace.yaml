@@ -16,9 +16,6 @@ injectWorkspacePackages: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - "@u-elements/*"
-  # temp, can be removed monday 23 nov
-  - "@react-router/*"
-  - react-router
 packageExtensions:
   "@navikt/aksel-icons":
     peerDependencies:
@@ -35,3 +32,17 @@ syncInjectedDepsAfterScripts:
 nodeVersion: "24.23.0"
 patchedDependencies:
   '@u-elements/u-combobox': patches/@u-elements__u-combobox.patch
+permissions:
+  tsdown:
+    skills: true
+skills:
+  dirs:
+    - .claude/skills
+overrides:
+  # GHSA-px8p-9vwx-vf98: satori 0.63 pins fflate 0.7.3. Remove when satori is >=0.64.2
+  fflate@>=0.7.0 <0.7.5: 0.7.5
+  # toml advisories (GHSA-h895-cgqg-jf52 and others): remark-mdx-frontmatter 4 (via mdx-bundler) wants toml ^3
+  toml@<5.0.1: ^5.0.1
+  # GHSA-w5hq-g745-h8pq: mdx-bundler wants uuid ^9
+  uuid@<11.1.1: ^11.1.1
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
