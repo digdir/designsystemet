@@ -1,5 +1,15 @@
 # Change Log
 
+## 1.25.0
+
+### Patch Changes
+
+- Update npm non-major dependencies ([#5680](https://github.com/digdir/designsystemet/pull/5680))
+
+- **SuggestionList**: fix `autoPlacement` not setting `data-autoplacement` ([#5724](https://github.com/digdir/designsystemet/pull/5724))
+
+- **Popover**: fix `autoPlacement` not setting `data-autoplacement` ([#5724](https://github.com/digdir/designsystemet/pull/5724))
+
 ## 1.24.1
 
 ### Patch Changes
