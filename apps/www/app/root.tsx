@@ -7,6 +7,8 @@ import {
   redirect,
   Scripts,
   ScrollRestoration,
+  useLocation,
+  useRouteLoaderData,
 } from 'react-router';
 import type { Route } from './+types/root';
 import '@internal/digdir/themes/digdir.css';
@@ -134,6 +136,10 @@ type DocumentProps = {
 
 function Document({ children }: DocumentProps) {
   const { i18n } = useTranslation();
+  const { pathname } = useLocation();
+  /* Archived documentation is served from its own host, where the pages differ from the ones on designsystemet.no */
+  const isArchived =
+    !!useRouteLoaderData<typeof loader>('root')?.documentationVersion;
 
   return (
     <html
@@ -148,6 +154,13 @@ function Document({ children }: DocumentProps) {
         <meta name='viewport' content='width=device-width, initial-scale=1' />
         <meta name='text-scale' content='scale' />
         <Links />
+        {/* Without the query string, so that for example `?redirected-from=` is not seen as a page of its own */}
+        {!isArchived && (
+          <link
+            rel='canonical'
+            href={`https://designsystemet.no${pathname.replace(/\/+$/, '')}`}
+          />
+        )}
         <Meta />
       </head>
       <body>
