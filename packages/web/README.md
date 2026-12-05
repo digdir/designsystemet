@@ -13,7 +13,7 @@
 - [`data-clickdelegatefor`](#data-clickdelegatefor)
 - [`details` and `summary` (accessibility polyfill)](#details-and-summary-accessibility-polyfill)
 - [`<dialog>` (`closedby` polyfill)](#dialog-closedby-polyfill)
-- [`<ds-error-summary>`](#ds-error-summary)
+- [error summary](#error-summary)
 - [`<ds-field>`](#ds-field)
   - [Counter](#counter)
 - [`fieldset`](#fieldset)
@@ -67,6 +67,7 @@ import '@digdir/designsystemet-web/fieldset';
 import '@digdir/designsystemet-web/focusgroup';
 import '@digdir/designsystemet-web/invokers';
 import '@digdir/designsystemet-web/ds-pagination';
+import { pagination } from '@digdir/designsystemet-web/pagination';
 import '@digdir/designsystemet-web/popover';
 import '@digdir/designsystemet-web/readonly';
 import '@digdir/designsystemet-web/ds-suggestion';
@@ -152,18 +153,18 @@ Use invokers `command` and `commandfor`, to open and close dialog.
 </dialog>
 ```
 
-## `<ds-error-summary>`
-Automatically takes focus when visible and sets `aria-labelledby` to the first child heading. No API.
+## Error summary
+Automatically takes focus when error summary CSS is used. A warning is logged if the error summary has no accessible name from a `legend`, `aria-label` or `aria-labelledby`.
 
 ```html
-<ds-error-summary class="ds-error-summary">
-  <h2>Summary</h2>
-  <ul>
-    <li><a href="#none">Error 1</a></li>
-    <li><a href="#none">Error 2</a></li>
-    <li><a href="#none">Error 3</a></li>
+<fieldset class="ds-error-summary">
+  <legend>Summary</legend>
+  <ul class="ds-list">
+    <li><a class="ds-link" href="#none">Error 1</a></li>
+    <li><a class="ds-link" href="#none">Error 2</a></li>
+    <li><a class="ds-link" href="#none">Error 3</a></li>
   </ul>
-</ds-error-summary>
+</fieldset>
 ```
 
 ## `<ds-field>`
@@ -198,7 +199,7 @@ You can add a counter to inputs and textareas by adding the `data-field="counter
 
 ## `fieldset`
 
-An observer will look on `fieldset` element, add an id to combine children element with `data-field="description"` and `legend` into `aria-labelledby` on `fieldset`.
+An observer combines the `legend` and every direct child `data-field="description"` into `aria-labelledby` on the `fieldset`, so the description is announced together with the legend. If the `fieldset` has `aria-label`, this is used instead of the `legend`.
 
 ```html
 <fieldset>

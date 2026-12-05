@@ -1,10 +1,18 @@
-import { forwardRef } from 'react';
-import { Heading, type HeadingProps } from '../heading/heading';
+import { forwardRef, type HTMLAttributes } from 'react';
+import type { DefaultProps } from '../../types';
+import { warn } from '../../utilities';
 
-export type ErrorSummaryHeadingProps = HeadingProps;
+export type ErrorSummaryHeadingProps = HTMLAttributes<HTMLLegendElement> &
+  DefaultProps & {
+    /**
+     * @deprecated This is not supported anymore, as the heading is rendered as a `legend`
+     */
+    level?: 1 | 2 | 3 | 4 | 5 | 6;
+  };
 
 /**
  * ErrorSummary heading component, used to display a heading for the error summary.
+ * Renders a `<legend>`
  *
  * @example
  * <ErrorSummary>
@@ -12,8 +20,18 @@ export type ErrorSummaryHeadingProps = HeadingProps;
  * </ErrorSummary>
  */
 export const ErrorSummaryHeading = forwardRef<
-  HTMLHeadingElement,
+  HTMLLegendElement,
   ErrorSummaryHeadingProps
->(function ErrorSummaryHeading(rest: ErrorSummaryHeadingProps, ref) {
-  return <Heading ref={ref} suppressHydrationWarning {...rest} />; // Suppress hydration warning since we will get an ID from <ds-error-summary>
+>(function ErrorSummaryHeading(
+  { level, ...rest }: ErrorSummaryHeadingProps,
+  ref,
+) {
+  if (level) warn('level attribute is deprecated on ErrorSummary.Heading');
+  return (
+    <legend
+      suppressHydrationWarning // Since @digdir/designsystemet-web adds attributes
+      ref={ref}
+      {...rest}
+    />
+  );
 });
