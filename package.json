@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24.23.0",
     "runtime": {
@@ -46,27 +46,27 @@
     "update:preview-tokens": "pnpm --filter @digdir/designsystemet run update:preview-tokens"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@changesets/cli": "3.0.3",
+    "@biomejs/biome": "2.6.9",
+    "@changesets/cli": "3.1.0",
     "@changesets/get-github-info": "^1.0.1",
-    "@changesets/types": "^7.0.0",
+    "@changesets/types": "^7.1.0",
     "@digdir/designsystemet": "workspace:^",
     "@digdir/designsystemet-types": "workspace:^",
     "@testing-library/jest-dom": "8.0.0",
     "@types/mdast": "4.0.4",
-    "@types/node": "24.19.2",
-    "@vitejs/plugin-react": "6.3.0",
-    "@vitest/browser-playwright": "5.1.1",
-    "chromatic": "18.15.1",
+    "@types/node": "24.19.4",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "chromatic": "18.15.5",
     "mdast-util-to-string": "4.0.0",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "remark-stringify": "11.0.0",
     "typescript": "6.0.3",
-    "typescript-plugin-css-modules": "5.3.0",
+    "typescript-plugin-css-modules": "5.3.1",
     "unified": "11.0.5",
-    "vite": "8.3.8",
-    "vitest": "5.1.1"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   },
   "dependencies": {}
 }
