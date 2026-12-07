@@ -1,4 +1,4 @@
 ---
 "@digdir/designsystemet-react": patch
 ---
-**Skeleton**: animation between different `<Skeleton>` are no longer synchronized
+**Skeleton**: Animation between different `<Skeleton>` are no longer synchronized
