@@ -4,10 +4,18 @@
 
 import pkg from '../../../package.json';
 import type { MigrationInfo, MigrationSummary } from '../../types';
+import type { Decisions } from '../engine/questions';
+import { StaleError } from '../engine/stale';
 import { createPause, type Pause } from '../import/pause';
 import { saveVersion } from '../save-version';
 import { mutedColors } from './migrations/muted-colors';
-import { createVariableIndex, hasAnyPage, refName } from './rebind';
+import type { VariableSource } from './planned-variables';
+import {
+  createVariableIndex,
+  isUiKitCopy,
+  type PreparedRebind,
+  refName,
+} from './rebind';
 import type { Migration, MigrationLog } from './types';
 
 /** All migrations, oldest first. Add new ones at the end; they run in this order. */
@@ -15,11 +23,35 @@ export const MIGRATIONS: Migration[] = [mutedColors];
 
 const DATA_KEY = 'migrations';
 
-/** What's stored on the document per applied migration, as JSON under one plugin data key. */
+/**
+ * What's stored on the document per applied migration, as JSON under one plugin data key. Fields are only ever
+ * added: a file keeps what other plugin versions wrote.
+ */
 type AppliedMigrations = Record<
   string,
-  { appliedAt: string; pluginVersion: string }
+  {
+    appliedAt: string;
+    pluginVersion: string;
+    /** What the migration left out, as the user chose or by default: pages, and components as `page/name`. */
+    skipped?: Skipped;
+  }
 >;
+
+type Skipped = { pages: string[]; components: string[] };
+
+/** What a migration left out: the pages and components it asked about and didn't get, as the user chose. */
+function skippedOf(
+  log: Pick<MigrationLog, 'missingPages' | 'questions'>,
+): Skipped {
+  return {
+    pages: log.missingPages ?? [],
+    components: (log.questions ?? []).flatMap(({ kind, id }) =>
+      kind === 'missing-component'
+        ? [id.slice('missing-component:'.length).replace(':', '/')]
+        : [],
+    ),
+  };
+}
 
 function readApplied(): AppliedMigrations {
   try {
@@ -32,6 +64,63 @@ function readApplied(): AppliedMigrations {
   }
 }
 
+/** Records the migrations that ran without an error as applied, with what they left out. */
+export function recordSummaries(summaries: MigrationSummary[]): void {
+  recordApplied(
+    summaries
+      .filter((summary) => !summary.error)
+      .map(({ id, questions = [], pagesLeftOut }) => ({
+        id,
+        skipped: skippedOf({
+          // Pages the user left out are only in `pagesLeftOut`; the questions have the ones not found.
+          missingPages:
+            pagesLeftOut ??
+            questions
+              .filter(({ kind }) => kind === 'missing-page')
+              .map(({ id: questionId }) =>
+                questionId.slice('missing-page:'.length),
+              ),
+          questions,
+        }),
+      })),
+  );
+}
+
+/** Starts a run: each migration is recorded once in it. */
+export function startRecording(): void {
+  recorded.clear();
+}
+
+/** Records migrations as applied now, with what they left out, unless this run already did. */
+function recordApplied(
+  migrations: Array<{ id: string; skipped: Skipped }>,
+): void {
+  const applied = readApplied();
+  for (const { id, skipped } of migrations) {
+    if (recorded.has(id)) continue;
+    applied[id] = {
+      appliedAt: new Date().toISOString(),
+      pluginVersion: pkg.version,
+      ...((skipped.pages.length > 0 || skipped.components.length > 0) && {
+        skipped,
+      }),
+    };
+    recorded.add(id);
+  }
+  writeApplied(applied);
+}
+
+/** Writes the record, only when it changed, so an unchanged record adds no undo step. */
+function writeApplied(applied: AppliedMigrations): void {
+  const json = JSON.stringify(applied);
+  if (json !== figma.root.getPluginData(DATA_KEY)) {
+    figma.root.setPluginData(DATA_KEY, json);
+  }
+}
+
+/** The migrations recorded during the current run, so each is recorded once. */
+const recorded = new Set<string>();
+
 export function listMigrations(): MigrationInfo[] {
   const applied = readApplied();
   return MIGRATIONS.map(({ id, title, description, pages }) => ({
@@ -39,7 +128,8 @@ export function listMigrations(): MigrationInfo[] {
     title,
     description,
     appliedAt: applied[id]?.appliedAt,
-    inFile: hasAnyPage(pages),
+    skipped: applied[id]?.skipped,
+    inFile: isUiKitCopy(pages),
   }));
 }
 
@@ -57,6 +147,20 @@ export async function saveVersionBeforeMigrations(
   return saveVersion(`Before UI kit update: ${titles.join(', ')}`);
 }
 
+export type RunOptions = {
+  decisions?: Decisions;
+  /** When applying: the fingerprint of each migration's previewed plan, by ID; see `MigrationContext.expect`. */
+  expect?: Record<string, string>;
+  /** When applying: called once, right before the first change; see `MigrationContext.beforeWrite`. */
+  beforeWrite?: () => Promise<void>;
+  /** Called with each migration's plan fingerprint, once it's planned. */
+  onPlanned?: (id: string, fingerprint: string) => void;
+  /** The variables to plan with, e.g. as an import will leave them; see `MigrationContext.variables`. */
+  variables?: VariableSource;
+  /** In a preview: gets each migration's planned rebinds, to apply them later; see `applyPreparedRebind`. */
+  onPrepared?: (id: string, prepared: PreparedRebind) => void;
+};
+
 /**
  * Runs the chosen migrations, oldest first. In a dry run nothing is written, and each migration is previewed
  * on the file as it is now, not as the ones before it would leave it.
@@ -65,8 +169,7 @@ export async function runMigrations(
   ids: string[],
   dryRun: boolean,
   onDetail: (detail: string) => void = () => {},
-  /** Pages the user chose to include, by ID; see `MigrationContext.pageIds`. */
-  pageIds: string[] = [],
+  options: RunOptions = {},
 ): Promise<MigrationSummary[]> {
   const chosen = MIGRATIONS.filter((migration) => ids.includes(migration.id));
   const pause = createPause(onDetail);
@@ -74,28 +177,24 @@ export async function runMigrations(
 
   if (dryRun) {
     for (const migration of chosen) {
-      summaries.push(await runMigration(migration, true, pause, pageIds));
+      summaries.push(await runMigration(migration, true, pause, options));
     }
     return summaries;
   }
 
   // One undo step for all the migrations and their record, so one Undo takes back both, also after a migration
-  // fails partway.
+  // fails partway. Each migration makes its changes without pausing, as a pause would split the undo step.
+  recorded.clear();
   figma.commitUndo();
   try {
     for (const migration of chosen) {
-      summaries.push(await runMigration(migration, false, pause, pageIds));
+      summaries.push(await runMigration(migration, false, pause, options));
     }
-    const applied = readApplied();
-    for (const summary of summaries) {
-      if (summary.error) continue;
-      applied[summary.id] = {
-        appliedAt: new Date().toISOString(),
-        pluginVersion: pkg.version,
-      };
-    }
-    figma.root.setPluginData(DATA_KEY, JSON.stringify(applied));
+    // A migration that changed something is recorded with its changes; one that had nothing to change, here.
+    recordSummaries(summaries);
   } catch (error) {
+    // A migration finds the file changed before it changes anything. With one migration, nothing has changed.
+    if (error instanceof StaleError) throw error;
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(
       `${message.replace(/\.?$/, '.')} Some components may already have changed. Use Undo in Figma to take the changes back.`,
@@ -110,28 +209,53 @@ async function runMigration(
   migration: Migration,
   dryRun: boolean,
   pause: Pause,
-  pageIds: string[],
+  {
+    decisions,
+    expect,
+    beforeWrite,
+    onPlanned,
+    variables: source,
+    onPrepared,
+  }: RunOptions,
 ): Promise<MigrationSummary> {
   const log: MigrationLog = { changes: new Map(), warnings: [] };
+  // Planned with an import, the variables it needs may be ones the import adds.
+  const variables = source ?? (await createVariableIndex());
   const summary = (error?: string): MigrationSummary => ({
     id: migration.id,
     title: migration.title,
     description: migration.description,
     ...summarize(log),
+    colorSchemes: variables.colorSchemes,
     warnings: log.warnings,
-    otherPages: log.otherPages ?? [],
+    questions: log.questions ?? [],
+    pagesLeftOut: log.missingPages ?? [],
     error,
   });
 
-  const variables = await createVariableIndex();
-  const missing = migration.requires.filter((ref) => !variables.find(ref));
+  const missing = migration.requires.filter(
+    (ref) => !variables.local.has(refName(ref)),
+  );
   if (missing.length > 0) {
     return summary(
       `This file doesn't have ${missing.map(refName).join(', ')}. Import a config made with the latest theme builder first.`,
     );
   }
 
-  await migration.run({ dryRun, log, pause, pageIds });
+  await migration.run({
+    dryRun,
+    log,
+    pause,
+    decisions,
+    expect: expect?.[migration.id],
+    beforeWrite,
+    afterWrite: () =>
+      recordApplied([{ id: migration.id, skipped: skippedOf(log) }]),
+    variables: source,
+    onPrepared:
+      onPrepared && ((prepared) => onPrepared(migration.id, prepared)),
+  });
+  if (log.fingerprint) onPlanned?.(migration.id, log.fingerprint);
   return summary();
 }
 
@@ -144,7 +268,12 @@ export function summarize(
 ): Pick<MigrationSummary, 'pages' | 'total'> {
   const pages: MigrationSummary['pages'] = [];
   let total = 0;
-  for (const { page, component, ...change } of log.changes.values()) {
+  for (const {
+    page,
+    component,
+    componentId,
+    ...change
+  } of log.changes.values()) {
     let pageEntry = pages.find((p) => p.name === page);
     if (!pageEntry) {
       pageEntry = { name: page, components: [] };
@@ -152,7 +281,11 @@ export function summarize(
     }
     let entry = pageEntry.components.find((c) => c.name === component);
     if (!entry) {
-      entry = { name: component, changes: [] };
+      entry = {
+        name: component,
+        ...(componentId && { id: componentId }),
+        changes: [],
+      };
       pageEntry.components.push(entry);
     }
     entry.changes.push(change);

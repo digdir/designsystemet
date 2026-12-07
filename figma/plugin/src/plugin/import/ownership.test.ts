@@ -32,7 +32,7 @@ const mode = (modeId: string, name: string) => ({ modeId, name });
 
 describe('planModes', () => {
   it("renames a new collection's default mode and adds the rest", () => {
-    // syncCollections marks the mode Figma gives a collection it creates.
+    // The import marks the mode Figma gives a collection it creates.
     expect(
       planModes([mode('1', 'Mode 1')], ['light', 'dark'], new Set(['1'])),
     ).toEqual({

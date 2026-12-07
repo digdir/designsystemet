@@ -1,8 +1,8 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import type { ImportValueChange } from '../../types';
 import { describeValue } from './describe-value';
+import type { VariableEntry, VariableState } from './file-state';
 import type { ImportLog } from './log';
-import { isManaged } from './ownership';
 import type { Pause } from './pause';
 
 // The log lists the variables designers can pick, with the values they end up with. Most variables the import makes
@@ -13,57 +13,6 @@ import type { Pause } from './pause';
 // The Color collection has a mode per color, so its variables are logged once per color, e.g.
 // `color/accent/background-default`. The Semantic collection's own copies of those colors are left out, so each
 // color is listed once.
-
-/** The variables in the file, as read before or after the import. */
-export type VariableState = {
-  collections: Map<string, { name: string; modes: VariableMode[] }>;
-  variables: Map<string, VariableEntry>;
-};
-
-type VariableMode = { modeId: string; name: string };
-
-type VariableEntry = {
-  id: string;
-  name: string;
-  collectionId: string;
-  /** Hidden from Figma's pickers when empty, as the variable only connects modes. */
-  scopes: VariableScope[];
-  /** Whether the import made it, so the user's own variables aren't logged. */
-  managed: boolean;
-  valuesByMode: Record<string, VariableValue>;
-};
-
-export async function readVariables(pause: Pause): Promise<VariableState> {
-  const collections = await figma.variables.getLocalVariableCollectionsAsync();
-  const variables = await figma.variables.getLocalVariablesAsync();
-  const state: VariableState = {
-    collections: new Map(
-      collections.map((collection) => [
-        collection.id,
-        {
-          name: collection.name,
-          modes: collection.modes.map(({ modeId, name }) => ({
-            modeId,
-            name,
-          })),
-        },
-      ]),
-    ),
-    variables: new Map(),
-  };
-  for (const variable of variables) {
-    state.variables.set(variable.id, {
-      id: variable.id,
-      name: variable.name,
-      collectionId: variable.variableCollectionId,
-      scopes: variable.scopes ?? [],
-      managed: isManaged(variable),
-      valuesByMode: variable.valuesByMode,
-    });
-    await pause(checking);
-  }
-  return state;
-}
 
 /**
  * Logs the variables designers can pick that the import created, updated or deleted, with each value that changed
@@ -87,10 +36,45 @@ export async function logVariableChanges(
     (after.variables.get(variable.id)?.scopes ?? variable.scopes).length > 0;
   const include = (variable: VariableEntry) =>
     ours(variable) && visible(variable);
-  const loggedBefore = await loggedVariables(before, include, pause);
-  const loggedAfter = await loggedVariables(after, include, pause, unwritten);
+  // The Color collection's modes are the colors. Its variables are logged once per color, and matched by the color's
+  // name, so a color moved to put the colors in the config's order is compared with itself.
+  const colorsBefore = colorNames(before);
+  const colorsAfter = colorNames(after);
+  const colors = new Set([...colorsBefore, ...colorsAfter]);
+  const loggedBefore = await loggedVariables(before, include, pause, colors);
+  const loggedAfter = await loggedVariables(
+    after,
+    include,
+    pause,
+    colors,
+    unwritten,
+  );
+  // The mode lines already logged for colors, so their variables aren't listed again: a deleted color's values went
+  // with it, and a new color's values are listed with its mode, e.g. "Created mode accent".
+  const colorModes = log.changes.filter(
+    (change) =>
+      change.kind === 'mode' && change.collection === FIGMA_COLLECTION.COLOR,
+  );
+  // Colors deleted, or renamed: a renamed color's values are listed with its new name.
+  const deletedColors = new Set(
+    colorModes
+      .filter(
+        (change) => change.action === 'deleted' || change.action === 'renamed',
+      )
+      .map((change) => change.name),
+  );
+  const newColorModes = new Map(
+    colorModes.flatMap((change) =>
+      change.action === 'renamed'
+        ? [[change.to ?? '', change] as const]
+        : change.action === 'created'
+          ? [[change.name, change] as const]
+          : [],
+    ),
+  );
 
   for (const [key, variable] of loggedBefore) {
+    if (variable.color && deletedColors.has(variable.color)) continue;
     if (!loggedAfter.has(key)) {
       log.changes.push({
         action: 'deleted',
@@ -101,10 +85,31 @@ export async function logVariableChanges(
     }
   }
 
+  // A Color variable's code syntax is one for every color, so a change to it is listed with the first color only.
+  const firstColor = [...after.collections.values()].find(
+    (collection) => collection.name === FIGMA_COLLECTION.COLOR,
+  )?.modes[0]?.name;
   for (const [key, variable] of loggedAfter) {
     const old = loggedBefore.get(key);
+    const mode =
+      !old && variable.color && !colorsBefore.has(variable.color)
+        ? newColorModes.get(variable.color)
+        : undefined;
+    if (mode) {
+      mode.values = [
+        ...(mode.values ?? []),
+        ...[...variable.values.values()].map(({ label, value }) => ({
+          field: `${variable.leaf} · ${label}`,
+          to: describeValue(value),
+        })),
+      ];
+      continue;
+    }
     const values = old
-      ? changedValues(before, old.values, after, variable.values)
+      ? [
+          ...changedValues(before, old.values, after, variable.values),
+          ...codeSyntaxChange(old, variable, firstColor),
+        ]
       : [...variable.values.values()].map(({ label, value }) => ({
           field: label,
           to: describeValue(value),
@@ -121,53 +126,83 @@ export async function logVariableChanges(
   }
 }
 
+/** The code syntax that changed, which developers see in Figma's Dev Mode, e.g. `var(--ds-color-text-default)`. */
+function codeSyntaxChange(
+  from: LoggedVariable,
+  to: LoggedVariable,
+  firstColor: string | undefined,
+): ImportValueChange[] {
+  if (from.codeSyntax === to.codeSyntax) return [];
+  if (to.color && to.color !== firstColor) return [];
+  return [
+    {
+      field: 'Code syntax',
+      from: describeValue(from.codeSyntax),
+      to: describeValue(to.codeSyntax),
+    },
+  ];
+}
+
+/** The colors in the file: the Color collection's modes. */
+const colorNames = (state: VariableState): Set<string> =>
+  new Set(
+    [...state.collections.values()]
+      .filter((collection) => collection.name === FIGMA_COLLECTION.COLOR)
+      .flatMap((collection) => collection.modes.map((mode) => mode.name)),
+  );
+
 /**
- * Runs `sync` and logs the variables it changed. They're logged also when it fails, as it may have changed some by
+ * Runs `apply` and logs the variables it changed. They're logged also when it fails, as it may have changed some by
  * then, and the log is shown with the error.
  *
- * @param read Reads the variables in the file after `sync`.
+ * @param unwritten Called once `apply` is done or has failed: the values new variables didn't get; see
+ *   logVariableChanges.
+ * @param read Reads the variables in the file after `apply`.
  */
-export async function logVariableChangesOf<
-  T extends { unwritten: Set<string> },
->(
+export async function logVariableChangesOf(
   before: VariableState,
-  sync: () => Promise<T>,
+  apply: () => Promise<void>,
+  unwritten: () => Set<string>,
   read: (pause: Pause) => Promise<VariableState>,
   log: ImportLog,
   pause: Pause,
-): Promise<T> {
-  let result: T;
+): Promise<void> {
   try {
-    result = await sync();
+    await apply();
   } catch (error) {
     try {
-      // Without a progress detail, as the error is named after the last one. Which values the sync left out
-      // isn't known, so a new variable it didn't finish shows Figma's default.
+      // Without a progress detail, as the error is named after the last one.
       const quiet: Pause = () => pause();
       await logVariableChanges(
         before,
         await read(quiet),
-        new Set(),
+        unwritten(),
         log,
         quiet,
       );
     } catch {
-      // The sync's own error is the one to show.
+      // The import's own error is the one to show.
     }
     throw error;
   }
   const checkStarted = Date.now();
-  await logVariableChanges(
-    before,
-    await read(pause),
-    result.unwritten,
-    log,
-    pause,
-  );
+  try {
+    await logVariableChanges(
+      before,
+      await read(pause),
+      unwritten(),
+      log,
+      pause,
+    );
+  } catch (error) {
+    // The variables are written, so the import goes on; only the list of what changed is missing.
+    log.warnings.push(
+      `Couldn’t list the variables that changed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   log.timings.push(
     `Variable changes: checked in ${Date.now() - checkStarted} ms`,
   );
-  return result;
 }
 
 /** A variable as the log names it, with its values. A Color collection variable is logged once per color. */
@@ -175,6 +210,11 @@ type LoggedVariable = {
   collection: string;
   name: string;
   values: Map<string, ResolvedValue>;
+  /** The code syntax for the web, or null when it has none. */
+  codeSyntax: string | null;
+  /** For a Color collection variable: the color, and its own name, e.g. `background-default`. */
+  color?: string;
+  leaf?: string;
 };
 
 /** The variables to log, by a key that's the same before and after the import. */
@@ -182,14 +222,13 @@ async function loggedVariables(
   state: VariableState,
   include: (variable: VariableEntry) => boolean,
   pause: Pause,
+  /** The colors before and after the import, so a Semantic copy of a color is left out of both. */
+  colors: Set<string>,
   unwritten: Set<string> = new Set(),
 ): Promise<Map<string, LoggedVariable>> {
-  const colors = [...state.collections.values()]
-    .filter((collection) => collection.name === FIGMA_COLLECTION.COLOR)
-    .flatMap((collection) => collection.modes.map((mode) => mode.name));
   const isSemanticColor = (collection: string, name: string) =>
     collection === FIGMA_COLLECTION.SEMANTIC &&
-    colors.some((color) => name.startsWith(`color/${color}/`));
+    [...colors].some((color) => name.startsWith(`color/${color}/`));
 
   const logged = new Map<string, LoggedVariable>();
   for (const variable of state.variables.values()) {
@@ -203,10 +242,33 @@ async function loggedVariables(
     }
     if (collection.name === FIGMA_COLLECTION.COLOR) {
       for (const mode of collection.modes) {
-        logged.set(`${variable.collectionId}|${mode.modeId}|${variable.name}`, {
+        logged.set(`${variable.collectionId}|${mode.name}|${variable.name}`, {
           collection: collection.name,
           name: `color/${mode.name}/${variable.name}`,
-          values: resolvedValues(state, variable, unwritten, mode.modeId),
+          // Keyed without the color's own mode, so a color moved to put the colors in the config's order, and so
+          // given a new mode, matches its values from before.
+          values: new Map(
+            [
+              ...resolvedValues(
+                state,
+                variable,
+                unwritten,
+                mode.modeId,
+              ).values(),
+            ].map((value) => [
+              modesKey(
+                new Map(
+                  [...value.modes].filter(
+                    ([collectionId]) => collectionId !== variable.collectionId,
+                  ),
+                ),
+              ),
+              value,
+            ]),
+          ),
+          codeSyntax: variable.codeSyntaxWeb,
+          color: mode.name,
+          leaf: variable.name,
         });
       }
     } else {
@@ -214,6 +276,7 @@ async function loggedVariables(
         collection: collection.name,
         name: variable.name,
         values: resolvedValues(state, variable, unwritten),
+        codeSyntax: variable.codeSyntaxWeb,
       });
     }
     await pause(checking);
@@ -288,7 +351,7 @@ export function resolvedValues(
 }
 
 /**
- * The values that differ. Values in a mode the import created or deleted are left out, as the mode is logged. If the
+ * The values that differ as the log shows them. Values in a mode the import created or deleted are left out, as the mode is logged. If the
  * aliases now go through other collections, the modes differ, so values are compared by label, e.g. "Light" with
  * "Light".
  */
@@ -317,7 +380,13 @@ function changedValues(
       if (!old && current && !hasModes(before, current.modes)) continue;
       if (!current && old && !hasModes(after, old.modes)) continue;
     }
-    if (JSON.stringify(old?.value) === JSON.stringify(current?.value)) {
+    // Compared as the log shows them, so a difference too small to see, e.g. in a color's last decimals, isn't
+    // listed as #FFFFFF -> #FFFFFF. A value of another type is a change, e.g. "4" to 4, though it looks the same.
+    if (
+      typeof old?.value === typeof current?.value &&
+      JSON.stringify(describeValue(old?.value)) ===
+        JSON.stringify(describeValue(current?.value))
+    ) {
       continue;
     }
     changes.push({

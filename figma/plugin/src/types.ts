@@ -1,18 +1,76 @@
-// UI -> plugin: validate the pasted config, create its tokens and import them into Figma.
-type ImportConfig = {
-  type: 'import-config';
-  config: string;
+import type { Question } from './plugin/engine/questions';
+
+// UI -> plugin: plan an import, or UI kit updates, without changing anything. A newer request replaces an older one.
+type Plan = {
+  type: 'plan';
+  /** Goes up with each request; the result has it, so the UI can drop results of older requests. */
+  requestId: number;
+  /** The config to import. */
+  config?: string;
+  /** The UI kit updates to plan. They run oldest first, whatever the order here. */
+  migrationIds?: string[];
+  /** Answers to the plan's questions, by question ID. */
+  decisions?: Record<string, string[]>;
 };
 
-// Plugin -> UI: sent before each step of the import, so the UI can show progress.
-type ImportProgress = {
-  type: 'import-progress';
+// Plugin -> UI: sent before each step of planning or applying, so the UI can show progress.
+type Progress = {
+  type: 'progress';
+  requestId: number;
   /** 1-based number of the step that is starting. */
   step: number;
   total: number;
   label: string;
   /** Shown with the step, e.g. to warn that Figma may stop responding while it runs. */
   note?: string;
+};
+
+// Plugin -> UI: the plan, or why it couldn't be made.
+type PlanResult = {
+  type: 'plan-result';
+  requestId: number;
+  status: 'success' | 'error';
+  /** The plan to apply, on success. */
+  planId?: string;
+  /** What went wrong, on error. */
+  message?: string;
+  /** For an import: why it can't run, e.g. fonts that aren't in Figma. Then it can't be applied. */
+  blockers?: string[];
+  /** For an import: what will be skipped, e.g. tokens that couldn't be resolved. */
+  warnings?: string[];
+  /** For an import: what it will change, as its log will list it. */
+  changes?: ImportChange[];
+  /** For an import: what the user can decide. Planned with each one's default until answered in `decisions`. */
+  questions?: Question[];
+  /** For UI kit updates: what each would change, oldest first. */
+  migrations?: MigrationSummary[];
+};
+
+// UI -> plugin: apply the plan, as planned.
+type Apply = {
+  type: 'apply';
+  requestId: number;
+  planId: string;
+};
+
+// Plugin -> UI: sent once applying has finished, failed, or found the file changed since the plan.
+type ApplyResult = {
+  type: 'apply-result';
+  requestId: number;
+  /** stale: the file changed since the plan, so nothing was changed. `planId` and `migrations` are a new plan. */
+  status: 'success' | 'error' | 'stale';
+  message: string;
+  planId?: string;
+  /** For an import: what it did (created, renamed, deleted, ...), in the order it did it. */
+  changes?: ImportChange[];
+  /** For an import: what was skipped or could not be applied (unresolved aliases, rejected scopes, ...). */
+  warnings?: string[];
+  /** For an import: how long each step, and some parts of steps, took. For debugging slow imports. */
+  timings?: string[];
+  /** For UI kit updates: what each changed, or for `stale`, would change now. */
+  migrations?: MigrationSummary[];
+  /** The version saved to the version history before applying, if one was. */
+  savedVersion?: string;
 };
 
 /** A value as the import log and the UI kit update show it. For a variable, the value its aliases resolve to. */
@@ -40,7 +98,8 @@ export type ImportValueChange = {
  * connect modes.
  */
 export type ImportChange = {
-  action: 'created' | 'updated' | 'deleted' | 'renamed';
+  /** moved: a mode removed and added again, to put the modes in the config's order. */
+  action: 'created' | 'updated' | 'deleted' | 'renamed' | 'moved';
   kind: 'collection' | 'mode' | 'variable' | 'text-style' | 'effect-style';
   /** The collection's name. Not set for styles. */
   collection?: string;
@@ -52,23 +111,16 @@ export type ImportChange = {
   values?: ImportValueChange[];
 };
 
-// Plugin -> UI: sent once when the import has finished or failed.
-type ImportResult = {
-  type: 'import-result';
-  status: 'success' | 'error';
-  message: string;
-  // What the import did (created, renamed, deleted, ...), in the order it did it.
-  changes?: ImportChange[];
-  // What was skipped or could not be applied (unresolved aliases, skipped styles, rejected scopes, ...).
-  warnings?: string[];
-  // How long each step, and some parts of steps, took. For debugging slow imports.
-  timings?: string[];
-};
-
 // UI -> plugin: open a URL in the user's browser. Links in the plugin UI can't do this themselves.
 type OpenExternal = {
   type: 'open-external';
   url: string;
+};
+
+// UI -> plugin: select a component, e.g. one an update changes, and zoom to it.
+type ShowNode = {
+  type: 'show-node';
+  id: string;
 };
 
 // UI -> plugin: list the migrations, and which have been applied to this file.
@@ -76,32 +128,38 @@ type ListMigrations = {
   type: 'list-migrations';
 };
 
-// Plugin -> UI: the migrations, oldest first.
+// Plugin -> UI: the migrations, oldest first, and whether the file has a theme.
 type MigrationsList = {
   type: 'migrations-list';
   migrations: MigrationInfo[];
+  /** Whether the file has the theme's variable collections, from an import or the UI kit. */
+  hasTheme: boolean;
+  /** An Apply in this file that didn't finish on this device, e.g. as Figma was closed while it ran. */
+  unfinished?: Unfinished;
+  /** The last import's config, kept in the file. */
+  lastImport?: LastImport;
 };
 
-// UI -> plugin: preview (dryRun) or apply the chosen migrations. They run oldest first, whatever the order here.
-type RunMigrations = {
-  type: 'run-migrations';
-  ids: string[];
-  dryRun: boolean;
-  /** Pages the user chose to include, by ID. Every component on them is changed. */
-  pageIds?: string[];
+/** The config of the last import into a file, kept in it; see plugin/stored-config.ts. */
+export type LastImport = {
+  config: string;
+  /** The config's themes, e.g. `['digdir']`. */
+  themes: string[];
+  /** When it was imported, as an ISO date. */
+  importedAt: string;
 };
 
-// Plugin -> UI: what the migrations would change (dryRun) or changed.
-type MigrationsResult = {
-  type: 'migrations-result';
-  dryRun: boolean;
-  status: 'success' | 'error';
-  /** One per migration that ran, oldest first. */
-  summaries: MigrationSummary[];
-  /** The version saved to the version history before applying, if one was. */
+/** An Apply that started in a file and didn't finish; see plugin/unfinished.ts. */
+export type Unfinished = {
+  /** When it started, as an ISO date. */
+  startedAt: string;
+  /** The version saved before it, to restore. */
   savedVersion?: string;
-  /** What went wrong, on error. */
-  message?: string;
+};
+
+// UI -> plugin: forget the Apply that didn't finish, so it isn't mentioned again.
+type DismissUnfinished = {
+  type: 'dismiss-unfinished';
 };
 
 // UI -> plugin: stamp the UI kit's source file, so migrations find its pages and components in copies even after
@@ -127,15 +185,10 @@ export type MigrationInfo = {
   description: string;
   /** When the migration was applied to this file, as an ISO date, if it has been. */
   appliedAt?: string;
-  /** Whether the file has any of the UI kit pages the migration changes. */
+  /** What it left out when it was applied: pages, and components as `page/name`. */
+  skipped?: { pages: string[]; components: string[] };
+  /** Whether the file looks like a copy of the UI kit, so the migration has something to update. */
   inFile: boolean;
-};
-
-/** A page in the file, for choosing pages a migration should include. */
-export type MigrationPage = {
-  id: string;
-  /** The page's name without the symbols in front. */
-  name: string;
 };
 
 /** One kind of change in a component, in words, e.g. Stroke: neutral border-subtle → border-muted. */
@@ -161,30 +214,41 @@ export type MigrationSummary = {
   /** The changes by page, then by component, e.g. `_Header` on the Dialog page. Pages are sorted by name. */
   pages: Array<{
     name: string;
-    components: Array<{ name: string; changes: MigrationChangeSummary[] }>;
+    components: Array<{
+      name: string;
+      /** The component's ID in the file, to show it there. */
+      id?: string;
+      changes: MigrationChangeSummary[];
+    }>;
   }>;
   /** The number of changes made, or that would be. A layer whose fill and border both change counts twice. */
   total: number;
+  /**
+   * The Color scheme collection's modes, the default first, as the swatches are shown in it, e.g. Light, Dark.
+   * Empty or missing if the file has no such collection, or from an older plugin.
+   */
+  colorSchemes?: string[];
   /** What was skipped, e.g. components that aren't in the file. */
   warnings: string[];
-  /**
-   * Pages the user can choose to include: if one of the migration's pages is missing, the other pages with
-   * components, plus the pages already chosen.
-   */
-  otherPages: MigrationPage[];
   /** Why the migration can't run, e.g. variables it needs are missing. Nothing is changed. */
   error?: string;
+  /** What the user can decide, e.g. which page a missing page is. Planned with each one's default until answered. */
+  questions?: Question[];
+  /** The migration's pages that weren't updated: not found, or left out by the user. Recorded as skipped. */
+  pagesLeftOut?: string[];
 };
 
 export type FigmaMessages =
-  | ImportConfig
-  | ImportProgress
-  | ImportResult
+  | Plan
+  | Progress
+  | PlanResult
+  | Apply
+  | ApplyResult
   | OpenExternal
   | ListMigrations
+  | ShowNode
+  | DismissUnfinished
   | MigrationsList
-  | RunMigrations
-  | MigrationsResult
   | StampUiKit
   | GetStampStatus
   | StampStatus;

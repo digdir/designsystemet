@@ -5,7 +5,12 @@ import {
   Paragraph,
   Spinner,
 } from '@digdir/designsystemet-react';
-import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
+import {
+  ArrowCirclepathIcon,
+  PaletteIcon,
+  RocketIcon,
+  TagIcon,
+} from '@navikt/aksel-icons';
 
 // A small card on the start view. Add new ones to the lists in HomeView; the grid makes room for them.
 type Utility = {
@@ -20,8 +25,9 @@ type Utility = {
   busyLabel?: string;
 };
 
-// The start view: import a theme, and utilities such as updating a copy of the UI kit.
+// The start view: update the file, which checks what it needs, and utilities that do one part of it.
 export function HomeView({
+  onUpdateFile,
   onImport,
   onUpdateKit,
   pendingMigrations = 0,
@@ -29,7 +35,11 @@ export function HomeView({
   stamping = false,
   stampedPages = null,
 }: {
+  /** Checks what the file needs, and imports the theme and updates the UI kit as needed. */
+  onUpdateFile: () => void;
+  /** Only imports the theme. */
   onImport: () => void;
+  /** Only updates the UI kit's components. */
   onUpdateKit: () => void;
   /** The number of migrations not applied to this file yet. */
   pendingMigrations?: number;
@@ -40,6 +50,11 @@ export function HomeView({
   stampedPages?: number | null;
 }): React.JSX.Element {
   const utilities: Utility[] = [
+    {
+      label: 'Import theme',
+      icon: <PaletteIcon />,
+      onClick: onImport,
+    },
     {
       label: 'Update UI kit',
       icon: <RocketIcon />,
@@ -81,18 +96,25 @@ export function HomeView({
       </div>
 
       <Card asChild className='home-main-card'>
-        <button type='button' onClick={onImport}>
+        <button type='button' onClick={onUpdateFile}>
           <span aria-hidden className='home-card-icon'>
-            <PaletteIcon />
+            <ArrowCirclepathIcon />
           </span>
           <span className='home-main-card-text'>
             <Heading level={2} data-size='xs'>
-              Import theme to Figma
+              Update file
             </Heading>
             <Paragraph>
-              Use the config file from the theme builder to create or update the
-              variables and styles in this file.
+              Checks what this file needs, then imports your theme and updates
+              the UI kit’s components, step by step.
             </Paragraph>
+            {pendingMigrations > 0 && (
+              <Paragraph data-size='sm' className='home-main-card-status'>
+                {pendingMigrations}{' '}
+                {pendingMigrations === 1 ? 'UI kit update' : 'UI kit updates'}{' '}
+                not applied
+              </Paragraph>
+            )}
           </span>
         </button>
       </Card>

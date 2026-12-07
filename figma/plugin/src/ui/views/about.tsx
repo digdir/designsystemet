@@ -10,9 +10,41 @@ export function AboutView(): React.JSX.Element {
   return (
     <div className='about-view'>
       <Paragraph className='about-intro'>
-        The plugin has two tools. Both save a version of your file before they
-        change anything, so you can go back.
+        The plugin imports your theme, and updates the components in your copy
+        of the UI kit. You can do both at once.
       </Paragraph>
+
+      <section className='about-section' aria-labelledby='about-steps'>
+        <Heading level={2} data-size='xs' id='about-steps'>
+          Steps
+        </Heading>
+        <AboutGroup title='Update file' ordered>
+          <List.Item>
+            The plugin checks what your file needs: an import of your theme,
+            updates to the UI kit’s components, or both. You can change what’s
+            ticked.
+          </List.Item>
+          <List.Item>
+            Add your config, and choose the UI kit updates to apply, when
+            they’re part of it.
+          </List.Item>
+          <List.Item>
+            Answer any questions, e.g. whether to keep a mode you made. Each
+            already has the safe answer chosen.
+          </List.Item>
+          <List.Item>
+            Check the preview. Nothing changes until you click Apply changes.
+          </List.Item>
+          <List.Item>
+            Apply. A version of your file is saved first, so you can go back.
+            You find it under File → Show version history.
+          </List.Item>
+        </AboutGroup>
+        <Paragraph data-size='sm'>
+          Under Utilities, Import theme and Update UI kit do one part on its
+          own, with the same steps.
+        </Paragraph>
+      </section>
 
       <section className='about-section' aria-labelledby='about-import'>
         <Heading level={2} data-size='xs' id='about-import'>
@@ -38,19 +70,26 @@ export function AboutView(): React.JSX.Element {
             Deletes what an earlier import added that isn’t in your config any
             more.
           </List.Item>
+          <List.Item>
+            Replaces the UI kit’s example colors with the colors in your config,
+            in the same order. Layers without a Color mode get the first one.
+          </List.Item>
         </AboutGroup>
         <AboutGroup title='What it keeps'>
           <List.Item>
-            Variables and styles you’ve added yourself, and ones you’ve renamed
-            or duplicated after an import. The ones that aren’t in your config
-            are listed after the import.
+            Variables, modes and styles you’ve added yourself, and ones you’ve
+            renamed or duplicated after an import. You’re asked about the ones
+            that aren’t in your config, and they’re kept unless you choose to
+            remove them.
           </List.Item>
           <List.Item>Other collections and styles.</List.Item>
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>
-            The version it saves is called “Before theme import”. You find it
-            under File → Show version history.
+            The version it saves is called “Before theme import”.
+          </List.Item>
+          <List.Item>
+            Your config is kept in the file, so the next import starts from it.
           </List.Item>
           <List.Item>
             If you add a variable or style with a name from your config, the
@@ -58,7 +97,7 @@ export function AboutView(): React.JSX.Element {
           </List.Item>
           <List.Item>
             Older versions of the plugin didn’t keep track of what they added.
-            What they left behind is kept and listed after the import.
+            What they left behind is kept, and you’re asked about it.
           </List.Item>
           <List.Item>
             Each theme, color scheme and size becomes a mode. How many modes you
@@ -74,22 +113,10 @@ export function AboutView(): React.JSX.Element {
         </Heading>
         <Paragraph>
           Changes the components in your copy of the UI kit when a new release
-          changes which variables they use. Import your new config first.
+          changes which variables they use. Do it with your theme import, or on
+          its own after it. The number on the Update UI kit card shows how many
+          updates this file hasn’t had yet.
         </Paragraph>
-        <AboutGroup title='Steps' ordered>
-          <List.Item>
-            Choose an update. The number on the Update UI kit card shows how
-            many this file hasn’t had yet.
-          </List.Item>
-          <List.Item>
-            Check the preview. Nothing changes until you click Apply changes.
-          </List.Item>
-          <List.Item>
-            Apply it. The version it saves is named after the update, e.g.
-            “Before UI kit update: Muted colors”, and Undo in Figma takes back
-            the whole update.
-          </List.Item>
-        </AboutGroup>
         <AboutGroup title='What it changes'>
           <List.Item>
             The UI kit’s own components, including layers you’ve added inside
@@ -97,12 +124,22 @@ export function AboutView(): React.JSX.Element {
           </List.Item>
           <List.Item>
             Pages you’ve renamed are found by their components. If one isn’t
-            found, you can choose it yourself.
+            found, you’re asked which page it is.
           </List.Item>
         </AboutGroup>
         <AboutGroup title='What it keeps'>
           <List.Item>Your own components and layers.</List.Item>
           <List.Item>Colors you’ve changed on instances.</List.Item>
+        </AboutGroup>
+        <AboutGroup title='Good to know'>
+          <List.Item>
+            The version it saves is named after the update, e.g. “Before UI kit
+            update: Muted colors”, or “Before theme import and UI kit update:
+            Muted colors” with an import.
+          </List.Item>
+          <List.Item>
+            Undo in Figma takes back a whole update of the components at once.
+          </List.Item>
         </AboutGroup>
       </section>
 

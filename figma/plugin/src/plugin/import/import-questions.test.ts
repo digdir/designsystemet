@@ -1,0 +1,224 @@
+// The questions an import asks, and what it does with the answers. Each default is what the import did before it
+// asked: keep what the user made, and remove and add modes rather than rename them.
+
+import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
+import type { Decisions } from '../engine/questions';
+import { createTokenModel } from './create-token-model';
+import { readFileState } from './file-state';
+import { planImport, previewImport } from './import-plan';
+import { applyImport, importToFigma } from './import-to-figma';
+import { createImportLog } from './log';
+import type { Pause } from './pause';
+
+const noPause: Pause = async () => {};
+const noStep = async () => {};
+
+const config = (colors: Record<string, string>) =>
+  JSON.stringify({ themes: { test: { colors } } });
+const COLORS = { accent: '#0062BA', neutral: '#24272B' };
+
+let fake: FakeFigma;
+beforeEach(() => {
+  fake = createFakeFigma();
+  vi.stubGlobal('figma', fake.api);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const collectionNamed = (name: string) => {
+  const collection = fake.collections.find((item) => item.name === name);
+  if (!collection) throw new Error(`No collection ${name}`);
+  return collection;
+};
+
+/** Plans with the answers, checks the preview matches what applying does, and returns the plan and the log. */
+async function importWith(configText: string, decisions: Decisions = {}) {
+  const model = await createTokenModel(configText);
+  const plan = planImport(model, await readFileState(noPause), decisions);
+  const preview = createImportLog();
+  await previewImport(plan, preview, noPause);
+  const log = createImportLog();
+  await applyImport(plan, log, noStep, noPause);
+  expect(preview.changes).toEqual(log.changes);
+  expect(preview.warnings).toEqual(log.warnings);
+  return { plan, log };
+}
+
+/** The user's own mode, variable and styles, in a file the import made. */
+async function addOwnThings() {
+  await importToFigma(await createTokenModel(config(COLORS)));
+  // A mode the user made, in a collection other than Color, whose modes all come from the config.
+  const modeId = collectionNamed(FIGMA_COLLECTION.SIZE).addMode('mine');
+  const color = collectionNamed(FIGMA_COLLECTION.COLOR);
+  const variable = fake.api.variables.createVariable('my/own', color, 'COLOR');
+  const textStyle = fake.api.createTextStyle();
+  textStyle.name = 'typography/mine';
+  const effectStyle = fake.api.createEffectStyle();
+  effectStyle.name = 'shadow/mine';
+  return { modeId, variable, textStyle, effectStyle };
+}
+
+describe('import questions', () => {
+  it('asks about what the user made that isn’t in the config, and keeps it by default', async () => {
+    const { modeId, variable, textStyle, effectStyle } = await addOwnThings();
+
+    const { plan } = await importWith(config(COLORS));
+
+    expect(plan.questions.map(({ id }) => id)).toEqual([
+      `extra-mode:Size:${modeId}`,
+      'extra-variables:Color',
+      'extra-text-styles',
+      'extra-effect-styles',
+    ]);
+    expect(
+      collectionNamed(FIGMA_COLLECTION.SIZE).modes.map((m) => m.name),
+    ).toContain('mine');
+    expect(variable.removed).toBe(false);
+    expect(textStyle.removed).toBe(false);
+    expect(effectStyle.removed).toBe(false);
+  });
+
+  it('removes what the user chooses to remove', async () => {
+    const { modeId, variable, textStyle, effectStyle } = await addOwnThings();
+
+    const { log } = await importWith(config(COLORS), {
+      [`extra-mode:Size:${modeId}`]: ['remove'],
+      'extra-variables:Color': [variable.id],
+      'extra-text-styles': [textStyle.id],
+      'extra-effect-styles': [effectStyle.id],
+    });
+
+    expect(
+      collectionNamed(FIGMA_COLLECTION.SIZE).modes.map((m) => m.name),
+    ).not.toContain('mine');
+    expect(variable.removed).toBe(true);
+    expect(textStyle.removed).toBe(true);
+    expect(effectStyle.removed).toBe(true);
+    expect(log.warnings).toEqual([]);
+  });
+
+  it('renames a mode the user says was renamed, so it keeps its place and its ID', async () => {
+    const themes = (...names: string[]) =>
+      JSON.stringify({
+        themes: Object.fromEntries(
+          names.map((name) => [name, { colors: COLORS }]),
+        ),
+      });
+    await importToFigma(await createTokenModel(themes('one', 'two')));
+    const theme = collectionNamed(FIGMA_COLLECTION.THEME);
+    const two = theme.modes[1];
+    const next = themes('one', 'three');
+
+    const asked = planImport(
+      await createTokenModel(next),
+      await readFileState(noPause),
+    ).questions.find(({ id }) => id === `mode-renamed:Theme:${two.modeId}`);
+    expect(asked?.options.map(({ value }) => value)).toEqual([
+      'skip',
+      'to:three',
+    ]);
+
+    const { log } = await importWith(next, {
+      [`mode-renamed:Theme:${two.modeId}`]: ['to:three'],
+    });
+
+    expect(theme.modes[1]).toEqual({ modeId: two.modeId, name: 'three' });
+    expect(log.changes).toContainEqual(
+      expect.objectContaining({
+        action: 'renamed',
+        kind: 'mode',
+        collection: 'Theme',
+        name: 'two',
+        to: 'three',
+      }),
+    );
+  });
+
+  it('logs a theme replaced by another as deleted and created, though the mode is renamed to keep one', async () => {
+    const theme = (name: string) =>
+      JSON.stringify({ themes: { [name]: { colors: COLORS } } });
+    await importToFigma(await createTokenModel(theme('digdir')));
+    const modeId = collectionNamed(FIGMA_COLLECTION.THEME).modes[0].modeId;
+
+    const { plan, log } = await importWith(theme('balder'));
+
+    expect(plan.questions).toEqual([]);
+    expect(collectionNamed(FIGMA_COLLECTION.THEME).modes).toEqual([
+      { modeId, name: 'balder' },
+    ]);
+    expect(
+      log.changes
+        .filter(
+          (change) => change.kind === 'mode' && change.collection === 'Theme',
+        )
+        .map(({ action, name }) => `${action} ${name}`),
+    ).toEqual(['deleted digdir', 'created balder']);
+  });
+
+  it('doesn’t ask about colors, as they come from the config: the first is renamed, the others removed', async () => {
+    await importToFigma(
+      await createTokenModel(
+        config({ accent: '#0062BA', brand1: '#0D7A5F', neutral: '#24272B' }),
+      ),
+    );
+    const color = collectionNamed(FIGMA_COLLECTION.COLOR);
+    const accent = color.modes[0];
+    const next = config({
+      primary: '#0062BA',
+      secondary: '#0D7A5F',
+      neutral: '#24272B',
+    });
+
+    const { plan, log } = await importWith(next);
+
+    expect(plan.questions).toEqual([]);
+    // Listed once, though the plan was previewed before it was applied.
+    const fields = log.changes
+      .find((change) => change.kind === 'mode' && change.name === 'secondary')
+      ?.values?.map(({ field }) => field);
+    expect(fields?.length).toBeGreaterThan(0);
+    expect(new Set(fields).size).toBe(fields?.length);
+    expect(color.modes[0]).toEqual({ modeId: accent.modeId, name: 'primary' });
+    expect(color.modes.map(({ name }) => name)).not.toContain('brand1');
+    // The rename only keeps the first color first, so it's logged as the colors are to the user.
+    const colorModes = log.changes.filter(
+      (change) => change.kind === 'mode' && change.collection === 'Color',
+    );
+    expect(colorModes.map(({ action, name }) => `${action} ${name}`)).toEqual(
+      expect.arrayContaining(['deleted accent', 'created primary']),
+    );
+    expect(colorModes.some(({ action }) => action === 'renamed')).toBe(false);
+  });
+
+  it('replaces a variable made by hand with another type when the user says so', async () => {
+    await importToFigma(await createTokenModel(config(COLORS)));
+    const size = collectionNamed(FIGMA_COLLECTION.SIZE);
+    fake.variables
+      .find(
+        (item) =>
+          item.variableCollectionId === size.id && item.name === 'font-size/1',
+      )
+      ?.remove();
+    const mine = fake.api.variables.createVariable(
+      'font-size/1',
+      size,
+      'STRING',
+    );
+
+    const { log } = await importWith(config(COLORS), {
+      'type-conflict:Size:font-size/1': ['replace'],
+    });
+
+    expect(mine.removed).toBe(true);
+    expect(
+      fake.variables.find(
+        (item) =>
+          item.variableCollectionId === size.id && item.name === 'font-size/1',
+      )?.resolvedType,
+    ).toBe('FLOAT');
+    expect(log.warnings).toEqual([]);
+  });
+});

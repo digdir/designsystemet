@@ -3,8 +3,11 @@
 //
 // A migration first runs as a preview, which lists what it would do without changing anything, then for real.
 
-import type { MigrationChangeSummary, MigrationPage } from '../../types';
+import type { MigrationChangeSummary } from '../../types';
+import type { Decisions, Question } from '../engine/questions';
 import type { Pause } from '../import/pause';
+import type { VariableSource } from './planned-variables';
+import type { PreparedRebind } from './rebind';
 
 /** A variable as a migration sees it: its collection's name and its own name, e.g. `Color` and `border-muted`. */
 export type VariableRef = {
@@ -20,6 +23,8 @@ export type MigrationChange = MigrationChangeSummary & {
   page: string;
   /** The component the layers are in, as the migration names it, e.g. `_Header`. */
   component: string;
+  /** Its ID in the file, to show it there. */
+  componentId?: string;
 };
 
 /** What a migration found and did. */
@@ -28,13 +33,12 @@ export type MigrationLog = {
   changes: Map<string, MigrationChange>;
   /** What was skipped or could not be done, e.g. a component that isn't in the file. */
   warnings: string[];
-  /**
-   * The pages the user can choose to include: when one of the migration's pages wasn't found, the other pages
-   * with components on them, and the pages already chosen.
-   */
-  otherPages?: MigrationPage[];
   /** The migration's pages that weren't found in the file, by stamp, name or components. */
   missingPages?: string[];
+  /** What the user can answer, e.g. which page a missing page is. Unanswered, each has its default. */
+  questions?: Question[];
+  /** A fingerprint of what the migration plans to change, to check the file hasn't changed before applying. */
+  fingerprint?: string;
 };
 
 export type MigrationContext = {
@@ -42,11 +46,27 @@ export type MigrationContext = {
   dryRun: boolean;
   log: MigrationLog;
   pause: Pause;
+  /** Answers to the questions the migration asked; see `MigrationLog.questions`. */
+  decisions?: Decisions;
   /**
-   * Pages the user chose to include, by ID, e.g. a UI kit page renamed so the migration doesn't find it. Every
-   * component on them is changed, also ones the migration doesn't know.
+   * When applying: the fingerprint of the plan that was previewed. If the plan made now differs, the file has
+   * changed, and nothing is changed: a StaleError is thrown.
    */
-  pageIds?: string[];
+  expect?: string;
+  /** When applying: called once, right before the first change, e.g. to save a version. */
+  beforeWrite?: () => Promise<void>;
+  /**
+   * When applying: called right after the changes, in the same undo step, e.g. to record that the migration was
+   * applied, so one Undo takes back both.
+   */
+  afterWrite?: () => void;
+  /**
+   * The variables to plan with, e.g. as an import will leave them, so the migration can use variables the import
+   * adds. Without it, the file's. A migration planned with them is applied with `applyPreparedRebind`.
+   */
+  variables?: VariableSource;
+  /** In a preview: gets each planned rebind, to apply it later as it was planned. */
+  onPrepared?: (prepared: PreparedRebind) => void;
 };
 
 export type Migration = {

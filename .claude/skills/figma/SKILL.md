@@ -17,7 +17,9 @@ The UI kit itself is a Figma file, not code. In this repo, `figma/ui-kit/` only 
 
 - Use only the async Figma getters, e.g. `getLocalVariablesAsync`. The manifest has `documentAccess: dynamic-page`, so the sync ones throw.
 - A long loop must call the pause from `figma/plugin/src/plugin/import/pause.ts`, so Figma can repaint and does not freeze.
-- A new import step needs an `onStep()` call and a higher `IMPORT_STEPS` in `figma/plugin/src/plugin/import/import-to-figma.ts`. The progress bar is counted from it.
+- A new import step needs an `onStep()` call and a higher `PLAN_STEPS` (planning) or `APPLY_STEPS` (applying) in `figma/plugin/src/plugin/import/import-to-figma.ts`. The progress bar is counted from them, in `figma/plugin/src/plugin/session.ts`.
+- The plugin plans, then applies (`figma/plugin/src/plugin/session.ts`). Planning must not write to the file: a planner works on the data read from it and returns ops. The preview is the plan's log, and the tests check it equals the log after applying, so log a change where it's planned.
+- Something the user decides is a question (`figma/plugin/src/plugin/engine/questions.ts`): give it an ID that stays the same when the plan is made again, and the safe answer as its default. Don't ask about what the config decides, e.g. the colors.
 - Mark everything the import creates with the helpers in `figma/plugin/src/plugin/import/ownership.ts`. A later import only deletes what is marked, so the user's own variables and styles are kept. Add fields to the stored data; never rename them.
 - Find collections with `FIGMA_COLLECTION` from the CLI, not with the names written out.
 - The plugin has no network access (`networkAccess: none`).

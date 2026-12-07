@@ -1,56 +1,68 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
 import { createTokenModel } from './create-token-model';
-import { syncEffectStyles } from './effect-styles';
+import { importToFigma } from './import-to-figma';
 import { createImportLog } from './log';
-import { getTokenSetLookupOrder } from './resolver';
+import { markManaged } from './ownership';
 
-/** A stand-in for a Figma effect style, which keeps its plugin data in a map. */
-function fakeStyle(name: string, pluginData: Record<string, string> = {}) {
-  const data = new Map(Object.entries(pluginData));
-  return {
-    name,
-    effects: [] as Effect[],
-    remove: vi.fn(),
-    getPluginData: (key: string) => data.get(key) ?? '',
-    setPluginData: (key: string, value: string) => {
-      data.set(key, value);
-    },
-  };
-}
+const CONFIG = JSON.stringify({
+  themes: { t: { colors: { accent: '#0062ba', neutral: '#24272b' } } },
+});
 
-describe('syncEffectStyles', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
+let fake: FakeFigma;
+beforeEach(() => {
+  fake = createFakeFigma();
+  vi.stubGlobal('figma', fake.api);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
+describe('effect styles', () => {
   it('deletes a style it created that is not in the config, and keeps one renamed by hand', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const model = await createTokenModel(
-      JSON.stringify({
-        themes: { t: { colors: { accent: '#0062ba', neutral: '#24272b' } } },
-      }),
-    );
+    const model = await createTokenModel(CONFIG);
+    await importToFigma(model);
     // Created by an earlier import, and no longer in the config.
-    const obsolete = fakeStyle('shadow/old', {
-      import: JSON.stringify({ pluginVersion: '1.0.0', name: 'shadow/old' }),
-    });
-    // Created by an earlier import, then renamed by hand to build on it: it's the user's now.
-    const renamed = fakeStyle('My shadow', {
-      import: JSON.stringify({ pluginVersion: '1.0.0', name: 'shadow/xs' }),
-    });
-    const madeByHand = fakeStyle('Card shadow');
-    vi.stubGlobal('figma', {
-      getLocalEffectStylesAsync: async () => [obsolete, renamed, madeByHand],
-      createEffectStyle: () => fakeStyle(''),
-    });
+    const obsolete = fake.api.createEffectStyle();
+    obsolete.name = 'shadow/old';
+    markManaged(obsolete as unknown as EffectStyle);
+    // Created by the import, then renamed by hand to build on it: it's the user's now.
+    const renamed = fake.effectStyles[0];
+    const renamedFrom = renamed.name;
+    renamed.name = 'My shadow';
+    const madeByHand = fake.api.createEffectStyle();
+    madeByHand.name = 'Card shadow';
     const log = createImportLog();
 
-    await syncEffectStyles(model, getTokenSetLookupOrder(model), log);
+    await importToFigma(model, log);
 
-    expect(obsolete.remove).toHaveBeenCalled();
-    expect(renamed.remove).not.toHaveBeenCalled();
-    expect(madeByHand.remove).not.toHaveBeenCalled();
+    expect(obsolete.removed).toBe(true);
+    expect(renamed.removed).toBe(false);
+    expect(madeByHand.removed).toBe(false);
+    expect(log.changes).toEqual([
+      { action: 'deleted', kind: 'effect-style', name: 'shadow/old' },
+      { action: 'created', kind: 'effect-style', name: renamedFrom },
+    ]);
     expect(log.warnings).toEqual([]);
+  });
+
+  it('only writes a style whose shadows changed', async () => {
+    const model = await createTokenModel(CONFIG);
+    await importToFigma(model);
+    const [changed] = fake.effectStyles;
+    changed.effects = [];
+    fake.resetWrites();
+    const log = createImportLog();
+
+    await importToFigma(model, log);
+
+    expect(fake.writes.effectStyles).toBe(1);
+    expect(log.changes).toEqual([
+      expect.objectContaining({
+        action: 'updated',
+        kind: 'effect-style',
+        name: changed.name,
+      }),
+    ]);
   });
 });
