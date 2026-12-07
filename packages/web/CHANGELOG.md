@@ -1,5 +1,19 @@
 # @digdir/designsystemet-web
 
+## 1.25.0
+
+### Patch Changes
+
+- **Readonly**: Read-only inputs and selects no longer accept dropped content ([#5696](https://github.com/digdir/designsystemet/pull/5696))
+
+- Update npm non-major dependencies ([#5680](https://github.com/digdir/designsystemet/pull/5680))
+
+- **Popover**: Positioned before it is first painted when opened with `popovertarget` or `commandfor`, so it no longer shows for a frame in the top left corner of the page, or where it was last open. The flash was most visible in Chromium, and with the fade-in animation turned off. (thanks [@olros](https://github.com/olros)) ([#5678](https://github.com/digdir/designsystemet/pull/5678))
+
+- Update npm non-major dependencies ([#5713](https://github.com/digdir/designsystemet/pull/5713))
+
+- **Tooltip**: Now repositions when text changes ([#5679](https://github.com/digdir/designsystemet/pull/5679))
+
 ## 1.24.1
 
 ### Patch Changes
