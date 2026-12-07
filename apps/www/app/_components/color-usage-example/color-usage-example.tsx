@@ -17,8 +17,10 @@ import type no from '~/locales/no';
 import classes from './color-usage-example.module.css';
 
 type Note = {
-  /** The color, as in the CSS variable `--ds-color-<name>` */
+  /** The color step, as in the CSS variable `--ds-color-<name>` */
   name: string;
+  /** The color scale, when it isn't the one set with `data-color` on the form */
+  color?: 'danger';
   /** The `data-note` of the element the line points at */
   target: string;
   /** What the color is used on, as a key in `color-usage.parts`, shown in the list under the example */
@@ -68,19 +70,22 @@ const NOTES: Note[] = [
     side: 'gap',
   },
   {
-    name: 'danger-text-subtle',
+    name: 'text-subtle',
+    color: 'danger',
     target: 'password',
     part: 'password',
     side: 'left',
   },
   {
-    name: 'danger-text-subtle',
+    name: 'text-subtle',
+    color: 'danger',
     target: 'error',
     part: 'error-text',
     side: 'icon',
   },
   {
-    name: 'danger-surface-tinted',
+    name: 'surface-tinted',
+    color: 'danger',
     target: 'error',
     part: 'error-background',
     side: 'below',
@@ -120,6 +125,10 @@ const NOTES: Note[] = [
     markerAbove: { target: 'create', at: 0.75 },
   },
 ];
+
+/** E.g. `text-subtle`, or `text-subtle (danger)` for a color from another color scale */
+const noteName = ({ name, color }: Note) =>
+  color ? `${name} (${color})` : name;
 
 type Placement = {
   /** Where the label goes, when there is room for labels and lines */
@@ -230,7 +239,12 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
 
   return (
     <ExampleFigure caption={caption} className={classes.card}>
-      <div className={classes.drawing} ref={drawingRef} aria-hidden>
+      <div
+        className={classes.drawing}
+        ref={drawingRef}
+        data-color='neutral'
+        aria-hidden
+      >
         <div className={classes.labels} data-labels>
           {placements.map(({ labelY }, index) => (
             <span
@@ -238,7 +252,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
               className={classes.label}
               style={{ top: labelY }}
             >
-              {NOTES[index].name}
+              {noteName(NOTES[index])}
             </span>
           ))}
         </div>
@@ -306,19 +320,21 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
         ))}
       </div>
       {/* Shown with the markers on narrow screens, and only to screen readers next to the labels */}
-      <ol className={classes.legend} data-color='accent'>
-        {NOTES.map(({ name, part }, index) => (
-          <li key={part}>
+      <ol className={classes.legend} data-color='neutral'>
+        {NOTES.map((note, index) => (
+          <li key={note.part}>
             <span className={classes.marker} aria-hidden>
               {index + 1}
             </span>
             <span
               className={classes.swatch}
-              style={{ background: `var(--ds-color-${name})` }}
+              data-color={note.color ?? 'accent'}
+              style={{ background: `var(--ds-color-${note.name})` }}
               aria-hidden
             />
             <span>
-              <code>{name}</code>: {t(`color-usage.parts.${part}`)}
+              <code>{noteName(note)}</code>:{' '}
+              {t(`color-usage.parts.${note.part}`)}
             </span>
           </li>
         ))}
