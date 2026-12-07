@@ -31,8 +31,9 @@ export default {
     short: 'Active color for surfaces / components.',
   },
   'border-subtle': {
-    long: 'Border Subtle is the lightest border color and is used to separate elements from each other.',
-    short: 'Border color with low contrast for decorative use (dividers).',
+    long: 'Border Subtle is the lightest border color. It is used on decorative borders around content, such as cards, tables, details, chips and tags. It has low contrast, so do not use it on borders users must be able to see, such as on fields.',
+    short:
+      'Border color with low contrast, for decorative borders on cards and tables.',
   },
   'border-default': {
     long: 'Border Default is a border color that is used when you want good contrast against the background colors.',
@@ -51,8 +52,8 @@ export default {
     short: 'Text and icon color with high contrast and good visibility.',
   },
   'base-default': {
-    long: "Base Default gets the same hex code as the color selected in the tool. It is often used on important elements and on surfaces that should capture the user's attention.",
-    short: 'Default color for solid backgrounds.',
+    long: "Base Default gets the same hex code as the color selected in the tool. It is meant to be the accent in your UI: the solid color on buttons, checkboxes, badges and other important elements that should capture the user's attention.",
+    short: 'Default color for solid backgrounds, and the accent in your UI.',
   },
   'base-hover': {
     long: 'Base Hover is used as the hover color on elements that use the Base Default color.',
@@ -71,15 +72,15 @@ export default {
     short: 'Color with good contrast against Base-default and Base-hover.',
   },
   'surface-muted': {
-    long: 'Surface Muted is used as a muted background on surfaces.',
-    short: 'Muted background for surfaces.',
+    long: 'Surface Muted is a toned-down version of the color: almost gray, with a hint of its hue. It is used on surfaces that should not stand out in the color, such as read-only fields, prefixes and suffixes in fields, and skeletons.',
+    short: 'Almost gray surface, e.g. for read-only fields.',
   },
   'border-muted': {
-    long: 'Border Muted is used as a muted border.',
-    short: 'Muted border.',
+    long: 'Border Muted is a toned-down version of the color: almost gray, with a hint of its hue. It has enough contrast against the background and surface colors to mark the edges of form components, and is used on fields, dropdowns, tabs and dividers.',
+    short: 'Almost gray border for form components and dividers.',
   },
   'text-muted': {
-    long: 'Text Muted is used as a muted text color.',
-    short: 'Muted text color.',
+    long: 'Text Muted is a toned-down version of the color: almost gray, with a hint of its hue. It has good contrast against the background and surface colors, and is used on text that should not stand out in the color, such as read-only fields and tabs that are not selected.',
+    short: 'Almost gray text and icon color, e.g. for read-only fields.',
   },
 } satisfies typeof no;

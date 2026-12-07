@@ -2,7 +2,7 @@
 title: Farger
 sidebar_title: Farger
 description: Hvordan de semantiske fargene er bygget opp, og hvordan du bruker dem i lys og mørk modus.
-date: 2026-11-20
+date: 2026-12-07
 category: Tema
 color: red
 icon: PaletteIcon
@@ -24,7 +24,7 @@ Fargenavnene er delt opp i 3 ledd: Navn på fargeskala, gruppe (bruksområde) og
 />
 
 * **Navn** Det første leddet og navnet på fargeskalaen. 
-Som standard kommer Designsystemet med fargeskalaene Success, Danger, Warning og Info. Dine egne skalaer, som for eksempel Accent, Neutral, Brand1 og Brand2, kan legges til eller fjernes ved hjelp av [Temabyggeren](https://theme.designsystemet.no/). Du kan også velge dine egne navn på fargene, kanskje du vil bruke fargeskalaer som "Sjøgrønn", "Solgul" eller "Lavendel"?
+Som standard kommer Designsystemet med fargeskalaene Success, Danger, Warning og Info. Dine egne skalaer, som for eksempel Accent, Brand1 og Brand2, kan legges til eller fjernes ved hjelp av [Temabyggeren](https://theme.designsystemet.no/). Du kan også velge dine egne navn på fargene, kanskje du vil bruke fargeskalaer som "Sjøgrønn", "Solgul" eller "Lavendel"?
 
 * **Gruppe** Hver fargeskala er delt inn i gruppene Background, Surface, Border, Text og Base. Disse gruppene beskriver bruksområdene til fargene. Text-gruppen skal for eksempel brukes på tekst og ikoner.
 
@@ -116,26 +116,26 @@ I mørk modus blir `surface-default`, `surface-tinted`, `surface-hover` og `surf
 * `surface-tinted` får et hint av farge i seg og kan brukes for å skille elementer fra bakgrunnen.
 * `surface-hover` kan brukes til hover-tilstander for elementer eller til å skape visuelle hierarkier i Surface-laget når den kombineres med `surface-tinted` og `surface-active`.
 * `surface-active` kan brukes til active-tilstander for elementer eller til å forsterke hierarkiet i Surface-laget sammen med `surface-tinted` og `surface-hover`.
-* `surface-muted` er en versjon av `surface-tinted` med lav fargemetning (chroma) og samme kontrast. Den kan brukes til dempede flater uten at du trenger en egen nøytral fargeskala.
+* `surface-muted` er en nesten grå versjon av `surface-tinted`, med et hint av fargetonen og samme kontrast. Komponentene bruker den på flater som ikke skal skille seg ut i fargen, som skrivebeskyttede felt, prefiks og suffiks i felt, og skeletons.
 
 <ColorSwatches
-  steps={['surface-tinted']}
-  caption='Viser hvordan Surface-tinted ser ut i ulike fargeskalaer.'
+  steps={['surface-tinted', 'surface-muted']}
+  caption='Viser hvordan Surface-tinted og Surface-muted ser ut i ulike fargeskalaer.'
 />
 
 ### Border
 Border-fargene brukes for å fargelegge rammer (strokes) til elementer.
 
 * `border-subtle` har lav kontrast mot background- og surface-fargene og bør kun brukes til dekorative formål. 
-Vanlige bruksområder er skillelinjer og dekorative rammer.
+Vanlige bruksområder er dekorative rammer rundt kort, tabeller og details.
 Fargen bør ikke være den eneste visuelle indikatoren på at et element er interaktivt.
-* `border-default` brukes på skjemakomponenter eller på andre meningsbærende rammer.
+* `border-default` har god kontrast mot background- og surface-fargene og brukes på meningsbærende rammer. Skjemakomponentene bruker den til å vise tilstand, som hover-rammen på felt og valgte avkrysningsbokser og radioknapper.
 * `border-strong` har høyere kontrast enn `border-default` og kan brukes på rammer for å gjøre elementer ekstra synlige.
-* `border-muted` er en versjon av `border-default` med lav fargemetning (chroma) og samme kontrast. Den kan brukes til dempede rammer uten at du trenger en egen nøytral fargeskala.
+* `border-muted` er en nesten grå versjon av `border-default`, med et hint av fargetonen og samme kontrast. Komponentene bruker den på rammer som skal synes uten å skille seg ut i fargen, som kanten på felt, nedtrekkslister og faner, og skillelinjer.
 
 <ColorSwatches
-  steps={['border-subtle', 'border-default']}
-  caption='Viser hvordan Border-subtle og Border-default ser ut i ulike fargeskalaer.'
+  steps={['border-subtle', 'border-default', 'border-muted']}
+  caption='Viser hvordan Border-subtle, Border-default og Border-muted ser ut i ulike fargeskalaer.'
 />
 
 ### Text
@@ -145,12 +145,12 @@ Text-fargene brukes på tekst og ikoner.
 Den forsøker også å bevare mest mulig av fargemetningen fra den opprinnelige fargen valgt i Temabyggeren.
 * `text-default` er en tekstfarge med høy kontrast, optimal for lesbarhet. 
 Den bør brukes på hovedinnholdet og den primære teksten på en side.
-Hvis temaet ditt har en Neutral-fargeskala, kan denne fargen fra den være en fin farge å bruke på mesteparten av teksten.
-* `text-muted` er en versjon av `text-subtle` med lav fargemetning (chroma) og samme kontrast. Den kan brukes til dempet tekst uten at du trenger en egen nøytral fargeskala.
+Den er nesten svart i lys modus og veldig lys i mørk modus, med et hint av fargetonen, så `text-default` fra fargen du bruker passer til mesteparten av teksten. Du trenger ikke en egen nøytral fargeskala til dette.
+* `text-muted` er en nesten grå versjon av `text-subtle`, med et hint av fargetonen og samme kontrast. Komponentene bruker den på tekst som ikke skal skille seg ut i fargen, som skrivebeskyttede felt og faner som ikke er valgt.
 
 <ColorSwatches
-  steps={['text-default', 'text-subtle']}
-  caption='Viser hvordan Text-default og Text-subtle ser ut i ulike fargeskalaer.'
+  steps={['text-default', 'text-subtle', 'text-muted']}
+  caption='Viser hvordan Text-default, Text-subtle og Text-muted ser ut i ulike fargeskalaer.'
 />
 
 ### Base
