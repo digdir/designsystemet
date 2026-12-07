@@ -1,11 +1,6 @@
 name: azure preview www
 on:
   workflow_dispatch:
-    inputs:
-      pr_number:
-        required: false
-        type: string
-        description: "PR number, to deploy its preview and comment on it (the release job in release.yml sets it)"
   pull_request:
     types: [opened, synchronize]
     paths:
@@ -36,7 +31,7 @@ jobs:
     uses: $/.github/workflows/azure-deploy-www.yml
     with:
       environment: preview
-      pr_number: ${{ inputs.pr_number || github.event.number }}
+      pr_number: ${{ github.event.number }}
       update_comment: true
     secrets:
       AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
