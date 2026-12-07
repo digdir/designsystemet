@@ -410,7 +410,8 @@ function indexChangelog(): SearchIndexItem[] {
       url: `/${lang}/changelog`,
       type: 'fundamentals',
       lang,
-      keywords: 'changelog, endringslogg, release notes, versions, versjoner',
+      keywords:
+        'changelog, endringslogg, releases, utgivelser, release notes, versions, versjoner',
     };
   });
 }
