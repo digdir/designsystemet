@@ -258,6 +258,11 @@ export default {
       purple: 'Purple',
     },
   },
+  'color-name-anatomy': {
+    name: 'Name',
+    group: 'Group',
+    variant: 'Variant',
+  },
   'color-usage': {
     ai: 'This service was made with the help of AI',
     eyebrow: 'Form 1',

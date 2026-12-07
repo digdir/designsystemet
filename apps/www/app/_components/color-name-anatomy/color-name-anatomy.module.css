@@ -1,0 +1,70 @@
+.card {
+  container: color-name-anatomy / inline-size;
+}
+
+.anatomy {
+  --note-color: light-dark(#9747ff, #c9a3ff);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-size-4);
+  padding-block: var(--ds-size-4);
+}
+
+/* The color itself, as in Figma's variable icon */
+.swatch {
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
+  rotate: 45deg;
+  border-radius: var(--ds-border-radius-sm);
+}
+
+.name {
+  /* Sized to the figure, so the whole name fits on one line where it can */
+  font-size: clamp(0.875rem, 4cqi, 1.375rem);
+  /* Room under the line for the labels, which hang under each part */
+  padding: 0 0 var(--ds-size-10);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.separator {
+  color: var(--ds-color-text-subtle);
+}
+
+.value {
+  position: relative;
+  color: var(--ds-color-text-default);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* Under the middle of its part, with a short line up to it. Placed outside the flow, so a long label doesn't push the name apart. */
+.label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-size-1);
+  padding-top: var(--ds-size-1);
+  color: var(--note-color);
+  font-family: var(--ds-font-family);
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 1.5px;
+    height: var(--ds-size-3);
+    background: currentcolor;
+  }
+}

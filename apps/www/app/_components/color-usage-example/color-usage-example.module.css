@@ -24,7 +24,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 11rem;
+  width: 12.5rem;
 }
 
 .label {
@@ -64,7 +64,7 @@
   translate: -50% -50%;
   border-radius: 50%;
   background: light-dark(#7a2ee0, #c9a3ff);
-  box-shadow: 0 0 0 2px var(--ds-color-neutral-background-default);
+  box-shadow: 0 0 0 2px var(--ds-color-background-default);
   color: light-dark(#fff, #1b0a35);
   font-size: 0.75rem;
   font-weight: var(--ds-font-weight-semibold);
@@ -101,7 +101,7 @@
   height: 1.25rem;
   margin-top: 0.125rem;
   border-radius: var(--ds-border-radius-sm);
-  box-shadow: inset 0 0 0 1px var(--ds-color-neutral-border-subtle);
+  box-shadow: inset 0 0 0 1px var(--ds-color-border-subtle);
 }
 
 /* The example form, with the real components and theme */
@@ -168,7 +168,7 @@
 /* Room for a column of labels next to the form */
 @container color-usage (min-width: 35rem) {
   .drawing {
-    padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(11rem + var(--ds-size-10));
+    padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(12.5rem + var(--ds-size-10));
   }
 
   .labels,

@@ -257,6 +257,11 @@ export default {
       purple: 'Lilla',
     },
   },
+  'color-name-anatomy': {
+    name: 'Navn',
+    group: 'Gruppe',
+    variant: 'Variant',
+  },
   'color-usage': {
     ai: 'Denne løsningen er laget med hjelp av AI',
     eyebrow: 'Skjema 1',
