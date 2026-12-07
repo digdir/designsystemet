@@ -10,6 +10,7 @@ import {
   ColorSwatches,
 } from '~/_components/color-examples/color-examples';
 import { ColorScaleTable } from '~/_components/color-scale-table/color-scale-table';
+import { ColorUsageExample } from '~/_components/color-usage-example/color-usage-example';
 import { EditPageOnGithub } from '~/_components/edit-page-on-github/edit-page-on-github';
 import { MDXComponents } from '~/_components/mdx-components/mdx-components';
 import {
@@ -136,6 +137,8 @@ export default function Fundamentals({
             ColorScaleOverview:
               ColorScaleOverview as React.ComponentType<unknown>,
             ColorSwatches: ColorSwatches as React.ComponentType<unknown>,
+            ColorUsageExample:
+              ColorUsageExample as React.ComponentType<unknown>,
             ComponentSizes: ComponentSizes as React.ComponentType<unknown>,
             ComponentSizeBalance:
               ComponentSizeBalance as React.ComponentType<unknown>,
