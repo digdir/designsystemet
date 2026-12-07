@@ -11,7 +11,7 @@ const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
  * `by @user` author attribution.
  */
 const SKIP_AUTHOR_LOGINS = new Set(
-	['barsnes', 'mimarz', 'eirikbacker', 'mrosvik', 'unekinn', 'febakke']
+	['barsnes', 'mimarz', 'eirikbacker', 'mrosvik', 'unekinn', 'febakke', 'thunear']
 );
 
 type Author = { login: string; url?: string; markdownLink: string };
