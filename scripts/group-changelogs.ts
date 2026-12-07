@@ -317,22 +317,13 @@ const PACKAGE_LABELS = new Map<string, string>(
   CHANGELOG_PACKAGES.map(({ packageName, label }) => [packageName, label]),
 );
 
-/** The packages a change affects, as a line under it, e.g. `_Figma plugin · Figma UI kit_`. */
+/** The packages a change affects, as a line under it, e.g. `` `Figma plugin` · `Figma UI kit` ``. */
 const packagesLine = (change: Change): Paragraph => ({
   type: 'paragraph',
-  children: [
-    {
-      type: 'emphasis',
-      children: [
-        {
-          type: 'text',
-          value: change.packages
-            .map((name) => PACKAGE_LABELS.get(name) ?? name)
-            .join(' · '),
-        },
-      ],
-    },
-  ],
+  children: change.packages.flatMap((name, i): PhrasingContent[] => [
+    ...(i ? [{ type: 'text', value: ' · ' } as const] : []),
+    { type: 'inlineCode', value: PACKAGE_LABELS.get(name) ?? name },
+  ]),
 });
 
 /** The changes of one type as a markdown list, as mdast, each with the packages it affects. */
