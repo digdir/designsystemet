@@ -1,0 +1,206 @@
+/*
+ * Narrow figures: numbered markers on the form, and a list of what they are under it.
+ * Wide figures (see the container query at the end): labels next to the form, with lines to where each color is used.
+ */
+
+/* The figure's card is the panel behind the labels */
+.card {
+  container: color-usage / inline-size;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.drawing {
+  --note-color: light-dark(#9747ff, #c9a3ff);
+
+  position: relative;
+  padding: var(--ds-size-4);
+}
+
+/* Over the first grid column, but from the top of the drawing, where the lines are measured from */
+.labels {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 11rem;
+}
+
+.label {
+  position: absolute;
+  right: 0;
+  translate: 0 -50%;
+  color: var(--note-color);
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lines {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  & path {
+    fill: none;
+    stroke: var(--note-color);
+    stroke-width: 1.5;
+  }
+}
+
+/* A number in a circle, on the form and in the list, darker than the lines so the number is readable */
+.marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: light-dark(#7a2ee0, #c9a3ff);
+  box-shadow: 0 0 0 2px var(--ds-color-neutral-background-default);
+  color: light-dark(#fff, #1b0a35);
+  font-size: 0.75rem;
+  font-weight: var(--ds-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0 var(--ds-size-4) var(--ds-size-5);
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-size-2);
+    margin: 0;
+  }
+
+  & .marker {
+    position: static;
+    flex: none;
+    translate: none;
+    margin-top: 0.125rem;
+  }
+}
+
+.swatch {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  border-radius: var(--ds-border-radius-sm);
+  box-shadow: inset 0 0 0 1px var(--ds-color-neutral-border-subtle);
+}
+
+/* The example form, with the real components and theme */
+.ui {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-size-8) var(--ds-size-7) 0;
+  border-radius: var(--ds-border-radius-lg);
+  background: var(--ds-color-background-default);
+  color: var(--ds-color-text-default);
+  overflow: hidden;
+}
+
+.ai {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-4);
+  border: 0;
+}
+
+.aiIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+  border-radius: 50%;
+  background: var(--ds-color-surface-active);
+  font-size: var(--ds-size-5);
+}
+
+.eyebrow {
+  margin-top: var(--ds-size-6);
+  color: var(--ds-color-text-muted);
+}
+
+.title {
+  margin-top: var(--ds-size-1);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--ds-size-6);
+  margin-top: var(--ds-size-6);
+}
+
+/* Room for the markers between the error message, the divider and the buttons */
+.footer {
+  margin: var(--ds-size-10) calc(var(--ds-size-7) * -1) 0;
+
+  & hr {
+    margin: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-4);
+  padding: var(--ds-size-8) var(--ds-size-7) var(--ds-size-7);
+}
+
+/* Room for a column of labels next to the form */
+@container color-usage (min-width: 35rem) {
+  .drawing {
+    padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(11rem + var(--ds-size-10));
+  }
+
+  .labels,
+  .lines {
+    display: block;
+  }
+
+  .drawing > .marker {
+    display: none;
+  }
+
+  /* Only for screen readers, as the labels say the same */
+  .legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ui {
+    padding-top: var(--ds-size-10);
+  }
+
+  /* Room for the labels between the error message, the divider and the buttons */
+  .footer {
+    margin-top: var(--ds-size-22);
+  }
+
+  .buttons {
+    padding-top: var(--ds-size-15);
+  }
+}
