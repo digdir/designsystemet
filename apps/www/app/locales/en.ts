@@ -88,10 +88,10 @@ export default {
     },
   },
   changelog: {
-    title: 'Releases',
+    title: 'Changelog',
     description:
       'What has changed in each version of the code packages, the Figma file and the documentation.',
-    search: 'Search releases',
+    search: 'Search the changelog',
     packages: 'Show changes in',
     documentation: 'Documentation',
     version: 'Version',
@@ -107,7 +107,7 @@ export default {
     'no-changes': 'No changes in this version.',
     'no-changes-in-packages': 'No changes in the selected packages.',
     'packages-label': 'Packages:',
-    pagination: 'Release pages',
+    pagination: 'Changelog pages',
     'previous-page': 'Previous page',
     'next-page': 'Next page',
     page: 'Page {{page}}',

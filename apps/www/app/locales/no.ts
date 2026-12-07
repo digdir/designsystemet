@@ -87,10 +87,10 @@ export default {
     },
   },
   changelog: {
-    title: 'Utgivelser',
+    title: 'Endringslogg',
     description:
       'Hva som er endret i hver versjon av kodepakkene, Figma-filen og dokumentasjonen.',
-    search: 'Søk i utgivelser',
+    search: 'Søk i endringsloggen',
     packages: 'Vis endringer i',
     documentation: 'Dokumentasjon',
     version: 'Versjon',
@@ -106,7 +106,7 @@ export default {
     'no-changes': 'Ingen endringer i denne versjonen.',
     'no-changes-in-packages': 'Ingen endringer i de valgte pakkene.',
     'packages-label': 'Pakker:',
-    pagination: 'Sider med utgivelser',
+    pagination: 'Sider i endringsloggen',
     'previous-page': 'Forrige side',
     'next-page': 'Neste side',
     page: 'Side {{page}}',
