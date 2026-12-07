@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: var(--ds-size-2);
-  color: var(--ds-color-brand2-text-subtle);
+  color: var(--ds-color-text-subtle);
   font-weight: var(--ds-font-weight-medium);
 }
 
@@ -42,7 +42,7 @@
 
 .fontSize {
   min-height: 1lh;
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
 }
 
 /* ComponentSizeBalance */
@@ -86,9 +86,26 @@
 }
 
 .page {
-  border: 1px solid var(--ds-color-neutral-border-subtle);
+  position: relative;
+  isolation: isolate; /* Keeps the background behind the components */
+  border: 1px solid transparent; /* Room for the background's border */
   border-radius: var(--ds-border-radius-md);
-  background: var(--ds-color-neutral-background-default);
+}
+
+/* The page's background and border, out of the flow */
+.pageBackground {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: inherit;
+  background: var(--ds-color-background-default);
+}
+
+.pageDivider {
+  display: block;
+  height: 1px;
+  background: var(--ds-color-border-subtle);
 }
 
 .pageHeader {
@@ -97,7 +114,6 @@
   align-items: center;
   gap: var(--ds-size-3);
   padding: var(--ds-size-3) var(--ds-size-4);
-  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
 
   & > .marked {
     margin-inline-start: auto;
@@ -116,14 +132,14 @@
   width: var(--ds-size-8);
   aspect-ratio: 1;
   border-radius: var(--ds-border-radius-full);
-  background: var(--ds-color-neutral-surface-active);
+  background: var(--ds-color-surface-active);
 }
 
 .placeholderText {
   width: 6rem;
   height: var(--ds-size-3);
   border-radius: var(--ds-border-radius-full);
-  background: var(--ds-color-neutral-surface-active);
+  background: var(--ds-color-surface-active);
 }
 
 /* Dashed outline in the color of the size, matching the legend */
@@ -134,15 +150,15 @@
   max-width: 100%;
   padding: var(--ds-size-2);
   border-radius: var(--ds-border-radius-md);
-  outline: 2px dashed var(--mark-color);
+  position: relative;
 }
 
-:is(.marked, .legend > li)[data-mark='md'] {
-  --mark-color: var(--ds-color-success-border-default);
-}
-
-:is(.marked, .legend > li)[data-mark='lg'] {
-  --mark-color: var(--ds-color-brand2-border-default);
+.markOutline {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: 2px dashed var(--ds-color-border-default);
+  pointer-events: none;
 }
 
 .legend {
@@ -164,7 +180,7 @@
       width: var(--ds-size-4);
       height: var(--ds-size-4);
       border-radius: var(--ds-border-radius-sm);
-      outline: 2px dashed var(--mark-color);
+      outline: 2px dashed var(--ds-color-border-default);
       outline-offset: -2px;
     }
   }
