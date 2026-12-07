@@ -6,4 +6,3 @@ export { useDebounceCallback } from './use-debounce-callback/use-debounce-callba
 export { useMergeRefs } from './use-merge-refs/use-merge-refs';
 export type { UseRadioGroupProps } from './use-radio-group/use-radio-group';
 export { useRadioGroup } from './use-radio-group/use-radio-group';
-export { useSynchronizedAnimation } from './use-synchronized-animation/use-synchronized-animation';
