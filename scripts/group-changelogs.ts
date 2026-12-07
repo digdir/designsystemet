@@ -78,8 +78,6 @@ const toMarkdown = (nodes: RootContent[]) =>
 /** The text of a change without its markup */
 const plainText = (markdown: string) => textOf(parseMarkdown(markdown)).trim();
 
-// The line the changeset generator adds before the change of a first-time contributor
-const isThanks = (text: string) => text.startsWith('🎉 Thanks ');
 // The line changesets writes when a dependency was bumped, `Updated dependencies [<commits>]:`.
 // The packages are versioned together, so it says nothing.
 const isDependencyBump = (text: string) =>
@@ -88,7 +86,7 @@ const isDependencyBump = (text: string) =>
 /** A version in a package's CHANGELOG.md, with its changes as they are written there */
 type PackageVersion = {
   version: string;
-  items: { type: ChangeType; markdown: string; thanks?: string }[];
+  items: { type: ChangeType; markdown: string }[];
 };
 
 /** The stable versions in a package's CHANGELOG.md, in file order, down to CUTOFF_VERSION. */
@@ -116,22 +114,10 @@ function parsePackageChangelog(md: string): PackageVersion[] {
       type =
         CHANGE_TYPES.find((key) => CHANGE_HEADINGS[key] === heading) ?? type;
     } else if (node.type === 'list') {
-      // Thanks lines belong to the next change in the same list, and are dropped with it
-      let thanks: string | undefined;
       for (const item of node.children) {
         const markdown = toMarkdown(item.children);
-        const text = plainText(markdown);
-        if (isDependencyBump(text)) {
-          thanks = undefined;
-          continue;
-        }
-        if (isThanks(text)) {
-          // One line for each first-time contributor
-          thanks = thanks ? `${thanks}\n\n${markdown}` : markdown;
-          continue;
-        }
-        version.items.push({ type, markdown, ...(thanks && { thanks }) });
-        thanks = undefined;
+        if (isDependencyBump(plainText(markdown))) continue;
+        version.items.push({ type, markdown });
       }
     }
   }
@@ -193,10 +179,6 @@ function mergeDependencyUpdates(changes: Change[]): Change[] {
     (a, b) => linkOrder(a) - linkOrder(b),
   );
 
-  const thanks = [
-    ...new Set(updates.flatMap((update) => update.thanks ?? [])),
-  ].join('\n\n');
-
   const text = (value: string): PhrasingContent => ({ type: 'text', value });
   const merged: Change = {
     type: updates
@@ -219,7 +201,6 @@ function mergeDependencyUpdates(changes: Change[]): Change[] {
         ],
       },
     ]),
-    ...(thanks && { thanks }),
   };
 
   return changes.flatMap((change) =>
@@ -281,12 +262,11 @@ async function groupChangelogs(
       releases.set(version, release);
 
       // The same text in several package changelogs is one change
-      for (const { type, markdown, thanks } of items) {
+      for (const { type, markdown } of items) {
         const change: Change = release.changes.get(markdown) ?? {
           type,
           packages: [],
           markdown,
-          ...(thanks && { thanks }),
         };
         // A change is listed under the biggest bump any of its packages got
         if (CHANGE_TYPES.indexOf(type) < CHANGE_TYPES.indexOf(change.type))
@@ -317,22 +297,13 @@ const PACKAGE_LABELS = new Map<string, string>(
   CHANGELOG_PACKAGES.map(({ packageName, label }) => [packageName, label]),
 );
 
-/** The packages a change affects, as a line under it, e.g. `_Figma plugin · Figma UI kit_`. */
+/** The packages a change affects, as a line under it, e.g. `` `Figma plugin` · `Figma UI kit` ``. */
 const packagesLine = (change: Change): Paragraph => ({
   type: 'paragraph',
-  children: [
-    {
-      type: 'emphasis',
-      children: [
-        {
-          type: 'text',
-          value: change.packages
-            .map((name) => PACKAGE_LABELS.get(name) ?? name)
-            .join(' · '),
-        },
-      ],
-    },
-  ],
+  children: change.packages.flatMap((name, i): PhrasingContent[] => [
+    ...(i ? [{ type: 'text', value: ' · ' } as const] : []),
+    { type: 'inlineCode', value: PACKAGE_LABELS.get(name) ?? name },
+  ]),
 });
 
 /** The changes of one type as a markdown list, as mdast, each with the packages it affects. */
@@ -347,13 +318,9 @@ function changeList(changes: Change[]): List {
     type: 'list',
     ordered: false,
     spread: true,
-    children: changes.flatMap((change) => [
-      // One list item for each first-time contributor, as in the package changelogs
-      ...(change.thanks
-        ? parseMarkdown(change.thanks).children.map((node) => item([node]))
-        : []),
+    children: changes.map((change) =>
       item([...parseMarkdown(change.markdown).children, packagesLine(change)]),
-    ]),
+    ),
   };
 }
 
@@ -396,7 +363,7 @@ const isDate = (day: unknown) =>
   new Date(day).toISOString().startsWith(day);
 
 const RELEASE_KEYS = ['version', 'date', 'figmaPublished', 'notes', 'changes'];
-const CHANGE_KEYS = ['type', 'packages', 'markdown', 'thanks'];
+const CHANGE_KEYS = ['type', 'packages', 'markdown'];
 
 /**
  * Checks a version, since changelog.json can be edited by hand. A mistake fails here, before the
@@ -435,12 +402,11 @@ function checkRelease(release: Release) {
   for (const change of changes) {
     if (!change || typeof change !== 'object')
       fail('a change is not an object');
-    const { type, packages, markdown, thanks } = change;
+    const { type, packages, markdown } = change;
     checkKeys(change, CHANGE_KEYS);
     if (!CHANGE_TYPES.includes(type)) fail(`${type} is not a change type`);
     if (!isText(markdown)) fail('a change has no markdown');
-    if (thanks !== undefined && !isText(thanks)) fail('thanks is not text');
-    checkHtml(thanks ? `${thanks}\n\n${markdown}` : markdown);
+    checkHtml(markdown);
     if (!Array.isArray(packages) || packages.length === 0)
       fail('a change has no packages');
     for (const name of packages) {

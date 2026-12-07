@@ -14,8 +14,6 @@ export type Change = {
   /** Package names, e.g. `@digdir/designsystemet-css`, see changelog-packages.ts */
   packages: string[];
   markdown: string;
-  /** The thanks lines changesets writes before the change, one per first-time contributor */
-  thanks?: string;
 };
 
 export type Release = {
