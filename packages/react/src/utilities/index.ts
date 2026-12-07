@@ -8,7 +8,6 @@ export {
   useDebounceCallback,
   usePagination,
   useRadioGroup,
-  useSynchronizedAnimation,
 } from './hooks';
 export type { MergeRight } from './types';
 
