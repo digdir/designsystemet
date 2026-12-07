@@ -2,4 +2,4 @@
 "@digdir/designsystemet-web": patch
 ---
 
-**readonly**: don't allow dropping files
+**Readonly**: Read-only inputs and selects no longer accept dropped content
