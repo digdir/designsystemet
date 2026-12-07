@@ -71,6 +71,14 @@ const isFirstContribution = (repo: string, author: Author): Promise<boolean> => 
 	return result;
 };
 
+/**
+ * The changeset that thanks each first-time contributor, so they are thanked once per release.
+ * By changeset, not by line: a changeset in several packages gets the same line in each, and
+ * group-changelogs.ts lists it once. Which of their changesets it is depends on the order the
+ * lines are written in.
+ */
+const thankedIn = new Map<string, string>();
+
 const changelogFunctions: ChangelogFunctions = {
 	// All published packages are in one fixed group (see config.json), so they are
 	// always released together with the same version. An "Updated dependencies"
@@ -159,17 +167,30 @@ const changelogFunctions: ChangelogFunctions = {
 			? ` by ${creditedAuthors.map((author) => author.markdownLink).join(', ')}`
 			: '';
 
-		const thanksLines = (
+		// On the line of the change, so it is clear which change it is for
+		const firstTimers = (
 			await Promise.all(
-				authors.map(async (author) =>
-					(await isFirstContribution(repo, author))
-						? `\n- 🎉 Thanks ${author.markdownLink} for their first contribution! 🎉`
-						: ''
-				)
+				authors.map(async (author) => ((await isFirstContribution(repo, author)) ? author : null))
 			)
-		).join('');
+		)
+			.filter((author) => author !== null)
+			.filter((author) => {
+				const login = author.login.toLowerCase();
+				if (!thankedIn.has(login)) thankedIn.set(login, changeset.id);
+				return thankedIn.get(login) === changeset.id;
+			});
+		// Without the names when they are exactly the authors in `by @user` just before it
+		const namesInBy =
+			firstTimers.length === creditedAuthors.length &&
+			firstTimers.every((author) => creditedAuthors.includes(author));
+		const names = namesInBy
+			? ''
+			: ` ${new Intl.ListFormat('en').format(firstTimers.map((author) => author.markdownLink))}`;
+		const thanksSuffix = firstTimers.length
+			? ` - Thanks${names} for their first contribution${firstTimers.length > 1 ? 's' : ''}! 🎉`
+			: '';
 
-		return `${thanksLines}\n- ${firstLine}${suffix}${authorSuffix}\n${futureLines.map((l) => `  ${l}`).join('\n')}`;
+		return `\n- ${firstLine}${suffix}${authorSuffix}${thanksSuffix}\n${futureLines.map((l) => `  ${l}`).join('\n')}`;
 	}
 };
 
