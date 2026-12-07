@@ -38,9 +38,26 @@ const isSkippedAuthor = (author: Author) =>
 
 const profileLink = (login: string) => `[@${login}](${GITHUB_SERVER_URL}/${login})`;
 
-/** `(thanks @user)` written in a changeset by hand, e.g. `(thanks @a, @b)` */
-const THANKS_HINT = /\(thanks [^)]*\)/gi;
-const HANDLE = /(?<!\[)@([\w-]+)/g;
+/** Lowercased logins with a profile link in the text, e.g. `[@user](https://github.com/user)` */
+const linkedLogins = (text: string) =>
+	new Set([...text.matchAll(/\[@([\w-]+)\]\(/g)].map(([, login]) => login.toLowerCase()));
+
+/**
+ * Links the handles in `(thanks …)`: `(thanks @a and @b)` => `(thanks [@a](…) and [@b](…))`.
+ * Leaves handles in code as they are, e.g. ``(thanks to `@layer` rules)``, and those right after
+ * a letter or `[`, as in emails and links already written.
+ */
+const linkThanks = (text: string) =>
+	text.replace(/\(thanks\b[^)]*\)/gi, (thanks) =>
+		thanks
+			.split('`')
+			.map((part, i) =>
+				i % 2 === 1 // inside backticks
+					? part
+					: part.replace(/(?<![\w[])@([\w-]+)/g, (_, login) => profileLink(login))
+			)
+			.join('`')
+	);
 
 const changelogFunctions: ChangelogFunctions = {
 	// All published packages are in one fixed group (see config.json), so they are
@@ -70,24 +87,16 @@ const changelogFunctions: ChangelogFunctions = {
 			})
 			.trim();
 
-		// People already thanked by hand are not thanked again
-		const thankedInSummary = new Set(
-			[...replacedChangelog.matchAll(THANKS_HINT)].flatMap((hint) =>
-				[...hint[0].matchAll(HANDLE)].map((handle) => handle[1].toLowerCase())
-			)
-		);
-		// (thanks @user) => (thanks [@user](https://github.com/user))
-		const linkifyThanksHints = (line: string) =>
-			line.replace(THANKS_HINT, (hint) => hint.replace(HANDLE, (_, login) => profileLink(login)));
-
 		// add links to issue hints (fix #123) => (fix [#123](https://....))
 		const linkifyIssueHints = (line: string) =>
 			line.replace(/(?<=\( ?(?:fix|fixes|see) )(#\d+)(?= ?\))/g, (issueHash) => {
 				return `[${issueHash}](https://github.com/${repo}/issues/${issueHash.substring(1)})`;
 			});
-		const [firstLine, ...futureLines] = replacedChangelog
+		// Before splitting into lines, as a thanks can go over two lines
+		const linkedChangelog = linkThanks(replacedChangelog);
+		const [firstLine, ...futureLines] = linkedChangelog
 			.split('\n')
-			.map((l) => linkifyThanksHints(linkifyIssueHints(l.trimEnd())));
+			.map((l) => linkifyIssueHints(l.trimEnd()));
 
 		const links = await (async () => {
 			if (prFromSummary !== undefined) {
@@ -125,16 +134,24 @@ const changelogFunctions: ChangelogFunctions = {
 
 		// `author:`/`user:` hints in the changeset summary win over the PR/commit author
 		const authors: Author[] = usersFromSummary.length
-			? usersFromSummary.map((login) => ({ login, markdownLink: profileLink(login) }))
+			? usersFromSummary
+					// The same login given twice is one author
+					.filter(
+						(login, i) =>
+							usersFromSummary.findIndex((l) => l.toLowerCase() === login.toLowerCase()) === i
+					)
+					.map((login) => ({ login, markdownLink: profileLink(login) }))
 			: links.author
 				? [links.author]
 				: [];
 
 		// only link PR or merge commit not both
 		const suffix = links.pull ? ` (${links.pull})` : links.commit ? ` (${links.commit})` : '';
+		// People with a profile link in the changeset, e.g. thanked by hand, are not thanked again
+		const thankedByHand = linkedLogins(linkedChangelog);
 		// Before the link, as `(thanks @user)` is written by hand
 		const thanked = authors.filter(
-			(author) => !isSkippedAuthor(author) && !thankedInSummary.has(author.login.toLowerCase())
+			(author) => !isSkippedAuthor(author) && !thankedByHand.has(author.login.toLowerCase())
 		);
 		const thanks = thanked.length
 			? ` (thanks ${new Intl.ListFormat('en').format(thanked.map((author) => author.markdownLink))})`
