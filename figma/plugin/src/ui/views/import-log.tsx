@@ -25,6 +25,7 @@ import { Value, ValueChange } from '../value';
 const ACTION_NAMES: Record<ImportAction, string> = {
   deleted: 'Deleted',
   renamed: 'Renamed',
+  moved: 'Moved',
   updated: 'Updated',
   created: 'Created',
 };
@@ -35,20 +36,25 @@ export function ImportLogView({
   notifications,
   changes,
   failed = false,
+  title = 'Import log',
 }: {
   notifications: Notification[];
   changes: ImportChange[];
   /** Whether the import stopped with an error, so the log may not have everything it changed. */
   failed?: boolean;
+  /** Null when the view is under a heading of its own, e.g. a part of the wizard's preview. */
+  title?: string | null;
 }): React.JSX.Element {
   const alerts = notifications.filter((n) => n.kind !== 'info');
   const logs = notifications.filter((n) => n.kind === 'info');
 
   return (
     <div className='import-log-view'>
-      <Heading level={2} data-size='sm'>
-        Import log
-      </Heading>
+      {title && (
+        <Heading level={2} data-size='sm'>
+          {title}
+        </Heading>
+      )}
       {alerts.map((notification, index) => (
         // Notification.kind maps onto Designsystemet severity colors; 'error' is 'danger' there.
         <Alert
@@ -323,10 +329,9 @@ function ImportValues({
   );
 }
 
-/** E.g. "180 created, 4 updated, 8 deleted". Deleted is written last, so it's easy to find. */
+/** E.g. "180 created, 4 updated, 8 deleted", in the order of ACTIONS, like the group's sections. */
 function countsText(counts: ActionCounts): string {
-  return (['created', 'updated', 'renamed', 'deleted'] as const)
-    .filter((action) => counts[action] > 0)
+  return ACTIONS.filter((action) => counts[action] > 0)
     .map((action) => `${number(counts[action])} ${action}`)
     .join(', ');
 }

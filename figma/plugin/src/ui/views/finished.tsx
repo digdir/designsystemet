@@ -12,6 +12,7 @@ export function FinishedView({
   summary,
   warning = false,
   onShowLog,
+  children,
 }: {
   title: string;
   message: string;
@@ -21,6 +22,8 @@ export function FinishedView({
   warning?: boolean;
   /** Opens what changed. */
   onShowLog: () => void;
+  /** Shown under the card, e.g. how to go back. */
+  children?: React.ReactNode;
 }): React.JSX.Element {
   return (
     <div className='status-view'>
@@ -53,6 +56,7 @@ export function FinishedView({
           <ChevronRightIcon aria-hidden className='row-card-arrow' />
         </button>
       </Card>
+      {children}
     </div>
   );
 }

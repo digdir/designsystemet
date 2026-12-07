@@ -82,3 +82,15 @@ export function sameValue(current: unknown, desired: unknown): boolean {
     sameValue(currentRecord[key], value),
   );
 }
+
+/** Rounds every number in a value to a 32-bit float, as Figma stores numbers. */
+export function toFloat32<T>(value: T): T {
+  if (typeof value === 'number') return Math.fround(value) as T;
+  if (Array.isArray(value)) return value.map(toFloat32) as T;
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, toFloat32(item)]),
+    ) as T;
+  }
+  return value;
+}

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { describeValue } from './describe-value';
+import type { VariableState } from './file-state';
 import { createImportLog } from './log';
 import type { Pause } from './pause';
 import {
   logVariableChanges,
   logVariableChangesOf,
   resolvedValues,
-  type VariableState,
 } from './variable-changes';
 
 const noPause: Pause = async () => {};
@@ -22,6 +23,7 @@ type Entry = {
   values: Record<string, VariableValue>;
   scopes?: VariableScope[];
   managed?: boolean;
+  codeSyntax?: string;
 };
 
 /** Variables as the import makes them: Color points to Theme, which points to Color scheme. */
@@ -49,7 +51,13 @@ function state(
     collections: new Map(
       Object.entries(collections).map(([id, [name, modes]]) => [
         id,
-        { name, modes: modes.map(([modeId, name]) => ({ modeId, name })) },
+        {
+          id,
+          name,
+          modes: modes.map(([modeId, name]) => ({ modeId, name })),
+          defaultModeId: modes[0]?.[0] ?? '',
+          managedModeIds: modes.map(([modeId]) => modeId),
+        },
       ]),
     ),
     variables: new Map(
@@ -59,6 +67,9 @@ function state(
           id,
           name: entry.name,
           collectionId: entry.collection,
+          // Only the log's tests use these states, and it doesn't read the type.
+          resolvedType: 'COLOR',
+          codeSyntaxWeb: entry.codeSyntax ?? null,
           scopes: entry.scopes ?? [],
           managed: entry.managed ?? true,
           valuesByMode: entry.values,
@@ -208,8 +219,37 @@ describe('logVariableChanges', () => {
     ]);
   });
 
+  it('logs a changed code syntax, once for a Color variable', async () => {
+    const before = colors();
+    before.background.codeSyntax = 'var(--old)';
+    const after = colors();
+    after.background.codeSyntax = 'var(--ds-color-background-default)';
+    expect(await changes(state(before), state(after))).toEqual([
+      {
+        action: 'updated',
+        kind: 'variable',
+        collection: 'Color',
+        name: 'color/accent/background-default',
+        values: [
+          {
+            field: 'Code syntax',
+            from: { text: 'var(--old)' },
+            to: { text: 'var(--ds-color-background-default)' },
+          },
+        ],
+      },
+    ]);
+  });
+
   it('logs nothing when no value changes', async () => {
     expect(await changes(state(colors()), state(colors()))).toEqual([]);
+  });
+
+  it('logs nothing when a value only changes too little to show, e.g. in a color’s last decimals', async () => {
+    const almostRed = { r: 0.9999999, g: 0.0000001, b: 0, a: 1 };
+    expect(await changes(state(colors()), state(colors(almostRed)))).toEqual(
+      [],
+    );
   });
 
   it('logs a variable the import takes over as updated, not created', async () => {
@@ -538,24 +578,45 @@ describe('logVariableChangesOf', () => {
       { size: ['Size', [['md', 'md']]] },
     );
 
-  it('logs what the sync changed and returns its result', async () => {
+  it('logs what the import changed', async () => {
     const log = createImportLog();
-    const result = { unwritten: new Set<string>() };
-    expect(
-      await logVariableChangesOf(
-        sized({ gap: 4 }),
-        async () => result,
-        async () => sized({ gap: 8 }),
-        log,
-        noPause,
-      ),
-    ).toBe(result);
+    await logVariableChangesOf(
+      sized({ gap: 4 }),
+      async () => {},
+      () => new Set(),
+      async () => sized({ gap: 8 }),
+      log,
+      noPause,
+    );
     expect(log.changes).toEqual([
       expect.objectContaining({ action: 'updated', name: 'gap' }),
     ]);
   });
 
-  it('logs what the sync deleted and created before it failed, and throws its error', async () => {
+  it('logs a new variable that failed before its value was written without that value', async () => {
+    const log = createImportLog();
+    await expect(
+      logVariableChangesOf(
+        sized({}),
+        async () => {
+          throw new Error('Import failed');
+        },
+        () => new Set(['new|md']),
+        async () => sized({ new: 0 }),
+        log,
+        noPause,
+      ),
+    ).rejects.toThrow('Import failed');
+    expect(log.changes).toEqual([
+      expect.objectContaining({
+        action: 'created',
+        name: 'new',
+        values: [{ field: 'Value', to: describeValue(undefined) }],
+      }),
+    ]);
+  });
+
+  it('logs what the import deleted and created before it failed, and throws its error', async () => {
     const log = createImportLog();
     const error = new Error('Sync failed');
     await expect(
@@ -564,6 +625,7 @@ describe('logVariableChangesOf', () => {
         async () => {
           throw error;
         },
+        () => new Set(),
         async () => sized({ new: 8 }),
         log,
         noPause,
@@ -575,7 +637,7 @@ describe('logVariableChangesOf', () => {
     ]);
   });
 
-  it('shows no progress detail after the sync fails, as its error is named after the last one', async () => {
+  it('shows no progress detail after the import fails, as its error is named after the last one', async () => {
     const details: string[] = [];
     const pause: Pause = async (detail) => {
       if (detail) details.push(detail());
@@ -586,6 +648,7 @@ describe('logVariableChangesOf', () => {
         async () => {
           throw new Error('Sync failed');
         },
+        () => new Set(),
         async (read) => {
           await read(() => 'Reading');
           return sized({ new: 8 });
@@ -597,7 +660,24 @@ describe('logVariableChangesOf', () => {
     expect(details).toEqual([]);
   });
 
-  it('throws the sync’s error when reading the variables after it fails too', async () => {
+  it('keeps an import that worked when listing its changes fails, with a warning', async () => {
+    const log = createImportLog();
+    await logVariableChangesOf(
+      sized({ gap: 4 }),
+      async () => {},
+      () => new Set(),
+      async () => {
+        throw new Error('Read failed');
+      },
+      log,
+      noPause,
+    );
+    expect(log.warnings).toEqual([
+      'Couldn’t list the variables that changed: Read failed',
+    ]);
+  });
+
+  it('throws the import’s error when reading the variables after it fails too', async () => {
     const error = new Error('Sync failed');
     await expect(
       logVariableChangesOf(
@@ -605,6 +685,7 @@ describe('logVariableChangesOf', () => {
         async () => {
           throw error;
         },
+        () => new Set(),
         async () => {
           throw new Error('Read failed');
         },

@@ -1,347 +1,235 @@
-import type { CollectionSpec } from './collection-specs';
+// Applies a variable plan (variable-plan.ts) to the file: one Figma call per op. Marks are written together with what
+// they mark, e.g. a new variable is marked as the import's right after it's created, so if Figma stops the import part
+// way, a later import still knows what's its own and can remove or replace it (see ownership.ts).
+
 import type { ImportLog } from './log';
-import {
-  isManaged,
-  keptWarning,
-  managedModeIds,
-  markManaged,
-  planModes,
-  setManagedModeIds,
-  splitLeftovers,
-} from './ownership';
+import { managedModeIds, markManaged, setManagedModeIds } from './ownership';
 import type { Pause } from './pause';
-import { normalizeScopes } from './scopes';
-import { sameValue } from './utils';
+import { changesOf, isAlias, type VariableOp } from './variable-ops';
+import type { VariablePlan } from './variable-plan';
 
-export async function syncCollections(
-  specs: CollectionSpec[],
-  log: ImportLog,
-  pause: Pause,
-): Promise<Map<string, VariableCollection>> {
-  const existingCollections =
-    await figma.variables.getLocalVariableCollectionsAsync();
-  const collectionByName = new Map(
-    existingCollections.map((item) => [item.name, item]),
-  );
-  const result = new Map<string, VariableCollection>();
-
-  for (const spec of specs) {
-    let collection = collectionByName.get(spec.name);
-    if (!collection) {
-      collection = figma.variables.createVariableCollection(spec.name);
-      // Figma gives a new collection a mode ("Mode 1"). It's the import's, so it can be renamed to the first
-      // mode in the config. An existing collection's modes are only the import's if they're marked.
-      setManagedModeIds(
-        collection,
-        collection.modes.map((mode) => mode.modeId),
-      );
-      log.changes.push({
-        action: 'created',
-        kind: 'collection',
-        collection: spec.name,
-        name: spec.name,
-      });
-    }
-
-    await ensureModes(collection, spec.modeNames, log, pause);
-    result.set(spec.name, collection);
-  }
-
-  return result;
-}
-
-// Only modes the import created are renamed or deleted; see ownership.ts.
-export async function ensureModes(
-  collection: VariableCollection,
-  desiredModeNames: string[],
-  log: ImportLog,
-  pause: Pause,
-): Promise<void> {
-  const previouslyManaged = managedModeIds(collection);
-  const plan = planModes(collection.modes, desiredModeNames, previouslyManaged);
-  const managed = new Set(plan.managed);
-  // Saved after each change, together with the IDs saved before, so if a change fails part way (e.g. at
-  // Figma's mode limit), every mode the import has made or renamed so far is still marked as its own.
-  const saveManaged = () =>
-    setManagedModeIds(collection, [...previouslyManaged, ...managed]);
-
-  if (plan.rename) {
-    collection.renameMode(plan.rename.mode.modeId, plan.rename.to);
-    saveManaged();
-    log.changes.push({
-      action: 'renamed',
-      kind: 'mode',
-      collection: collection.name,
-      name: plan.rename.mode.name,
-      to: plan.rename.to,
-    });
-  }
-
-  // Modes are removed before others are added, so replacing a mode works in a collection at Figma's mode limit.
-  for (const mode of plan.remove) {
-    collection.removeMode(mode.modeId);
-    log.changes.push({
-      action: 'deleted',
-      kind: 'mode',
-      collection: collection.name,
-      name: mode.name,
-    });
-    await pause(() => `Importing modes in ${collection.name}`);
-  }
-
-  for (const modeName of plan.add) {
-    managed.add(collection.addMode(modeName));
-    saveManaged();
-    log.changes.push({
-      action: 'created',
-      kind: 'mode',
-      collection: collection.name,
-      name: modeName,
-    });
-    // Each new mode gets a value for every variable in the collection, so this can be slow.
-    await pause(() => `Importing modes in ${collection.name}`);
-  }
-
-  if (plan.keep.length > 0) {
-    log.warnings.push(
-      keptWarning(
-        { one: 'mode', many: 'modes' },
-        plan.keep.map((mode) => mode.name),
-        collection.name,
-      ),
-    );
-  }
-
-  // Every change is done, so the IDs of removed modes can go.
-  setManagedModeIds(collection, managed);
-}
-
-export type SyncedVariables = {
-  /** The import's variables by `${collection}::${name}`; see findVariable. */
-  lookup: Map<string, Variable>;
+export type VariableApply = {
+  /** Makes the plan's changes. Calls `onVariables` once the collections and modes are done. */
+  run: (
+    log: ImportLog,
+    pause: Pause,
+    onVariables?: () => Promise<void>,
+  ) => Promise<void>;
+  /** The import's variables by `${collection}::${name}`; see findVariable. Complete once `run` is done. */
+  lookup: () => Map<string, Variable>;
+  /** Figma's ID for something the plan created, e.g. a mode, once it's created; or the ID as it is. */
+  id: (planned: string) => string;
   /**
-   * `${variable id}|${mode id}` for values new variables didn't get, e.g. an alias to a missing variable. They keep
-   * Figma's default, so the log shows no value.
+   * `${variable id}|${mode id}` for values new variables didn't get, so far: from the config, an alias to a missing
+   * variable or a mode the user made, and every value not written yet if `run` stopped. They hold Figma's default.
    */
-  unwritten: Set<string>;
+  unwritten: () => Set<string>;
 };
 
-// Changes are logged by logVariableChanges, which compares the variables before and after.
-export async function syncVariables(
-  specs: CollectionSpec[],
-  collectionMap: Map<string, VariableCollection>,
-  log: ImportLog,
-  pause: Pause,
-): Promise<SyncedVariables> {
-  const allVariables = await figma.variables.getLocalVariablesAsync();
-  // Counts for the progress label shown while the import pauses.
-  const variableCount = specs.reduce(
-    (sum, spec) => sum + spec.variables.size,
-    0,
-  );
-  const aliasCount = specs.reduce(
-    (sum, spec) =>
-      sum +
-      [...spec.variables.values()].reduce(
-        (modes, variable) =>
-          modes +
-          [...variable.valuesByMode.values()].filter(
-            (value) => value.kind === 'alias',
-          ).length,
-        0,
-      ),
-    0,
-  );
-  let variablesDone = 0;
-  let aliasesDone = 0;
-  // Values are only written when they differ from what the variable has, so an unchanged value is left alone.
-  let valuesWritten = 0;
-  let valuesUnchanged = 0;
-  const created = new Set<Variable>();
-  const unwritten = new Set<string>();
-  const writeValue = (
-    variable: Variable,
-    modeId: string,
-    value: VariableValue,
-  ): void => {
-    if (sameValue(variable.valuesByMode[modeId], value)) {
-      valuesUnchanged++;
-      return;
-    }
-    variable.setValueForMode(modeId, value);
-    valuesWritten++;
+export function createVariableApply(plan: VariablePlan): VariableApply {
+  /** Figma's IDs for the things the plan created. */
+  const ids = new Map<string, string>();
+  const id = (planned: string) => ids.get(planned) ?? planned;
+  const collections = new Map<string, VariableCollection>();
+  const variables = new Map<string, Variable>();
+  const created = new Map<string, VariableCollection>();
+  const written = new Set<string>();
+
+  const collectionOf = (planned: string): VariableCollection => {
+    const collection = collections.get(id(planned));
+    if (!collection) throw new Error(`Collection ${planned} not found`);
+    return collection;
   };
-  const started = Date.now();
-  const variablesDetail = () =>
-    `Importing variables (${variablesDone} of ${variableCount})`;
-  const aliasesDetail = () =>
-    `Writing aliases (${aliasesDone} of ${aliasCount})`;
-  const byCompositeKey = new Map<string, Variable>();
-  const variablesByCollection = new Map<string, Map<string, Variable>>();
+  const variableOf = (planned: string): Variable => {
+    const variable = variables.get(id(planned));
+    if (!variable) throw new Error(`Variable ${planned} not found`);
+    return variable;
+  };
+  const addManaged = (collection: VariableCollection, modeId: string) =>
+    setManagedModeIds(collection, [...managedModeIds(collection), modeId]);
 
-  for (const spec of specs) {
-    const collection = collectionMap.get(spec.name);
-    if (!collection) {
-      continue;
+  async function run(
+    log: ImportLog,
+    pause: Pause,
+    onVariables: () => Promise<void> = async () => {},
+  ): Promise<void> {
+    for (const collection of await figma.variables.getLocalVariableCollectionsAsync()) {
+      collections.set(collection.id, collection);
     }
-
-    const existingInCollection = allVariables.filter(
-      (variable) => variable.variableCollectionId === collection.id,
-    );
-    const variableByName = new Map(
-      existingInCollection.map((item) => [item.name, item]),
-    );
-
-    // Only variables the import created are deleted; see ownership.ts.
-    const leftovers = splitLeftovers(
-      existingInCollection,
-      new Set(spec.variables.keys()),
-      { name: (variable) => variable.name, managed: isManaged },
-    );
-    for (const variable of leftovers.remove) {
-      variable.remove();
-      await pause(variablesDetail);
+    for (const variable of await figma.variables.getLocalVariablesAsync()) {
+      variables.set(variable.id, variable);
     }
-    if (leftovers.keep.length > 0) {
-      log.warnings.push(
-        keptWarning(
-          { one: 'variable', many: 'variables' },
-          leftovers.keep.map((variable) => variable.name),
-          collection.name,
-        ),
+    log.warnings.push(...plan.warnings);
+
+    // Counts for the progress label shown while the import pauses.
+    const variableCount = plan.ops.filter(
+      (op) => op.op === 'create-variable' || op.op === 'mark-variable',
+    ).length;
+    const aliasCount = plan.ops.filter(
+      (op) => op.op === 'set-value' && isAlias(op.value),
+    ).length;
+    let variablesDone = 0;
+    let aliasesDone = 0;
+    let valuesWritten = 0;
+    const started = Date.now();
+
+    for (const [index, op] of plan.ops.entries()) {
+      if (index === plan.variablesStart) await onVariables();
+      apply(op, log);
+      if (op.op === 'create-variable' || op.op === 'mark-variable') {
+        variablesDone++;
+      }
+      if (op.op === 'set-value') {
+        valuesWritten++;
+        if (isAlias(op.value)) aliasesDone++;
+      }
+      // Copies, as the log adds to them, and the same plan may have been previewed.
+      log.changes.push(...changesOf(op).map((change) => ({ ...change })));
+      await pause(() =>
+        index < plan.variablesStart && 'collection' in op
+          ? `Importing modes in ${collectionOf(op.collection).name}`
+          : aliasesDone > 0
+            ? `Writing aliases (${aliasesDone} of ${aliasCount})`
+            : `Importing variables (${variablesDone} of ${variableCount})`,
       );
     }
+    if (plan.ops.length === plan.variablesStart) await onVariables();
 
-    const createdOrExisting = new Map<string, Variable>();
-    const modeIdByName = new Map(
-      collection.modes.map((mode) => [mode.name, mode.modeId]),
+    log.timings.push(
+      `Variable values: ${valuesWritten} written, ${plan.unchangedValues} unchanged (${Date.now() - started} ms)`,
     );
+  }
 
-    for (const desired of spec.variables.values()) {
-      let variable = variableByName.get(desired.name);
-
-      if (variable && variable.resolvedType !== desired.type) {
-        // A variable made by hand is never replaced, so this one is left out of the import.
-        if (!isManaged(variable)) {
-          log.warnings.push(
-            `Skipped variable ${collection.name}/${desired.name} because a variable with that name, made by hand, is a ${variable.resolvedType} and not a ${desired.type}`,
-          );
-          variablesDone++;
-          continue;
-        }
-        variable.remove();
-        variable = undefined;
-      }
-
-      if (!variable) {
-        variable = figma.variables.createVariable(
-          desired.name,
+  function apply(op: VariableOp, log: ImportLog): void {
+    switch (op.op) {
+      case 'create-collection': {
+        const collection = figma.variables.createVariableCollection(op.name);
+        collections.set(collection.id, collection);
+        ids.set(op.collection, collection.id);
+        ids.set(op.mode, collection.modes[0].modeId);
+        // Figma's "Mode 1" is the import's, so it can be renamed to the first mode in the config.
+        setManagedModeIds(
           collection,
-          desired.type,
+          collection.modes.map((mode) => mode.modeId),
         );
-        created.add(variable);
+        return;
       }
-
-      // Marks a new variable as the import's. An existing one with a name from the config, e.g. from an
-      // import before marking existed, becomes the import's too, as it's updated from the config.
-      // Marked before anything is written or the import pauses, so a variable the import made is never
-      // left unmarked if it stops part way, and a later import can still delete or replace it.
-      markManaged(variable);
-
-      // Scopes and code syntax are best-effort: Figma rejects some assignments (e.g. an invalid
-      // scope combination), and that must not abort the import before values, aliases and
-      // styles are written. Log the variable and carry on.
-      try {
-        syncCodeSyntax(variable, desired.codeSyntax);
-      } catch (error) {
-        log.warnings.push(
-          `Could not set code syntax on ${collection.name}/${desired.name}: ${errorMessage(error)}`,
+      case 'rename-mode': {
+        const collection = collectionOf(op.collection);
+        collection.renameMode(id(op.mode), op.to);
+        addManaged(collection, id(op.mode));
+        return;
+      }
+      case 'remove-mode': {
+        const collection = collectionOf(op.collection);
+        const modeId = id(op.mode);
+        collection.removeMode(modeId);
+        setManagedModeIds(
+          collection,
+          [...managedModeIds(collection)].filter((item) => item !== modeId),
         );
+        return;
       }
-      try {
-        syncScopes(variable, desired.scopes);
-      } catch (error) {
-        log.warnings.push(
-          `Could not set scopes on ${collection.name}/${desired.name}: ${errorMessage(error)}`,
+      case 'add-mode': {
+        const collection = collectionOf(op.collection);
+        const modeId = collection.addMode(op.name);
+        ids.set(op.mode, modeId);
+        addManaged(collection, modeId);
+        return;
+      }
+      case 'set-managed-modes': {
+        setManagedModeIds(collectionOf(op.collection), op.modes.map(id));
+        return;
+      }
+      case 'remove-variable': {
+        const variable = variableOf(op.variable);
+        variable.remove();
+        variables.delete(variable.id);
+        return;
+      }
+      case 'create-variable': {
+        const collection = collectionOf(op.collection);
+        const variable = figma.variables.createVariable(
+          op.name,
+          collection,
+          op.type,
         );
+        // Marked before anything is written or the import pauses, so a variable the import made is never left
+        // unmarked if it stops part way.
+        markManaged(variable);
+        variables.set(variable.id, variable);
+        ids.set(op.variable, variable.id);
+        created.set(variable.id, collection);
+        return;
       }
-
-      // Raw values are written right away. Aliases wait for the pass below, as Figma needs
-      // an alias's target to exist, and it may be a variable that isn't created yet.
-      for (const [modeName, valueSpec] of desired.valuesByMode.entries()) {
-        const modeId = modeIdByName.get(modeName);
-        if (valueSpec.kind !== 'raw' || !modeId) {
-          continue;
-        }
-        writeValue(variable, modeId, valueSpec.value);
-        await pause(variablesDetail);
+      case 'mark-variable': {
+        markManaged(variableOf(op.variable));
+        return;
       }
-
-      createdOrExisting.set(desired.name, variable);
-      byCompositeKey.set(`${collection.name}::${desired.name}`, variable);
-      variablesDone++;
-      await pause(variablesDetail);
-    }
-
-    variablesByCollection.set(spec.name, createdOrExisting);
-  }
-
-  // Every variable now exists, so aliases can be written.
-  for (const spec of specs) {
-    const collection = collectionMap.get(spec.name);
-    const createdOrExisting = variablesByCollection.get(spec.name);
-    if (!collection || !createdOrExisting) {
-      continue;
-    }
-
-    const modeIdByName = new Map(
-      collection.modes.map((mode) => [mode.name, mode.modeId]),
-    );
-    for (const desired of spec.variables.values()) {
-      const variable = createdOrExisting.get(desired.name);
-      if (!variable) {
-        continue;
-      }
-
-      for (const [modeName, valueSpec] of desired.valuesByMode.entries()) {
-        if (valueSpec.kind !== 'alias') {
-          continue;
-        }
-
-        const modeId = modeIdByName.get(modeName);
-        const targetVariable = byCompositeKey.get(
-          `${valueSpec.collection}::${valueSpec.name}`,
-        );
-        if (!modeId) {
-          continue;
-        }
-
-        if (!targetVariable) {
-          if (created.has(variable)) {
-            unwritten.add(`${variable.id}|${modeId}`);
+      // Scopes and code syntax are best-effort: Figma rejects some (e.g. an invalid scope combination), and that must
+      // not stop the import before values, aliases and styles are written.
+      case 'set-code-syntax': {
+        const variable = variableOf(op.variable);
+        try {
+          if (op.web) {
+            variable.setVariableCodeSyntax('WEB', op.web);
+          } else {
+            variable.removeVariableCodeSyntax('WEB');
           }
+        } catch (error) {
           log.warnings.push(
-            `Missing alias target ${valueSpec.collection}/${valueSpec.name} for ${collection.name}/${desired.name}`,
+            `Could not set code syntax on ${op.label}: ${errorMessage(error)}`,
           );
-          continue;
         }
-
-        writeValue(
-          variable,
+        return;
+      }
+      case 'set-scopes': {
+        const variable = variableOf(op.variable);
+        try {
+          variable.scopes = op.scopes;
+        } catch (error) {
+          log.warnings.push(
+            `Could not set scopes on ${op.label}: ${errorMessage(error)}`,
+          );
+        }
+        return;
+      }
+      case 'set-value': {
+        const variable = variableOf(op.variable);
+        const modeId = id(op.mode);
+        variable.setValueForMode(
           modeId,
-          figma.variables.createVariableAlias(targetVariable),
+          isAlias(op.value)
+            ? figma.variables.createVariableAlias(variableOf(op.value.id))
+            : op.value,
         );
-        aliasesDone++;
-        await pause(aliasesDetail);
+        written.add(`${variable.id}|${modeId}`);
+        return;
       }
     }
   }
 
-  log.timings.push(
-    `Variable values: ${valuesWritten} written, ${valuesUnchanged} unchanged (${Date.now() - started} ms)`,
-  );
-
-  return { lookup: byCompositeKey, unwritten };
+  return {
+    run,
+    id,
+    lookup: () =>
+      new Map(
+        [...plan.lookup].flatMap(([key, planned]) => {
+          const variable = variables.get(id(planned));
+          return variable ? [[key, variable] as const] : [];
+        }),
+      ),
+    unwritten: () => {
+      const unwritten = new Set<string>();
+      for (const [variableId, collection] of created) {
+        for (const mode of collection.modes) {
+          const key = `${variableId}|${mode.modeId}`;
+          if (!written.has(key)) unwritten.add(key);
+        }
+      }
+      return unwritten;
+    },
+  };
 }
 
 export function findVariable(
@@ -354,28 +242,6 @@ export function findVariable(
   }
 
   return variableLookup.get(`${collectionName}::${variableName}`) || null;
-}
-
-// Keeps the WEB code syntax equal to the CSS property the token is built as. Idempotent, so an
-// unchanged variable is left alone and a variable that lost its CSS property has the syntax removed.
-function syncCodeSyntax(variable: Variable, expected: string | null): void {
-  const current = variable.codeSyntax.WEB?.trim() || null;
-  if (current === expected) {
-    return;
-  }
-  if (expected) {
-    variable.setVariableCodeSyntax('WEB', expected);
-  } else {
-    variable.removeVariableCodeSyntax('WEB');
-  }
-}
-
-// Keeps the scopes equal to the spec. Idempotent, so an unchanged variable is left alone.
-function syncScopes(variable: Variable, expected: VariableScope[]): void {
-  if (normalizeScopes(expected) === normalizeScopes(variable.scopes ?? [])) {
-    return;
-  }
-  variable.scopes = expected;
 }
 
 function errorMessage(error: unknown): string {

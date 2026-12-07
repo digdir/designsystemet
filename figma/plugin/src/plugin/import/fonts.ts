@@ -1,6 +1,8 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import type { CollectionSpec, VariableSpec } from './collection-specs';
+import type { FileState, VariableState } from './file-state';
 import { sameValue } from './utils';
+import { isAlias } from './variable-ops';
 
 export type FontCache = {
   availableFonts: Font[];
@@ -42,35 +44,34 @@ export function collectFontFamilies(specs: CollectionSpec[]): Set<string> {
   return fontFamilies;
 }
 
-// Throws before anything is written, so a font that isn't installed doesn't leave the file
-// half-imported when Figma fails to apply it to a bound text style.
-export function assertFontFamiliesAvailable(
+/**
+ * Why the import can't run, if fonts the config uses aren't in Figma: a blocker, checked before anything is written,
+ * so a missing font doesn't leave the file half-imported when Figma fails to apply it to a bound text style.
+ */
+export function missingFontsMessage(
   fontFamilies: Set<string>,
-  fontCache: FontCache,
-): void {
-  const available = new Set(
-    fontCache.availableFonts.map((font) => font.fontName.family),
-  );
+  fonts: FontName[],
+): string | null {
+  const available = new Set(fonts.map((font) => font.family));
   const missing = [...fontFamilies].filter((family) => !available.has(family));
   if (missing.length === 0) {
-    return;
+    return null;
   }
 
-  throw new Error(
-    `${missing.length === 1 ? 'Font' : 'Fonts'} not available in Figma: ${missing.join(', ')}. Install or enable the ${missing.length === 1 ? 'font' : 'fonts'}, or change font-family in the config, then import again.`,
-  );
+  return `${missing.length === 1 ? 'Font' : 'Fonts'} not available in Figma: ${missing.join(', ')}. Install or enable the ${missing.length === 1 ? 'font' : 'fonts'}, or change font-family in the config, then import again.`;
 }
 
 // Font families the file uses now, from font-family variables and text styles. Figma applies
 // each value the import writes to the text styles bound to it, together with the values not yet
 // written, so the current fonts have to be loaded as well as the new ones.
-export async function collectFontFamiliesInFile(): Promise<Set<string>> {
+export function collectFontFamiliesInFile(file: FileState): Set<string> {
   const families = new Set<string>();
 
-  for (const variable of await figma.variables.getLocalVariablesAsync(
-    'STRING',
-  )) {
-    if (!/(^|\/)font-family$/.test(variable.name)) {
+  for (const variable of file.variables.variables.values()) {
+    if (
+      variable.resolvedType !== 'STRING' ||
+      !/(^|\/)font-family$/.test(variable.name)
+    ) {
       continue;
     }
     for (const value of Object.values(variable.valuesByMode)) {
@@ -80,8 +81,8 @@ export async function collectFontFamiliesInFile(): Promise<Set<string>> {
     }
   }
 
-  for (const style of await figma.getLocalTextStylesAsync()) {
-    families.add(style.fontName.family);
+  for (const style of file.textStyles.values()) {
+    families.add(style.fields.fontName.family);
   }
 
   return families;
@@ -90,11 +91,12 @@ export async function collectFontFamiliesInFile(): Promise<Set<string>> {
 // Whether the import will write a new value to a variable that text styles take their font from. Figma applies
 // such a value to the text styles bound to it straight away, which needs their fonts loaded (see preloadAllFonts),
 // and loading them can take seconds. Errs towards true when it can't tell.
-export async function willChangeFontVariables(
+export function willChangeFontVariables(
   specs: CollectionSpec[],
-): Promise<boolean> {
-  const collections = await figma.variables.getLocalVariableCollectionsAsync();
-  const variables = await figma.variables.getLocalVariablesAsync();
+  before: VariableState,
+): boolean {
+  const collections = [...before.collections.values()];
+  const variables = [...before.variables.values()];
   const collectionByName = new Map(
     collections.map((item) => [item.name, item]),
   );
@@ -103,12 +105,9 @@ export async function willChangeFontVariables(
   );
   const variableByKey = new Map(
     variables.map((variable) => [
-      `${collectionNameById.get(variable.variableCollectionId)}::${variable.name}`,
+      `${collectionNameById.get(variable.collectionId)}::${variable.name}`,
       variable,
     ]),
-  );
-  const variableById = new Map(
-    variables.map((variable) => [variable.id, variable]),
   );
   const specByKey = new Map<
     string,
@@ -161,18 +160,13 @@ export async function willChangeFontVariables(
       const current = variable.valuesByMode[mode.modeId];
       if (valueSpec.kind === 'alias') {
         pending.push(`${valueSpec.collection}::${valueSpec.name}`);
-        const target =
-          typeof current === 'object' &&
-          current &&
-          'type' in current &&
-          current.type === 'VARIABLE_ALIAS'
-            ? variableById.get(current.id)
-            : undefined;
+        const target = isAlias(current)
+          ? before.variables.get(current.id)
+          : undefined;
         if (
           !target ||
           target.name !== valueSpec.name ||
-          collectionNameById.get(target.variableCollectionId) !==
-            valueSpec.collection
+          collectionNameById.get(target.collectionId) !== valueSpec.collection
         ) {
           return true;
         }
@@ -241,4 +235,21 @@ export async function ensureFontLoaded(
 
 function normalizeFontStyle(style: string): string {
   return style.toLowerCase().replace(/\s+/g, '');
+}
+
+/** Every style Figma has of these font families. */
+export function fontsOfFamilies(
+  fonts: FontName[],
+  families: Iterable<string>,
+): FontName[] {
+  const wanted = new Set(families);
+  return fonts.filter((font) => wanted.has(font.family));
+}
+
+/** Keeps track of the fonts loaded during an import, so each is loaded once. */
+export function createFontCache(fonts: FontName[]): FontCache {
+  return {
+    availableFonts: fonts.map((fontName) => ({ fontName })),
+    loadedFonts: new Set<string>(),
+  };
 }

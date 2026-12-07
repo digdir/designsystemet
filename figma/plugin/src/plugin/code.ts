@@ -1,22 +1,11 @@
+import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { postMessage } from '../common';
 import type { FigmaMessages } from '../types';
-import { createTokenModel } from './import/create-token-model';
-import {
-  IMPORT_STEPS,
-  importToFigma,
-  type OnStep,
-} from './import/import-to-figma';
-import { createImportLog } from './import/log';
-import {
-  listMigrations,
-  runMigrations,
-  saveVersionBeforeMigrations,
-} from './migrate/run-migrations';
-import { savedVersionText, saveVersion } from './save-version';
+import { listMigrations } from './migrate/run-migrations';
+import { handleApply, handlePlan } from './session';
 import { countStampedPages, stampUiKit } from './stamps/stamps';
-
-/** Steps reported to the UI: validating, creating tokens, preparing the import, saving a version, then the import's own steps. */
-const TOTAL_STEPS = 4 + IMPORT_STEPS;
+import { readStoredConfig } from './stored-config';
+import { clearUnfinished, readUnfinished } from './unfinished';
 
 if (figma.editorType === 'figma') {
   figma.showUI(__html__, {
@@ -60,127 +49,56 @@ figma.ui.onmessage = async (msg: FigmaMessages) => {
     return;
   }
 
+  if (msg.type === 'show-node') {
+    await showNode(msg.id);
+    return;
+  }
+
+  if (msg.type === 'dismiss-unfinished') {
+    await clearUnfinished();
+    return;
+  }
+
   if (msg.type === 'list-migrations') {
-    postMessage('migrations-list', { migrations: listMigrations() });
+    await sendMigrationsList();
     return;
   }
 
-  if (msg.type === 'run-migrations') {
-    // A restore point in the version history, saved before anything changes.
-    let savedVersion: string | undefined;
-    try {
-      if (!msg.dryRun)
-        savedVersion = await saveVersionBeforeMigrations(msg.ids);
-      postMessage('migrations-result', {
-        dryRun: msg.dryRun,
-        status: 'success',
-        summaries: await runMigrations(
-          msg.ids,
-          msg.dryRun,
-          undefined,
-          Array.isArray(msg.pageIds) ? msg.pageIds : [],
-        ),
-        savedVersion,
-      });
-    } catch (error) {
-      postMessage('migrations-result', {
-        dryRun: msg.dryRun,
-        status: 'error',
-        summaries: [],
-        message: `${error instanceof Error ? error.message : String(error)}${
-          savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
-        }`,
-        savedVersion,
-      });
-      console.error('Error running migrations:', error);
-    }
+  if (msg.type === 'plan') {
+    await handlePlan(msg);
     return;
   }
 
-  if (msg.type !== 'import-config') {
-    return;
-  }
-
-  let step = 0;
-  let label = '';
-  let note: string | undefined;
-  const reportProgress = () =>
-    postMessage('import-progress', { step, total: TOTAL_STEPS, label, note });
-
-  const log = createImportLog();
-
-  // How long each step takes, sent with the result and logged to the console. Measured from after the
-  // wait below, so it's the step's own work (including its pauses).
-  const stepTimings: Array<{ step: string; ms: number }> = [];
-  let timedStep = '';
-  let stepStarted = 0;
-  const endTiming = () => {
-    if (timedStep) {
-      stepTimings.push({ step: timedStep, ms: Date.now() - stepStarted });
-      timedStep = '';
-    }
-  };
-  // Ends the last step's timing, and returns the steps' timings, their total, and the details the import logged.
-  const finishTimings = (): string[] => {
-    endTiming();
-    const total = stepTimings.reduce((sum, timing) => sum + timing.ms, 0);
-    const timings = [
-      ...stepTimings.map((timing) => `${timing.step}: ${timing.ms} ms`),
-      `Total: ${total} ms`,
-      ...log.timings,
-    ];
-    console.log(['Import timings:', ...timings].join('\n  '));
-    return timings;
-  };
-
-  const onStep: OnStep = async (stepLabel, stepNote) => {
-    endTiming();
-    step += 1;
-    label = stepLabel;
-    note = stepNote;
-    reportProgress();
-    // Most steps run synchronous Figma API calls that block Figma until they finish. Wait a moment
-    // so the UI receives and renders the step (and its note) before that happens.
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    timedStep = stepLabel;
-    stepStarted = Date.now();
-  };
-  const onDetail = (detail: string) => {
-    label = detail;
-    reportProgress();
-  };
-
-  let savedVersion: string | undefined;
-  try {
-    const tokenModel = await createTokenModel(msg.config, onStep, onDetail);
-    // Warnings from building the model (unresolved aliases etc.) are reported with the import's own warnings.
-    log.warnings.push(...tokenModel.warnings);
-
-    // A restore point, saved once the config is known to be good and before the file changes.
-    await onStep('Saving a version of the file');
-    savedVersion = await saveVersion('Before theme import');
-
-    await importToFigma(tokenModel, log, onStep, onDetail);
-    postMessage('import-result', {
-      status: 'success',
-      message: `You can now close this window. Check your variables and styles in Figma to make sure they were updated correctly.${
-        savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
-      }`,
-      changes: log.changes,
-      warnings: log.warnings,
-      timings: finishTimings(),
-    });
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    postMessage('import-result', {
-      status: 'error',
-      message: `${label ? `${label} failed: ` : ''}${errorMessage}${
-        savedVersion ? ` ${savedVersionText(savedVersion)}` : ''
-      }`,
-      changes: log.changes,
-      warnings: log.warnings,
-      timings: finishTimings(),
-    });
-    console.error('Error importing config:', error);
+  if (msg.type === 'apply') {
+    await handleApply(msg);
   }
 };
+
+/** Goes to the node's page, selects it and zooms to it, or says it's gone, e.g. deleted since the preview. */
+async function showNode(id: unknown): Promise<void> {
+  const node = typeof id === 'string' ? await figma.getNodeByIdAsync(id) : null;
+  let page: BaseNode | null = node;
+  while (page && page.type !== 'PAGE') page = page.parent;
+  if (!node || !page || node.type === 'DOCUMENT' || node.type === 'PAGE') {
+    figma.notify('Couldn’t find it in this file. It may have been deleted.');
+    return;
+  }
+  await figma.setCurrentPageAsync(page as PageNode);
+  figma.currentPage.selection = [node];
+  figma.viewport.scrollAndZoomIntoView([node]);
+}
+
+/** Tells the UI the file's UI kit updates, and what the wizard's start shows about the file. */
+async function sendMigrationsList(): Promise<void> {
+  // Whether the file has the theme's collections, from an import or from the UI kit, for the wizard's start.
+  const names: string[] = Object.values(FIGMA_COLLECTION);
+  const hasTheme = (
+    await figma.variables.getLocalVariableCollectionsAsync()
+  ).some((collection) => names.includes(collection.name));
+  postMessage('migrations-list', {
+    migrations: listMigrations(),
+    hasTheme,
+    unfinished: await readUnfinished(),
+    lastImport: readStoredConfig(),
+  });
+}

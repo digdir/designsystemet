@@ -5,8 +5,34 @@
 // That includes the instance's own fill and stroke, e.g. the _Header instance in Dialog. Layers in instances of
 // other components, e.g. text from Typography in Dialog, are changed in place, which overrides them.
 
+import { fingerprint } from '../engine/fingerprint';
+import type { Decisions } from '../engine/questions';
+import { StaleError } from '../engine/stale';
 import { describeValue } from '../import/describe-value';
-import { componentName, pageStamp, pageTitle } from '../stamps/stamps';
+import { componentName, pageStamp } from '../stamps/stamps';
+import { describeVariable, refName } from './describe';
+import {
+  type ComponentInfo,
+  findTargets,
+  looksLikeUiKitCopy,
+  type PageInfo,
+  pagesFor,
+} from './find';
+import {
+  type LayerSnap,
+  type PaintSnap,
+  readLayers,
+  readPaints as readPaintsOf,
+  sourceLayerId,
+} from './layers';
+import {
+  type PaintEdit,
+  paintSignature,
+  planRebind,
+  REMOVED,
+  type RebindPlan,
+} from './plan-rebind';
+import { colorSchemeModes, type VariableSource } from './planned-variables';
 import type {
   MigrationChange,
   MigrationContext,
@@ -27,6 +53,8 @@ export type LayerContext = {
   /** The page's name in the preview, when it differs, e.g. `Dialog (page ‘Modal’)`. */
   pageLabel?: string;
   component: string;
+  /** The ID of the component or component set in the file, to show it there. */
+  componentId?: string;
   /** The variant's name, e.g. `state=read-only`, or '' for a component that isn't a set. */
   variant: string;
   /** The names of the layers from the variant down, e.g. `/field/prefix/text`. '' for the variant itself. */
@@ -55,40 +83,24 @@ export type RebindRules = {
     context: LayerContext & { collection: string; mode: string },
   ) => boolean;
   /** Layers to leave alone, with everything in them. */
-  skip?: (node: SceneNode) => boolean;
+  skip?: (layer: { type: string; name: string }) => boolean;
 };
 
 type Root = {
   target: ComponentTarget;
   node: ComponentNode | ComponentSetNode;
-  /** See `LayerContext.pageLabel`. Also set for a page the user chose. */
+  /** See `LayerContext.pageLabel`. */
   pageLabel?: string;
 };
 
-/**
- * The changed layer that a layer in an instance follows. `targets` maps what each paint had before (a variable ID
- * or `hex:<hex>`) to its new variable ID. `before` lists what each paint had before the run, by position, as two
- * paints can be changed to the same variable. A following layer has the same paints in the same order.
- */
-type Follow = { targets: Map<string, string>; before: string[] };
-
-/** A layer this run changed; see `changedLayers` in rebindComponents. */
-type ChangedLayer = Follow & { signature: string };
-
-/** What a layer's paints were changed to (as in `Follow`), and the positions of the paints removed. */
-type RebindResult = { targets: Map<string, string>; removed: number[] };
-
-/** In `ChangedLayer.targets`, a paint the rules removed. */
-const REMOVED = 'removed';
-
-/** A change to one paint, with colors for the swatches in the preview. `to` is `removed` for a removed paint. */
-type PaintChange = ChangeColors & {
-  property: PaintProperty;
-  from: string;
-  to: string;
-};
-
 type ChangeColors = Pick<MigrationChange, 'fromColor' | 'toColor'>;
+
+/** A rebind planned in a preview, kept to apply later, e.g. after an import that adds the variables it uses. */
+export type PreparedRebind = {
+  plan: RebindPlan;
+  layers: LayerSnap[];
+  nodes: Map<string, SceneNode>;
+};
 
 /** Rebinds the paints in the target components. In a dry run, only logs what would change. */
 export async function rebindComponents(
@@ -96,554 +108,282 @@ export async function rebindComponents(
   rules: RebindRules,
   context: MigrationContext,
 ): Promise<void> {
-  const { dryRun, log, pause } = context;
-  const variables = await createVariableIndex();
-  const { roots, pages, withComponents } = await findComponents(targets, log);
-  roots.push(
-    ...(await findComponentsOnChosenPages(
-      targets,
-      context.pageIds ?? [],
-      roots,
-      log,
-    )),
+  const { log } = context;
+  const variables = context.variables ?? (await createVariableIndex());
+  const { roots } = await findComponents(targets, log, context.decisions);
+  await rebindFromPlan(roots, rules, variables, context);
+}
+
+/**
+ * Reads the layers into data, plans the changes from them, and applies the plan, or in a preview only lists it. The
+ * preview and the changes come from the same plan, so they can't differ. Text is planned first as if every font
+ * loads; fonts that don't are then left out, and the plan made again.
+ */
+async function rebindFromPlan(
+  roots: Root[],
+  rules: RebindRules,
+  variables: VariableSource,
+  {
+    dryRun,
+    log,
+    pause,
+    expect,
+    beforeWrite,
+    afterWrite,
+    onPrepared,
+  }: MigrationContext,
+): Promise<void> {
+  const {
+    layers,
+    variables: data,
+    nodes,
+  } = await readLayers(
+    roots.map(({ target, node, pageLabel }) => ({
+      node,
+      page: target.page,
+      ...(pageLabel && { pageLabel }),
+      component: target.name.trim(),
+    })),
+    rules,
+    variables,
+    pause,
   );
-  // Pages the user can choose to include: if a page is missing, e.g. renamed, the other pages with components.
-  // Pages already chosen stay listed, so they stay ticked.
-  const chosen = new Set(context.pageIds ?? []);
-  const missingPage = (log.missingPages ?? []).length > 0;
-  log.otherPages = figma.root.children
-    .filter(
-      (page) =>
-        !pages.has(page) &&
-        ((missingPage && withComponents.has(page)) || chosen.has(page.id)),
-    )
-    .map((page) => ({ id: page.id, name: pageTitle(page.name) }));
-  const fonts = createFontLoader();
-  const overrides = createOverrideIndex();
-  const warn = createWarn(log);
 
-  // The layers this run changed, by `<layer ID>|<property>`. The signature is the one a following layer has now:
-  // after the change, or before it in a dry run, which changes nothing.
-  const changedLayers = new Map<string, ChangedLayer>();
-
-  // Applies the rules to paints. Null if nothing changed. A layer that follows a changed one is checked with the
-  // variables it had before the run, and only changed when its own rule gives something else, e.g. a Heading in
-  // Error summary.
-  const rebindPaints = async (
-    paints: readonly Paint[],
-    layer: LayerContext,
-    property: PaintProperty,
-    follow?: Follow,
-    /** Where these paints start among the layer's, for text with several segments. */
-    offset = 0,
-  ): Promise<
-    (RebindResult & { paints: Paint[]; changes: PaintChange[] }) | null
-  > => {
-    const result: Paint[] = [];
-    const changes: PaintChange[] = [];
-    const targets = new Map<string, string>();
-    const removed: number[] = [];
-    for (const [index, paint] of paints.entries()) {
-      const currentId =
-        paint.type === 'SOLID' ? paint.boundVariables?.color?.id : undefined;
-      // After Apply, a following layer already has the new variable, so use what it had before the run.
-      const id = (currentId && previousId(follow, offset + index)) || currentId;
-      if (id?.startsWith('hex:')) {
-        result.push(paint);
-        continue;
-      }
-      if (paint.type === 'SOLID' && !id && rules.unboundPaint) {
-        const hex = toHex(paint.color);
-        if (follow?.targets.has(`hex:${hex}`)) {
-          result.push(paint);
-          continue;
-        }
-        const target = rules.unboundPaint({ ...layer, property, hex });
-        const replacement = target && variables.find(target);
-        if (target && !replacement) {
-          warn(
-            `${refName(target)} is missing, so layers using ${hex} were left as they are.`,
-          );
-        }
-        if (target && replacement) {
-          changes.push({
-            property,
-            from: `${hex} (no variable)`,
-            to: describeVariable(target),
-            fromColor: describeValue({ ...paint.color, a: paint.opacity })
-              ?.color,
-            toColor: await variables.color(replacement.id),
-          });
-          targets.set(`hex:${hex}`, replacement.id);
-          result.push(
-            figma.variables.setBoundVariableForPaint(
-              paint,
-              'color',
-              replacement,
-            ),
-          );
-          continue;
+  const loaded = new Set<string>();
+  const missing = new Set<string>();
+  let plan = await planRebind(layers, data, rules, missing, pause);
+  for (;;) {
+    let found = false;
+    for (const op of plan.ops) {
+      if (op.kind !== 'rebind-text') continue;
+      for (const font of op.fonts) {
+        const key = `${font.family} ${font.style}`;
+        if (loaded.has(key)) continue;
+        try {
+          await figma.loadFontAsync(font);
+          loaded.add(key);
+        } catch {
+          missing.add(key);
+          found = true;
+          break;
         }
       }
-      const variable = id ? await variables.resolve(id) : null;
-      const current =
-        currentId === id
-          ? variable
-          : currentId
-            ? await variables.resolve(currentId)
-            : null;
-      const target = variable
-        ? rules.paint({ ...layer, property, variable })
-        : null;
-      const followed = id && follow?.targets.get(id);
-      if (
-        !id ||
-        !variable ||
-        !current ||
-        !target ||
-        (target !== 'remove' && sameRef(target, current)) ||
-        (followed &&
-          followed ===
-            (target === 'remove' ? REMOVED : variables.find(target)?.id))
-      ) {
-        result.push(paint);
-        continue;
-      }
-      if (target === 'remove') {
-        targets.set(id, REMOVED);
-        removed.push(offset + index);
-        changes.push({
-          property,
-          from: describeVariable(variable),
-          to: 'removed',
-          fromColor: await variables.color(id),
-        });
-        continue;
-      }
-      const replacement = variables.find(target);
-      if (!replacement) {
-        warn(
-          `${refName(target)} is missing, so layers using ${refName(variable)} were left as they are.`,
-        );
-        result.push(paint);
-        continue;
-      }
-      changes.push({
-        property,
-        from: describeVariable(variable),
-        to: describeVariable(target),
-        fromColor: await variables.color(id),
-        toColor: await variables.color(replacement.id),
-      });
-      targets.set(id, replacement.id);
-      result.push(
-        figma.variables.setBoundVariableForPaint(
-          paint as SolidPaint,
-          'color',
-          replacement,
-        ),
-      );
     }
-    return changes.length > 0
-      ? { paints: result, changes, targets, removed }
-      : null;
-  };
-
-  const count = (layer: LayerContext, changes: PaintChange[]) => {
-    for (const { property, from, to, ...colors } of changes) {
-      countChange(log, layer, WHAT[property], from, to, colors);
-    }
-  };
-
-  // Rebinds a layer's fills (text colors for text) or strokes, and counts the changes. Null if nothing changed.
-  const rebindProperty = async (
-    node: SceneNode,
-    layer: LayerContext,
-    property: 'fill' | 'stroke',
-    follow?: Follow,
-  ): Promise<RebindResult | null> => {
-    if (property === 'stroke') {
-      if (!('strokes' in node)) return null;
-      const strokes = await rebindPaints(node.strokes, layer, 'stroke', follow);
-      if (!strokes) return null;
-      if (!dryRun) node.strokes = strokes.paints;
-      count(layer, strokes.changes);
-      return strokes;
-    }
-    if (!('fills' in node)) return null;
-    if (node.type !== 'TEXT') {
-      if (node.fills === figma.mixed) return null;
-      const fills = await rebindPaints(node.fills, layer, 'fill', follow);
-      if (!fills) return null;
-      if (!dryRun) node.fills = fills.paints;
-      count(layer, fills.changes);
-      return fills;
-    }
-    // Text can have different colors in different ranges. Empty text has no ranges, only its fills.
-    const empty = node.characters.length === 0;
-    const segments = empty
-      ? node.fills === figma.mixed
-        ? []
-        : [{ start: 0, end: 0, fills: node.fills }]
-      : node.getStyledTextSegments(['fills']);
-    const updates: Array<{ start: number; end: number; paints: Paint[] }> = [];
-    const changes: PaintChange[] = [];
-    const targets = new Map<string, string>();
-    const removed: number[] = [];
-    let offset = 0;
-    for (const segment of segments) {
-      const fills = await rebindPaints(
-        segment.fills,
-        layer,
-        'text',
-        follow,
-        offset,
-      );
-      offset += segment.fills.length;
-      if (!fills) continue;
-      updates.push({
-        start: segment.start,
-        end: segment.end,
-        paints: fills.paints,
-      });
-      changes.push(...fills.changes);
-      for (const [from, to] of fills.targets) targets.set(from, to);
-      removed.push(...fills.removed);
-    }
-    if (updates.length === 0) return null;
-    // Text can only be changed with its fonts loaded. Loading changes nothing, so a dry run checks it too.
-    const missingFont = await fonts.load(node);
-    if (missingFont) {
-      warn(
-        `Skipped text in ${layer.component}, as the font ${missingFont} isn't available.`,
-      );
-      return null;
-    }
-    if (!dryRun) {
-      for (const { start, end, paints } of updates) {
-        if (empty) node.fills = paints;
-        else node.setRangeFills(start, end, paints);
-      }
-    }
-    count(layer, changes);
-    return { targets, removed };
-  };
-
-  const rebindLayer = async (node: SceneNode, layer: LayerContext) => {
-    for (const property of ['fill', 'stroke'] as const) {
-      const signature = paintSignature(node, property);
-      if (!signature) continue;
-      const follow = await followedLayer(node, property, signature);
-      const changed = await rebindProperty(node, layer, property, follow);
-      if (!changed) continue;
-      // What each paint had before the run. After Apply, following layers lose the removed paints too, so they're
-      // left out here, and the paints after them move up.
-      const before = follow?.before ?? signature.split(',');
-      const removed = new Set(changed.removed);
-      changedLayers.set(`${node.id}|${property}`, {
-        signature: dryRun ? signature : paintSignature(node, property),
-        // What the layer it follows changed, and what it changed itself.
-        targets: new Map([...(follow?.targets ?? []), ...changed.targets]),
-        before: dryRun
-          ? before
-          : before.filter((_, position) => !removed.has(position)),
-      });
-    }
-  };
-
-  // The changed layer that a layer in an instance follows, unless it's overridden. Walks the sourceLayerId chain
-  // back to the main component, as a layer in between may not have changed, e.g. text in Dialog's _Content
-  // instance follows _Content's Paragraph, which follows Paragraph. An instance's own fills and strokes come from
-  // its main component.
-  const followedLayer = async (
-    node: SceneNode,
-    property: 'fill' | 'stroke',
-    signature: string,
-  ): Promise<Follow | undefined> => {
-    const follows = (id: string) => {
-      const changed = changedLayers.get(`${id}|${property}`);
-      return changed?.signature === signature ? changed : undefined;
-    };
-    let changed: ChangedLayer | undefined;
-    for (
-      let source = sourceLayerId(node.id);
-      source !== null && !changed;
-      source = sourceLayerId(source)
-    ) {
-      changed = follows(source);
-    }
-    if (!changed && node.type === 'INSTANCE') {
-      const main = await node.getMainComponentAsync();
-      changed = main ? follows(main.id) : undefined;
-    }
-    if (!changed || overrides.isOverridden(node, property)) return undefined;
-    return changed;
-  };
-
-  const clearModes = async (node: SceneNode, layer: LayerContext) => {
-    const modes = node.explicitVariableModes;
-    for (const [collectionId, modeId] of Object.entries(modes)) {
-      const collection =
-        await figma.variables.getVariableCollectionByIdAsync(collectionId);
-      const mode = collection?.modes.find((m) => m.modeId === modeId);
-      if (!collection || !mode) continue;
-      if (
-        !rules.clearMode?.({
-          ...layer,
-          collection: collection.name,
-          mode: mode.name,
-        })
-      )
-        continue;
-      // Figma shows a cleared mode as Auto: the layer follows the mode set around it.
-      countChange(log, layer, `${collection.name} mode`, mode.name, 'Auto');
-      if (!dryRun) node.clearExplicitVariableModeForCollection(collection);
-    }
-  };
-
-  // Main components first. Instances and the layers in them wait, as they follow their main components.
-  const inInstances: Array<{ node: SceneNode; layer: LayerContext }> = [];
-  const visitLayer = async (
-    node: SceneNode,
-    layer: LayerContext,
-    inInstance: boolean,
-  ) => {
-    if (rules.skip?.(node)) return;
-    if (inInstance || node.type === 'INSTANCE') {
-      inInstances.push({ node, layer });
-    } else {
-      await rebindLayer(node, layer);
-    }
-    if (!inInstance && rules.clearMode) await clearModes(node, layer);
-    if ('children' in node) {
-      for (const child of node.children) {
-        await visitLayer(
-          child,
-          { ...layer, path: `${layer.path}/${child.name}` },
-          inInstance || node.type === 'INSTANCE',
-        );
-      }
-    }
-    await pause();
-  };
-
-  for (const { target, node, pageLabel } of roots) {
-    const variants = node.type === 'COMPONENT_SET' ? node.children : [node];
-    for (const variant of variants) {
-      await visitLayer(
-        variant,
-        {
-          page: target.page,
-          ...(pageLabel && { pageLabel }),
-          component: target.name.trim(),
-          variant: node.type === 'COMPONENT_SET' ? variant.name : '',
-          path: '',
-        },
-        false,
-      );
-    }
+    if (!found) break;
+    plan = await planRebind(layers, data, rules, new Set(missing), pause);
   }
 
-  // Then instances, shallow ones first, so a layer comes after the one it follows, e.g. a layer in Dialog's
-  // _Header instance after the same layer in _Header.
-  const depth = (node: SceneNode) => node.id.split(';').length;
-  inInstances.sort((a, b) => depth(a.node) - depth(b.node));
-  for (const { node, layer } of inInstances) {
-    await rebindLayer(node, layer);
-    await pause();
+  // What was previewed is what's applied: a plan that differs means the file has changed since.
+  log.fingerprint = fingerprint(plan.ops);
+  if (!dryRun && expect !== undefined && expect !== log.fingerprint) {
+    throw new StaleError();
+  }
+
+  const warn = createWarn(log);
+  for (const warning of plan.warnings) warn(warning);
+  for (const row of plan.rows) {
+    countChange(log, row.context, row.what, row.from, row.to, {
+      fromColor:
+        row.fromColor ??
+        (row.fromColorId ? await variables.color(row.fromColorId) : undefined),
+      toColor: row.toColorId ? await variables.color(row.toColorId) : undefined,
+    });
+  }
+
+  if (dryRun) {
+    onPrepared?.({ plan, layers, nodes });
+  } else if (plan.ops.length > 0) {
+    await beforeWrite?.();
+    const index =
+      'byId' in variables
+        ? (variables as VariableIndex)
+        : await createVariableIndex();
+    await applyPreparedRebind({ plan, layers, nodes }, index.byId);
+    afterWrite?.();
   }
 }
 
 /**
- * Finds the target components in the file, and warns about each one that isn't there.
+ * Makes the changes of a planned rebind. Everything async is done first: the changes are made in one go, with no
+ * pause, so Figma keeps them as one undo step. Pausing to let Figma redraw split them into many.
  *
- * Pages and components are found by stamp (see stamps.ts), or else by name. A page found neither way, e.g. one
- * renamed in a copy made before the UI kit was stamped, is looked for by its components (see
- * `matchPagesByComponents`). That loads pages, which can be slow, so it's only done when a page is missing.
+ * @param variableOf The variable to bind for an ID in the plan; for a planned ID, the variable created for it.
+ */
+export async function applyPreparedRebind(
+  { plan, layers, nodes }: PreparedRebind,
+  variableOf: (id: string) => Variable | undefined,
+): Promise<void> {
+  const collections = new Map<string, VariableCollection>();
+  for (const op of plan.ops) {
+    if (op.kind !== 'clear-mode' || collections.has(op.collectionId)) {
+      continue;
+    }
+    const collection = await figma.variables.getVariableCollectionByIdAsync(
+      op.collectionId,
+    );
+    if (collection) collections.set(op.collectionId, collection);
+  }
+  applyRebind(plan, layers, nodes, variableOf, collections);
+}
+
+/** The IDs of the variables a planned rebind binds, e.g. to look them up before applying it. */
+export function variablesBound({ plan }: PreparedRebind): string[] {
+  return [
+    ...new Set(
+      plan.ops.flatMap((op) =>
+        (op.kind === 'rebind-paints'
+          ? op.paints
+          : op.kind === 'rebind-text'
+            ? op.ranges.flatMap((range) => range.paints)
+            : []
+        )
+          .map((edit) => edit.to)
+          .filter((to) => to !== REMOVED),
+      ),
+    ),
+  ];
+}
+
+/**
+ * Whether every layer a planned rebind changes still has the paints it had when planned, so the plan can be applied
+ * as it is.
+ */
+export function isPreparedCurrent({ plan, nodes }: PreparedRebind): boolean {
+  return plan.ops.every((op) => {
+    if (op.kind === 'clear-mode') return true;
+    const node = nodes.get(op.nodeId);
+    if (!node || node.removed) return false;
+    const property = op.kind === 'rebind-paints' ? op.property : 'fill';
+    return (
+      paintSignature(
+        { type: node.type, ...readPaintsOf(node) } as LayerSnap,
+        property,
+      ) === op.expect
+    );
+  });
+}
+
+/**
+ * Makes the plan's changes. Each changed layer gets its whole list of paints, from the paints it had when read with
+ * the plan's changes, so a layer that follows a changed one also gets the paints it follows written. The fonts of
+ * changed text are loaded when planning.
+ */
+function applyRebind(
+  plan: RebindPlan,
+  layers: LayerSnap[],
+  nodes: Map<string, SceneNode>,
+  variableOf: (id: string) => Variable | undefined,
+  /** The collections whose modes are cleared, by ID. */
+  collections: Map<string, VariableCollection>,
+): void {
+  const byId = new Map(layers.map((layer) => [layer.id, layer]));
+  const paintsFor = (snaps: PaintSnap[], edits: PaintEdit[]): Paint[] => {
+    const to = new Map(edits.map(({ index, to }) => [index, to]));
+    return snaps.flatMap((snap, index) => {
+      if (!snap.raw) throw new Error('A paint wasn’t read');
+      const target = to.get(index);
+      if (target === undefined) return [snap.raw];
+      if (target === REMOVED) return [];
+      const variable = variableOf(target);
+      if (!variable) throw new Error(`Variable ${target} not found`);
+      return [
+        figma.variables.setBoundVariableForPaint(
+          snap.raw as SolidPaint,
+          'color',
+          variable,
+        ),
+      ];
+    });
+  };
+
+  for (const op of plan.ops) {
+    const node = nodes.get(op.nodeId);
+    const layer = byId.get(op.nodeId);
+    if (!node || !layer) throw new Error(`Layer ${op.nodeId} not found`);
+    switch (op.kind) {
+      case 'rebind-paints': {
+        const snaps = op.property === 'stroke' ? layer.strokes : layer.fills;
+        if (!Array.isArray(snaps)) break;
+        const paints = paintsFor(snaps, op.paints);
+        if (op.property === 'stroke' && 'strokes' in node) {
+          node.strokes = paints;
+        } else if (op.property === 'fill' && 'fills' in node) {
+          node.fills = paints;
+        }
+        break;
+      }
+      case 'rebind-text': {
+        if (node.type !== 'TEXT') break;
+        for (const range of op.ranges) {
+          const segment = layer.text?.segments.find(
+            ({ start, end }) => start === range.start && end === range.end,
+          );
+          if (!segment) continue;
+          const paints = paintsFor(segment.paints, range.paints);
+          if (op.empty) node.fills = paints;
+          else node.setRangeFills(range.start, range.end, paints);
+        }
+        break;
+      }
+      case 'clear-mode': {
+        const collection = collections.get(op.collectionId);
+        if (collection) node.clearExplicitVariableModeForCollection(collection);
+        break;
+      }
+    }
+  }
+}
+
+/**
+ * Finds the target components in the file, and warns about each one that isn't there. See find.ts. Pages are only
+ * loaded when their components are needed: the pages found, and when a page is missing, the other pages, to find it
+ * by its components.
  */
 export async function findComponents(
   targets: ComponentTarget[],
   log: MigrationLog,
-): Promise<{
-  roots: Root[];
-  pages: Set<PageNode>;
-  /** The pages searched that have components. When a page is missing, every page is searched. */
-  withComponents: Set<PageNode>;
-}> {
-  const warn = createWarn(log);
-  const pageNames = [...new Set(targets.map((target) => target.page))];
-
-  // The components on each page searched, so no page is searched twice.
-  const searched = new Map<PageNode, Array<ComponentNode | ComponentSetNode>>();
-  const componentsOn = async (page: PageNode) => {
-    let components = searched.get(page);
-    if (!components) {
+  decisions: Decisions = {},
+): Promise<{ roots: Root[] }> {
+  const pageNodes = figma.root.children;
+  const pages = readPages();
+  const nodes = new Map<string, ComponentNode | ComponentSetNode>();
+  const components = new Map<string, ComponentInfo[]>();
+  const input = { targets, pages, components, decisions };
+  let result = findTargets(input);
+  while (result.needs.length > 0) {
+    for (const key of result.needs) {
+      const page = pageNodes[pages.findIndex((item) => item.key === key)];
       await page.loadAsync();
-      components = topLevelComponents(page);
-      searched.set(page, components);
-    }
-    return components;
-  };
-
-  // The pages to search for each of the migration's pages, by stamp or name.
-  const found = new Map<string, Array<{ page: PageNode; label?: string }>>();
-  const labelled = (pageName: string, page: PageNode) =>
-    normalizePageName(page.name) === normalizePageName(pageName)
-      ? { page }
-      : { page, label: `${pageName} (page ‘${pageTitle(page.name)}’)` };
-  for (const pageName of pageNames) {
-    const pages = pagesFor(pageName);
-    if (pages.length > 0) {
-      found.set(
-        pageName,
-        pages.map((page) => labelled(pageName, page)),
+      const onPage = topLevelComponents(page);
+      for (const node of onPage)
+        if (!nodes.has(node.id)) nodes.set(node.id, node);
+      components.set(
+        key,
+        onPage.map((node) => ({ id: node.id, name: componentName(node) })),
       );
     }
+    result = findTargets(input);
   }
 
-  // Then by components, among the pages not found yet. Only those are loaded here.
-  const missing = pageNames.filter((pageName) => !found.has(pageName));
-  if (missing.length > 0) {
-    const foundByName = new Set(
-      [...found.values()].flat().map(({ page }) => page),
-    );
-    const candidates = figma.root.children.filter(
-      (page) => !foundByName.has(page),
-    );
-    const names: Array<Set<string>> = [];
-    for (const page of candidates) {
-      const components = await componentsOn(page);
-      names.push(new Set(components.map(componentName)));
-    }
-    const matches = matchPagesByComponents(targets, missing, names);
-    for (const [pageName, indexes] of matches) {
-      found.set(
-        pageName,
-        indexes.map((index) => labelled(pageName, candidates[index])),
-      );
-    }
-  }
-
-  const roots: Root[] = [];
-  // A component on a page that matches several of the migration's pages is only changed once, by the first.
-  const seen = new Set<string>();
-  for (const pageName of pageNames) {
-    const onPage = targets.filter((target) => target.page === pageName);
-    const pages = found.get(pageName);
-    if (!pages) {
-      log.missingPages = [...(log.missingPages ?? []), pageName];
-      warn(
-        `No “${pageName}” page in this file (symbols in front of page names are ignored), so ${pageComponents(onPage)} updated. If you renamed the page, choose it under “Did you rename a UI kit page?”.`,
-      );
-      continue;
-    }
-    // A page with another name, e.g. found by its stamp or components, is named as the user named it.
-    const where = pages.some(({ label }) => label)
-      ? `on the ${pages.map(({ page }) => `“${pageTitle(page.name)}”`).join(' or ')} page (used as the “${pageName}” page)`
-      : `on the “${pageName}” page`;
-    for (const target of onPage) {
-      const onPages: Array<{
-        node: ComponentNode | ComponentSetNode;
-        label?: string;
-      }> = [];
-      for (const { page, label } of pages) {
-        for (const node of await componentsOn(page)) {
-          onPages.push({ node, label });
-        }
-      }
-      // By the exact name, or else without spaces and case, e.g. `Avatar Stack` for `Avatar stack`.
-      const name = target.name.trim();
-      const exact = onPages.filter(({ node }) => componentName(node) === name);
-      const matches =
-        exact.length > 0
-          ? exact
-          : onPages.filter(
-              ({ node }) =>
-                looseComponentName(componentName(node)) ===
-                looseComponentName(name),
-            );
-      for (const { node, label } of matches) {
-        if (seen.has(node.id)) continue;
-        seen.add(node.id);
-        roots.push({ target, node, ...(label && { pageLabel: label }) });
-      }
-      if (matches.length === 0) {
-        warn(
-          `No “${target.name.trim()}” component ${where}, so it wasn’t updated.`,
-        );
-      }
-    }
-  }
-  return {
-    roots,
-    pages: new Set([...found.values()].flat().map(({ page }) => page)),
-    withComponents: new Set(
-      [...searched]
-        .filter(([, nodes]) => nodes.length > 0)
-        .map(([page]) => page),
-    ),
-  };
-}
-
-/**
- * The components on the pages the user chose that the migration didn't find itself. One named like a migration
- * component gets its rules, unless several of the migration's pages have that name, like `_Header` in Dialog and
- * Card. The rest get no page, and their own name.
- */
-async function findComponentsOnChosenPages(
-  targets: ComponentTarget[],
-  pageIds: string[],
-  found: Root[],
-  log: MigrationLog,
-): Promise<Root[]> {
-  if (pageIds.length === 0) return [];
   const warn = createWarn(log);
-  const seen = new Set(found.map(({ node }) => node.id));
-  const targetsByName = new Map<string, ComponentTarget[]>();
-  for (const target of targets) {
-    const name = looseComponentName(target.name);
-    targetsByName.set(name, [...(targetsByName.get(name) ?? []), target]);
-  }
-
-  const roots: Root[] = [];
-  for (const page of figma.root.children) {
-    if (!pageIds.includes(page.id)) continue;
-    await page.loadAsync();
-    const title = pageTitle(page.name);
-    const components = topLevelComponents(page);
-    if (components.length === 0) {
-      warn(`The “${title}” page has no components, so nothing changes there.`);
-      continue;
-    }
-    for (const node of components) {
-      if (seen.has(node.id)) continue;
-      seen.add(node.id);
-      const name = componentName(node);
-      const known = targetsByName.get(looseComponentName(name)) ?? [];
-      roots.push({
-        target: known.length === 1 ? known[0] : { page: '', name },
-        node,
-        pageLabel: `${title} (page you chose)`,
-      });
-    }
-  }
-  return roots;
+  for (const warning of result.warnings) warn(warning);
+  if (result.missingPages.length > 0) log.missingPages = result.missingPages;
+  log.questions = result.questions;
+  return {
+    roots: result.roots.flatMap(({ target, componentId, pageLabel }) => {
+      const node = nodes.get(componentId);
+      return node ? [{ target, node, ...(pageLabel && { pageLabel }) }] : [];
+    }),
+  };
 }
 
-/**
- * The pages for one of a migration's pages: the ones stamped as it, or else the ones with its name that aren't
- * stamped as another page. Doesn't load the pages. Stamps and names are compared with `normalizePageName`.
- */
-function pagesFor(pageName: string): PageNode[] {
-  const name = normalizePageName(pageName);
-  const stamped = figma.root.children.filter(
-    (page) => normalizePageName(pageStamp(page)) === name,
-  );
-  return stamped.length > 0
-    ? stamped
-    : figma.root.children.filter(
-        (page) => !pageStamp(page) && normalizePageName(page.name) === name,
-      );
+/** The file's pages, without loading them. A page without an ID is known by its position. */
+function readPages(): PageInfo[] {
+  return figma.root.children.map((page, index) => ({
+    key: page.id ?? `#${index}`,
+    name: page.name,
+    stamp: pageStamp(page),
+  }));
 }
 
 /**
@@ -651,7 +391,13 @@ function pagesFor(pageName: string): PageNode[] {
  * only be found by their components aren't counted.
  */
 export function hasAnyPage(pageNames: string[]): boolean {
-  return pageNames.some((pageName) => pagesFor(pageName).length > 0);
+  const pages = readPages();
+  return pageNames.some((pageName) => pagesFor(pageName, pages).length > 0);
+}
+
+/** Whether the file looks like a copy of the UI kit; see `looksLikeUiKitCopy`. Doesn't load the pages. */
+export function isUiKitCopy(pageNames: string[]): boolean {
+  return looksLikeUiKitCopy(pageNames, readPages());
 }
 
 /** A page's component sets, and its components that aren't variants. The page must be loaded. */
@@ -666,101 +412,8 @@ function topLevelComponents(
     );
 }
 
-/**
- * For each of the migration's pages not found by stamp or name, the file's pages that hold its components, as
- * indexes into `pages` (the component names on each page).
- *
- * A page needs at least half of the components, and at least two, one of them not listed for another page. So a
- * shared name like `_Header` can't match alone, nor a single name the user may also use, e.g. `Divider`; the user
- * can choose such a page instead. The page with the most wins; pages that tie, e.g. a duplicate, are all used.
- */
-export function matchPagesByComponents(
-  targets: ComponentTarget[],
-  pageNames: string[],
-  pages: Array<Set<string>>,
-): Map<string, number[]> {
-  // Compared without spaces and case, as when components are looked for on a page.
-  const namesByPage = new Map<string, Set<string>>();
-  for (const { page, name } of targets) {
-    const names = namesByPage.get(page) ?? new Set<string>();
-    names.add(looseComponentName(name));
-    namesByPage.set(page, names);
-  }
-  const looseNames = pages.map(
-    (onPage) => new Set([...onPage].map(looseComponentName)),
-  );
-  const matches = new Map<string, number[]>();
-  for (const pageName of pageNames) {
-    const names = [...(namesByPage.get(pageName) ?? [])];
-    const unique = names.filter((name) =>
-      [...namesByPage].every(
-        ([other, otherNames]) => other === pageName || !otherNames.has(name),
-      ),
-    );
-    const needed = Math.max(2, Math.ceil(names.length / 2));
-    let best = 0;
-    let indexes: number[] = [];
-    looseNames.forEach((onPage, index) => {
-      const score = names.filter((name) => onPage.has(name)).length;
-      if (score < needed || !unique.some((name) => onPage.has(name))) return;
-      if (score > best) {
-        best = score;
-        indexes = [index];
-      } else if (score === best) {
-        indexes.push(index);
-      }
-    });
-    if (indexes.length > 0) matches.set(pageName, indexes);
-  }
-  return matches;
-}
+export type VariableIndex = Awaited<ReturnType<typeof createVariableIndex>>;
 
-/**
- * The components of a missing page, for a warning, e.g. `its components “Avatar” and “Badge” weren't`. Internal
- * helpers (names starting with `.` or `_`, which Figma doesn't publish) are counted, not named, as users don't
- * know them.
- */
-export function pageComponents(targets: ComponentTarget[]): string {
-  const names = targets.map((target) => `${target.name.trim()}`);
-  const internal = names.filter((name) => /^[._]/.test(name)).length;
-  const named = names
-    .filter((name) => !/^[._]/.test(name))
-    .map((name) => `“${name}”`);
-  const verb = names.length === 1 ? 'wasn’t' : 'weren’t';
-  if (named.length === 0) {
-    return `its ${internal === 1 ? 'internal component' : `${internal} internal components`} ${verb}`;
-  }
-  const parts =
-    internal > 0
-      ? [
-          ...named,
-          internal === 1 ? 'an internal one' : `${internal} internal ones`,
-        ]
-      : named;
-  const list =
-    parts.length === 1
-      ? parts[0]
-      : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-  return `its ${names.length === 1 ? 'component' : 'components'} ${list} ${verb}`;
-}
-
-/**
- * A page name's letters and numbers, without case. The UI kit's page names start with symbols, e.g. `❖  Dialog`,
- * and people write them their own way in a copy, e.g. `🛑 Dialog`, or `AvatarStack` for `Avatar stack`.
- */
-export function normalizePageName(name: string): string {
-  return name.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
-}
-
-/**
- * A component's name without spaces and case, e.g. `avatarstack` for `Avatar Stack`. Symbols are kept, as they
- * tell the UI kit's components apart, e.g. `_Header` and `Header`.
- */
-export function looseComponentName(name: string): string {
-  return name.replace(/\s+/g, '').toLowerCase();
-}
-
-/** Looks up variables by ID (local or from a library) and local variables by collection and name. */
 export async function createVariableIndex() {
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
   const collectionNames = new Map(collections.map((c) => [c.id, c.name]));
@@ -771,10 +424,21 @@ export async function createVariableIndex() {
       local.set(refName({ collection, name: variable.name }), variable);
   }
 
+  const localIds = new Map(
+    [...local].map(([name, variable]) => [name, variable.id]),
+  );
   const resolved = new Map<string, VariableRef | null>();
   const colors = new Map<string, string | undefined>();
   const defaultModes = new Map(collections.map((c) => [c.id, c.defaultModeId]));
+  const byId = new Map(
+    [...local.values()].map((variable) => [variable.id, variable]),
+  );
   return {
+    /** The file's own variables' IDs, by `refName`. */
+    local: localIds,
+    colorSchemes: colorSchemeModes(collections),
+    /** One of the file's own variables, by ID. */
+    byId: (id: string): Variable | undefined => byId.get(id),
     find: (ref: VariableRef): Variable | undefined => local.get(refName(ref)),
     resolve: async (id: string): Promise<VariableRef | null> => {
       if (!resolved.has(id)) {
@@ -829,19 +493,6 @@ const isAlias = (value: unknown): value is VariableAlias =>
   value !== null &&
   (value as VariableAlias).type === 'VARIABLE_ALIAS';
 
-export const refName = (ref: VariableRef): string =>
-  `${ref.collection}/${ref.name}`;
-
-const sameRef = (a: VariableRef, b: VariableRef): boolean =>
-  a.collection === b.collection && a.name === b.name;
-
-// As Figma names them in the design panel.
-const WHAT: Record<PaintProperty, string> = {
-  fill: 'Fill',
-  stroke: 'Stroke',
-  text: 'Text',
-};
-
 /** Counts one more layer with this change, in the layer's component, on the page that holds it. */
 function countChange(
   log: MigrationLog,
@@ -852,11 +503,12 @@ function countChange(
   colors: ChangeColors = {},
 ): void {
   const page = layer.pageLabel ?? layer.page;
-  const { component } = layer;
+  const { component, componentId } = layer;
   const key = [page, component, what, from, to].join('|');
   const change = log.changes.get(key) ?? {
     page,
     component,
+    ...(componentId && { componentId }),
     what,
     from,
     to,
@@ -867,149 +519,16 @@ function countChange(
   log.changes.set(key, change);
 }
 
-/**
- * A variable's name in a summary. Semantic colors are named by color and step (`neutral border-subtle`), and
- * variables in the Color collection, which follow the component's color, by step only (`border-muted`).
- */
-export function describeVariable(ref: VariableRef): string {
-  const semanticColor = /^color\/([^/]+)\/(.+)$/.exec(ref.name);
-  if (ref.collection === 'Semantic' && semanticColor) {
-    return `${semanticColor[1]} ${semanticColor[2]}`;
-  }
-  if (ref.collection === 'Color') return ref.name;
-  return refName(ref);
-}
-
 function createWarn(log: MigrationLog): (warning: string) => void {
   return (warning) => {
     if (!log.warnings.includes(warning)) log.warnings.push(warning);
   };
 }
 
-/** A paint's color as hex, e.g. `#262626`. */
-function toHex({ r, g, b }: RGB): string {
-  return `#${[r, g, b]
-    .map((channel) =>
-      Math.round(channel * 255)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
-
-/**
- * What a following layer's paint at `position` had before the run: a variable ID, or `hex:<hex>` for a paint
- * without one. Undefined without a layer to follow.
- */
-function previousId(follow: Follow | undefined, position: number) {
-  const previous = follow?.before[position];
-  if (!previous) return undefined;
-  return previous.startsWith('#') ? `hex:${previous}` : previous;
-}
-
-/**
- * The IDs of the variables a layer's fills or strokes are bound to, and the hex of solid paints without one, or
- * '' if it has neither. Two layers with the same signature have the same paints, as far as a migration can tell.
- */
-function paintSignature(node: SceneNode, property: 'fill' | 'stroke'): string {
-  let paints: readonly Paint[] = [];
-  if (property === 'stroke' && 'strokes' in node) {
-    paints = node.strokes;
-  } else if (property === 'fill' && 'fills' in node) {
-    paints =
-      node.fills !== figma.mixed
-        ? node.fills
-        : node.type === 'TEXT'
-          ? node
-              .getStyledTextSegments(['fills'])
-              .flatMap((segment) => segment.fills)
-          : [];
-  }
-  const ids = paints.map((paint) =>
-    paint.type === 'SOLID'
-      ? (paint.boundVariables?.color?.id ?? toHex(paint.color))
-      : '',
-  );
-  return ids.some(Boolean) ? ids.join(',') : '';
-}
-
-/**
- * The ID of the layer a layer in an instance comes from, one level down: the same layer in the instance's main
- * component. `I1:2;3:4` comes from `3:4`, and `I1:2;3:4;5:6` from `I3:4;5:6`. Null for a layer not in an instance.
- */
-export function sourceLayerId(id: string): string | null {
-  if (!id.startsWith('I')) return null;
-  const parts = id.slice(1).split(';');
-  if (parts.length < 2) return null;
-  return parts.length === 2 ? parts[1] : `I${parts.slice(1).join(';')}`;
-}
-
-/**
- * Whether a layer's fills or strokes are overridden in an instance it's in. An instance's overrides include its own
- * fields, so an instance checks itself too.
- */
-function createOverrideIndex() {
-  const byInstance = new Map<string, Map<string, Set<string>>>();
-  const fieldsOf = (instance: InstanceNode) => {
-    let fields = byInstance.get(instance.id);
-    if (!fields) {
-      fields = new Map(
-        (instance.overrides ?? []).map(({ id, overriddenFields }) => [
-          id,
-          new Set<string>(overriddenFields),
-        ]),
-      );
-      byInstance.set(instance.id, fields);
-    }
-    return fields;
-  };
-  return {
-    isOverridden: (node: SceneNode, property: 'fill' | 'stroke'): boolean => {
-      const field = property === 'fill' ? 'fills' : 'strokes';
-      for (
-        let parent: BaseNode | null =
-          node.type === 'INSTANCE' ? node : node.parent;
-        parent;
-        parent = parent.parent
-      ) {
-        if (
-          parent.type === 'INSTANCE' &&
-          fieldsOf(parent).get(node.id)?.has(field)
-        ) {
-          return true;
-        }
-      }
-      return false;
-    },
-  };
-}
-
-function createFontLoader() {
-  const loaded = new Set<string>();
-  const missing = new Set<string>();
-  return {
-    /** Loads the fonts in a text layer. Returns the name of a font that can't be loaded, if any. */
-    load: async (node: TextNode): Promise<string | null> => {
-      // Empty text has no ranges, only `fontName`.
-      const fonts =
-        node.characters.length > 0
-          ? node.getRangeAllFontNames(0, node.characters.length)
-          : node.fontName === figma.mixed
-            ? []
-            : [node.fontName];
-      for (const font of fonts) {
-        const key = `${font.family} ${font.style}`;
-        if (missing.has(key)) return key;
-        if (loaded.has(key)) continue;
-        try {
-          await figma.loadFontAsync(font);
-          loaded.add(key);
-        } catch {
-          missing.add(key);
-          return key;
-        }
-      }
-      return null;
-    },
-  };
-}
+export {
+  looseComponentName,
+  matchPagesByComponents,
+  normalizePageName,
+  pageComponents,
+} from './find';
+export { describeVariable, refName, sourceLayerId };

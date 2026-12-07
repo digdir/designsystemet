@@ -186,6 +186,7 @@ describe('rebindComponents', () => {
       {
         page: 'Dialog',
         component: 'Dialog',
+        componentId: '1:1',
         what: 'Stroke',
         from: 'neutral border-subtle',
         to: 'border-muted',
@@ -194,6 +195,7 @@ describe('rebindComponents', () => {
       {
         page: 'Dialog',
         component: 'Dialog',
+        componentId: '1:1',
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
@@ -247,6 +249,7 @@ describe('rebindComponents', () => {
     expect([...log.changes.values()]).toContainEqual({
       page: 'Dialog',
       component: 'Dialog',
+      componentId: '1:1',
       what: 'Fill',
       from: '#262626 (no variable)',
       to: 'text-default',
@@ -436,6 +439,7 @@ describe('rebindComponents', () => {
         {
           page: 'Error summary',
           component: 'Error summary',
+          componentId: '7:7',
           what: 'Fill',
           from: 'neutral text-default',
           to: 'danger text-default',
@@ -755,7 +759,7 @@ describe('rebindComponents', () => {
     return { border, page };
   }
 
-  it('offers no other pages when it found all of its pages, and doesn’t load them', async () => {
+  it('doesn’t ask about pages or load the others when it found all of its pages', async () => {
     setup();
     const { border, page } = addOtherPage();
     const log = newLog();
@@ -766,13 +770,13 @@ describe('rebindComponents', () => {
       pause: noPause,
     });
 
-    expect(log.otherPages).toEqual([]);
+    expect(log.questions).toEqual([]);
     expect(log.missingPages).toBeUndefined();
     expect(boundId(border.strokes as never)).toEqual(['n-border']);
     expect(page.loadAsync).not.toHaveBeenCalled();
   });
 
-  it('when one of its pages is missing, offers the other pages with components, and leaves them alone', async () => {
+  it('when one of its pages is missing, asks which page it is, among the pages with components, and leaves them alone', async () => {
     setup();
     const { border } = addOtherPage();
     const log = newLog();
@@ -788,58 +792,11 @@ describe('rebindComponents', () => {
 
     expect(log.missingPages).toEqual(['Tooltip']);
     // Not the divider page, which has no components.
-    expect(log.otherPages).toEqual([{ id: '0:2', name: 'Kort' }]);
+    const [question] = log.questions ?? [];
+    expect(question?.id).toBe('missing-page:Tooltip');
+    expect(question?.options.map(({ label }) => label)).toContain('Kort');
+    expect(question?.options.map(({ label }) => label)).not.toContain('———');
     expect(boundId(border.strokes as never)).toEqual(['n-border']);
-  });
-
-  it('changes every component on a page the user chose, grouped under that page', async () => {
-    setup();
-    const { border } = addOtherPage();
-    const log = newLog();
-
-    await rebindComponents([{ page: 'Dialog', name: 'Dialog' }], rules, {
-      dryRun: false,
-      log,
-      pause: noPause,
-      pageIds: ['0:2'],
-    });
-
-    expect(boundId(border.strokes as never)).toEqual(['border-muted']);
-    expect([...log.changes.values()]).toContainEqual({
-      page: 'Kort (page you chose)',
-      component: 'My card',
-      what: 'Stroke',
-      from: 'neutral border-subtle',
-      to: 'border-muted',
-      count: 1,
-    });
-    // Still listed, so it stays ticked in the next preview.
-    expect(log.otherPages).toEqual([{ id: '0:2', name: 'Kort' }]);
-  });
-
-  it('gives a component on a chosen page the rules of the migration’s component with that name', async () => {
-    setup();
-    addOtherPage();
-    const pages: string[] = [];
-    const log = newLog();
-
-    // `my  Card` isn't on the Dialog page, where the migration looks for it, but on the chosen page.
-    await rebindComponents(
-      [
-        { page: 'Dialog', name: 'Dialog' },
-        { page: 'Dialog', name: 'my  Card' },
-      ],
-      {
-        paint: (context) => {
-          pages.push(`${context.page}/${context.component}`);
-          return null;
-        },
-      },
-      { dryRun: true, log, pause: noPause, pageIds: ['0:2'] },
-    );
-
-    expect(pages).toContain('Dialog/my  Card');
-    expect(pages).not.toContain('/My card');
   });
 
   it('finds a component whose name differs in spaces and case', async () => {
@@ -872,7 +829,7 @@ describe('rebindComponents', () => {
 
     expect(log.warnings).toEqual([
       'No “Modal” component on the “Dialog” page, so it wasn’t updated.',
-      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed the page, choose it under “Did you rename a UI kit page?”.',
+      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed the page, go back to Decisions and choose it.',
     ]);
   });
 });
@@ -1154,6 +1111,7 @@ describe('rebindComponents in a dry run', () => {
         // _Header is on the Dialog page, so it's listed under Dialog.
         page: 'Dialog',
         component: '_Header',
+        componentId: '5:5',
         what: 'Fill',
         from: 'neutral text-default',
         to: 'text-default',
@@ -1413,6 +1371,7 @@ describe('rebindComponents in a dry run', () => {
       {
         page: 'Dialog',
         component: 'Dialog',
+        componentId: '1:1',
         what: 'Text',
         from: 'neutral text-default',
         to: 'text-default',

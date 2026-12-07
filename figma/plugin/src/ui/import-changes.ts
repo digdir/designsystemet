@@ -9,13 +9,25 @@ export type ImportAction = ImportChange['action'];
 export type ImportKind = ImportChange['kind'];
 export type ActionCounts = Record<ImportAction, number>;
 
-/** The order changes are shown in: the risky ones first, the bulk last. */
+/**
+ * The order changes are shown in, everywhere: in a group's summary, its sections and the overview's columns.
+ * Deleted is last, so it's easy to find.
+ */
 export const ACTIONS: ImportAction[] = [
-  'deleted',
-  'renamed',
-  'updated',
   'created',
+  'updated',
+  'renamed',
+  'moved',
+  'deleted',
 ];
+
+/**
+ * The changes the preview shows. A mode moved to keep the config's order isn't one: it's removed and added again
+ * only because Figma can't move a mode, and its values don't change. The log after Apply still lists it, e.g. for
+ * why layers in a file using this one as a library show the first color.
+ */
+export const previewChanges = (changes: ImportChange[]): ImportChange[] =>
+  changes.filter((change) => change.action !== 'moved');
 
 export const KINDS: ImportKind[] = [
   'collection',
@@ -39,6 +51,7 @@ export const kindName = (kind: ImportKind, count: number): string =>
 const noCounts = (): ActionCounts => ({
   deleted: 0,
   renamed: 0,
+  moved: 0,
   updated: 0,
   created: 0,
 });
@@ -68,10 +81,17 @@ export function formatImportChange(change: ImportChange): string {
   switch (kind) {
     case 'collection':
       return `${verb} collection ${name}`;
-    case 'mode':
+    case 'mode': {
+      // A new color's values, or a renamed one's, are listed with the mode.
+      const values = change.values?.length
+        ? `: ${change.values.map((value) => formatValueChange(value, false)).join('; ')}`
+        : '';
       return action === 'renamed'
-        ? `Renamed mode ${name} -> ${change.to} in ${collection}`
-        : `${verb} mode ${name} ${action === 'deleted' ? 'from' : 'in'} ${collection}`;
+        ? `Renamed mode ${name} -> ${change.to} in ${collection}${values}`
+        : action === 'moved'
+          ? `Moved mode ${name} in ${collection} into the config's order`
+          : `${verb} mode ${name} ${action === 'deleted' ? 'from' : 'in'} ${collection}${values}`;
+    }
     default: {
       const full =
         kind === 'variable' ? `${collection}/${name}` : `${name}`.trim();
@@ -206,6 +226,7 @@ function toRows(changes: ImportChange[]): ImportChangeRow[] {
         change.action === 'renamed'
           ? `${change.name} → ${change.to}`
           : change.name,
+        change,
       );
     } else {
       const slash = change.name.lastIndexOf('/');
@@ -258,4 +279,42 @@ export function shortenNames(names: string[]): string {
     start = i;
   }
   return parts.join(', ');
+}
+
+/** How many names a line in `deletedSummary` lists before it only counts the rest. */
+const MAX_NAMES = 5;
+
+/**
+ * What the import deletes, one line per collection and kind, for "Check these first" in the preview: modes and
+ * collections by name, variables and styles by count. E.g. `Modes in Color: brand1, brand2, brand3`.
+ */
+export function deletedSummary(changes: ImportChange[]): string[] {
+  const groups = new Map<
+    string,
+    { kind: ImportKind; collection?: string; names: string[] }
+  >();
+  for (const change of changes) {
+    if (change.action !== 'deleted') continue;
+    const key = `${change.kind}|${change.collection ?? ''}`;
+    const group = groups.get(key) ?? {
+      kind: change.kind,
+      collection: change.collection,
+      names: [],
+    };
+    group.names.push(change.name);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind))
+    .map(({ kind, collection, names }) => {
+      const where =
+        collection && kind !== 'collection' ? ` in ${collection}` : '';
+      if (kind === 'mode' || kind === 'collection') {
+        const listed = names.slice(0, MAX_NAMES).join(', ');
+        const more = names.length - MAX_NAMES;
+        const what = kindName(kind, names.length);
+        return `${what[0].toUpperCase()}${what.slice(1)}${where}: ${listed}${more > 0 ? ` and ${more} more` : ''}`;
+      }
+      return `${names.length.toLocaleString('en')} ${kindName(kind, names.length)}${where}`;
+    });
 }

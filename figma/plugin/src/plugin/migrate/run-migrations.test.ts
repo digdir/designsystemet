@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   listMigrations,
   MIGRATIONS,
+  recordSummaries,
   runMigrations,
   saveVersionBeforeMigrations,
+  startRecording,
   summarize,
 } from './run-migrations';
 import type { MigrationLog } from './types';
@@ -16,6 +18,25 @@ describe('MIGRATIONS', () => {
 });
 
 describe('summarize', () => {
+  it('gives each component its ID in the file, so the UI can show it', () => {
+    const log: MigrationLog = { changes: new Map(), warnings: [] };
+    log.changes.set('Dialog|Dialog|Fill', {
+      page: 'Dialog',
+      component: 'Dialog',
+      componentId: '1:1',
+      what: 'Fill',
+      from: 'a',
+      to: 'b',
+      count: 1,
+    });
+
+    expect(summarize(log).pages[0].components[0]).toEqual({
+      name: 'Dialog',
+      id: '1:1',
+      changes: [{ what: 'Fill', from: 'a', to: 'b', count: 1 }],
+    });
+  });
+
   it('groups the changes by page and component, sorts the pages by name and totals them', () => {
     const log: MigrationLog = { changes: new Map(), warnings: [] };
     const add = (
@@ -154,6 +175,47 @@ describe('runMigrations', () => {
     expect(summary.warnings.length).toBeGreaterThan(0);
     expect(commitUndo).toHaveBeenCalledTimes(2);
     expect(listMigrations()[0].appliedAt).toEqual(expect.any(String));
+  });
+
+  it('records the pages it skipped, so a partial update doesn’t pass as complete', async () => {
+    stubEmptyFile(
+      ['surface-muted', 'border-muted', 'text-muted'].map((name) => ({
+        id: name,
+        name,
+        variableCollectionId: 'color',
+      })),
+    );
+
+    await runMigrations(['muted-colors'], false);
+
+    const [info] = listMigrations();
+    expect(info.skipped?.pages).toEqual(
+      expect.arrayContaining(['Card', 'Dialog']),
+    );
+    // A file without the UI kit's pages isn't a copy of it.
+    expect(info.inFile).toBe(false);
+  });
+
+  it('records a page the user left out as skipped, from the summary planned with the import', () => {
+    stubEmptyFile();
+    startRecording();
+
+    recordSummaries([
+      {
+        id: 'muted-colors',
+        title: 'Muted colors',
+        description: '',
+        pages: [],
+        total: 0,
+        warnings: [],
+        // Left out by the user, so there's no missing-page question for it.
+        questions: [],
+        pagesLeftOut: ['Dialog'],
+      },
+    ]);
+
+    const info = listMigrations().find(({ id }) => id === 'muted-colors');
+    expect(info?.skipped?.pages).toEqual(['Dialog']);
   });
 
   const MUTED_VARIABLES = ['surface-muted', 'border-muted', 'text-muted'].map(

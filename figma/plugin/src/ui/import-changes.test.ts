@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { ImportChange } from '../types';
 import {
   countImportChanges,
+  deletedSummary,
   formatImportChange,
   formatImportLog,
   groupImportChanges,
+  previewChanges,
   shortenNames,
 } from './import-changes';
 
@@ -30,7 +32,7 @@ describe('shortenNames', () => {
 });
 
 describe('groupImportChanges', () => {
-  it('groups by collection, then styles, with deletions first and a row per path', () => {
+  it('groups by collection, then styles, in the order created, updated, deleted, with a row per path', () => {
     const groups = groupImportChanges([
       { action: 'created', kind: 'text-style', name: 'heading/md' },
       variable('created', 'Theme', 'color/forbruker/1'),
@@ -63,11 +65,16 @@ describe('groupImportChanges', () => {
       updated: 2,
       deleted: 1,
       renamed: 0,
+      moved: 0,
     });
     expect(groups[0].sections).toEqual([
       {
-        action: 'deleted',
-        rows: [{ label: 'color/gammel', names: '1' }],
+        action: 'created',
+        rows: [
+          { label: undefined, names: 'gap' },
+          { label: 'color/forbruker', names: '1–3' },
+          { label: 'color/naering', names: '1' },
+        ],
       },
       {
         action: 'updated',
@@ -101,12 +108,8 @@ describe('groupImportChanges', () => {
         ],
       },
       {
-        action: 'created',
-        rows: [
-          { label: undefined, names: 'gap' },
-          { label: 'color/forbruker', names: '1–3' },
-          { label: 'color/naering', names: '1' },
-        ],
+        action: 'deleted',
+        rows: [{ label: 'color/gammel', names: '1' }],
       },
     ]);
     expect(groups[1].sections).toEqual([
@@ -168,6 +171,7 @@ describe('countImportChanges', () => {
       deleted: 1,
       updated: 0,
       renamed: 0,
+      moved: 0,
     });
   });
 });
@@ -254,5 +258,72 @@ describe('formatImportLog', () => {
 
   it('says so when nothing changed', () => {
     expect(formatImportLog([], [])).toBe('Changes:\nnone');
+  });
+});
+
+describe('deletedSummary', () => {
+  const deleted = (
+    kind: ImportChange['kind'],
+    name: string,
+    collection?: string,
+  ): ImportChange => ({ action: 'deleted', kind, name, collection });
+
+  it('lists deleted modes by name and counts variables and styles, per collection', () => {
+    expect(
+      deletedSummary([
+        deleted('variable', 'color/old/a', 'Semantic'),
+        deleted('mode', 'brand1', 'Color'),
+        deleted('mode', 'brand2', 'Color'),
+        {
+          action: 'created',
+          kind: 'mode',
+          name: 'forbruker',
+          collection: 'Color',
+        },
+        deleted('variable', 'color/old/b', 'Semantic'),
+        deleted('text-style', 'typography/old'),
+        deleted('mode', 'altinn', 'Theme'),
+      ]),
+    ).toEqual([
+      'Modes in Color: brand1, brand2',
+      'Mode in Theme: altinn',
+      '2 variables in Semantic',
+      '1 text style',
+    ]);
+  });
+
+  it('counts the rest of a long list of modes', () => {
+    expect(
+      deletedSummary(
+        ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name) =>
+          deleted('mode', name, 'Theme'),
+        ),
+      ),
+    ).toEqual(['Modes in Theme: a, b, c, d, e and 2 more']);
+  });
+
+  it('is empty when nothing is deleted', () => {
+    expect(
+      deletedSummary([
+        { action: 'moved', kind: 'mode', name: 'neutral', collection: 'Color' },
+      ]),
+    ).toEqual([]);
+  });
+});
+
+describe('previewChanges', () => {
+  it('leaves out modes moved to keep the config’s order', () => {
+    const created: ImportChange = {
+      action: 'created',
+      kind: 'mode',
+      collection: 'Color',
+      name: 'brand1',
+    };
+    expect(
+      previewChanges([
+        created,
+        { action: 'moved', kind: 'mode', collection: 'Color', name: 'neutral' },
+      ]),
+    ).toEqual([created]);
   });
 });
