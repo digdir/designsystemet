@@ -68,6 +68,7 @@ jobs:
     timeout-minutes: 20
     if: ${{ github.event.inputs.snapshot != 'true' }}
     permissions:
+      actions: write # to start the www preview of the release PR
       contents: write
       pull-requests: write
       id-token: write
@@ -110,6 +111,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
         run: bash ./.github/workflows/scripts/update-release-pr-body.sh
+      # A push made with GITHUB_TOKEN starts no pull_request workflows, so the release PR gets no www
+      # preview of its changelog.json on its own. workflow_dispatch is the exception.
+      - name: Preview www for the release PR
+        if: ${{ steps.changesets.outputs.pr-number != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+          BRANCH: changeset-release/${{ github.ref_name }}
+        run: gh workflow run azure-preview-www.yml --ref "$BRANCH" -f pr_number="$PR_NUMBER"
       - name: Create aggregated GitHub release
         if: ${{ steps.changesets.outputs.published == 'true' }}
         env:
