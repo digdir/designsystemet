@@ -56,8 +56,8 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
    * 302, so browsers don't cache them for good. */
   const releases = url.pathname.match(/^(?:\/(no|en))?\/releases\/?$/i);
   if (releases) {
-    const lang = releases[1]?.toLowerCase() ?? 'no';
-    return redirect(`/${lang}/changelog${url.search}`);
+    const releasesLang = releases[1]?.toLowerCase() ?? 'no';
+    return redirect(`/${releasesLang}/changelog${url.search}`);
   }
 
   const hasRedirect = designsystemetRedirects(url.pathname);
