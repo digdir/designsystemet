@@ -54,9 +54,10 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
   /* Short URLs that stay: /releases, /no/releases and /en/releases. Unlike moved
    * pages (redirects.ts), they never expire and the page shows no notice.
    * 302, so browsers don't cache them for good. */
-  const releases = url.pathname.match(/^(?:\/(no|en))?\/releases\/?$/);
+  const releases = url.pathname.match(/^(?:\/(no|en))?\/releases\/?$/i);
   if (releases) {
-    return redirect(`/${releases[1] ?? 'no'}/changelog${url.search}`);
+    const lang = releases[1]?.toLowerCase() ?? 'no';
+    return redirect(`/${lang}/changelog${url.search}`);
   }
 
   const hasRedirect = designsystemetRedirects(url.pathname);
