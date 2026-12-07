@@ -75,7 +75,7 @@ const parseMarkdown = (markdown: string) => processor.parse(markdown);
 const toMarkdown = (nodes: RootContent[]) =>
   processor.stringify({ type: 'root', children: nodes }).trim();
 
-/** The text of a change without its markup, e.g. `**Dialog**: …` reads `Dialog: …`. */
+/** The text of a change without its markup */
 const plainText = (markdown: string) => textOf(parseMarkdown(markdown)).trim();
 
 // The line the changeset generator adds before the change of a first-time contributor
