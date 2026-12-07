@@ -17,9 +17,22 @@ export const ExampleFigure = ({
   children,
 }: ExampleFigureProps) => (
   <figure className={classes.figure}>
-    <div className={cl(classes.card, className)}>{children}</div>
+    <div className={cl(classes.card, className)}>
+      {/* Neutral on its own, so the example inside keeps the page's color */}
+      <span
+        className={classes.cardBackground}
+        data-color='neutral'
+        aria-hidden
+      />
+      {children}
+    </div>
     {caption && (
-      <Paragraph className={classes.caption} data-size='sm' asChild>
+      <Paragraph
+        className={classes.caption}
+        data-size='sm'
+        data-color='neutral'
+        asChild
+      >
         <figcaption>{caption}</figcaption>
       </Paragraph>
     )}

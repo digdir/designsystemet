@@ -7,14 +7,24 @@
 }
 
 .caption {
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
   text-wrap: pretty;
   max-width: var(--short-content-width);
 }
 
 /* Neutral card around the examples */
 .card {
+  position: relative;
+  isolation: isolate; /* Keeps the background behind the example, but in front of the page */
   padding: var(--ds-size-6);
   border-radius: var(--ds-border-radius-xl);
-  background: var(--ds-color-neutral-background-tinted);
+}
+
+/* Out of the flow, so it is no flex or grid item in the card */
+.cardBackground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ds-color-background-tinted);
 }
