@@ -48,7 +48,7 @@ const HeightMarker = ({ height }: { height?: string }) => {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.heightMarker}>
+    <div className={classes.heightMarker} data-color='brand2'>
       <span className={classes.bracket} aria-hidden />
       <span className={classes.measurement}>
         {height && (
@@ -63,6 +63,18 @@ const HeightMarker = ({ height }: { height?: string }) => {
 };
 
 const sizes = { sm: 'Small', md: 'Medium', lg: 'Large' } as const;
+
+/** The color of each size's dashed outline in ComponentSizeMix, and of its legend */
+const markColors = { md: 'success', lg: 'brand2' } as const;
+
+/** The dashed outline, as its own element so `data-color` doesn't change the components it surrounds */
+const MarkOutline = ({ size }: { size: keyof typeof markColors }) => (
+  <span
+    className={classes.markOutline}
+    data-color={markColors[size]}
+    aria-hidden
+  />
+);
 type Size = keyof typeof sizes;
 
 const ButtonSize = ({ size }: { size: Size }) => {
@@ -79,7 +91,7 @@ const ButtonSize = ({ size }: { size: Size }) => {
         </Button>
         <HeightMarker height={measurement?.height} />
       </div>
-      <span className={classes.fontSize}>
+      <span className={classes.fontSize} data-color='neutral'>
         {measurement &&
           t('size-examples.font-size', { size: measurement.fontSize })}
       </span>
@@ -154,17 +166,42 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
   return (
     <ExampleFigure caption={caption} className={classes.mix}>
       <div className={classes.page} inert>
+        {/* Neutral on their own, so the components keep the page's color */}
+        <span
+          className={classes.pageBackground}
+          data-color='neutral'
+          aria-hidden
+        />
         <div className={classes.pageHeader} data-size='md'>
-          <span className={classes.placeholderAvatar} aria-hidden />
-          <span className={classes.placeholderText} aria-hidden />
-          <div className={classes.marked} data-mark='md'>
+          <span
+            className={classes.placeholderAvatar}
+            data-color='neutral'
+            aria-hidden
+          />
+          <span
+            className={classes.placeholderText}
+            data-color='neutral'
+            aria-hidden
+          />
+          <div className={classes.marked}>
+            <MarkOutline size='md' />
             <Button>{t('size-examples.new-user')}</Button>
             <Button variant='secondary'>{t('size-examples.log-in')}</Button>
           </div>
         </div>
+        <span
+          className={classes.pageDivider}
+          data-color='neutral'
+          aria-hidden
+        />
         <div className={classes.pageMain} data-size='lg'>
-          <span className={classes.placeholderText} aria-hidden />
-          <div className={classes.marked} data-mark='lg'>
+          <span
+            className={classes.placeholderText}
+            data-color='neutral'
+            aria-hidden
+          />
+          <div className={classes.marked}>
+            <MarkOutline size='lg' />
             <Input
               className={classes.search}
               type='search'
@@ -175,8 +212,8 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
         </div>
       </div>
       <ul className={classes.legend}>
-        <li data-mark='md'>{sizes.md}</li>
-        <li data-mark='lg'>{sizes.lg}</li>
+        <li data-color={markColors.md}>{sizes.md}</li>
+        <li data-color={markColors.lg}>{sizes.lg}</li>
       </ul>
     </ExampleFigure>
   );
