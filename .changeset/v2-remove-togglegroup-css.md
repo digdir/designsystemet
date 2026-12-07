@@ -2,4 +2,4 @@
 "@digdir/designsystemet-css": major
 ---
 
-**ToggleGroup**: Removed `togglegroup.css`. Import `toggle-group.css` instead.
+**ToggleGroup**: Removed `togglegroup.css` and `.ds-togglegroup`. Import `toggle-group.css` and use `.ds-toggle-group` instead.
