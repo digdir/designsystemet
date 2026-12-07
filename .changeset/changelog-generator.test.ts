@@ -96,6 +96,11 @@ describe('thanks written by hand', () => {
 		assert.match(line, /\(thanks \[@a\]\(https:\/\/github\.com\/a\) and\n {2}\[@b\]/);
 	});
 
+	it('does not link handles in the next paragraphs when a thanks is left open', async () => {
+		const line = await releaseLine('Fixed (thanks\n\nUse @b in code (like this))');
+		assert.doesNotMatch(line, /\[@b\]/);
+	});
+
 	it('does not link handles in code or emails', async () => {
 		for (const summary of ['Fixed (thanks to `@layer` rules)', 'Fixed (thanks a@example.com)']) {
 			assert.equal(await firstLine(summary), summary);
@@ -113,6 +118,8 @@ describe('thanks written by hand', () => {
 	it.todo('links a handle after a link written by hand: (thanks [@a](…) and @b)');
 	it.todo('does not link a handle in ``double backticks``');
 	it.todo('does not link a scoped package: (thanks to @floating-ui/dom)');
+	it.todo('does not link a thanks in code: `(thanks @a)`');
+	it.todo('links the handles after nested parentheses: (thanks (again) @a)');
 });
 
 describe('the rest of the line', () => {

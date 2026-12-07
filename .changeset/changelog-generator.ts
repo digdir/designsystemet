@@ -92,8 +92,9 @@ const changelogFunctions: ChangelogFunctions = {
 			line.replace(/(?<=\( ?(?:fix|fixes|see) )(#\d+)(?= ?\))/g, (issueHash) => {
 				return `[${issueHash}](https://github.com/${repo}/issues/${issueHash.substring(1)})`;
 			});
-		// Before splitting into lines, as a thanks can go over two lines
-		const linkedChangelog = linkThanks(replacedChangelog);
+		// Per paragraph, as a thanks can go over two lines, but one left open must not run on into
+		// the next paragraphs. The blank lines between them are kept, as the split captures them.
+		const linkedChangelog = replacedChangelog.split(/(\n\s*\n)/).map(linkThanks).join('');
 		const [firstLine, ...futureLines] = linkedChangelog
 			.split('\n')
 			.map((l) => linkifyIssueHints(l.trimEnd()));
