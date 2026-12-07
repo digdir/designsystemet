@@ -66,7 +66,7 @@ jobs:
       - name: Prepare Chromatic metadata file
         run: touch apps/storybook/chromatic.log
       - name: Chromatic (visual + interaction)
-        uses: chromaui/action@9cb4d65a86fe1c4c67a76a8d90f35a51a118e55f # v18.15.1
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         with:
           workingDir: apps/storybook
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
@@ -95,8 +95,8 @@ jobs:
         run: pnpm build
       - name: Build storybook
         run: pnpm build:storybook
-      - name: Chromatic (auto-accept on trunk)
-        uses: chromaui/action@9cb4d65a86fe1c4c67a76a8d90f35a51a118e55f # v18.15.1
+      - name: Chromatic (auto-accept on main)
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         with:
           workingDir: apps/storybook
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}

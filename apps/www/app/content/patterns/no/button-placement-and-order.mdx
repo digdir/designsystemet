@@ -3,7 +3,7 @@ title: Plassering, rekkefølge og språk i knapper
 sidebar_title: Plassering av knapper
 category: Grunnleggende mønstre
 description: Hvordan kan vi skape en mer forutsigbar og inkluderende opplevelse ved å standardisere plassering og rekkefølge på knapper?
-date: 2026-04-22
+date: 2026-12-03
 ---
 
 Ulik plassering og rekkefølge på knapper skaper unødvendig friksjon. Det øker risikoen for feil og gjør oppgavene tyngre, spesielt for personer med nedsatt syn, motoriske utfordringer eller kognitive barrierer. Når vi bruker samme plassering, rekkefølge og språk på tvers av løsninger, blir opplevelsen mer forutsigbar. Brukerne finner raskere fram og gjør færre feil.
@@ -26,18 +26,14 @@ Som hovedregel skal knapper som står i en gruppe alltid presenteres i rekkeføl
 ### Plasser knapper til venstre
 Plasserer knapper til venstre i grensesnittet. Da blir de enklere å finne for alle brukere, og særlig for dem med nedsatt synsfelt eller de som bruker skjermforstørrelse.<sup>2</sup>
 
-<Image
-  src="/img/patterns/button-placement-and-order/button-left.png"
-  alt="Tre knapper plassert til venstre i grensesnittet."
-  boxShadow={false}
-  caption='Plasser knapper til venstre. Da er det større sannsynlighet for at brukeren ser dem.'
-/>
-<Image
-  src="/img/patterns/button-placement-and-order/button-right.png"
-  alt="Tre knapper plassert til høyre i grensesnittet."
-  boxShadow={false}
-  caption='Unngå å plassere knapper til høyre. Da må brukeren lese mindre viktige alternativer før hen kommer til primærhandlingen. I tillegg kan det gjøre det vanskelig for noen brukere å finne knappene.'
-/>
+<div className="dodont-row" data-direction="column">
+  <DoDont story="DoButtonsLeft">
+Plasser knapper til venstre. Da er det større sannsynlighet for at brukeren ser dem.
+  </DoDont>
+  <DoDont story="DontButtonsRight">
+Unngå å plassere knapper til høyre. Da må brukeren lese mindre viktige alternativer før hen kommer til primærhandlingen. I tillegg kan det gjøre det vanskelig for noen brukere å finne knappene.
+  </DoDont>
+</div>
 
 ### Praktiske eksempler
 **Modal (dialog)** \
@@ -125,19 +121,14 @@ Tekst i knapper skal alltid beskrive hva som skjer når brukeren trykker. Knappe
 
 Unngå abstrakte begreper som “Ok“ eller ”Avbryt“ når det finnes alternativer som beskriver nøyaktig hva som skjer. Brukeren skal slippe å tolke knappene. Det skal være åpenbart hva som skjer når man trykker.
 
-<Image
-  src="/img/patterns/button-placement-and-order/button-language-bad.png"
-  alt="Unngå: En modal som viser 'Er du sikker på at du vil avbryte?' Og så to knapper med teksten 'Ok' og 'Avbryt'."
-  boxShadow={false}
-  caption='Spørsmålet og teksten på knappene øker risikoen for at noen velger feil fordi det er uklart hva som skjer når man trykker på knappene.'
-/>
-
-<Image
-  src="/img/patterns/button-placement-and-order/button-language-good.png"
-  alt="Gjør: En modal som viser 'Er du sikker på at du vil avslutte uten å lagre?' Og så to knapper med teksten 'Avslutt uten å lagre' og 'Fortsett redigering'."
-  boxShadow={false}
-  caption='Gjør det tydelig hva som skjer. Beskriv handlingen og konsekvensen i både tekst og knapp.'
-/>
+<div className="dodont-row" data-direction="column">
+  <DoDont story="DoClearButtonText">
+Gjør det tydelig hva som skjer. Beskriv handlingen og konsekvensen i både tekst og knapp.
+  </DoDont>
+  <DoDont story="DontUnclearButtonText">
+Spørsmålet og teksten på knappene øker risikoen for at noen velger feil fordi det er uklart hva som skjer når man trykker på knappene.
+  </DoDont>
+</div>
 
 ### Bruk ordlyden "Forrige steg"
 Bruk ordlyden «Forrige steg» i skjema i stedet for “Tilbake”. Det gjør det tydelig at handlingen kun fører brukeren tilbake til det foregående steget i skjemaet, ikke ut av prosessen.

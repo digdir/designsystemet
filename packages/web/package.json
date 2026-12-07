@@ -1,7 +1,7 @@
 {
   "name": "@digdir/designsystemet-web",
   "type": "module",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "description": "Javascript for Designsystemet",
   "author": "Designsystemet team",
   "repository": {
@@ -126,13 +126,13 @@
     "@custom-elements-manifest/analyzer": "0.11.0",
     "@oddbird/popover-polyfill": "0.7.3",
     "@testing-library/dom": "10.4.2",
-    "@vitest/browser-playwright": "5.1.1",
+    "@vitest/browser-playwright": "5.1.2",
     "custom-element-vs-code-integration": "1.5.0",
-    "@testing-library/user-event": "14.6.13",
+    "@testing-library/user-event": "14.6.14",
     "invokers-polyfill": "1.0.5",
     "tsdown": "0.23.7",
-    "vite": "8.3.8",
-    "vitest": "5.1.1",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1"
   }

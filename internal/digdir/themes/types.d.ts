@@ -1,4 +1,4 @@
-/* build: v1.24.1 */
+/* build: v1.25.0 */
 import type {} from '@digdir/designsystemet-types';
 
 // Augment types based on theme
