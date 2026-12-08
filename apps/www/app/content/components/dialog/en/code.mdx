@@ -47,6 +47,19 @@ Dialog depends on the attributes [`command` and `commandfor` (mozilla.org)](http
 
 We also add a polyfill for `closedby="any"` to support older Safari, which does not support this natively.
 
+### Avoid the page jumping
+
+When a modal dialog is open, scrolling on the page behind it is disabled.
+When the scrollbar disappears, this can cause the content to shift slightly.
+You can prevent this by using [`scrollbar-gutter: stable`](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter).
+However, be aware that space for the scrollbar will always be reserved, which prevents `::backdrop` from covering the entire window.
+
+```css
+html {
+  scrollbar-gutter: stable;
+}
+```
+
 ## CSS variables and data attributes
 
 Sizes are controlled with [data-size](/en/fundamentals/code/sizes) and colors with [data-color](/en/fundamentals/code/colors). The component will inherit from the closest parent where these are set.

@@ -47,6 +47,19 @@ Dialog er avhengig av attributtene [`command` og `commandfor` (mozilla.org)](htt
 
 Vi legger også til en polyfill for `closedby="any"` for å støtte eldre Safari, som ikke støtter dette nativt.
 
+### Unngå at siden hopper
+
+Når en modal dialog er åpen, hindrer vi at siden bak kan scrolles.
+Når scrollbar forsvinner, kan dette føre til et lite hopp for innholdet.
+Du kan unngå dette med [`scrollbar-gutter: stable`](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter),
+men vær oppmerksom på at plassen til scrollbar da alltid er "reservert", som hindrer `::backdrop` i å dekk hele vinduet.
+
+```css
+html {
+  scrollbar-gutter: stable;
+}
+```
+
 ## CSS variabler og data-attributter
 
 Størrelser styres med [data-size](/no/fundamentals/code/sizes) og farger med [data-color](/no/fundamentals/code/colors). Komponenten vil arve nærmeste forelder med disse satt.
