@@ -263,3 +263,152 @@ describe('Dialog accessible name on toggle', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('Dialog autofocus on toggle', () => {
+  const toggle = (el: Element, newState = 'open') => {
+    const event = new Event('toggle') as Event & { newState?: string };
+    event.newState = newState;
+    el.dispatchEvent(event);
+  };
+
+  const shadow = (host: Element, html: string) => {
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = html;
+    return root;
+  };
+
+  it('focuses [autofocus] when focus is outside the dialog', () => {
+    document.body.innerHTML = `
+<button id="outside">Outside</button>
+<dialog open aria-label="name">
+  <button>First</button>
+  <input id="autofocus" autofocus />
+</dialog>`;
+    (document.getElementById('outside') as HTMLButtonElement).focus();
+    toggle(document.querySelector('dialog') as HTMLDialogElement);
+
+    expect(document.activeElement).toBe(document.getElementById('autofocus'));
+  });
+
+  it('focuses [autofocus] when focus is on the dialog itself', () => {
+    document.body.innerHTML = `
+<dialog open aria-label="name" tabindex="-1">
+  <button>First</button>
+  <input id="autofocus" autofocus />
+</dialog>`;
+    const dialog = document.querySelector('dialog') as HTMLDialogElement;
+    dialog.focus();
+    toggle(dialog);
+
+    expect(document.activeElement).toBe(document.getElementById('autofocus'));
+  });
+
+  it('keeps focus on an element inside the dialog', () => {
+    document.body.innerHTML = `
+<dialog open aria-label="name">
+  <button>First</button>
+  <input autofocus />
+</dialog>`;
+    const dialog = document.querySelector('dialog') as HTMLDialogElement;
+    const button = dialog.querySelector('button') as HTMLButtonElement;
+    button.focus(); // As if the user or the app moved focus before toggle fired
+    toggle(dialog);
+
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('skips [autofocus] in nested dialogs and popovers', () => {
+    document.body.innerHTML = `
+<dialog open aria-label="outer">
+  <dialog aria-label="inner"><input autofocus /></dialog>
+  <div popover><input autofocus /></div>
+  <input id="autofocus" autofocus />
+</dialog>`;
+    toggle(document.querySelector('dialog') as HTMLDialogElement);
+
+    expect(document.activeElement).toBe(document.getElementById('autofocus'));
+  });
+
+  it('does not move focus without [autofocus], when closing or when closed', () => {
+    document.body.innerHTML = `
+<button id="outside">Outside</button>
+<dialog open aria-label="name">
+  <button>First</button>
+</dialog>
+<dialog aria-label="name">
+  <button>First</button>
+  <input autofocus />
+</dialog>`;
+    const [open, closed] = document.querySelectorAll('dialog');
+    const outside = document.getElementById('outside') as HTMLButtonElement;
+    outside.focus();
+
+    toggle(open);
+    toggle(open, 'closed');
+    toggle(closed);
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('focuses [autofocus] in a dialog inside a shadow root', () => {
+    document.body.innerHTML = `<div id="host"></div>`;
+    const root = shadow(
+      document.getElementById('host') as Element,
+      `<dialog open aria-label="name"><button>First</button><input autofocus /></dialog>`,
+    );
+    const dialog = root.querySelector('dialog') as HTMLDialogElement;
+    const button = root.querySelector('button') as HTMLButtonElement;
+    button.focus(); // Binds toggle listener to the shadow root
+    button.blur(); // Move focus out, so [autofocus] is not skipped
+    toggle(dialog); // Not composed, so only reaches the shadow root
+
+    expect(root.activeElement).toBe(root.querySelector('input'));
+  });
+
+  it('sets aria-label on a dialog in a shadow root and keeps focus on [autofocus] when opened with showModal()', {
+    tags: ['browser'],
+  }, async () => {
+    document.body.innerHTML = `<div id="host"></div>`;
+    const root = shadow(
+      document.getElementById('host') as Element,
+      `
+<dialog>
+  <h2>Shadow title</h2>
+  <button>First</button>
+  <input autofocus />
+</dialog>`,
+    );
+    const dialog = root.querySelector('dialog') as HTMLDialogElement;
+    const input = root.querySelector('input');
+
+    for (let i = 0; i < 2; i++) {
+      dialog.showModal();
+      await expect.poll(() => root.activeElement).toBe(input);
+      await expect
+        .poll(() => dialog.getAttribute('aria-label'))
+        .toBe('Shadow title'); // Set on toggle, which fires after the dialog has opened
+      dialog.close();
+      await expect.poll(() => root.activeElement).not.toBe(input);
+    }
+  });
+
+  it('skips [autofocus] in a closed nested dialog', {
+    tags: ['browser'],
+  }, async () => {
+    document.body.innerHTML = `
+<dialog aria-label="outer">
+  <button>First</button>
+  <dialog aria-label="inner"><input autofocus /></dialog>
+  <input id="autofocus" autofocus />
+</dialog>`;
+    const dialog = document.querySelector('dialog') as HTMLDialogElement;
+    const toggled = new Promise((resolve) =>
+      dialog.addEventListener('toggle', resolve, { once: true }),
+    );
+
+    dialog.showModal();
+    await toggled; // Focus must stay on the visible [autofocus] after toggle has been handled
+
+    expect(document.activeElement).toBe(document.getElementById('autofocus'));
+  });
+});
