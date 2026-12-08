@@ -40,10 +40,10 @@ If you add other clickable elements inside the card, such as a button, `data-cli
 
 ### CSS
 
-The element that receives the delegated click will get the class `.\:click-delegate-hover` when you hover over the element with `data-clickdelegatefor`. This allows you to style what should be clickable, for example by adding a hover effect.
+The element that receives the delegated click will get the attribute `data-clickdelegatehover` when you hover over the element with `data-clickdelegatefor`. This allows you to style what should be clickable, for example by adding a hover effect.
 
 ```css
-.\:click-delegate-hover {
+[data-clickdelegatehover] {
   /* Add your own styles here */
 }
 ```

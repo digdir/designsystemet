@@ -12,6 +12,7 @@ import {
 } from '../utils/utils';
 
 const ATTR_CLICKDELEGATEFOR = 'data-clickdelegatefor';
+const DATA_HOVER = 'data-clickdelegatehover';
 const CLASS_HOVER = ':click-delegate-hover';
 const SKIP = new Set([
   'A',
@@ -47,8 +48,14 @@ const handleMouseMove = (event: Event) => {
   TARGET = target;
   const delegateTarget = getDelegateTarget(event);
   if (HOVER === delegateTarget) return; // No change
-  if (HOVER) HOVER.classList.remove(CLASS_HOVER);
-  if (delegateTarget) delegateTarget.classList.add(CLASS_HOVER);
+  HOVER?.removeAttribute(DATA_HOVER);
+  delegateTarget?.hasAttribute(DATA_HOVER) ||
+    delegateTarget?.setAttribute(DATA_HOVER, '');
+
+  // @deprecated in favour of attributes since class name can be changed by CSS modules
+  HOVER?.classList.remove(CLASS_HOVER);
+  delegateTarget?.classList.add(CLASS_HOVER);
+
   HOVER = delegateTarget;
 };
 
