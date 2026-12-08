@@ -117,6 +117,7 @@ body,
     translate: -50% -50%;
     visibility: var(--_ds-floating-arrow-visibility);
     width: var(--_ds-floating-arrow-size);
+    clip-path: polygon(100% -1px, 100% 100%, -1px 100%);
   }
 
   &[data-overscroll='contain'] {
