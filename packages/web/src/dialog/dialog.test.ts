@@ -412,3 +412,114 @@ describe('Dialog autofocus on toggle', () => {
     expect(document.activeElement).toBe(document.getElementById('autofocus'));
   });
 });
+
+describe('Dialog inside a shadow root', () => {
+  const toggle = (el: Element) => {
+    const event = new Event('toggle') as Event & { newState?: string };
+    event.newState = 'open';
+    el.dispatchEvent(event); // Not composed, so only reaches the shadow root
+  };
+
+  // An opener and a dialog sharing a shadow root, so focus moving between them does not reach document
+  const render = (host?: Element) => {
+    if (!host) document.body.innerHTML = `<div id="host"></div>`;
+    const root = (
+      host || (document.getElementById('host') as Element)
+    ).attachShadow({ mode: 'open' });
+    root.innerHTML = `
+<button id="opener" command="show-modal" commandfor="dialog">Open</button>
+<dialog id="dialog">
+  <h2>Shadow title</h2>
+  <button>First</button>
+  <input autofocus />
+</dialog>
+<div id="nested"></div>`;
+    return {
+      root,
+      opener: root.getElementById('opener') as HTMLButtonElement,
+      dialog: root.querySelector('dialog') as HTMLDialogElement,
+      input: root.querySelector('input') as HTMLInputElement,
+    };
+  };
+
+  // A button without command, so browsers do not open the dialog from the click
+  const click = (el: Element) =>
+    el.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, composed: true }),
+    );
+
+  const toggled = (dialog: HTMLDialogElement) =>
+    new Promise((resolve) =>
+      dialog.addEventListener('toggle', resolve, { once: true }),
+    );
+
+  it('handles toggle after a click inside the shadow root', () => {
+    const { dialog } = render();
+    dialog.setAttribute('open', '');
+
+    click(dialog.querySelector('button') as Element);
+    toggle(dialog);
+
+    expect(dialog).toHaveAttribute('aria-label', 'Shadow title');
+  });
+
+  it('sets aria-label and recovers autofocus when showModal() moves focus from an opener in the same shadow root', {
+    tags: ['browser'],
+  }, async () => {
+    const { root, opener, dialog, input } = render();
+
+    opener.focus(); // Focus now moves inside the shadow root, so the focus event does not reach document
+    const done = toggled(dialog);
+    dialog.showModal();
+    input.blur(); // Browser has autofocused, and the async toggle event has not fired yet
+    await done;
+
+    expect(dialog).toHaveAttribute('aria-label', 'Shadow title');
+    expect(root.activeElement).toBe(input);
+  });
+
+  it('sets aria-label when opened with command="show-modal" from a focused opener in the same shadow root', {
+    tags: ['browser'],
+  }, async () => {
+    const { root, opener, dialog, input } = render();
+
+    opener.focus();
+    opener.click();
+    await expect
+      .poll(() => dialog.getAttribute('aria-label'))
+      .toBe('Shadow title');
+    expect(root.activeElement).toBe(input);
+  });
+
+  it('sets aria-label when opened with showModal() while no focus events reach document', {
+    tags: ['browser'],
+  }, async () => {
+    const { dialog } = render();
+    const stop = (event: Event) => event.stopImmediatePropagation(); // As when the document is not focused
+    window.addEventListener('focus', stop, true);
+
+    try {
+      const done = toggled(dialog);
+      dialog.showModal();
+      await done;
+    } finally {
+      window.removeEventListener('focus', stop, true);
+    }
+
+    expect(dialog).toHaveAttribute('aria-label', 'Shadow title');
+  });
+
+  it('sets aria-label when opened with showModal() in a nested shadow root, while focus is in the parent shadow root', {
+    tags: ['browser'],
+  }, async () => {
+    const parent = render();
+    const { dialog } = render(parent.root.getElementById('nested') as Element);
+
+    parent.opener.focus(); // Focus moving into the nested shadow root stops at the parent shadow root
+    const done = toggled(dialog);
+    dialog.showModal();
+    await done;
+
+    expect(dialog).toHaveAttribute('aria-label', 'Shadow title');
+  });
+});

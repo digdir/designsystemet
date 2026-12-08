@@ -15,7 +15,7 @@ import {
 
 const NON_MODAL = '--show-non-modal';
 const HAS_POPUP = new Set(['show-modal', NON_MODAL]); // Ensure buttons that trigger a modal dialog has aria-haspopup="dialog" for better screen reader experience
-const ROOTS = new Map<ShadowRoot, () => void>(); // Toggle event is not composed, so register ShadowRoots when <dialog> gets focus
+const ROOTS = new Map<ShadowRoot, () => void>(); // Toggle event is not composed, so we listen on each ShadowRoot
 const SELECTOR_DIALOG = 'DIALOG';
 const WARN = `\nAdd a heading (h2-h6), or set ${ARIA_LABEL} or ${ARIA_LABELLEDBY} to provide an accessible name for screen readers.`;
 let DOWN_INSIDE = false; // Prevent close if selecting text inside dialog
@@ -44,18 +44,21 @@ const handleClosedbyAny = (event: Event) => {
 
 const close = (dialog: HTMLDialogElement) => dialog.open && dialog.close();
 
-const handleFocus = (event: Event) => {
-  const path = event.composedPath() as Element[];
+const addRoot = (root: Node) =>
+  root instanceof ShadowRoot &&
+  !ROOTS.has(root) &&
+  ROOTS.set(root, on(root, 'toggle', handleToggle, QUICK_EVENT));
+
+// Runs on focus and click, as command="show-modal" opens the dialog without calling showModal(),
+// and a click on the button always reaches document, unlike focus moving inside a ShadowRoot
+const handleFocusOrClick = (event: Event) => {
   for (const [root, off] of ROOTS)
     if (!root.host?.isConnected && ROOTS.delete(root)) off(); // Prune roots whose host is removed, to avoid unbounded growth
 
-  for (const el of path) {
+  for (const el of event.composedPath() as Element[]) {
     const command = el.nodeName === 'BUTTON' && attr(el, 'command');
-    const root = el.nodeName === SELECTOR_DIALOG && getRoot(el);
-
     if (command && HAS_POPUP.has(command)) attr(el, 'aria-haspopup', 'dialog');
-    if (root && root instanceof ShadowRoot && !ROOTS.has(root))
-      ROOTS.set(root, on(root, 'toggle', handleToggle, QUICK_EVENT));
+    addRoot(el);
   }
 };
 
@@ -82,13 +85,30 @@ const handleToggle = (e: Partial<ToggleEvent>) => {
       if (auto.closest('dialog,[popover]') === el) return auto.focus();
 };
 
-onHotReload('dialog', () => [
-  on(document, 'command', handleCommand, QUICK_EVENT),
-  on(document, 'focus', handleFocus, QUICK_EVENT),
-  on(document, 'toggle', handleToggle, QUICK_EVENT),
-  on(document, 'pointerdown pointerup', handleClosedbyAny, QUICK_EVENT),
-  () => {
-    for (const off of ROOTS.values()) off();
-    ROOTS.clear();
-  },
-]);
+// Closed ShadowRoots are not supported, as events from inside them are retargeted to the host, so the dialog can not be reached from document
+onHotReload('dialog', () => {
+  const proto = HTMLDialogElement.prototype;
+  const { show, showModal } = proto; // Store originals
+  const isSupported = typeof show === 'function'; // Check for JSDOM
+  const withRoot = (method: () => void) =>
+    function (this: HTMLDialogElement) {
+      addRoot(getRoot(this)); // Also register when programmatically opened inside shadow DOM
+      return method.call(this);
+    };
+
+  if (isSupported) proto.show = withRoot(show);
+  if (isSupported) proto.showModal = withRoot(showModal);
+
+  return [
+    on(document, 'command', handleCommand, QUICK_EVENT),
+    on(document, 'focus click', handleFocusOrClick, QUICK_EVENT),
+    on(document, 'toggle', handleToggle, QUICK_EVENT),
+    on(document, 'pointerdown pointerup', handleClosedbyAny, QUICK_EVENT),
+    () => {
+      if (isSupported) proto.show = show; // Restore original methods on hot reload
+      if (isSupported) proto.showModal = showModal;
+      for (const off of ROOTS.values()) off();
+      ROOTS.clear();
+    },
+  ];
+});
