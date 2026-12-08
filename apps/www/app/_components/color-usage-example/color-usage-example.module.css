@@ -1,0 +1,114 @@
+/* Labels next to the form, with lines to where each color is used. Scrolls sideways when the figure is narrower than that. */
+
+/* The figure's card is the panel behind the labels */
+.card {
+  padding: 0;
+}
+
+.scroller {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.drawing {
+  --note-color: light-dark(#9747ff, #c9a3ff);
+
+  position: relative;
+  min-width: 35rem;
+  padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(12.5rem + var(--ds-size-10));
+}
+
+/* Over the first column, but from the top of the drawing, where the lines are measured from */
+.labels {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 12.5rem;
+}
+
+.label {
+  position: absolute;
+  right: 0;
+  translate: 0 -50%;
+  color: var(--note-color);
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  & path {
+    fill: none;
+    stroke: var(--note-color);
+    stroke-width: 1.5;
+  }
+}
+
+/* The example form, with the real components and theme */
+.ui {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-size-10) var(--ds-size-7) 0;
+  border-radius: var(--ds-border-radius-lg);
+  background: var(--ds-color-background-default);
+  color: var(--ds-color-text-default);
+  overflow: hidden;
+}
+
+.ai {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-4);
+  border: 0;
+}
+
+.aiIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+  border-radius: 50%;
+  background: var(--ds-color-surface-active);
+  font-size: var(--ds-size-5);
+}
+
+.eyebrow {
+  margin-top: var(--ds-size-6);
+  color: var(--ds-color-text-muted);
+}
+
+.title {
+  margin-top: var(--ds-size-1);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--ds-size-6);
+  margin-top: var(--ds-size-6);
+}
+
+/* Room for the labels between the error message, the divider and the buttons */
+.footer {
+  margin: var(--ds-size-22) calc(var(--ds-size-7) * -1) 0;
+
+  & hr {
+    margin: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-4);
+  padding: var(--ds-size-15) var(--ds-size-7) var(--ds-size-7);
+}

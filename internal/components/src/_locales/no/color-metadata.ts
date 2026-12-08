@@ -29,8 +29,9 @@ export default {
     short: 'Active-farge til overflater / komponenter.',
   },
   'border-subtle': {
-    long: 'Border Subtle er den lyseste border-fargen og brukes for å skille elementer fra hverandre.',
-    short: 'Border-farge med lav kontrast til dekorativ bruk (skillelinjer).',
+    long: 'Border Subtle er den lyseste border-fargen. Den brukes på dekorative kanter rundt innhold, som kort, tabeller, details, chips og tags. Den har lav kontrast, så ikke bruk den på kanter brukerne må kunne se, som på felt.',
+    short:
+      'Border-farge med lav kontrast, til dekorative kanter på kort og tabeller.',
   },
   'border-default': {
     long: 'Border Default er en border-farge som brukes når man ønsker god kontrast mot bakgrunnsfargene.',
@@ -50,8 +51,9 @@ export default {
     short: 'Tekst- og ikonfarge med høy kontrast og god synlighet.',
   },
   'base-default': {
-    long: 'Base Default fargen får den samme hex koden som fargen som er valgt i verktøyet. Brukes ofte som farge på viktige elementer og på flater som skal fange brukerens oppmerksomhet.',
-    short: 'Standardfarge for solide bakgrunner.',
+    long: 'Base Default får den samme hex-koden som fargen som er valgt i verktøyet. Den er ment som aksenten i grensesnittet ditt: den solide fargen på knapper, avkrysningsbokser, badges og andre viktige elementer som skal fange brukerens oppmerksomhet.',
+    short:
+      'Standardfarge for solide bakgrunner, og aksenten i grensesnittet ditt.',
   },
   'base-hover': {
     long: 'Base Hover brukes som hover farge på elementer som bruker Base Default fargen.',
@@ -70,15 +72,15 @@ export default {
     short: 'Farge med god kontrast mot Base-default og Base-hover.',
   },
   'surface-muted': {
-    long: 'Surface Muted brukes som en dempet bakgrunn på overflater.',
-    short: 'Dempet bakgrunn for overflater.',
+    long: 'Surface Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den brukes på flater som ikke skal skille seg ut i fargen, som skrivebeskyttede felt, prefiks og suffiks i felt, og skeletons.',
+    short: 'Nesten grå flate, f.eks. til skrivebeskyttede felt.',
   },
   'border-muted': {
-    long: 'Border Muted brukes som en dempet kantlinje.',
-    short: 'Dempet kantlinje.',
+    long: 'Border Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den har nok kontrast mot bakgrunns- og surface-fargene til å markere kantene på skjemakomponenter, og brukes på felt, nedtrekkslister, faner og skillelinjer.',
+    short: 'Nesten grå border-farge til skjemakomponenter og skillelinjer.',
   },
   'text-muted': {
-    long: 'Text Muted brukes som en dempet tekstfarge.',
-    short: 'Dempet tekstfarge.',
+    long: 'Text Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den har god kontrast mot bakgrunns- og surface-fargene, og brukes på tekst som ikke skal skille seg ut i fargen, som skrivebeskyttede felt og faner som ikke er valgt.',
+    short: 'Nesten grå tekst- og ikonfarge, f.eks. til skrivebeskyttede felt.',
   },
 };

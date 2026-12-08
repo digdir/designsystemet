@@ -113,6 +113,7 @@ export const ColorSwatches = ({ steps, caption }: ColorSwatchesProps) => {
               <div
                 key={scheme.name}
                 className={classes.swatch}
+                data-color='neutral'
                 data-group={semanticColorSpec[step].group}
                 style={getSwatchVars(scheme, step)}
               >
@@ -151,7 +152,7 @@ export const ColorScaleOverview = ({
   return (
     <ExampleFigure caption={caption} className={classes.overview}>
       {specGroups.map((group) => (
-        <div key={group} className={classes.group}>
+        <div key={group} className={classes.group} data-color='neutral'>
           <div className={classes.groupLabel}>
             {group.charAt(0).toUpperCase() + group.slice(1)}
           </div>
