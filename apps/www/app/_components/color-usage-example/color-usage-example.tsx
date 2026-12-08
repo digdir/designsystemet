@@ -10,6 +10,7 @@ import {
   ValidationMessage,
 } from '@digdir/designsystemet-react';
 import { SparklesIcon } from '@navikt/aksel-icons';
+import cl from 'clsx/lite';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExampleFigure } from '~/_components/example-figure/example-figure';
@@ -36,8 +37,6 @@ type Note = {
   at?: number;
   /** How far the label sits from the point it points at, in px */
   offset?: number;
-  /** Put the numbered marker above this element instead, at `at` of its width, when the usual spot would cover what it points at */
-  markerAbove?: { target: string; at: number };
 };
 
 /**
@@ -121,8 +120,6 @@ const NOTES: Note[] = [
     target: 'create-text',
     part: 'create-text',
     side: 'left',
-    // Left of the text is on the button, where the marker would touch the first letter
-    markerAbove: { target: 'create', at: 0.75 },
   },
 ];
 
@@ -131,16 +128,11 @@ const noteName = ({ name, color }: Note) =>
   color ? `${name} (${color})` : name;
 
 type Placement = {
-  /** Where the label goes, when there is room for labels and lines */
+  /** Where the label goes */
   labelY: number;
   /** The line from the label to the element */
   path: string;
-  /** Where the numbered marker goes on narrow screens: next to the element, where the line would end */
-  marker: { x: number; y: number };
 };
-
-/** How far a marker's center sits from the element, so it covers as little of it as possible */
-const MARKER_GAP = 12;
 
 /** Where each label, line and marker goes, measured from where the components end up */
 const measure = (drawing: HTMLElement): Placement[] => {
@@ -171,7 +163,6 @@ const measure = (drawing: HTMLElement): Placement[] => {
       return {
         labelY: y + offset,
         path: `M${start},${y + offset} H${x} V${y}`,
-        marker: { x, y: side === 'above' ? y - MARKER_GAP : y + MARKER_GAP },
       };
     }
     let x = r.x;
@@ -195,20 +186,10 @@ const measure = (drawing: HTMLElement): Placement[] => {
     return {
       labelY: y + offset,
       path: `M${start},${y + offset} H${x}`,
-      // Left of the element, so it doesn't cover the start of a text or the message's icon
-      marker: { x: r.x - MARKER_GAP, y },
     };
   };
 
-  return NOTES.map((note) => {
-    const placement = place(note);
-    if (!note.markerAbove) return placement;
-    const m = rect(note.markerAbove.target);
-    return {
-      ...placement,
-      marker: { x: m.x + m.w * note.markerAbove.at, y: m.y - MARKER_GAP },
-    };
-  });
+  return NOTES.map(place);
 };
 
 type ColorUsageExampleProps = {
@@ -217,7 +198,7 @@ type ColorUsageExampleProps = {
 
 /**
  * A small form built with the components, with a line from the name of each color to where it is used.
- * When the figure is too narrow for the labels, the parts get numbered markers, listed under the form.
+ * When the figure is too narrow, it scrolls sideways.
  * Follows the page's light or dark mode.
  */
 export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
@@ -239,106 +220,88 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
 
   return (
     <ExampleFigure caption={caption} className={classes.card}>
-      <div
-        className={classes.drawing}
-        ref={drawingRef}
-        data-color='neutral'
-        aria-hidden
-      >
-        <div className={classes.labels} data-labels>
-          {placements.map(({ labelY }, index) => (
-            <span
-              key={NOTES[index].part}
-              className={classes.label}
-              style={{ top: labelY }}
-            >
-              {noteName(NOTES[index])}
-            </span>
-          ))}
-        </div>
-        <div className={classes.ui} data-color='accent' data-size='sm' inert>
-          <Card variant='tinted' className={classes.ai} data-note='card'>
-            <span className={classes.aiIcon} data-note='ai-icon'>
-              <SparklesIcon />
-            </span>
-            <Paragraph>{t('color-usage.ai')}</Paragraph>
-          </Card>
-          <Paragraph className={classes.eyebrow} data-note='eyebrow'>
-            {t('color-usage.eyebrow')}
-          </Paragraph>
-          <Heading
-            level={3}
-            data-size='sm'
-            className={classes.title}
-            data-note='title'
-          >
-            {t('color-usage.title')}
-          </Heading>
-          <div className={classes.fields}>
-            <Field>
-              <Label>{t('color-usage.username')}</Label>
-              <Input defaultValue='Ola Normann' data-note='username' />
-            </Field>
-            <Field data-note='password-field'>
-              <Label>{t('color-usage.password')}</Label>
-              <Input
-                type='password'
-                defaultValue='1234'
-                aria-invalid
-                data-note='password'
-              />
-              <ValidationMessage data-note='error'>
-                {t('color-usage.error')}
-              </ValidationMessage>
-            </Field>
+      {/* Focusable, so it can be scrolled with the keyboard */}
+      <div className={cl(classes.scroller, 'ds-focus')} tabIndex={0}>
+        <div
+          className={classes.drawing}
+          ref={drawingRef}
+          data-color='neutral'
+          aria-hidden
+        >
+          <div className={classes.labels} data-labels>
+            {placements.map(({ labelY }, index) => (
+              <span
+                key={NOTES[index].part}
+                className={classes.label}
+                style={{ top: labelY }}
+              >
+                {noteName(NOTES[index])}
+              </span>
+            ))}
           </div>
-          <div className={classes.footer}>
-            <Divider data-note='divider' />
-            <div className={classes.buttons}>
-              <Button data-note='create'>
-                <span data-note='create-text'>{t('color-usage.create')}</span>
-              </Button>
-              <Button variant='secondary' data-note='cancel'>
-                {t('color-usage.cancel')}
-              </Button>
+          <div className={classes.ui} data-color='accent' data-size='sm' inert>
+            <Card variant='tinted' className={classes.ai} data-note='card'>
+              <span className={classes.aiIcon} data-note='ai-icon'>
+                <SparklesIcon />
+              </span>
+              <Paragraph>{t('color-usage.ai')}</Paragraph>
+            </Card>
+            <Paragraph className={classes.eyebrow} data-note='eyebrow'>
+              {t('color-usage.eyebrow')}
+            </Paragraph>
+            <Heading
+              level={3}
+              data-size='sm'
+              className={classes.title}
+              data-note='title'
+            >
+              {t('color-usage.title')}
+            </Heading>
+            <div className={classes.fields}>
+              <Field>
+                <Label>{t('color-usage.username')}</Label>
+                <Input defaultValue='Ola Normann' data-note='username' />
+              </Field>
+              <Field data-note='password-field'>
+                <Label>{t('color-usage.password')}</Label>
+                <Input
+                  type='password'
+                  defaultValue='1234'
+                  aria-invalid
+                  data-note='password'
+                />
+                <ValidationMessage data-note='error'>
+                  {t('color-usage.error')}
+                </ValidationMessage>
+              </Field>
+            </div>
+            <div className={classes.footer}>
+              <Divider data-note='divider' />
+              <div className={classes.buttons}>
+                <Button data-note='create'>
+                  <span data-note='create-text'>{t('color-usage.create')}</span>
+                </Button>
+                <Button variant='secondary' data-note='cancel'>
+                  {t('color-usage.cancel')}
+                </Button>
+              </div>
             </div>
           </div>
+          <svg className={classes.lines} aria-hidden>
+            {placements.map(({ path }) => (
+              <path key={path} d={path} />
+            ))}
+          </svg>
         </div>
-        <svg className={classes.lines} aria-hidden>
-          {placements.map(({ path }) => (
-            <path key={path} d={path} />
-          ))}
-        </svg>
-        {placements.map(({ marker }, index) => (
-          <span
-            key={NOTES[index].part}
-            className={classes.marker}
-            style={{ left: marker.x, top: marker.y }}
-          >
-            {index + 1}
-          </span>
-        ))}
       </div>
-      {/* Shown with the markers on narrow screens, and only to screen readers next to the labels */}
-      <ol className={classes.legend} data-color='neutral'>
-        {NOTES.map((note, index) => (
+      {/* For screen readers, as the drawing is hidden from them */}
+      <ul className='ds-sr-only'>
+        {NOTES.map((note) => (
           <li key={note.part}>
-            <span className={classes.marker} aria-hidden>
-              {index + 1}
-            </span>
-            <span
-              className={classes.swatch}
-              data-color={note.color ?? 'accent'}
-              style={{ background: `var(--ds-color-${note.name})` }}
-              aria-hidden
-            />
-            <span>
-              <code>{noteName(note)}</code>:{' '}
-              {t(`color-usage.parts.${note.part}`)}
-            </span>
+            <code>{noteName(note)}</code>: {t(`color-usage.parts.${note.part}`)}
           </li>
         ))}
-      </ol>
+      </ul>
     </ExampleFigure>
   );
 };
