@@ -5,6 +5,7 @@
 
   margin: 0;
   padding-inline: var(--dsc-list-padding-inline);
+  list-style: revert; /* Restore browser bullets when a CSS reset, such as Tailwind Preflight, sets list-style: none */
 
   & > li + li {
     margin-top: var(--dsc-list-margin-top);
@@ -13,4 +14,34 @@
   & > li > :is(ol, ul) > li + li {
     margin-top: var(--dsc-list-margin-top-nested); /* Shrink spacing a bit when nested */
   }
+}
+
+/**
+ * Tailwind also discards the type attribute, so we restore it here.
+ * [*|type=""] matches 'a' vs 'A' and 'i' vs 'I' case-sensitive.
+ * Not nested, since postcss-nesting does not unwrap namespace selectors.
+ */
+.ds-list[type='1'] {
+  list-style-type: decimal;
+}
+.ds-list[*|type='a'] {
+  list-style-type: lower-alpha;
+}
+.ds-list[*|type='A'] {
+  list-style-type: upper-alpha;
+}
+.ds-list[*|type='i'] {
+  list-style-type: lower-roman;
+}
+.ds-list[*|type='I'] {
+  list-style-type: upper-roman;
+}
+.ds-list[type='disc'] {
+  list-style-type: disc;
+}
+.ds-list[type='circle'] {
+  list-style-type: circle;
+}
+.ds-list[type='square'] {
+  list-style-type: square;
 }
