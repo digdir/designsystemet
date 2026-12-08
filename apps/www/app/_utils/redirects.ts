@@ -335,4 +335,64 @@ const redirects: Redirect[] = [
     to: '/en/fundamentals/code/setup',
     expires: '2027-12-01',
   },
+  {
+    from: '/no/components/docs/search',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/docs/search/overview',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/docs/search/code',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/docs/search/accessibility',
+    to: '/no/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/utilities/roving-focus',
+    to: '/no/components/utilities/focusgroup',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/no/components/utilities/use-synchronized-animation',
+    to: '/no/blog/v2-preparing#usesynchronizedanimation',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/docs/search',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/docs/search/overview',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/docs/search/code',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/docs/search/accessibility',
+    to: '/en/blog/search-is-being-removed-what-should-you-do',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/utilities/roving-focus',
+    to: '/en/components/utilities/focusgroup',
+    expires: '2027-12-01',
+  },
+  {
+    from: '/en/components/utilities/use-synchronized-animation',
+    to: '/en/blog/v2-preparing#usesynchronizedanimation',
+    expires: '2027-12-01',
+  },
 ];

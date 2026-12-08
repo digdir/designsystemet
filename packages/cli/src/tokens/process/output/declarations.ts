@@ -8,10 +8,6 @@ export const createTypes = (colors: string[]): OutputFile[] => {
   const typeDeclaration = createColorTypeDeclaration(colors);
   return [
     {
-      output: `/* @deprecated: This file will be removed in a future release. Use types.d.ts instead */\n${typeDeclaration}`,
-      destination: 'colors.d.ts',
-    },
-    {
       output: typeDeclaration,
       destination: 'types.d.ts',
     },

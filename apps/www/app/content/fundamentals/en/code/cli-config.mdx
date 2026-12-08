@@ -1,7 +1,7 @@
 ---
 title: CLI Config
 description: Information on how to use the CLI config file.
-date: 2026-11-25
+date: 2026-12-07
 category: Code
 color: blue
 icon: FileJsonIcon
@@ -116,7 +116,6 @@ All paths are relative to the config file.
 | tokensDir | String | No | `dir` of the `design-tokens` output | The folder containing the design tokens to build type declarations from. If neither is set, type declarations are created directly from the themes. |
 
 Creates `types.d.ts`, which adds your theme's colour names to the types in `@digdir/designsystemet-types`, so props like `data-color` only accept your colours.
-The deprecated `colors.d.ts` is also created, and will be removed in a future release.
 
 The `css` output no longer creates type declarations. Add `"types"` to `output` to get them.
 

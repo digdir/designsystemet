@@ -1,8 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
 import { forwardRef, type HTMLAttributes } from 'react';
-import { useSynchronizedAnimation } from '../../utilities';
-import { useMergeRefs } from '../../utilities/hooks';
 
 export type SkeletonProps = {
   /**
@@ -23,8 +21,6 @@ export type SkeletonProps = {
    * @default false
    */
   asChild?: boolean;
-  /** @deprecated This prop has no effect. Use `width` or supply text as children instead */
-  characters?: number;
 } & HTMLAttributes<HTMLSpanElement>;
 
 /**
@@ -42,10 +38,6 @@ export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(
   ) {
     const Component = asChild ? Slot : 'span';
     const isText = variant === 'text';
-    const animationRef = useSynchronizedAnimation<HTMLSpanElement>(
-      'ds-skeleton-opacity-fade',
-    );
-    const mergedRefs = useMergeRefs([animationRef, ref]);
 
     return (
       <Component
@@ -53,7 +45,7 @@ export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(
         className={cl('ds-skeleton', className)}
         data-text={isText ? '-'.repeat(Number(width) || 1) : undefined}
         data-variant={variant}
-        ref={mergedRefs}
+        ref={ref}
         style={isText ? style : { width, height, ...style }}
         {...rest}
       />

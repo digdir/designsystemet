@@ -7,7 +7,6 @@
       "packages/*": ["./this/dir/does/not/exist/*"],
       // Paths matching package.json exports section in @digdir/designsystem-react
       "@digdir/designsystemet-react": ["./packages/react/src/index.ts"],
-      "@digdir/designsystemet-react/colors": ["./packages/react/src/colors.ts"]
     },
     "module": "ESNext",
     "moduleResolution": "Bundler",
