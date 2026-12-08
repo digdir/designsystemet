@@ -1,6 +1,6 @@
 {
   "name": "@digdir/designsystemet-css",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "description": "CSS for Designsystemet",
   "author": "Designsystemet team",
   "repository": {
@@ -55,9 +55,9 @@
     "@digdir/designsystemet-types": "workspace:*"
   },
   "devDependencies": {
-    "autoprefixer": "10.7.0",
+    "autoprefixer": "10.7.1",
     "cssnano": "9.9.0",
-    "postcss": "8.5.33",
+    "postcss": "8.5.34",
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
     "postcss-nesting": "14.0.3",

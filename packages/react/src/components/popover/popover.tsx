@@ -159,6 +159,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
         popover='manual'
         data-placement={placement}
         data-variant={variant}
+        data-autoplacement={autoPlacement}
         ref={mergedRefs}
         suppressHydrationWarning // Since _ds-floating adds attributes
         {...rest}

@@ -22,7 +22,7 @@ Run `pnpm changeset`, select the package, and leave the summary empty. Then writ
 "figma-ui-kit": patch
 ---
 
-**Component:** What changed
+**Component**: What changed
 ```
 
 When the next release is made, changesets adds the changes to the package's changelog under the new version, and the changelog page on the website is updated with it.

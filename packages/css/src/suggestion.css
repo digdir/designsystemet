@@ -260,7 +260,7 @@
    * Multiple
    */
   &[data-multiple]:has(data) {
-    row-gap: var(--ds-size-1);
+    row-gap: var(--ds-size-2);
   }
   /* ::part(items) comes from u-combobox */
   &[data-multiple]::part(items) {

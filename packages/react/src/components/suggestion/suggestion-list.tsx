@@ -58,6 +58,7 @@ export const SuggestionList = forwardRef<
       ref={ref}
       role='listbox' // Is also set by <ds-suggestion> but nice to have to please tests
       suppressHydrationWarning // Since <u-datalist> adds attributes
+      data-autoplacement={autoPlacement}
       {...rest}
     />
   );

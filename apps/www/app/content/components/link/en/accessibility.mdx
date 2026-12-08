@@ -1,8 +1,57 @@
-<Alert data-color="info">
-We are working to improve the accessibility documentation for this component. If you have questions or see something that should be prioritised, please contact us on [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) or [Slack](https://designsystemet.no/slack).
-</Alert>
+## What you need to check
 
-Link works the same way as `<a>`, and its functionality has not been changed in React.
-Focus is shown with a background around the link.
+**The link text must clearly describe where the link goes.**
 
-When a user has previously visited a link, the colour of the link will change.
+The link text must make sense on its own, for example in a screen reader's list of links. Avoid generic text such as “Read more” or “Click here”. Find more guidance in [Labelling links](/en/patterns/external-links).
+
+<span data-size="sm">
+
+WCAG: [2.4.4 Link Purpose (In Context) (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
+
+</span>
+
+<Divider/>
+\
+**Links that contain only an image must have alternative text.**
+
+The alternative text must describe where the link goes. Without it, screen readers and search engines cannot tell what the link is for.
+
+<span data-size="sm">
+
+WCAG: [1.1.1 Non-text Content (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)
+
+</span>
+
+<Divider/>
+\
+**Images next to the link text must be in the same link and hidden from screen readers.**
+
+Put both the image and the text in one `<a>` element, and give the image an empty alternative text (`alt=""`). The link is then read once, and the image does not become a separate link.
+
+<span data-size="sm">
+
+WCAG: [1.1.1 Non-text Content (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)
+
+</span>
+
+<Divider/>
+
+## Consider a colour for visited links
+
+Link does not have its own colour for visited links. Consider adding one if it is important for users to see what they have already opened, for example in a reference list or in search results.
+
+Style `.ds-link:visited` in your own CSS. Make sure the colour has enough contrast against the background in both light and dark mode.
+
+```css
+.ds-link:visited {
+  color: /* your colour for visited links */;
+}
+```
+
+<Divider/>
+
+## Handled by Designsystemet
+
+- Links are underlined, so they can be told apart from the surrounding text without relying on colour.
+- Links get a clear focus outline when they receive keyboard focus.
+- Contrast is handled by the colour system. If you use colours other than the recommended colour tokens, you must check the contrast yourself.

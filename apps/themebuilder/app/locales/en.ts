@@ -58,7 +58,7 @@ export default {
   importConfig: {
     title: 'Import from config file',
     description:
-      'Already have a config file? Paste it here to select and edit a theme. It replaces the themes you are working on now.',
+      'Already have a config file? Pick it or paste its content here to select and edit a theme. It replaces the themes you are working on now.',
     placeholder: 'Paste your designsystemet.config.json content here...',
     validate: 'Validate config',
     'select-theme': 'Select a theme to edit',
@@ -67,6 +67,7 @@ export default {
     'no-themes': 'No themes found in config',
     'edit-theme': 'Edit theme',
     'import-config': 'Import config',
+    upload: 'Pick file',
   },
   viewTabs: {
     label: 'View',
