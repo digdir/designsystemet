@@ -130,7 +130,7 @@ function extractMainContent(html, pageUrl) {
     );
   }
 
-  // A list whose items have nested lists or tables, e.g. the changes on the changelog page. The
+  // A list whose items have nested lists or tables, e.g. the changes of a release. The
   // conversion can't keep what comes after a nested list or a table inside the list item, so the
   // items are written as blocks one after another. A line between them keeps two lists in a row,
   // e.g. the packages of a change and the list a next change starts with, from becoming one list.
@@ -151,7 +151,7 @@ function extractMainContent(html, pageUrl) {
   // ── Remove UI chrome ──────────────────────────────────────────────
   const removeSelectors = [
     'nav',
-    'search', // e.g. the filters on the changelog
+    'search', // e.g. the filters on the list of releases
     'button',
     'dialog',
     '[popover]',
@@ -232,18 +232,19 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** Whether the path ends with a file extension. A version, e.g. /en/releases/1.25.0, does not. */
+const isFile = (pathname) =>
+  /\.[a-z][a-z0-9]*$/i.test(pathname.replace(/\/+$/, '').split('/').pop());
+
 function markdownPath(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/';
-  return path.split('/').pop()?.includes('.') ? pathname : `${path}.md`;
+  return isFile(path) ? pathname : `${path}.md`;
 }
 
 function markdownLocation(location, req) {
   const origin = `${req.protocol}://${req.get('host')}`;
   const target = new URL(location, origin);
-  if (
-    target.origin !== origin ||
-    target.pathname.split('/').pop()?.includes('.')
-  ) {
+  if (target.origin !== origin || isFile(target.pathname)) {
     return location;
   }
 
@@ -251,33 +252,6 @@ function markdownLocation(location, req) {
   return location.startsWith('/')
     ? `${target.pathname}${target.search}${target.hash}`
     : target.href;
-}
-
-/**
- * The pages that are rendered on every request instead of being read from a prerendered file, and
- * that are the same until the next deploy: the changelog without filters, which has every version
- * on one page as Markdown. Their Markdown is made once and kept, since it is linked to from
- * llms.txt. Not in development, where the page changes.
- */
-const cache = new Map();
-const isCached = (url) =>
-  process.env.NODE_ENV !== 'development' &&
-  /^\/(?:no|en)\/changelog$/.test(url);
-
-/**
- * Express middleware that answers with the Markdown that was kept, instead of rendering the page
- * again. Used right before React Router, after markdownNegotiation and the middleware that logs
- * and sets headers, so the answer is like the first one.
- */
-export function cachedMarkdown(req, res, next) {
-  const cached =
-    (req.method === 'GET' || req.method === 'HEAD') &&
-    req.headers.accept === 'text/markdown'
-      ? cache.get(req.url)
-      : undefined;
-  if (cached === undefined) return next();
-  setMarkdownHeaders(req, res, cached);
-  res.end(req.method === 'HEAD' ? undefined : cached, 'utf-8');
 }
 
 /** The headers of a Markdown response, in place of the ones of the HTML it was made from */
@@ -407,16 +381,6 @@ export function markdownNegotiation(req, res, next) {
         .join('\n');
 
       const fullMarkdown = `${frontmatter}\n\n${markdown}`;
-      // Not the answer to a HEAD request, which has no HTML to make the Markdown from
-      if (
-        isCached(canonicalUrl) &&
-        req.method === 'GET' &&
-        res.statusCode === 200 &&
-        chunks.length > 0
-      ) {
-        cache.set(canonicalUrl, fullMarkdown);
-      }
-
       setMarkdownHeaders(req, res, fullMarkdown);
       return originalEnd.call(
         res,

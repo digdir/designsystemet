@@ -39,7 +39,7 @@ export const loader = async ({
 
   const changelogItem = {
     title: t('changelog.title'),
-    url: `/${lang}/changelog`,
+    url: `/${lang}/releases`,
     order: 1,
   };
   // Add changelog to an empty category

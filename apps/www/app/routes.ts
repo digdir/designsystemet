@@ -93,9 +93,14 @@ export default [
           }),
         ]),
       ]),
-      route('/changelog', 'routes/changelog/changelog.tsx', {
-        id: 'changelog',
-      }),
+      ...prefix('/releases', [
+        route('', 'routes/releases/releases.tsx', {
+          id: 'releases',
+        }),
+        route('/:version', 'routes/releases/release.tsx', {
+          id: 'release',
+        }),
+      ]),
       route('*', 'routes/not-found.tsx', {
         id: 'not-found-lang',
       }),

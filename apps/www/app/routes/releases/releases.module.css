@@ -1,0 +1,298 @@
+.page {
+  width: 100%;
+  max-width: 52rem;
+  margin: var(--page-spacing-top) auto var(--ds-size-18);
+}
+
+.header {
+  display: grid;
+  gap: var(--ds-size-4);
+  margin-bottom: var(--ds-size-8);
+}
+
+.filters {
+  display: grid;
+  gap: var(--ds-size-5);
+  padding-bottom: var(--ds-size-2);
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+.search {
+  max-width: 28rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-3);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-3);
+  min-height: var(--ds-size-10);
+
+  [role='status'] {
+    color: var(--ds-color-text-subtle);
+  }
+}
+.release {
+  overflow-wrap: anywhere;
+
+  /* Tables keep whole words in their cells, and scroll sideways in their wrapper when too wide */
+  table {
+    overflow-wrap: break-word;
+
+    code {
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Back to the list, above the version */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+  justify-self: start;
+}
+
+.releaseDates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ds-size-2);
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-3);
+
+  /* A dot between the dates separates them */
+  > span + span::before {
+    content: '•' / '';
+    margin-right: var(--ds-size-2);
+  }
+
+  /* On small screens there is one date per line, so no dot starts a line */
+  @media (max-width: 40rem) {
+    flex-direction: column;
+    align-items: start;
+
+    > span + span::before {
+      content: none;
+    }
+  }
+}
+
+.changes {
+  margin-block: 0 var(--ds-size-10);
+
+  ul:not(.tags) {
+    margin: 0;
+    padding-left: var(--ds-size-5);
+  }
+}
+.changesHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-3);
+  margin: var(--ds-size-2) 0 var(--ds-size-4);
+
+  svg {
+    box-sizing: content-box;
+    flex-shrink: 0;
+    font-size: var(--ds-size-6);
+    padding: var(--ds-size-2);
+    border-radius: var(--ds-border-radius-full);
+    /* The strong base color with its contrast color for the icon. The color is set with
+       data-color, see Changes in release.tsx */
+    background: var(--ds-color-base-default);
+    color: var(--ds-color-base-contrast-default);
+  }
+}
+
+/* The words searched for, highlighted by an effect in release.tsx. The same colors as the
+   highlight in the search dialog, see search-dialog.module.css. Named, since a highlight takes
+   its variables from the element the text is in, so data-color would color the changes too. */
+.release ::highlight(changelog-search) {
+  background-color: var(--ds-color-success-base-default);
+  /* TODO: white is below 4.5:1 on this green in dark mode. Use
+     --ds-color-success-base-contrast-default here and in the search dialog. */
+  color: white;
+}
+
+/* Space between the paragraphs, tables, code and nested lists of a change or of the notes */
+.change,
+.releaseNotes {
+  > * {
+    margin-block: 0;
+  }
+  > * + * {
+    margin-top: var(--ds-size-2);
+  }
+}
+.change {
+  /* Room between the changes, so each change and its tags read as one */
+  margin-block: 0 var(--ds-size-7);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+  list-style: none;
+  padding: 0;
+
+  :global(.ds-tag) {
+    font-weight: var(--ds-font-weight-medium);
+  }
+}
+
+/* The newest version, above the list */
+.latest {
+  display: grid;
+  gap: var(--ds-size-3);
+  justify-items: start;
+  margin-bottom: var(--ds-size-12);
+  padding: var(--ds-size-8);
+  border-radius: var(--ds-border-radius-lg);
+  background: var(--ds-color-surface-tinted);
+
+  @media (max-width: 40rem) {
+    padding: var(--ds-size-5);
+  }
+}
+.latestLabel {
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-2);
+  font-weight: var(--ds-font-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.latestFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-4);
+  margin-top: var(--ds-size-3);
+}
+
+.listHeading {
+  margin-bottom: var(--ds-size-5);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+/* A version in the list. A click in the row goes to its link, see ReleaseRow in releases.tsx */
+.row {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-size-2) var(--ds-size-4);
+  padding: var(--ds-size-4) var(--ds-size-3);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+
+  /* The link has this class while a click in the row would go to it */
+  @media (hover: hover) and (pointer: fine) {
+    &:has(:global(.\:click-delegate-hover)) {
+      background: var(--ds-color-surface-hover);
+
+      .rowLink {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  /* The focus of the link is shown around the row, which is what a click works on. Inside the row, so
+     the rows above and below do not hide it. The same two rings as focus elsewhere */
+  &:has(.rowLink:focus-visible) {
+    box-shadow: var(--dsc-focus-boxShadow-inset);
+    outline: var(--dsc-focus-outline);
+    outline-offset: calc(var(--ds-border-width-focus) * -1);
+  }
+
+  > * {
+    grid-column: 1;
+  }
+}
+.rowTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ds-size-4);
+
+  h3 {
+    margin: 0;
+    /* The versions line up, so the dates after them do as well */
+    min-width: 4.5em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.rowLink {
+  color: inherit;
+  text-decoration: none;
+
+  /* Shown on the row */
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.rowDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-2) var(--ds-size-3);
+}
+.count {
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-3);
+}
+.rowArrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: var(--ds-size-6);
+  color: var(--ds-color-text-subtle);
+}
+
+/* The versions before and after the one being read */
+.adjacent {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-size-4);
+  margin-top: var(--ds-size-12);
+  padding-top: var(--ds-size-6);
+  border-top: 1px solid var(--ds-color-border-subtle);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-size-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg {
+    flex-shrink: 0;
+    font-size: var(--ds-size-6);
+  }
+}
+.adjacentNewer {
+  margin-left: auto;
+  text-align: right;
+}
+.adjacentLabel {
+  display: block;
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-2);
+}

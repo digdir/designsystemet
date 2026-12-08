@@ -4,10 +4,7 @@ import compression from 'compression';
 import express from 'express';
 //import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
-import {
-  cachedMarkdown,
-  markdownNegotiation,
-} from './server/markdown-negotiation.js';
+import { markdownNegotiation } from './server/markdown-negotiation.js';
 import { securityHeaders } from './server/security-headers.js';
 
 // Short-circuit the type-checking of the built output.
@@ -79,21 +76,24 @@ if (DEVELOPMENT) {
     max: 100, // limit each IP to 100 requests per windowMs for prerendered HTML
   }); */
 
-  /* The changelog is filtered by its search params in its loader (app/routes/changelog). Only the
-   * page without them is prerendered, so with them, its HTML and data come from React Router.
-   * Also with a trailing slash, which React Router redirects away from, keeping the params. So
-   * does the markdown version, which has every version on one page (Accept is set by
-   * markdownNegotiation). */
-  const isDynamicChangelog = (req) =>
-    /^\/(?:no|en)\/changelog(?:\/|\.data)?$/.test(req.path) &&
-    (req.url.includes('?') || req.headers.accept === 'text/markdown');
+  /* The list of releases is filtered by its search params in its loader (app/routes/releases).
+   * Only the page without them is prerendered, so with them, its HTML and data come from React
+   * Router. Also with a trailing slash, which React Router redirects away from, keeping the
+   * params. */
+  const isFilteredReleases = (req) =>
+    /^\/(?:no|en)\/releases(?:\/|\.data)?$/.test(req.path) &&
+    req.url.includes('?');
+
+  /* The page of a version, e.g. /en/releases/1.25.0, has dots in its path without being a file */
+  const isRelease = (req) =>
+    /^\/(?:no|en)\/releases\/\d+\.\d+\.\d+\/?$/.test(req.path);
 
   /* Serve prerendered HTML files for clean URLs (e.g., /no/intro -> /no/intro/index.html) */
   app.use((req, res, next) => {
     if (
-      req.path.includes('.') ||
+      (req.path.includes('.') && !isRelease(req)) ||
       req.path.startsWith('/assets') ||
-      isDynamicChangelog(req)
+      isFilteredReleases(req)
     ) {
       return next();
     }
@@ -108,12 +108,11 @@ if (DEVELOPMENT) {
 
   const serveClient = express.static('dist/client', { redirect: false });
   app.use((req, res, next) =>
-    isDynamicChangelog(req) ? next() : serveClient(req, res, next),
+    isFilteredReleases(req) ? next() : serveClient(req, res, next),
   );
 
   // RR v8 emits the server build (not the bundled `server/app.ts`) at
   // BUILD_PATH, so drive the request handler from it directly.
-  app.use(cachedMarkdown);
   app.use(
     createRequestHandler({
       build: () => import(BUILD_PATH),

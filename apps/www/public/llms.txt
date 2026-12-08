@@ -18,7 +18,7 @@ The component index links to each component's overview. Component pages include 
 - [Sizes](https://designsystemet.no/en/fundamentals/code/sizes.md): Component sizing and spacing.
 - [Components](https://designsystemet.no/en/components.md): Find component overview, code and accessibility pages.
 - [Accessibility](https://designsystemet.no/en/components/accessibility.md): General accessibility guidance.
-- [Changelog](https://designsystemet.no/en/changelog.md): Changes between releases.
+- [Releases](https://designsystemet.no/en/releases.md): Every release, each linking to its changes, e.g. https://designsystemet.no/en/releases/1.25.0.md.
 
 ## Patterns and usage
 

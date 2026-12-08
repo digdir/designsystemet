@@ -18,8 +18,6 @@ import {
 } from './changelog';
 import { prettifyCodeBlocks } from './prettify-code-blocks';
 
-const RELEASES_PER_PAGE = 10;
-
 const PACKAGE_IDS = new Map<string, ChangelogPackageId>(
   CHANGELOG_PACKAGES.map(({ packageName, id }) => [packageName, id]),
 );
@@ -67,53 +65,63 @@ const plainText = (markdown: string) =>
     .trim()
     .toLowerCase();
 
-/** A release with its markdown rendered, and the text of its changes to search in */
-async function index(release: Release) {
-  const { notes, changes, ...rest } = release;
-  return {
-    ...rest,
-    notes: notes ? await render(notes) : null,
-    changes: await Promise.all(
-      changes.map(async ({ type, packages, markdown }) => ({
-        type,
-        packages: packages.map(
-          (name) => PACKAGE_IDS.get(name) as ChangelogPackageId,
-        ),
-        body: await render(markdown),
-        text: plainText(markdown),
-      })),
-    ),
-  };
-}
-
 const { releases } = changelogJson as { releases: Release[] };
-/** Rendered once, on the first request */
-let indexed: Promise<Awaited<ReturnType<typeof index>>[]> | undefined;
+
+const packageIds = (names: readonly string[]) =>
+  names.map((name) => PACKAGE_IDS.get(name) as ChangelogPackageId);
+
+/** The versions, newest first */
+export const releaseVersions = releases.map(({ version }) => version);
+
+/** The changes of every release as text, to filter and search in. Made once, on the first use. */
+let searchable:
+  | {
+      release: Release;
+      changes: {
+        type: ChangeType;
+        packages: ChangelogPackageId[];
+        text: string;
+      }[];
+    }[]
+  | undefined;
+
+const getSearchable = () => {
+  searchable ??= releases.map((release) => ({
+    release,
+    changes: release.changes.map(({ type, packages, markdown }) => ({
+      type,
+      packages: packageIds(packages),
+      text: plainText(markdown),
+    })),
+  }));
+  return searchable;
+};
 
 /**
- * One page of the changelog, filtered by the search params of the page:
- * - `version`: only this version
- * - `package`: only the changes in these packages (can be given more than once)
- * - `q`: only the changes with all these words
- * - `page`: the page, of 10 versions each
- *
- * With `allPages`, every version is on one page, e.g. for the markdown version of the page.
+ * What the changes of a release are about: the bold text they start with, e.g. `**Checkbox,
+ * Radio**: …` is Checkbox and Radio. Changes that start in another way are left out.
  */
-export async function getChangelogPage(
-  searchParams: URLSearchParams,
-  { allPages = false } = {},
-) {
-  // Not kept when it fails, so the next request tries again
-  indexed ??= Promise.all(releases.map(index)).catch((error) => {
-    indexed = undefined;
-    throw error;
-  });
-  const all = await indexed;
+const topics = ({ changes }: Release) => [
+  ...new Set(
+    changes.flatMap(({ markdown }) => {
+      const [, bold] = /^\*\*(.+?)\*\*/.exec(markdown) ?? [];
+      if (!bold) return [];
+      // A title with a colon is one topic, e.g. `Pattern: Date and time.`
+      return bold.includes(':')
+        ? [bold.replace(/\.$/, '')]
+        : bold.split(/,\s*/).filter(Boolean);
+    }),
+  ),
+];
 
-  // A version that does not exist gives no results, like any other filter without matches, so a
-  // link to it does not show every version as if it was found
-  const version = searchParams.get('version') ?? '';
-  // No selected packages means no filter: changes in all packages are shown
+/**
+ * The list of releases on the landing page, without their changes, filtered by the search params
+ * of the page:
+ * - `package`: only the versions with changes in these packages (can be given more than once)
+ * - `q`: only the versions with changes that have all these words
+ */
+export function getReleaseList(searchParams: URLSearchParams) {
+  // No selected packages means no filter: changes in all packages are counted
   const packages = CHANGELOG_PACKAGES.map(({ id }) => id).filter((id) =>
     searchParams.getAll('package').includes(id),
   );
@@ -127,11 +135,10 @@ export async function getChangelogPage(
     !words.length &&
     packages.some((id) => id === 'figma-plugin' || id === 'figma-ui-kit');
 
-  const matching = all
-    .filter((release) => !version || release.version === version)
-    .map((release) => ({
+  const matching = getSearchable()
+    .map(({ release, changes }) => ({
       release,
-      changes: release.changes.filter(
+      changes: changes.filter(
         (change) =>
           (!packages.length ||
             change.packages.some((id) => packages.includes(id))) &&
@@ -145,49 +152,94 @@ export async function getChangelogPage(
         (keepFigmaPublished && release.figmaPublished),
     );
 
-  const perPage = allPages ? Math.max(1, all.length) : RELEASES_PER_PAGE;
-  const totalPages = Math.max(1, Math.ceil(matching.length / perPage));
-  const requestedPage = Number(searchParams.get('page') ?? 1);
-  const page =
-    Number.isInteger(requestedPage) && requestedPage > 0
-      ? Math.min(requestedPage, totalPages)
-      : 1;
+  const [latest] = releases;
 
   return {
-    releases: matching
-      .slice((page - 1) * perPage, page * perPage)
-      .map(({ release, changes }) => ({
-        version: release.version,
-        date: release.date,
-        figmaPublished: release.figmaPublished,
-        /* Notes are about the whole release, not one package, and are not searched, so they are
-         * left out while filtering */
-        notes: isFiltered ? null : release.notes,
-        /* Of the version, also when filtering leaves none of them, as for a version that is kept
-         * for its Figma publish date */
-        hasChanges: release.changes.length > 0,
-        groups: (Object.keys(CHANGE_HEADINGS) as ChangeType[])
-          .map((type) => ({
-            type,
-            changes: changes
-              .filter((change) => change.type === type)
-              .map(({ packages, body }) => ({ packages, body })),
-          }))
-          .filter((group) => group.changes.length > 0),
-      })),
+    releases: matching.map(({ release, changes }) => ({
+      version: release.version,
+      date: release.date,
+      figmaPublished: release.figmaPublished,
+      /** The number of changes that match the filters */
+      changeCount: changes.length,
+      /** Whether any of them can break things for the reader */
+      hasMajor: changes.some(({ type }) => type === 'major'),
+      /** The packages they were released in, in the order of CHANGELOG_PACKAGES */
+      packages: CHANGELOG_PACKAGES.map(({ id }) => id).filter((id) =>
+        changes.some((change) => change.packages.includes(id)),
+      ),
+    })),
+    /** The newest version with what it is about, shown above the list when it is not filtered */
+    latest:
+      latest && !isFiltered
+        ? { version: latest.version, topics: topics(latest) }
+        : null,
     /** Every version, for links to the old changelog pages, e.g. `#1240` */
-    versions: all.map((release) => release.version),
-    filters: { version, packages, query, page },
-    /** The number of versions that match the filters */
-    total: matching.length,
+    versions: releaseVersions,
+    filters: { packages, query },
     /** The number of changes with the words searched for, when searching */
     matchCount: words.length
       ? matching.reduce((sum, { changes }) => sum + changes.length, 0)
       : null,
-    /** At least 1 */
-    totalPages,
   };
 }
 
-export type ChangelogPage = Awaited<ReturnType<typeof getChangelogPage>>;
-export type ChangelogPageRelease = ChangelogPage['releases'][number];
+export type ReleaseList = ReturnType<typeof getReleaseList>;
+export type ReleaseSummary = ReleaseList['releases'][number];
+
+/** A release with its markdown rendered */
+async function renderRelease({
+  version,
+  date,
+  figmaPublished,
+  notes,
+  changes,
+}: Release) {
+  const rendered = await Promise.all(
+    changes.map(async ({ type, packages, markdown }) => ({
+      type,
+      packages: packageIds(packages),
+      body: await render(markdown),
+    })),
+  );
+  return {
+    version,
+    date,
+    figmaPublished,
+    notes: notes ? await render(notes) : null,
+    groups: (Object.keys(CHANGE_HEADINGS) as ChangeType[])
+      .map((type) => ({
+        type,
+        changes: rendered
+          .filter((change) => change.type === type)
+          .map(({ packages, body }) => ({ packages, body })),
+      }))
+      .filter((group) => group.changes.length > 0),
+  };
+}
+
+/** Rendered on the first request for the version */
+const rendered = new Map<string, ReturnType<typeof renderRelease>>();
+
+/** One version with its changes grouped by type, and the versions before and after it */
+export async function getRelease(version: string) {
+  const index = releaseVersions.indexOf(version);
+  if (index === -1) return null;
+
+  let release = rendered.get(version);
+  if (!release) {
+    // Not kept when it fails, so the next request tries again
+    release = renderRelease(releases[index]).catch((error) => {
+      rendered.delete(version);
+      throw error;
+    });
+    rendered.set(version, release);
+  }
+
+  return {
+    release: await release,
+    newer: releaseVersions[index - 1] ?? null,
+    older: releaseVersions[index + 1] ?? null,
+  };
+}
+
+export type ReleasePage = NonNullable<Awaited<ReturnType<typeof getRelease>>>;

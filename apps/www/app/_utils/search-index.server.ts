@@ -396,7 +396,7 @@ function indexPatterns(): SearchIndexItem[] {
 }
 
 /**
- * The changelog is a route, not an MDX file, so it is added by hand. Listed with the
+ * The list of releases is a route, not an MDX file, so it is added by hand. Listed with the
  * fundamentals, like the Figma changelog page it replaces was.
  */
 function indexChangelog(): SearchIndexItem[] {
@@ -407,10 +407,11 @@ function indexChangelog(): SearchIndexItem[] {
       title,
       description,
       content: description,
-      url: `/${lang}/changelog`,
+      url: `/${lang}/releases`,
       type: 'fundamentals',
       lang,
-      keywords: 'changelog, endringslogg, release notes, versions, versjoner',
+      keywords:
+        'changelog, endringslogg, releases, utgivelser, release notes, versions, versjoner',
     };
   });
 }

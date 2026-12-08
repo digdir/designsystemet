@@ -41,27 +41,37 @@ export const findRedirect = (
 const redirects: Redirect[] = [
   {
     from: '/changelog',
-    to: '/no/changelog',
+    to: '/no/releases',
     expires: '2027-12-01',
   },
   {
+    from: '/no/changelog',
+    to: '/no/releases',
+    expires: '2027-12-07',
+  },
+  {
+    from: '/en/changelog',
+    to: '/en/releases',
+    expires: '2027-12-07',
+  },
+  {
     from: '/no/components/changelog',
-    to: '/no/changelog',
+    to: '/no/releases',
     expires: '2027-12-01',
   },
   {
     from: '/en/components/changelog',
-    to: '/en/changelog',
+    to: '/en/releases',
     expires: '2027-12-01',
   },
   {
     from: '/no/fundamentals/figma/changelog',
-    to: '/no/changelog?package=figma-ui-kit&package=figma-plugin',
+    to: '/no/releases?package=figma-ui-kit&package=figma-plugin',
     expires: '2027-12-01',
   },
   {
     from: '/en/fundamentals/figma/changelog',
-    to: '/en/changelog?package=figma-ui-kit&package=figma-plugin',
+    to: '/en/releases?package=figma-ui-kit&package=figma-plugin',
     expires: '2027-12-01',
   },
   {

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import i18nConf from '../../i18n';
@@ -190,6 +190,21 @@ function getComponentPaths(): string[] {
 }
 
 /**
+ * Generates routes for the list of releases and for each version in changelog.json, which is at
+ * the root of the repo
+ */
+function getReleasePaths(): string[] {
+  const { releases } = JSON.parse(
+    readFileSync(join(APP_ROOT, '../../changelog.json'), 'utf8'),
+  ) as { releases: { version: string }[] };
+
+  return i18nConf.supportedLngs.flatMap((lang) => [
+    `/${lang}/releases`,
+    ...releases.map(({ version }) => `/${lang}/releases/${version}`),
+  ]);
+}
+
+/**
  * Generates all prerender paths for the application
  */
 export function generatePrerenderPaths(): string[] {
@@ -202,8 +217,7 @@ export function generatePrerenderPaths(): string[] {
     '/en',
     ...basePaths,
     ...contentPaths,
-    '/no/changelog',
-    '/en/changelog',
+    ...getReleasePaths(),
     ...componentPaths,
   ];
 }

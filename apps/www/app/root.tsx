@@ -51,7 +51,7 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
     );
   }
 
-  const hasRedirect = designsystemetRedirects(url.pathname);
+  const hasRedirect = designsystemetRedirects(url.pathname, url.searchParams);
 
   const lang = params.lang === 'no' ? 'no' : params.lang === 'en' ? 'en' : 'no';
 
@@ -79,7 +79,7 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
     },
     {
       text: 'changelog.title',
-      url: `/${lang}/changelog`,
+      url: `/${lang}/releases`,
     },
     {
       text: 'footer.privacy',
