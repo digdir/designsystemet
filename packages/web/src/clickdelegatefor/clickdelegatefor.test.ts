@@ -156,27 +156,121 @@ describe('data-clickdelegatefor', () => {
     targetSpy.mockRestore();
   });
 
-  // TODO - Add test for ctrl/meta and middle click opening links in new tab, but having problems mocking window.open so leaving out for now
-  // it('should open delegated anchors in new tab when ctrl/meta or middle click', async () => {
-  //   document.body.innerHTML = `
-  //       <div data-clickdelegatefor="target">
-  //         <a id="target" href="https://example.com" rel="noopener">Target</a>
-  //         <span>Click area</span>
-  //       </div>
-  //     `;
+  describe('hover', () => {
+    const ATTR = 'data-clickdelegatehover';
+    const hover = (el: Element) =>
+      el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
 
-  //   const target = document.getElementById('target') as HTMLAnchorElement;
-  //   const area = document.querySelector('span') as HTMLElement;
+    it('should set data-clickdelegatehover on target when hovering the delegate area, and remove it when leaving', () => {
+      document.body.innerHTML = `
+        <div data-clickdelegatefor="target">
+          <input id="target" type="checkbox">
+          <span>Click area</span>
+        </div>
+        <p>Outside</p>
+      `;
 
-  //   area.parentElement?.addEventListener('click', (event) =>
-  //     event.preventDefault(),
-  //   ); // Prevent actual navigation in test environment
-  //   const openSpy = vi.spyOn(globalThis, 'open').mockImplementation(() => null);
+      const target = document.getElementById('target') as HTMLInputElement;
+      const area = document.querySelector('span') as HTMLElement;
+      const outside = document.querySelector('p') as HTMLElement;
 
-  //   await user.click(area, { ctrlKey: true }); // Ctrl+click
+      hover(area);
+      expect(target).toHaveAttribute(ATTR, '');
+      expect(target).toHaveClass(':click-delegate-hover'); // Deprecated, kept for backwards compatibility
 
-  //   expect(openSpy).toHaveBeenCalledWith(target.href, undefined, target.rel);
+      hover(outside);
+      expect(target).not.toHaveAttribute(ATTR);
+      expect(target).not.toHaveClass(':click-delegate-hover');
+    });
 
-  //   openSpy.mockRestore();
-  // });
+    it('should move data-clickdelegatehover between targets', () => {
+      document.body.innerHTML = `
+        <div data-clickdelegatefor="a"><input id="a" type="checkbox"><span>A</span></div>
+        <div data-clickdelegatefor="b"><input id="b" type="checkbox"><span>B</span></div>
+      `;
+
+      const [a, b] = document.querySelectorAll('input');
+      const [areaA, areaB] = document.querySelectorAll('span');
+
+      hover(areaA);
+      expect(a).toHaveAttribute(ATTR);
+      expect(b).not.toHaveAttribute(ATTR);
+
+      hover(areaB);
+      expect(a).not.toHaveAttribute(ATTR);
+      expect(b).toHaveAttribute(ATTR);
+    });
+
+    it('should set data-clickdelegatehover on target when hovering its label', () => {
+      document.body.innerHTML = `
+        <ds-field data-clickdelegatefor="target">
+          <input id="target" type="checkbox">
+          <label for="target">Label text</label>
+        </ds-field>
+      `;
+
+      const target = document.getElementById('target') as HTMLInputElement;
+      hover(document.querySelector('label') as HTMLLabelElement);
+      expect(target).toHaveAttribute(ATTR);
+    });
+
+    it('should not set data-clickdelegatehover when hovering interactive elements inside the delegate', () => {
+      document.body.innerHTML = `
+        <div data-clickdelegatefor="target">
+          <input id="target" type="checkbox">
+          <button>Should not delegate</button>
+        </div>
+      `;
+
+      const target = document.getElementById('target') as HTMLInputElement;
+      hover(document.querySelector('button') as HTMLButtonElement);
+      expect(target).not.toHaveAttribute(ATTR);
+    });
+
+    it('should not set data-clickdelegatehover on a disabled target', () => {
+      document.body.innerHTML = `
+        <div data-clickdelegatefor="target">
+          <input id="target" type="checkbox" disabled>
+          <span>Click area</span>
+        </div>
+      `;
+
+      const target = document.getElementById('target') as HTMLInputElement;
+      hover(document.querySelector('span') as HTMLElement);
+      expect(target).not.toHaveAttribute(ATTR);
+    });
+  });
+
+  it.each([
+    ['ctrl+click', 'click', { button: 0, ctrlKey: true }],
+    ['meta+click', 'click', { button: 0, metaKey: true }],
+    ['middle click', 'auxclick', { button: 1 }],
+  ] as const)(
+    'should open delegated anchors in new tab on %s',
+    (_, type, init) => {
+      document.body.innerHTML = `
+      <div data-clickdelegatefor="target">
+        <a id="target" href="https://example.com/" rel="noopener">Target</a>
+        <span>Click area</span>
+      </div>
+    `;
+
+      const target = document.getElementById('target') as HTMLAnchorElement;
+      const area = document.querySelector('span') as HTMLElement;
+      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+      const targetSpy = vi.spyOn(target, 'click');
+
+      area.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }));
+
+      expect(openSpy).toHaveBeenCalledExactlyOnceWith(
+        target.href,
+        undefined,
+        target.rel,
+      );
+      expect(targetSpy).not.toHaveBeenCalled();
+
+      openSpy.mockRestore();
+      targetSpy.mockRestore();
+    },
+  );
 });
