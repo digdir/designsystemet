@@ -35,7 +35,7 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 
 - A change under `content/patterns` or `content/best-practices` needs a changeset for `@web/www`; CI fails without one. Users link to and copy these pages, so write what changed for them.
 - Start the changeset with the page's title in bold, after `Pattern:` for a pattern or `Best practice:` for a best practice, and end the title with a period inside the bold, as in `**Pattern: Date and time.** Clarified when …` or `**Best practice: Microtexts.** Added …`. Use the English title.
-- The text after the bold title follows the changeset rules in the `designsystemet` skill, such as the uppercase start, the periods and crediting with `(thanks @username)`.
+- The text after the bold title follows the uppercase, period and `(thanks @username)` rules in the `designsystemet` skill.
 - For a change users don't need to know about, like a typo, the `skip-docs-changeset` label on the pull request passes the check instead.
 
 ## Going live
