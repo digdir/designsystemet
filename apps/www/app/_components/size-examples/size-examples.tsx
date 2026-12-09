@@ -63,11 +63,12 @@ const HeightMarker = ({ height }: { height?: string }) => {
 };
 
 const sizes = { sm: 'Small', md: 'Medium', lg: 'Large' } as const;
+type Size = keyof typeof sizes;
 
-/** The color of each size's dashed outline in ComponentSizeMix, and of its legend */
+/** Outline and legend color per size in ComponentSizeMix */
 const markColors = { md: 'success', lg: 'brand2' } as const;
 
-/** The dashed outline, as its own element so `data-color` doesn't change the components it surrounds */
+/** Its own element, so `data-color` doesn't change the components inside */
 const MarkOutline = ({ size }: { size: keyof typeof markColors }) => (
   <span
     className={classes.markOutline}
@@ -75,7 +76,6 @@ const MarkOutline = ({ size }: { size: keyof typeof markColors }) => (
     aria-hidden
   />
 );
-type Size = keyof typeof sizes;
 
 const ButtonSize = ({ size }: { size: Size }) => {
   const { t } = useTranslation();
@@ -166,7 +166,7 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
   return (
     <ExampleFigure caption={caption} className={classes.mix}>
       <div className={classes.page} inert>
-        {/* Neutral on their own, so the components keep the page's color */}
+        {/* Their own elements, so the components keep the page's color */}
         <span
           className={classes.pageBackground}
           data-color='neutral'
@@ -214,7 +214,6 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
       <ul className={classes.legend}>
         {(['md', 'lg'] as const).map((size) => (
           <li key={size}>
-            {/* The color on its own, so the text keeps the page's color */}
             <span
               className={classes.legendMark}
               data-color={markColors[size]}

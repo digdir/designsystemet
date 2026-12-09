@@ -12,10 +12,7 @@ type ColorNameAnatomyProps = {
   caption?: string;
 };
 
-/**
- * The parts of a color name, shown on `success-border-default`,
- * with a swatch of the color from the site's theme.
- */
+/** The parts of a color name, on `success-border-default` */
 export const ColorNameAnatomy = ({ caption }: ColorNameAnatomyProps) => {
   const { t } = useTranslation();
   const [color, group, variant] = PARTS.map(({ value }) => value);

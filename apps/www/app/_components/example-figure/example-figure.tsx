@@ -18,7 +18,7 @@ export const ExampleFigure = ({
 }: ExampleFigureProps) => (
   <figure className={classes.figure}>
     <div className={cl(classes.card, className)}>
-      {/* Neutral on its own, so the example inside keeps the page's color */}
+      {/* Its own element, so the example keeps the page's color */}
       <span
         className={classes.cardBackground}
         data-color='neutral'
