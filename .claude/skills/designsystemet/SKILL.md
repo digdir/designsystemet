@@ -19,8 +19,8 @@ description: Repo-wide conventions for designsystemet.no — the project name in
 
 ## Changesets
 
-- Start the text with the component in bold, with the colon right outside the bold: `**Button**: What changed`. For several: `**Checkbox, Radio**:`.
-- Start the text after the prefix with an uppercase letter, and end each sentence in the summary with a period: `**Button**: Fixed focus ring in Safari.` Text that starts with code in backticks keeps the code's own case: ``**Dialog**: `closedby` now defaults to `any`.``
+- Start the text with the component in bold, with the colon right outside the bold: `**Button**: What changed.` For several: `**Checkbox, Radio**:`.
+- Start the text, after the prefix if there is one, with an uppercase letter, and end each sentence in the summary with a period: `**Button**: Fixed focus ring in Safari.` Text that starts with code in backticks keeps the code's own case: ``**Dialog**: `closedby` now defaults to `any`.``
 - Never list an ignored package (`@web/themebuilder`, `@web/storybook`, `@internal/*`); it breaks the release.
 - Don't add a link to the pull request; the changelog generator adds it.
 - Write the summary as one line, without line breaks in it. The link to the pull request is added to the end of the first line, so a sentence that continues on the next line ends up after the link. Details such as a table or a longer explanation go below it, after a blank line.
