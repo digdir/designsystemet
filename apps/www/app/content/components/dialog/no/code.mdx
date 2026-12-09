@@ -47,18 +47,15 @@ Dialog er avhengig av attributtene [`command` og `commandfor` (mozilla.org)](htt
 
 Vi legger også til en polyfill for `closedby="any"` for å støtte eldre Safari, som ikke støtter dette nativt.
 
-### Unngå at siden hopper
+### Scroll bak dialogen
 
-Når en modal dialog er åpen, hindrer vi at siden bak kan scrolles.
-Når scrollbar forsvinner, kan dette føre til et lite hopp for innholdet.
-Du kan unngå dette med [`scrollbar-gutter: stable`](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter),
-men vær oppmerksom på at plassen til scrollbar da alltid er "reservert", som hindrer `::backdrop` i å dekk hele vinduet.
+Siden bak en modal dialog kan ikke scrolles mens dialogen er åpen.
+I Chrome, Edge og Firefox gjør vi dette med `overscroll-behavior: contain` på dialogen og `::backdrop`.
+Scrollbaren er fortsatt synlig, så innholdet hopper ikke når dialogen åpnes.
 
-```css
-html {
-  scrollbar-gutter: stable;
-}
-```
+Safari [støtter ikke dette ennå (webkit.org)](https://bugs.webkit.org/show_bug.cgi?id=243452), så der setter vi i stedet `overflow: hidden` på `body` når en modal dialog er åpen.
+På iOS og macOS med trackpad eller Magic Mouse tar ikke scrollbaren plass, men brukere av macOS med en annen ekstern mus
+kan oppleve et `16px` "hopp" innholdet bak den åpne dialogen når scrollbaren skjules.
 
 ## CSS variabler og data-attributter
 

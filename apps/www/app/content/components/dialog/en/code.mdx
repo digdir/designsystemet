@@ -47,18 +47,15 @@ Dialog depends on the attributes [`command` and `commandfor` (mozilla.org)](http
 
 We also add a polyfill for `closedby="any"` to support older Safari, which does not support this natively.
 
-### Avoid the page jumping
+### Scrolling behind the dialog
 
-When a modal dialog is open, scrolling on the page behind it is disabled.
-When the scrollbar disappears, this can cause the content to shift slightly.
-You can prevent this by using [`scrollbar-gutter: stable`](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter).
-However, be aware that space for the scrollbar will always be reserved, which prevents `::backdrop` from covering the entire window.
+The page behind a modal dialog cannot be scrolled while the dialog is open.
+In Chrome, Edge and Firefox, this is done with `overscroll-behavior: contain` on the dialog and `::backdrop`.
+The scrollbar stays visible, so the content does not jump when the dialog opens.
 
-```css
-html {
-  scrollbar-gutter: stable;
-}
-```
+Safari [does not support this yet (webkit.org)](https://bugs.webkit.org/show_bug.cgi?id=243452), so there we instead set `overflow: hidden` on `body` when a modal dialog is open.
+On iOS, and on macOS with a trackpad or Magic Mouse, the scrollbar does not take up space, but macOS users with another external mouse
+may experience a `16px` "jump" in the content behind the open dialog when the scrollbar is hidden.
 
 ## CSS variables and data attributes
 
