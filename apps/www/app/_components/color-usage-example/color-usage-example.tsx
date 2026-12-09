@@ -18,31 +18,28 @@ import type no from '~/locales/no';
 import classes from './color-usage-example.module.css';
 
 type Note = {
-  /** The color step, as in the CSS variable `--ds-color-<name>` */
+  /** The color step, e.g. `text-subtle` */
   name: string;
-  /** The color scale, when it isn't the one set with `data-color` on the form */
+  /** The color scale, when it isn't the form's */
   color?: 'danger';
-  /** The `data-note` of the element the line points at */
+  /** `data-note` of the element the line points at */
   target: string;
-  /** What the color is used on, as a key in `color-usage.parts`, shown in the list under the example */
+  /** Key in `color-usage.parts`, read by screen readers */
   part: keyof (typeof no)['color-usage']['parts'];
   /**
-   * `left`: a straight line into the element's left edge, with the label at the same height.
-   * `above`/`below`: the label sits above or below, and the line turns down or up into the element.
-   * `icon`: a straight line into the icon of a validation message.
-   * `gap`: a short line into the empty space above the element.
+   * `left`: straight into the left edge.
+   * `above`/`below`: turns down or up into the element.
+   * `icon`: straight into a validation message's icon.
+   * `gap`: into the space above the element.
    */
   side: 'left' | 'above' | 'below' | 'icon' | 'gap';
-  /** Where on the element's width an `above`/`below` line meets it, from 0 to 1 */
+  /** Where an `above`/`below` line meets the element, from 0 to 1 of its width */
   at?: number;
-  /** How far the label sits from the point it points at, in px */
+  /** Label offset from where the line ends, in px */
   offset?: number;
 };
 
-/**
- * Every color the example shows, top to bottom.
- * The colors are the ones the components use in `@digdir/designsystemet-css`, so check them there when the CSS changes.
- */
+/** Top to bottom. Must match the colors in `@digdir/designsystemet-css`. */
 const NOTES: Note[] = [
   {
     name: 'surface-active',
@@ -123,18 +120,13 @@ const NOTES: Note[] = [
   },
 ];
 
-/** E.g. `text-subtle`, or `text-subtle (danger)` for a color from another color scale */
+/** E.g. `text-subtle (danger)` */
 const noteName = ({ name, color }: Note) =>
   color ? `${name} (${color})` : name;
 
-type Placement = {
-  /** Where the label goes */
-  labelY: number;
-  /** The line from the label to the element */
-  path: string;
-};
+type Placement = { labelY: number; path: string };
 
-/** Where each label, line and marker goes, measured from where the components end up */
+/** Measures where each label and line goes */
 const measure = (drawing: HTMLElement): Placement[] => {
   const box = drawing.getBoundingClientRect();
   const rect = (target: string) => {
@@ -168,8 +160,7 @@ const measure = (drawing: HTMLElement): Placement[] => {
     let x = r.x;
     let y = r.y + r.h / 2;
     if (side === 'icon') {
-      // The icon is drawn in the message's start padding: spacing, icon, gap (the same as the spacing).
-      // It is centered on the first line of text, which matters when the message wraps.
+      // The icon sits in the start padding (spacing, icon, gap = spacing), centered on the first line
       const style = getComputedStyle(r.element);
       const spacing = Number.parseFloat(style.paddingTop);
       const icon = Number.parseFloat(style.paddingInlineStart) - spacing * 2;
@@ -199,11 +190,7 @@ type ColorUsageExampleProps = {
   caption?: string;
 };
 
-/**
- * A small form built with the components, with a line from the name of each color to where it is used.
- * When the figure is too narrow, it scrolls sideways.
- * Follows the page's light or dark mode.
- */
+/** A form built with the components, with lines from each color name to where it is used */
 export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
   const { t } = useTranslation();
   const scrollerRef = useRef<HTMLElement>(null);
@@ -219,8 +206,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
       setPlacements(measure(drawing));
       setScrolls(scroller.scrollWidth > scroller.clientWidth);
     };
-    // The observer also reports the size when it starts observing.
-    // Both are observed, as the drawing keeps its width when the figure gets narrower than it.
+    // The drawing has a min-width, so the scroller can change size without it
     const observer = new ResizeObserver(update);
     observer.observe(scroller);
     observer.observe(drawing);
@@ -231,7 +217,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
 
   return (
     <ExampleFigure caption={caption} className={classes.card}>
-      {/* Focusable when it scrolls, so it can be scrolled with the keyboard */}
+      {/* Focusable when it scrolls, for keyboard scrolling */}
       <section
         ref={scrollerRef}
         className={cl(classes.scroller, 'ds-focus')}
@@ -309,7 +295,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
             ))}
           </svg>
         </div>
-        {/* For screen readers, as the drawing is hidden from them */}
+        {/* The drawing is hidden from screen readers */}
         <ul className='ds-sr-only'>
           {NOTES.map((note) => (
             <li key={note.part}>

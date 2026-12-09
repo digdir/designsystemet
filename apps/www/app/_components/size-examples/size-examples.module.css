@@ -88,14 +88,12 @@
 .page {
   position: relative;
   isolation: isolate; /* Keeps the background behind the components */
-  border: 1px solid transparent; /* Room for the background's border */
   border-radius: var(--ds-border-radius-md);
 }
 
-/* The page's background and border, out of the flow */
 .pageBackground {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   z-index: -1;
   border: 1px solid var(--ds-color-border-subtle);
   border-radius: inherit;
@@ -142,15 +140,14 @@
   background: var(--ds-color-surface-active);
 }
 
-/* Dashed outline in the color of the size, matching the legend */
 .marked {
+  position: relative;
   display: flex;
   gap: var(--ds-size-2);
   box-sizing: border-box;
   max-width: 100%;
   padding: var(--ds-size-2);
   border-radius: var(--ds-border-radius-md);
-  position: relative;
 }
 
 .markOutline {
@@ -158,7 +155,6 @@
   inset: 0;
   border-radius: inherit;
   outline: 2px dashed var(--ds-color-border-default);
-  pointer-events: none;
 }
 
 .legend {

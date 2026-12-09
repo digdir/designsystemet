@@ -12,15 +12,15 @@
   max-width: var(--short-content-width);
 }
 
-/* Neutral card around the examples. In :where(), so the class an example passes in overrides it whatever order the CSS loads in */
+/* :where(), so the class an example passes in always wins */
 :where(.card) {
   position: relative;
-  isolation: isolate; /* Keeps the background behind the example, but in front of the page */
+  isolation: isolate; /* Keeps the background in front of the page */
   padding: var(--ds-size-6);
   border-radius: var(--ds-border-radius-xl);
 }
 
-/* Out of the flow, so it is no flex or grid item in the card */
+/* Absolute, so it isn't a flex or grid item */
 .cardBackground {
   position: absolute;
   inset: 0;
