@@ -263,6 +263,7 @@ export default {
     variant: 'Variant',
   },
   'color-usage': {
+    label: 'Eksempel på hvor fargene brukes',
     ai: 'Denne løsningen er laget med hjelp av AI',
     eyebrow: 'Skjema 1',
     title: 'Opprett ny bruker',

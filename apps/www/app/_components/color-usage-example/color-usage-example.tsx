@@ -168,11 +168,14 @@ const measure = (drawing: HTMLElement): Placement[] => {
     let x = r.x;
     let y = r.y + r.h / 2;
     if (side === 'icon') {
-      // The icon is drawn in the message's start padding: spacing, icon, gap (the same as the spacing)
+      // The icon is drawn in the message's start padding: spacing, icon, gap (the same as the spacing).
+      // It is centered on the first line of text, which matters when the message wraps.
       const style = getComputedStyle(r.element);
       const spacing = Number.parseFloat(style.paddingTop);
       const icon = Number.parseFloat(style.paddingInlineStart) - spacing * 2;
+      const lineHeight = Number.parseFloat(style.lineHeight);
       x = r.x + spacing + icon / 2;
+      if (!Number.isNaN(lineHeight)) y = r.y + spacing + lineHeight / 2;
     }
     if (side === 'gap') {
       x = r.x - 10;
@@ -203,15 +206,23 @@ type ColorUsageExampleProps = {
  */
 export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
   const { t } = useTranslation();
+  const scrollerRef = useRef<HTMLElement>(null);
   const drawingRef = useRef<HTMLDivElement>(null);
   const [placements, setPlacements] = useState<Placement[]>([]);
+  const [scrolls, setScrolls] = useState(false);
 
   useEffect(() => {
+    const scroller = scrollerRef.current;
     const drawing = drawingRef.current;
-    if (!drawing) return;
-    const update = () => setPlacements(measure(drawing));
-    // The observer also reports the size when it starts observing
+    if (!scroller || !drawing) return;
+    const update = () => {
+      setPlacements(measure(drawing));
+      setScrolls(scroller.scrollWidth > scroller.clientWidth);
+    };
+    // The observer also reports the size when it starts observing.
+    // Both are observed, as the drawing keeps its width when the figure gets narrower than it.
     const observer = new ResizeObserver(update);
+    observer.observe(scroller);
     observer.observe(drawing);
     // Text moves when the web font loads
     document.fonts?.ready.then(update);
@@ -220,8 +231,13 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
 
   return (
     <ExampleFigure caption={caption} className={classes.card}>
-      {/* Focusable, so it can be scrolled with the keyboard */}
-      <div className={cl(classes.scroller, 'ds-focus')} tabIndex={0}>
+      {/* Focusable when it scrolls, so it can be scrolled with the keyboard */}
+      <section
+        ref={scrollerRef}
+        className={cl(classes.scroller, 'ds-focus')}
+        aria-label={t('color-usage.label')}
+        tabIndex={scrolls ? 0 : undefined}
+      >
         <div
           className={classes.drawing}
           ref={drawingRef}
@@ -288,20 +304,21 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
             </div>
           </div>
           <svg className={classes.lines} aria-hidden>
-            {placements.map(({ path }) => (
-              <path key={path} d={path} />
+            {placements.map(({ path }, index) => (
+              <path key={NOTES[index].part} d={path} />
             ))}
           </svg>
         </div>
-      </div>
-      {/* For screen readers, as the drawing is hidden from them */}
-      <ul className='ds-sr-only'>
-        {NOTES.map((note) => (
-          <li key={note.part}>
-            <code>{noteName(note)}</code>: {t(`color-usage.parts.${note.part}`)}
-          </li>
-        ))}
-      </ul>
+        {/* For screen readers, as the drawing is hidden from them */}
+        <ul className='ds-sr-only'>
+          {NOTES.map((note) => (
+            <li key={note.part}>
+              <code>{noteName(note)}</code>:{' '}
+              {t(`color-usage.parts.${note.part}`)}
+            </li>
+          ))}
+        </ul>
+      </section>
     </ExampleFigure>
   );
 };

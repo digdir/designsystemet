@@ -264,6 +264,7 @@ export default {
     variant: 'Variant',
   },
   'color-usage': {
+    label: 'Example of where the colors are used',
     ai: 'This service was made with the help of AI',
     eyebrow: 'Form 1',
     title: 'Create new user',
