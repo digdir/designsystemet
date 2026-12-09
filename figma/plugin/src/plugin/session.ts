@@ -39,8 +39,18 @@ import {
   startRecording,
 } from './migrate/run-migrations';
 import { savedVersionText, saveVersion } from './save-version';
-import { storeConfig } from './stored-config';
 import { clearUnfinished, markApplying } from './unfinished';
+
+/** The config's themes, for the saved version's description. None if the config can't be read. */
+const themesOf = (config: string): string[] => {
+  try {
+    return Object.keys(
+      (JSON.parse(config) as { themes?: Record<string, unknown> }).themes ?? {},
+    );
+  } catch {
+    return [];
+  }
+};
 
 type PlanMessage = Extract<FigmaMessages, { type: 'plan' }>;
 type ApplyMessage = Extract<FigmaMessages, { type: 'apply' }>;
@@ -256,11 +266,11 @@ async function applyImportSession(
       .map((summary) => summary.title);
     savedVersion = await saveVersion(
       updates?.length
-        ? `Before theme import and UI kit update: ${updates.join(', ')}`
+        ? 'Before theme import and UI kit update'
         : 'Before theme import',
+      { themes: themesOf(current.config), updates },
     );
     await markApplying(savedVersion);
-    storeConfig(current.config);
 
     const { variableId } = await applyImport(
       current.plan,

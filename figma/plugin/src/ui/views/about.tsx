@@ -11,22 +11,17 @@ export function AboutView(): React.JSX.Element {
     <div className='about-view'>
       <Paragraph className='about-intro'>
         The plugin imports your theme, and updates the components in your copy
-        of the UI kit. You can do both at once.
+        of the UI kit.
       </Paragraph>
 
       <section className='about-section' aria-labelledby='about-steps'>
         <Heading level={2} data-size='xs' id='about-steps'>
           Steps
         </Heading>
-        <AboutGroup title='Update file' ordered>
+        <AboutGroup title='Import theme and Update UI kit' ordered>
           <List.Item>
-            The plugin checks what your file needs: an import of your theme,
-            updates to the UI kit’s components, or both. You can change what’s
-            ticked.
-          </List.Item>
-          <List.Item>
-            Add your config, and choose the UI kit updates to apply, when
-            they’re part of it.
+            Add your config, or choose a UI kit update. If the update needs a
+            newer config, you add it next.
           </List.Item>
           <List.Item>
             Answer any questions, e.g. whether to keep a mode you made. Each
@@ -40,10 +35,6 @@ export function AboutView(): React.JSX.Element {
             You find it under File → Show version history.
           </List.Item>
         </AboutGroup>
-        <Paragraph data-size='sm'>
-          Under Utilities, Import theme and Update UI kit do one part on its
-          own, with the same steps.
-        </Paragraph>
       </section>
 
       <section className='about-section' aria-labelledby='about-import'>
@@ -71,8 +62,8 @@ export function AboutView(): React.JSX.Element {
             more.
           </List.Item>
           <List.Item>
-            Replaces the UI kit’s example colors with the colors in your config,
-            in the same order. Layers without a Color mode get the first one.
+            Replaces the UI kit’s example colors with the colors in your config.
+            Your first color comes first, as layers without a Color mode get it.
           </List.Item>
         </AboutGroup>
         <AboutGroup title='What it keeps'>
@@ -86,10 +77,8 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>
-            The version it saves is called “Before theme import”.
-          </List.Item>
-          <List.Item>
-            Your config is kept in the file, so the next import starts from it.
+            The version it saves is called “Before theme import”, and its
+            description names your themes.
           </List.Item>
           <List.Item>
             If you add a variable or style with a name from your config, the
@@ -113,9 +102,9 @@ export function AboutView(): React.JSX.Element {
         </Heading>
         <Paragraph>
           Changes the components in your copy of the UI kit when a new release
-          changes which variables they use. Do it with your theme import, or on
-          its own after it. The number on the Update UI kit card shows how many
-          updates this file hasn’t had yet.
+          changes which variables they use. If an update needs variables from a
+          newer config, you import it in the same go. The Update UI kit card
+          shows how many updates this file hasn’t had yet.
         </Paragraph>
         <AboutGroup title='What it changes'>
           <List.Item>
@@ -133,9 +122,9 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>
-            The version it saves is named after the update, e.g. “Before UI kit
-            update: Muted colors”, or “Before theme import and UI kit update:
-            Muted colors” with an import.
+            The version it saves is called “Before UI kit update”, or “Before
+            theme import and UI kit update” with an import. Its description
+            names the update.
           </List.Item>
           <List.Item>
             Undo in Figma takes back a whole update of the components at once.

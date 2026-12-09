@@ -172,7 +172,7 @@ describe('importToFigma, as it is today', () => {
     expect(fake.writes).toEqual({ values: 0, textStyles: 0, effectStyles: 0 });
   });
 
-  it('puts a new color where the config has it, moving the colors after it', async () => {
+  it('adds a new color at the end, without moving the others, as only the first color’s place matters', async () => {
     await runImport(config(COLORS));
 
     const log = await runImport(
@@ -182,40 +182,39 @@ describe('importToFigma, as it is today', () => {
     expect(modesOf()[FIGMA_COLLECTION.COLOR]).toMatchInlineSnapshot(`
       [
         "accent",
-        "brand1",
         "neutral",
         "info",
         "success",
         "warning",
         "danger",
+        "brand1",
       ]
     `);
     expect(countChanges(log)).toMatchInlineSnapshot(`
       {
         "created mode in Color": 1,
-        "moved mode in Color": 5,
       }
     `);
     expectAllMarked();
   });
 
-  it('sets layers set to a moved color to its new mode, but not layers in instances that follow them', async () => {
+  it('moves the colors before the config’s first color, and sets layers set to them to the new mode, but not layers in instances that follow them', async () => {
     await runImport(config(COLORS));
     const color = collectionNamed(FIGMA_COLLECTION.COLOR);
-    const neutral = color.modes.find((mode) => mode.name === 'neutral');
-    if (!neutral) throw new Error('No neutral mode');
+    const accent = color.modes.find((mode) => mode.name === 'accent');
+    if (!accent) throw new Error('No accent mode');
     const [page] = fake.pages;
     const frame = fake.addLayer(page, 'Card');
-    frame.setExplicitVariableModeForCollection(color, neutral.modeId);
+    frame.setExplicitVariableModeForCollection(color, accent.modeId);
     // In an instance of a component with that frame: follows it, so it moves with it.
     const follows = fake.addLayer(page, 'Card', { id: `I9:9;${frame.id}` });
-    follows.setExplicitVariableModeForCollection(color, neutral.modeId);
-    // Set to neutral in the instance itself.
+    follows.setExplicitVariableModeForCollection(color, accent.modeId);
+    // Set to accent in the instance itself.
     const own = fake.addLayer(page, 'Badge', { id: 'I9:9;7:7' });
-    own.setExplicitVariableModeForCollection(color, neutral.modeId);
+    own.setExplicitVariableModeForCollection(color, accent.modeId);
 
     const model = await createTokenModel(
-      config({ accent: '#0062BA', brand1: '#0D7A5F', neutral: '#24272B' }),
+      config({ neutral: '#24272B', accent: '#0062BA' }),
     );
     const plan = await planImportInFile(
       model,
@@ -233,10 +232,11 @@ describe('importToFigma, as it is today', () => {
       async () => {},
     );
 
-    const movedNeutral = color.modes.find((mode) => mode.name === 'neutral');
-    expect(movedNeutral?.modeId).not.toBe(neutral.modeId);
-    expect(frame.explicitVariableModes[color.id]).toBe(movedNeutral?.modeId);
-    expect(own.explicitVariableModes[color.id]).toBe(movedNeutral?.modeId);
+    expect(color.modes[0].name).toBe('neutral');
+    const movedAccent = color.modes.find((mode) => mode.name === 'accent');
+    expect(movedAccent?.modeId).not.toBe(accent.modeId);
+    expect(frame.explicitVariableModes[color.id]).toBe(movedAccent?.modeId);
+    expect(own.explicitVariableModes[color.id]).toBe(movedAccent?.modeId);
   });
 
   it('puts the colors in the CLI’s order, which has the severity colors last, as in the CSS', async () => {
@@ -261,6 +261,24 @@ describe('importToFigma, as it is today', () => {
       'warning',
       'danger',
     ]);
+  });
+
+  it('moves every color when the config’s first color is new and the first color stays', async () => {
+    await runImport(config(COLORS));
+
+    const log = await runImport(
+      config({ primary: '#0D7A5F', accent: '#0062BA', neutral: '#24272B' }),
+    );
+
+    expect(modesOf()[FIGMA_COLLECTION.COLOR][0]).toBe('primary');
+    expect(countChanges(log)).toMatchInlineSnapshot(`
+      {
+        "created mode in Color": 1,
+        "moved mode in Color": 6,
+        "updated variable in Semantic": 2,
+      }
+    `);
+    expectAllMarked();
   });
 
   it('makes the config’s first color the first mode when the theme’s colors are removed', async () => {
@@ -396,11 +414,12 @@ describe('importToFigma, as it is today', () => {
       config({ forbruker: '#005151', naering: '#FF7F41', neutral: '#D7D2CB' }),
     );
 
+    // Only the first color's place matters: the kit's colors that stay keep theirs, and new ones are added after.
     expect(modesOf()[FIGMA_COLLECTION.COLOR]).toEqual([
       'forbruker',
-      'naering',
       'neutral',
       'info',
+      'naering',
       'success',
       'warning',
       'danger',

@@ -3,7 +3,7 @@ import '@digdir/designsystemet-css';
 import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
 import { useEffect, useState } from 'react';
 import { version } from '../../package.json';
-import type { LastImport, MigrationInfo, Unfinished } from '../types';
+import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
 import { AboutView } from './views/about';
@@ -13,12 +13,11 @@ import { isNeeded, type WizardMode } from './wizard-steps';
 
 // The wizard's title, by what it was opened for.
 const WIZARD_TITLES: Record<WizardMode, string> = {
-  file: 'Update file',
   import: 'Import theme',
   update: 'Update UI kit',
 };
 
-// The start view, How it works, or the wizard that updates the file.
+// The start view, How it works, or the wizard.
 type View = 'home' | 'about';
 
 // Dev-only features: on in `pnpm watch` (development mode), off in the release build. Checks MODE, not DEV, as
@@ -34,17 +33,13 @@ function App() {
   const [configText, setConfigText] = useState('');
   // The UI kit updates, oldest first, or null until the plugin has listed them.
   const [available, setAvailable] = useState<MigrationInfo[] | null>(null);
-  // Whether the file has a theme's variables, for the wizard's start. Null until the plugin says.
-  const [hasTheme, setHasTheme] = useState<boolean | null>(null);
   // An Apply in this file that didn't finish, from the plugin.
   const [unfinished, setUnfinished] = useState<Unfinished | undefined>();
-  // The last import's config, kept in the file.
-  const [lastImport, setLastImport] = useState<LastImport | undefined>();
   // For the spinner on the Stamp UI kit card. The plugin shows the result with figma.notify.
   const [stamping, setStamping] = useState(false);
   // Stamped pages in this file, for the Stamp UI kit card. Null until the plugin says.
   const [stampedPages, setStampedPages] = useState<number | null>(null);
-  // The flow that updates the file, while it's open. A new key starts it over.
+  // The wizard, while it's open. A new key starts it over.
   const [wizard, setWizard] = useState<{
     mode: WizardMode;
     key: number;
@@ -60,13 +55,11 @@ function App() {
           return;
         case 'migrations-list':
           setAvailable(msg.migrations);
-          setHasTheme(msg.hasTheme);
           setUnfinished(msg.unfinished);
-          setLastImport(msg.lastImport);
           return;
       }
     });
-    // The list of migrations, for the start view's badge, is asked for when the start view shows; see below.
+    // The list of migrations, for the start view's status, is asked for when the start view shows; see below.
     if (FEAT_STAMP_UI_KIT) postToPlugin('get-stamp-status');
 
     return stopListening;
@@ -90,7 +83,7 @@ function App() {
     postToPlugin('stamp-ui-kit');
   };
 
-  // For the badges. Only migrations whose UI kit pages are in this file, and not applied.
+  // For the Update UI kit card. Only updates whose UI kit pages are in this file, and not applied.
   const pendingMigrations = available?.filter(isNeeded).length ?? 0;
 
   if (wizard) {
@@ -103,9 +96,7 @@ function App() {
           key={wizard.key}
           mode={wizard.mode}
           available={available}
-          hasTheme={hasTheme}
           unfinished={unfinished}
-          lastImport={lastImport}
           onDismissUnfinished={() => {
             postToPlugin('dismiss-unfinished');
             setUnfinished(undefined);
@@ -147,7 +138,6 @@ function App() {
       <span></span>
       <main>
         <HomeView
-          onUpdateFile={() => openWizard('file')}
           onImport={() => openWizard('import')}
           onUpdateKit={() => openWizard('update')}
           pendingMigrations={pendingMigrations}

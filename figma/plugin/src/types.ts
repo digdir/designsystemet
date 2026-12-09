@@ -98,7 +98,7 @@ export type ImportValueChange = {
  * connect modes.
  */
 export type ImportChange = {
-  /** moved: a mode removed and added again, to put the modes in the config's order. */
+  /** moved: a mode removed and added again, to put the config's first color first. */
   action: 'created' | 'updated' | 'deleted' | 'renamed' | 'moved';
   kind: 'collection' | 'mode' | 'variable' | 'text-style' | 'effect-style';
   /** The collection's name. Not set for styles. */
@@ -128,25 +128,12 @@ type ListMigrations = {
   type: 'list-migrations';
 };
 
-// Plugin -> UI: the migrations, oldest first, and whether the file has a theme.
+// Plugin -> UI: the migrations, oldest first.
 type MigrationsList = {
   type: 'migrations-list';
   migrations: MigrationInfo[];
-  /** Whether the file has the theme's variable collections, from an import or the UI kit. */
-  hasTheme: boolean;
   /** An Apply in this file that didn't finish on this device, e.g. as Figma was closed while it ran. */
   unfinished?: Unfinished;
-  /** The last import's config, kept in the file. */
-  lastImport?: LastImport;
-};
-
-/** The config of the last import into a file, kept in it; see plugin/stored-config.ts. */
-export type LastImport = {
-  config: string;
-  /** The config's themes, e.g. `['digdir']`. */
-  themes: string[];
-  /** When it was imported, as an ISO date. */
-  importedAt: string;
 };
 
 /** An Apply that started in a file and didn't finish; see plugin/unfinished.ts. */
@@ -189,6 +176,8 @@ export type MigrationInfo = {
   skipped?: { pages: string[]; components: string[] };
   /** Whether the file looks like a copy of the UI kit, so the migration has something to update. */
   inFile: boolean;
+  /** Whether the file lacks variables the migration needs, so a config must be imported first. */
+  needsImport: boolean;
 };
 
 /** One kind of change in a component, in words, e.g. Stroke: neutral border-subtle → border-muted. */

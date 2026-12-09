@@ -1,33 +1,24 @@
 import {
-  Badge,
   Card,
   Heading,
   Paragraph,
   Spinner,
 } from '@digdir/designsystemet-react';
-import {
-  ArrowCirclepathIcon,
-  PaletteIcon,
-  RocketIcon,
-  TagIcon,
-} from '@navikt/aksel-icons';
+import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
 
-// A small card on the start view. Add new ones to the lists in HomeView; the grid makes room for them.
+// A small card for maintainers on the start view.
 type Utility = {
   label: string;
   icon: React.ReactNode;
   onClick: () => void;
-  /** A count shown in the card's corner, e.g. migrations not applied to this file. Hidden when 0. */
-  badge?: { count: number; label: string };
   /** A short status under the label, e.g. how much of the file is stamped. */
   note?: string;
   /** Shown instead of the label while the utility runs, with a spinner instead of the icon. */
   busyLabel?: string;
 };
 
-// The start view: update the file, which checks what it needs, and utilities that do one part of it.
+// The start view: import the theme, or update the UI kit's components.
 export function HomeView({
-  onUpdateFile,
   onImport,
   onUpdateKit,
   pendingMigrations = 0,
@@ -35,13 +26,9 @@ export function HomeView({
   stamping = false,
   stampedPages = null,
 }: {
-  /** Checks what the file needs, and imports the theme and updates the UI kit as needed. */
-  onUpdateFile: () => void;
-  /** Only imports the theme. */
   onImport: () => void;
-  /** Only updates the UI kit's components. */
   onUpdateKit: () => void;
-  /** The number of migrations not applied to this file yet. */
+  /** The number of UI kit updates not applied to this file yet. */
   pendingMigrations?: number;
   /** Stamps the UI kit's source file for migrations. The maintainers' section is only shown when it's given. */
   onStampUiKit?: () => void;
@@ -49,22 +36,6 @@ export function HomeView({
   /** How many pages in this file are stamped, or null if not known yet. */
   stampedPages?: number | null;
 }): React.JSX.Element {
-  const utilities: Utility[] = [
-    {
-      label: 'Import theme',
-      icon: <PaletteIcon />,
-      onClick: onImport,
-    },
-    {
-      label: 'Update UI kit',
-      icon: <RocketIcon />,
-      onClick: onUpdateKit,
-      badge: {
-        count: pendingMigrations,
-        label: `${pendingMigrations} ${pendingMigrations === 1 ? 'update' : 'updates'} not applied`,
-      },
-    },
-  ];
   // In their own section, so it's clear they aren't for everyone.
   const maintainerUtilities: Utility[] = onStampUiKit
     ? [
@@ -95,33 +66,26 @@ export function HomeView({
         </Paragraph>
       </div>
 
-      <Card asChild className='home-main-card'>
-        <button type='button' onClick={onUpdateFile}>
-          <span aria-hidden className='home-card-icon'>
-            <ArrowCirclepathIcon />
-          </span>
-          <span className='home-main-card-text'>
-            <Heading level={2} data-size='xs'>
-              Update file
-            </Heading>
-            <Paragraph>
-              Checks what this file needs, then imports your theme and updates
-              the UI kit’s components, step by step.
-            </Paragraph>
-            {pendingMigrations > 0 && (
-              <Paragraph data-size='sm' className='home-main-card-status'>
-                {pendingMigrations}{' '}
-                {pendingMigrations === 1 ? 'UI kit update' : 'UI kit updates'}{' '}
-                not applied
-              </Paragraph>
-            )}
-          </span>
-        </button>
-      </Card>
+      <div className='home-main-cards'>
+        <MainCard
+          title='Import theme'
+          icon={<PaletteIcon />}
+          onClick={onImport}
+          description='Creates or updates the variables and styles in this file from your config.'
+        />
+        <MainCard
+          title='Update UI kit'
+          icon={<RocketIcon />}
+          onClick={onUpdateKit}
+          description='Brings the UI kit’s components in this file up to date with a new release.'
+          status={
+            pendingMigrations > 0
+              ? `${pendingMigrations} ${pendingMigrations === 1 ? 'update' : 'updates'} not applied`
+              : undefined
+          }
+        />
+      </div>
 
-      <UtilitySection id='home-utilities' title='Utilities'>
-        {utilities}
-      </UtilitySection>
       {maintainerUtilities.length > 0 && (
         <UtilitySection
           id='home-maintainer-utilities'
@@ -132,6 +96,42 @@ export function HomeView({
         </UtilitySection>
       )}
     </div>
+  );
+}
+
+function MainCard({
+  title,
+  icon,
+  onClick,
+  description,
+  status,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  description: string;
+  /** E.g. how many updates aren't applied. */
+  status?: string;
+}): React.JSX.Element {
+  return (
+    <Card asChild className='home-main-card'>
+      <button type='button' onClick={onClick}>
+        <span aria-hidden className='home-card-icon'>
+          {icon}
+        </span>
+        <span className='home-main-card-text'>
+          <Heading level={2} data-size='xs'>
+            {title}
+          </Heading>
+          <Paragraph>{description}</Paragraph>
+          {status && (
+            <Paragraph data-size='sm' className='home-main-card-status'>
+              {status}
+            </Paragraph>
+          )}
+        </span>
+      </button>
+    </Card>
   );
 }
 
@@ -165,7 +165,6 @@ function UtilityCard({
   label,
   icon,
   onClick,
-  badge,
   note,
   busyLabel,
 }: Utility): React.JSX.Element {
@@ -187,19 +186,6 @@ function UtilityCard({
         <span className='home-utility-label'>{busyLabel ?? label}</span>
         {note && !busyLabel && (
           <span className='home-utility-note'>{note}</span>
-        )}
-        {badge && badge.count > 0 && (
-          <>
-            {/* The count is drawn by CSS, so screen readers get it as text instead. */}
-            <Badge
-              aria-hidden
-              data-color='accent'
-              count={badge.count}
-              maxCount={9}
-              className='home-utility-badge'
-            />
-            <span className='ds-sr-only'>, {badge.label}</span>
-          </>
         )}
       </button>
     </Card>

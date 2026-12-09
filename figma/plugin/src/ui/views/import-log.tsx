@@ -223,33 +223,22 @@ function ImportChanges({
         Changes by collection
       </Heading>
       {groups.map((group) => (
-        <ImportChangeGroupView
-          key={group.id}
-          group={group}
-          // Groups with deletions or renames open, as those are the changes to check. A short log opens all.
-          defaultOpen={
-            groups.length <= 2 ||
-            group.counts.deleted > 0 ||
-            group.counts.renamed > 0
-          }
-        />
+        <ImportChangeGroupView key={group.id} group={group} />
       ))}
     </>
   );
 }
 
+/** A collection's changes, closed at first. */
 function ImportChangeGroupView({
   group,
-  defaultOpen,
 }: {
   group: ImportChangeGroup;
-  defaultOpen: boolean;
 }): React.JSX.Element {
   // A first import logs thousands of variables, so rows render only once the group is opened, and stay after.
-  const [opened, setOpened] = useState(defaultOpen);
+  const [opened, setOpened] = useState(false);
   return (
     <Details
-      defaultOpen={defaultOpen}
       onToggle={(event) => {
         if ((event.currentTarget as HTMLDetailsElement | null)?.open) {
           setOpened(true);

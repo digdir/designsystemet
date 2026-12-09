@@ -1,10 +1,9 @@
-import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { postMessage } from '../common';
 import type { FigmaMessages } from '../types';
+import { createVariableIndex } from './migrate/rebind';
 import { listMigrations } from './migrate/run-migrations';
 import { handleApply, handlePlan } from './session';
 import { countStampedPages, stampUiKit } from './stamps/stamps';
-import { readStoredConfig } from './stored-config';
 import { clearUnfinished, readUnfinished } from './unfinished';
 
 if (figma.editorType === 'figma') {
@@ -88,17 +87,11 @@ async function showNode(id: unknown): Promise<void> {
   figma.viewport.scrollAndZoomIntoView([node]);
 }
 
-/** Tells the UI the file's UI kit updates, and what the wizard's start shows about the file. */
+/** Tells the UI the file's UI kit updates, and what the wizard shows about the file. */
 async function sendMigrationsList(): Promise<void> {
-  // Whether the file has the theme's collections, from an import or from the UI kit, for the wizard's start.
-  const names: string[] = Object.values(FIGMA_COLLECTION);
-  const hasTheme = (
-    await figma.variables.getLocalVariableCollectionsAsync()
-  ).some((collection) => names.includes(collection.name));
+  const { local } = await createVariableIndex();
   postMessage('migrations-list', {
-    migrations: listMigrations(),
-    hasTheme,
+    migrations: listMigrations(local),
     unfinished: await readUnfinished(),
-    lastImport: readStoredConfig(),
   });
 }

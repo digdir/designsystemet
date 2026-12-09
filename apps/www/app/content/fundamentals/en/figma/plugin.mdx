@@ -2,7 +2,7 @@
 title: Designsystemet Figma plugin
 sidebar_title: Figma plugin
 description: Import your theme from the Theme Builder into Figma with the Designsystemet plugin
-date: 2026-12-02
+date: 2026-12-09
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -34,8 +34,10 @@ Get the plugin from [Figma Community (figma.com)](https://www.figma.com/communit
 
 - **Creates everything your theme needs.** Variable collections and modes for your themes, colour schemes and sizes, variables, text styles and effect styles.
 - **Updates what's already there.** Variables and styles are matched by name, so the layers that use them stay connected when you change your theme and import again.
-- **Keeps what you've made.** The plugin keeps track of what it creates, and only deletes what it created itself. Variables and styles you've added, or renamed or duplicated from the import, are kept, and the plugin lists the ones that aren't in the configuration file.
+- **Uses your colours.** The colours in your configuration file replace the UI kit's example colours. Your first colour comes first, as layers without a Color mode get it.
+- **Keeps what you've made.** The plugin keeps track of what it creates, and only deletes what it created itself. Variables and styles you've added, or renamed or duplicated from the import, are kept. Before anything changes, the plugin asks about the ones that aren't in the configuration file, and keeps them unless you choose to remove them.
 - **Only changes what has changed.** Importing an updated configuration file only writes what's different, so importing again is quick, and an unchanged configuration file changes nothing.
+- **Shows you first.** You see what will change before anything does, and answer any questions on the way. Nothing changes until you click **Apply changes**.
 - **Saves a version first.** Before an import changes anything, the plugin saves the file to its version history as "Before theme import". If the result isn't what you wanted, you can restore that version from **File → Show version history** in Figma.
 - **Matches your code.** Each variable shows the name of the CSS variable it matches in code, so developers see the right names in Dev Mode. Variables are also only suggested where they belong, such as colour variables for fills.
 - **Tells you what happened.** After the import, the import log counts what was created, updated and deleted, and lists it by collection, with deletions first. It lists the variables you can pick in Figma, not the hidden ones that only connect the modes. For each variable that was updated, it shows the value it had and the value it got in each mode, e.g. in Light and Dark, with a swatch for colors. Colors are listed by color, e.g. `color/accent`. It also lists anything that couldn't be imported.
@@ -44,22 +46,23 @@ Get the plugin from [Figma Community (figma.com)](https://www.figma.com/communit
 
 Some releases of designsystemet.no change which variables the components in the UI kit use. If you have your own copy of the UI kit, importing your theme isn't enough after such a release: an import updates variables and styles, not the layers in the components. **Update UI kit** in the plugin makes those changes for you.
 
-1. Import a configuration file from the latest Theme Builder first, so the file has the variables the update needs.
-2. Open the plugin and choose **Update UI kit**. A number on the card shows how many updates the file hasn't had yet.
-3. Choose an update. The plugin shows what will change in each component. Nothing changes until you click **Apply changes**.
-4. Click **Apply changes**.
+1. Open the plugin and choose **Update UI kit**. The card shows how many updates the file hasn't had yet.
+2. Choose an update. Each update says whether it has been applied to the file, and when.
+3. If the update needs variables from a newer configuration file, you add one next. Get it from the latest Theme Builder. The import and the update are applied together.
+4. Answer any questions, for example about pages the plugin didn't find.
+5. Check what will change in each component, and click **Apply changes**. Nothing changes before that.
 
-Before the plugin applies an update, it saves a version of the file to its version history, named after the update. You can also take back the whole update with Undo in Figma.
+Before the plugin applies an update, it saves a version of the file to its version history, called "Before UI kit update", or "Before theme import and UI kit update" with an import. You can also take back the whole update with Undo in Figma.
 
 An update only changes the components of the UI kit. It leaves these alone:
 
 - Components and layers you've made yourself, even if they use the same variables.
 - Colours you've changed on instances of the UI kit's components in your own designs.
-- UI kit components you've renamed or moved to another page, in a copy made from an older version of the UI kit. The plugin lists the ones it didn't find.
+- UI kit components the plugin doesn't find, for example ones you've moved to another page, unless you tell it which component they are.
 
 Layers you've added inside a UI kit component are changed with the rest of the component.
 
-If the update doesn't find a UI kit page, for example because you've renamed it, open **Did you rename a UI kit page?** in the preview, tick the page and click **Update preview**. You can only apply the update once the preview shows the pages you ticked. Every component on a page you tick is updated, including your own. A component the update doesn't know gets the general change, which can differ a little from the UI kit, so check the preview before you apply it.
+If the update doesn't find a page of the UI kit, for example because you've renamed it, the plugin asks which page it is. You can also skip it. On a page you choose, it asks the same about components it doesn't find. If several pages look like the same UI kit page, for example a copy you've kept, all of them are updated unless you choose otherwise.
 
 If you use the UI kit as a library, without a copy of your own, you don't need this. You get the changes when you accept the library update in Figma.
 
@@ -69,10 +72,11 @@ If you use the UI kit as a library, without a copy of your own, you don't need t
 - Each theme, colour scheme and size is a mode in Figma, and how many modes a collection can have depends on your Figma plan. Check that yours allows enough for your configuration file.
 - The fonts in your theme must be available in Figma. If one isn't, the plugin stops before changing anything.
 - Text styles and effect styles can't have modes in Figma, so they get the values of the first theme, in the light colour scheme.
-- The plugin keeps variables, styles and modes it didn't create, such as the example themes in the UI kit, and lists them after the import. Delete the ones you don't need.
+- The plugin keeps variables, styles and modes it didn't create, such as the example themes in the UI kit. It asks whether to remove the ones that aren't in your configuration file.
+- If Figma closes before an update has finished, the plugin says so the next time you open it, and names the version to restore.
 - The plugin stores a little data in the file with [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), which only the Designsystemet plugin can read:
   - On what an import creates: its version number, the name it gave the variable or style, and the IDs of the modes it created. This is how it updates and deletes the right things the next time you import.
-  - On the file: which updates of the UI kit have been applied, when, and with which version of the plugin.
+  - On the file: which updates of the UI kit have been applied, when, and with which version of the plugin, and an ID, so the plugin can tell you if an update didn't finish.
 - The pages and components of the UI kit are marked with their original names, so an update finds them after you rename them. These marks come with the UI kit when you copy it, and other plugins can read them.
 
 ## Limitations

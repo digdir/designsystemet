@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { saveVersion } from './save-version';
+import pkg from '../../package.json';
+import { saveVersion, versionDescription } from './save-version';
 
 describe('saveVersion', () => {
   afterEach(() => {
@@ -17,6 +18,18 @@ describe('saveVersion', () => {
     expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
       'Before theme import',
       expect.any(String),
+    );
+  });
+
+  it('describes the plugin, then each detail on its own line', () => {
+    expect(versionDescription({})).toBe(`Designsystemet plugin ${pkg.version}`);
+    expect(
+      versionDescription({
+        themes: ['digdir', 'altinn'],
+        updates: ['Muted colors'],
+      }),
+    ).toBe(
+      `Designsystemet plugin ${pkg.version}\nThemes: digdir, altinn\nUpdate: Muted colors`,
     );
   });
 

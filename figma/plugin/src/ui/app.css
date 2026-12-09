@@ -57,20 +57,6 @@ footer {
   gap: var(--ds-size-2);
 }
 
-details {
-  --dsc-details-border-color: var(--ds-color-border-muted);
-  border-radius: var(--ds-border-radius-md);
-  border: solid 1px var(--dsc-details-border-color);
-
-  > summary {
-    border-radius: var(--ds-border-radius-md);
-  }
-
-  &[open] > summary {
-    border-bottom: 1px solid var(--dsc-details-border-color);
-  }
-}
-
 /* Fixed size that scrolls inside; Designsystemet's textarea grows with its content. */
 textarea {
   flex: 1 1 auto;
@@ -201,6 +187,12 @@ textarea {
   margin-block: 0;
 }
 
+.home-main-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
 .home-view button.home-main-card {
   flex-direction: row;
   align-items: flex-start;
@@ -261,10 +253,42 @@ textarea {
   font-size: var(--ds-font-size-minus-1);
 }
 
-.home-utility-badge {
-  position: absolute;
-  inset-block-start: var(--ds-size-3);
-  inset-inline-end: var(--ds-size-3);
+/* Migrations */
+
+.migration-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+.migration-list button.migration-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  width: 100%;
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.migration-status {
+  color: var(--ds-color-text-muted);
+}
+
+.migration-status--applied {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-size-1);
+  color: var(--ds-color-text-default);
+
+  & svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--ds-color-base-default);
+  }
 }
 
 /* Import */
@@ -308,44 +332,6 @@ textarea {
   }
 }
 
-.import-use-last {
-  align-self: flex-start;
-}
-
-/* The config kept in the file from the last import, so it's clear the wizard works from it. */
-.kept-config {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--ds-size-3);
-}
-
-.kept-config-icon {
-  flex: none;
-  display: flex;
-  width: var(--ds-size-6);
-  height: var(--ds-size-6);
-
-  & svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.kept-config-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
-
-  & > * {
-    margin: 0;
-  }
-}
-
-.kept-config-use {
-  color: var(--ds-color-text-subtle);
-}
-
 /* A fixed height, so a long config scrolls the textarea, not the view. */
 .import-field textarea {
   height: 300px;
@@ -360,7 +346,9 @@ textarea {
   accent-color: var(--ds-color-base-default);
 }
 
+/* Not shrunk when the view's content is taller than the view */
 .finished-icon {
+  flex: none;
   height: var(--ds-size-14);
   width: var(--ds-size-14);
   color: var(--ds-color-base-default);

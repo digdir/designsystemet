@@ -2,7 +2,7 @@
 title: Figma-pluginen til Designsystemet
 sidebar_title: Figma-plugin
 description: Importer temaet ditt fra Temabyggeren til Figma med Designsystemet-pluginen.
-date: 2026-12-02
+date: 2026-12-09
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -34,8 +34,10 @@ Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/
 
 - **Lager alt temaet ditt trenger.** Variabel-collections og modes for temaene, fargemodusene og størrelsene dine, variabler, tekststiler og effektstiler.
 - **Oppdaterer det som allerede finnes.** Variabler og stiler blir gjenkjent på navnet, så lagene som bruker dem, forblir koblet når du endrer temaet og importerer på nytt.
-- **Beholder det du har laget selv.** Pluginen holder rede på hva den lager, og sletter bare det den har laget selv. Variabler og stiler du har lagt til, eller gitt nytt navn eller duplisert fra importen, blir beholdt, og pluginen lister opp dem som ikke er i config-filen.
+- **Bruker fargene dine.** Fargene i config-filen erstatter eksempelfargene i UI-kitet. Den første fargen din kommer først, siden lag uten en Color mode får den.
+- **Beholder det du har laget selv.** Pluginen holder rede på hva den lager, og sletter bare det den har laget selv. Variabler og stiler du har lagt til, eller gitt nytt navn eller duplisert fra importen, blir beholdt. Før noe blir endret, spør pluginen om dem som ikke er i config-filen, og beholder dem med mindre du velger å fjerne dem.
 - **Endrer bare det som er endret.** Når du importerer en oppdatert config-fil, skrives bare det som er annerledes. Det går derfor raskt å importere på nytt, og en uendret config-fil endrer ingenting.
+- **Viser deg det først.** Du ser hva som blir endret før noe skjer, og svarer på eventuelle spørsmål underveis. Ingenting blir endret før du klikker **Apply changes**.
 - **Lagrer en versjon først.** Før en import endrer noe, lagrer pluginen filen i versjonshistorikken som «Before theme import». Hvis resultatet ikke ble som du ville, kan du gjenopprette den versjonen fra **File → Show version history** i Figma.
 - **Stemmer med koden.** Hver variabel viser navnet på CSS-variabelen den tilsvarer i koden, så utviklere ser riktige navn i Dev Mode. Variablene blir også bare foreslått der de hører hjemme, for eksempel fargevariabler for fyll.
 - **Forteller deg hva som skjedde.** Etter importen teller importloggen opp hva som ble laget, oppdatert og slettet, og viser det per collection, med det som ble slettet først. Den viser variablene du kan velge i Figma, ikke de skjulte som bare kobler sammen modes. For hver variabel som ble oppdatert, viser den verdien den hadde og verdien den fikk i hver mode, for eksempel i Light og Dark, med en fargeprøve for farger. Farger vises per farge, for eksempel `color/accent`. Den viser også det som ikke kunne importeres.
@@ -44,22 +46,23 @@ Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/
 
 Noen versjoner av designsystemet.no endrer hvilke variabler komponentene i UI-kitet bruker. Hvis du har din egen kopi av UI-kitet, er det ikke nok å importere temaet etter en slik versjon: en import oppdaterer variabler og stiler, ikke lagene i komponentene. **Update UI kit** i pluginen gjør de endringene for deg.
 
-1. Importer først en config-fil fra den nyeste Temabyggeren, slik at filen har variablene oppdateringen trenger.
-2. Åpne pluginen og velg **Update UI kit**. Et tall på kortet viser hvor mange oppdateringer filen ikke har fått ennå.
-3. Velg en oppdatering. Pluginen viser hva som blir endret i hver komponent. Ingenting blir endret før du klikker **Apply changes**.
-4. Klikk **Apply changes**.
+1. Åpne pluginen og velg **Update UI kit**. Kortet viser hvor mange oppdateringer filen ikke har fått ennå.
+2. Velg en oppdatering. Hver oppdatering viser om den er gjort i filen, og når.
+3. Hvis oppdateringen trenger variabler fra en nyere config-fil, legger du den til i neste steg. Hent den fra den nyeste Temabyggeren. Importen og oppdateringen blir gjort samtidig.
+4. Svar på eventuelle spørsmål, for eksempel om sider pluginen ikke fant.
+5. Sjekk hva som blir endret i hver komponent, og klikk **Apply changes**. Ingenting blir endret før det.
 
-Før pluginen gjør en oppdatering, lagrer den en versjon av filen i versjonshistorikken, med navn etter oppdateringen. Du kan også angre hele oppdateringen med Undo i Figma.
+Før pluginen gjør en oppdatering, lagrer den en versjon av filen i versjonshistorikken, som heter «Before UI kit update», eller «Before theme import and UI kit update» sammen med en import. Du kan også angre hele oppdateringen med Undo i Figma.
 
 En oppdatering endrer bare komponentene i UI-kitet. Dette blir ikke endret:
 
 - Komponenter og lag du har laget selv, også når de bruker de samme variablene.
 - Farger du har endret på instanser av UI-kitets komponenter i dine egne design.
-- Komponenter fra UI-kitet som du har gitt nytt navn eller flyttet til en annen side, i en kopi laget fra en eldre versjon av UI-kitet. Pluginen lister opp dem den ikke fant.
+- Komponenter fra UI-kitet som pluginen ikke finner, for eksempel fordi du har flyttet dem til en annen side, med mindre du sier hvilken komponent de er.
 
 Lag du har lagt til inne i en komponent fra UI-kitet, blir endret sammen med resten av komponenten.
 
-Hvis oppdateringen ikke finner en side fra UI-kitet, for eksempel fordi du har gitt den nytt navn, åpner du **Did you rename a UI kit page?** i forhåndsvisningen, krysser av for siden og klikker **Update preview**. Du kan først bruke oppdateringen når forhåndsvisningen viser sidene du har krysset av for. Alle komponenter på en side du krysser av, blir oppdatert, også dine egne. En komponent oppdateringen ikke kjenner, får den generelle endringen, som kan avvike litt fra UI-kitet, så sjekk forhåndsvisningen før du bruker den.
+Hvis oppdateringen ikke finner en side fra UI-kitet, for eksempel fordi du har gitt den nytt navn, spør pluginen hvilken side det er. Du kan også hoppe over den. På en side du velger, spør den på samme måte om komponenter den ikke finner. Hvis flere sider ser ut som den samme siden i UI-kitet, for eksempel en kopi du har tatt vare på, blir alle oppdatert med mindre du velger noe annet.
 
 Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette. Da får du endringene når du godtar bibliotekoppdateringen i Figma.
 
@@ -69,10 +72,11 @@ Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette.
 - Hvert tema, hver fargemodus og hver størrelse blir en mode i Figma, og hvor mange modes en collection kan ha, avhenger av Figma-abonnementet ditt. Sjekk at abonnementet ditt har nok modes for config-filen din.
 - Fontene i temaet ditt må være tilgjengelige i Figma. Hvis én ikke er det, stopper pluginen før den endrer noe.
 - Tekststiler og effektstiler kan ikke ha modes i Figma, så de får verdiene til det første temaet, i lys fargemodus.
-- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i UI-kitet, og lister dem opp etter importen. Slett dem du ikke trenger.
+- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i UI-kitet. Den spør om du vil fjerne dem som ikke er i config-filen din.
+- Hvis Figma lukkes før en oppdatering er ferdig, sier pluginen fra neste gang du åpner den, og forteller hvilken versjon du kan gjenopprette.
 - Pluginen lagrer litt data i filen med [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), som bare Designsystemet-pluginen kan lese:
   - På det en import lager: versjonsnummeret sitt, navnet den ga variabelen eller stilen, og ID-ene til modes den har laget. Slik kan den oppdatere og slette riktig neste gang du importerer.
-  - På filen: hvilke oppdateringer av UI-kitet som er gjort, når, og med hvilken versjon av pluginen.
+  - På filen: hvilke oppdateringer av UI-kitet som er gjort, når, og med hvilken versjon av pluginen, og en ID, slik at pluginen kan si fra hvis en oppdatering ikke ble ferdig.
 - Sidene og komponentene i UI-kitet er merket med de opprinnelige navnene sine, slik at en oppdatering finner dem etter at du har gitt dem nytt navn. Merkene følger med UI-kitet når du kopierer det, og andre plugins kan lese dem.
 
 ## Begrensninger

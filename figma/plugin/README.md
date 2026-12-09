@@ -4,17 +4,14 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 
 ## How the plugin updates a file
 
-**Update file**, the main card on the start view, opens a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that checks what the file needs and does it, step by step. Under **Utilities**, **Import theme** and **Update UI kit** open the same wizard for one part only, without the check. Each step shows where it is, e.g. "Step 3 of 6". The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
+**Import theme** and **Update UI kit**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that does it step by step. Each step shows where it is, e.g. "Step 2 of 4". The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
 
-1. **Check your file** (Update file only): whether the file has a theme, and if the plugin kept the config of its last import, whether importing it again would change anything, e.g. after a new release of the plugin. And whether it's a copy of the UI kit with updates not applied. The parts it needs are ticked; the user can change that. A card shows the kept config's themes and date, so it's clear what the check compared with.
-2. **Import theme:** the config, filled in with the one kept in the file and shown in the same card. Uploading another config replaces it, and a button brings the kept one back.
-3. **UI kit updates:** every update, the ones the file needs first and ticked.
-4. **Decisions:** questions the plan has, e.g. whether to keep a mode the user made, or which page is a UI kit page that wasn't found. Each has the safe answer chosen. Only counted as a step once a plan has questions.
-5. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
-6. **Updating the file:** saves a version of the file, then makes the changes.
-7. **Done:** a card with what changed, which opens the full list.
-
-The check plans an import with the kept config, like the preview does, but never applies it.
+1. **Choose an update** (Update UI kit only): every UI kit update as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. If the file lacks variables the update requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
+2. **Add your config:** upload the config, or paste it. A line under the upload names the file and its themes.
+3. **Decisions:** questions the plan has, e.g. whether to keep a mode the user made, or which page is a UI kit page that wasn't found. Each has the safe answer chosen. Only counted as a step once a plan has questions.
+4. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
+5. **Updating the file:** saves a version of the file, then makes the changes.
+6. **Done:** a card with what changed, which opens the full list.
 
 The plugin plans first and applies later ([session.ts](./src/plugin/session.ts)). A plan reads the file into plain data, and works out the changes without writing anything, so the preview is the plan's log. Applying writes what was planned. If the file has changed since, nothing is applied, and the flow plans again and shows the new preview. The questions are in [engine/questions.ts](./src/plugin/engine/questions.ts): an answer is kept by the question's ID when the plan is made again.
 
@@ -24,18 +21,17 @@ If an Apply doesn't finish, e.g. because Figma was closed while it stopped respo
 
 An import makes the file match the config:
 
-- Saves a version of the file to its version history before applying, named "Before theme import", or "Before theme import and UI kit update: …" with an update, so the user can restore the file as it was (see [save-version.ts](./src/plugin/save-version.ts)).
+- Saves a version of the file to its version history before applying, named "Before theme import", or "Before theme import and UI kit update" with an update, so the user can restore the file as it was. The description has the plugin's version, the themes and the updates, a line each (see [save-version.ts](./src/plugin/save-version.ts)).
 - Creates the collections, modes, variables, text styles and effect styles in the config, and updates the ones that already exist, matched by name.
 - Only writes what has changed, so importing the same config again changes nothing.
 - Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/ownership.ts)).
-- Keeps the config in the file's plugin data as it starts writing ([stored-config.ts](./src/plugin/stored-config.ts)), so the wizard can check the file's theme against it, and fill in the config for the next import. A config too large for plugin data isn't kept.
 - Asks about modes, variables and styles the user made that aren't in the config, and keeps them unless the user chooses to remove them.
 - Leaves other collections and styles alone.
 
-The Color collection has a mode per color, and its colors are always the config's: the UI kit's colors are examples. So every mode there counts as the import's, also the UI kit's and ones made by hand. The modes follow the config's order, as layers without a Color mode get the first one, as in the CSS. Otherwise a file could end up with neutral as its default color. Figma can't move a mode, so:
+The Color collection has a mode per color, and its colors are always the config's: the UI kit's colors are examples. So every mode there counts as the import's, also the UI kit's and ones made by hand. The config's first color is the first mode, as layers without a Color mode get the first one, as in the CSS. Otherwise a file could end up with neutral as its default color. The other colors keep their place, and new ones are added at the end. Figma can't move a mode, so:
 
 - When the first color goes, it's renamed to the config's first, so it stays first and layers set to it keep a color. The log lists this as the old color deleted and the new one created, as it does with any rename the user didn't choose, e.g. Figma's "Mode 1" in a new collection.
-- A color out of order is removed and added again at the end, as few as possible. Layers set to it are set to the new mode. The preview leaves this out, as only Figma needs it, and the check on Update file doesn't count it. The log after Apply lists it as moved.
+- When the config's first color is further back, the colors before it are removed and added again at the end, or all of them when it's new. Layers set to them are set to the new modes, which loads every page. The preview leaves this out, as only Figma needs it. The log after Apply lists it as moved. Usually nothing moves.
 
 The preview and the log show what the import changes, and what it kept. In the development build (`pnpm watch`), the log also has how long each step took.
 
@@ -128,11 +124,11 @@ Import a config into an empty file, and into a file that has had an earlier impo
 3. **Text styles:** every typography style is there, and its font family, font weight and font size are bound to variables.
 4. **Effect styles:** every shadow is there.
 5. **Code syntax:** edit a variable in the Semantic collection. Its code syntax for Web is the CSS variable, e.g. `var(--ds-color-background-default)`.
-6. **Importing again:** click **Update file**. The check says the theme matches the config from the last import, and doesn't tick it. Import the same config again with **Import theme**. The import log says "Nothing was changed.", and Timings says no variable values were written. Timings are only shown in the development build (`pnpm watch`).
-7. **Colors:** in a copy of the UI kit, import a config with other colors. The Color modes are the config's colors, in the config's order. Layers that had a Color mode still have one.
-8. **Migrations:** in a copy of the UI kit from before a migration, click **Update file**. The check ticks "Update UI kit components", and the UI kit updates step has the migration ticked. Check the preview, and click **Show** on a component: Figma goes to its page, selects it and zooms to it. Apply it, and compare the components with the updated UI kit. Run **Update UI kit** again: the migration is listed as applied, and running it again finds nothing to change.
+6. **Importing again:** import the same config again with **Import theme**. The import log says "Nothing was changed.", and Timings says no variable values were written. Timings are only shown in the development build (`pnpm watch`).
+7. **Colors:** in a copy of the UI kit, import a config with other colors. The Color modes are the config's colors, with its first color first. Layers that had a Color mode still have one.
+8. **Migrations:** in a copy of the UI kit from before a migration, click **Update UI kit**. The migration's card says it isn't applied. Choose it: in a file without the variables it needs, the import step comes next. Check the preview, and click **Show** on a component: Figma goes to its page, selects it and zooms to it. Apply it, and compare the components with the updated UI kit. Run **Update UI kit** again: the migration is listed as applied, and running it again finds nothing to change.
 9. **Undo:** after an update, Undo in Figma once takes back all of it.
-10. **An Apply that doesn't finish:** start an import, and close the plugin while it applies. Open it again and choose **Update file**: the first step says the last update didn't finish, and names the saved version. Apply, or click **Don't show again**: it's gone the next time.
+10. **An Apply that doesn't finish:** start an import, and close the plugin while it applies. Open it again and choose **Import theme** or **Update UI kit**: the first step says the last update didn't finish, and names the saved version. Apply, or click **Don't show again**: it's gone the next time.
 
 ## Versions and publishing
 

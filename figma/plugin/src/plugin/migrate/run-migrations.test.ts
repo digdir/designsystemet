@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { refName } from './describe';
 import {
   listMigrations,
   MIGRATIONS,
@@ -218,6 +219,20 @@ describe('runMigrations', () => {
     expect(info?.skipped?.pages).toEqual(['Dialog']);
   });
 
+  it('says a migration needs an import when the file lacks a variable it requires', () => {
+    stubEmptyFile();
+    const muted = MIGRATIONS.find(({ id }) => id === 'muted-colors');
+    const names = (muted?.requires ?? []).map(refName);
+    const needsImport = (variables: string[]) =>
+      listMigrations(new Set(variables)).find(({ id }) => id === 'muted-colors')
+        ?.needsImport;
+
+    expect(names.length).toBeGreaterThan(0);
+    expect(needsImport([])).toBe(true);
+    expect(needsImport(names.slice(1))).toBe(true);
+    expect(needsImport(names)).toBe(false);
+  });
+
   const MUTED_VARIABLES = ['surface-muted', 'border-muted', 'text-muted'].map(
     (name) => ({ id: name, name, variableCollectionId: 'color' }),
   );
@@ -298,10 +313,10 @@ describe('saveVersionBeforeMigrations', () => {
 
     const name = await saveVersionBeforeMigrations(['muted-colors']);
 
-    expect(name).toBe(`Before UI kit update: ${title}`);
+    expect(name).toBe('Before UI kit update');
     expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
       name,
-      expect.any(String),
+      expect.stringContaining(`\nUpdate: ${title}`),
     );
   });
 

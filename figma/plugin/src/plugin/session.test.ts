@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeFigma, type FakeFigma } from '../test/fake-figma';
 import type { FigmaMessages } from '../types';
 import { handleApply, handlePlan } from './session';
-import { readStoredConfig } from './stored-config';
 
 const config = (fontFamily?: string) =>
   JSON.stringify({
@@ -136,9 +135,13 @@ describe('an import and a UI kit update together', () => {
 
     expect(last('apply-result')).toMatchObject({
       status: 'success',
-      savedVersion: 'Before theme import and UI kit update: Muted colors',
+      savedVersion: 'Before theme import and UI kit update',
     });
     expect(saveVersionHistoryAsync).toHaveBeenCalledTimes(1);
+    expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
+      'Before theme import and UI kit update',
+      expect.stringMatching(/\nThemes?: .+\nUpdate: Muted colors$/),
+    );
     // The update is recorded as applied, with the UI kit pages this file doesn't have.
     const record = JSON.parse(fake.api.root.getPluginData('migrations'));
     expect(record['muted-colors'].skipped.pages.length).toBeGreaterThan(0);
@@ -177,7 +180,5 @@ describe('an Apply in progress', () => {
       savedVersion: 'Before theme import',
     });
     expect(fake.storage.size).toBe(0);
-    // The config is kept in the file, for the next import.
-    expect(readStoredConfig()?.config).toBe(config());
   }, 20000);
 });
