@@ -212,8 +212,16 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
         </div>
       </div>
       <ul className={classes.legend}>
-        <li data-color={markColors.md}>{sizes.md}</li>
-        <li data-color={markColors.lg}>{sizes.lg}</li>
+        {(['md', 'lg'] as const).map((size) => (
+          <li key={size}>
+            {/* The color on its own, so the text keeps the page's color */}
+            <span
+              className={classes.legendMark}
+              data-color={markColors[size]}
+            />
+            {sizes[size]}
+          </li>
+        ))}
       </ul>
     </ExampleFigure>
   );

@@ -174,14 +174,13 @@
     align-items: center;
     gap: var(--ds-size-2);
     margin: 0;
-
-    &::before {
-      content: '';
-      width: var(--ds-size-4);
-      height: var(--ds-size-4);
-      border-radius: var(--ds-border-radius-sm);
-      outline: 2px dashed var(--ds-color-border-default);
-      outline-offset: -2px;
-    }
   }
+}
+
+.legendMark {
+  width: var(--ds-size-4);
+  height: var(--ds-size-4);
+  border-radius: var(--ds-border-radius-sm);
+  outline: 2px dashed var(--ds-color-border-default);
+  outline-offset: -2px;
 }
