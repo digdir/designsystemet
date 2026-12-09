@@ -312,7 +312,7 @@ describe('deletedSummary', () => {
 });
 
 describe('previewChanges', () => {
-  it('leaves out modes moved to keep the config’s order', () => {
+  it('leaves out modes moved to put the config’s first color first', () => {
     const created: ImportChange = {
       action: 'created',
       kind: 'mode',

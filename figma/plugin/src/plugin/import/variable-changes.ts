@@ -37,7 +37,7 @@ export async function logVariableChanges(
   const include = (variable: VariableEntry) =>
     ours(variable) && visible(variable);
   // The Color collection's modes are the colors. Its variables are logged once per color, and matched by the color's
-  // name, so a color moved to put the colors in the config's order is compared with itself.
+  // name, so a color moved to put the config's first color first is compared with itself.
   const colorsBefore = colorNames(before);
   const colorsAfter = colorNames(after);
   const colors = new Set([...colorsBefore, ...colorsAfter]);
@@ -245,7 +245,7 @@ async function loggedVariables(
         logged.set(`${variable.collectionId}|${mode.name}|${variable.name}`, {
           collection: collection.name,
           name: `color/${mode.name}/${variable.name}`,
-          // Keyed without the color's own mode, so a color moved to put the colors in the config's order, and so
+          // Keyed without the color's own mode, so a color moved to put the config's first color first, and so
           // given a new mode, matches its values from before.
           values: new Map(
             [

@@ -44,7 +44,7 @@ export type VariablePlan = {
   /** What the user can decide, e.g. whether to remove modes that aren't in the config. Defaults keep things. */
   questions: Question[];
   /**
-   * Modes removed and added again to put them in the config's order, as Figma can't move a mode. Layers set to the
+   * Modes removed and added again to put the config's first mode first, as Figma can't move a mode. Layers set to the
    * old mode should be set to the new one.
    */
   moved: MovedMode[];
@@ -59,8 +59,8 @@ export type MovedMode = {
 };
 
 /**
- * Collections whose modes follow the config's order, as the first mode is the default, as in the CSS. Their modes
- * all come from the config, so the import treats every mode in them as its own.
+ * Collections whose first mode must be the config's first, as it's the default, as in the CSS. Their modes all come
+ * from the config, so the import treats every mode in them as its own.
  */
 const ORDERED_COLLECTIONS: string[] = [FIGMA_COLLECTION.COLOR];
 
@@ -342,7 +342,7 @@ function planCollectionModes(
     warnings: string[];
     newId: () => string;
     ask: (question: Question) => string[];
-    /** For a collection whose modes follow the config's order: where to list the modes moved. */
+    /** For a collection whose first mode must be the config's first: where to list the modes moved. */
     moved?: MovedMode[];
   },
 ): void {
@@ -421,9 +421,8 @@ function planCollectionModes(
     (answer === 'remove' ? removeOwn : keep).push(mode);
   }
 
-  // In an ordered collection, the modes follow the config's order. Figma can't move a mode, so the ones out of place
-  // are removed and added again at the end, in order. The modes already in the config's order stay, so as few as
-  // possible move. A mode the user made stays where it is.
+  // In an ordered collection, the config's first mode must be first. Figma can't move a mode, so one in the way is
+  // removed and added again at the end. A mode the user made stays where it is.
   const movedIds = new Map<string, string>();
   let removeLast: { modeId: string; name: string } | undefined;
   if (moved) {
@@ -455,25 +454,18 @@ function planCollectionModes(
       (mode) => !removing.has(mode.modeId),
     );
     const wanted = [...new Set(desired)];
-    // The longest start of the config's order that the modes staying already have, in that order.
-    let inOrder = 0;
-    let last = -1;
-    while (inOrder < wanted.length) {
-      const at = staying.findIndex((mode) => nameOf(mode) === wanted[inOrder]);
-      if (at <= last) break;
-      last = at;
-      inOrder++;
-    }
-    const placed = new Set(wanted.slice(0, inOrder));
     const previouslyManaged = ownModes;
-    for (const mode of staying) {
-      const modeName = nameOf(mode);
-      if (
-        wanted.includes(modeName) &&
-        !placed.has(modeName) &&
-        previouslyManaged.has(mode.modeId)
-      ) {
-        movedIds.set(modeName, mode.modeId);
+    // Only the first mode's place matters, as layers without a Color mode get it. The others stay where they are, and
+    // new ones are added at the end. To put the config's first color first, the modes before it are removed and added
+    // again, or all of them when it's new. Usually none move.
+    if (wanted.length > 0) {
+      const firstAt = staying.findIndex((mode) => nameOf(mode) === wanted[0]);
+      const before = firstAt === -1 ? staying : staying.slice(0, firstAt);
+      for (const mode of before) {
+        const modeName = nameOf(mode);
+        if (wanted.includes(modeName) && previouslyManaged.has(mode.modeId)) {
+          movedIds.set(modeName, mode.modeId);
+        }
       }
     }
     const remaining = new Set(

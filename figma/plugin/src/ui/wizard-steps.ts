@@ -1,20 +1,16 @@
 // Which steps the wizard has, and what the file needs. Pure, so the wizard's steps can be tested without a UI.
 
-import type { LastImport, MigrationInfo } from '../types';
+import type { MigrationInfo } from '../types';
 
-/**
- * What the wizard was opened for: the whole file (Update file on the start view), or one part of it, from the
- * utilities: only the theme, or only the UI kit's components.
- */
-export type WizardMode = 'file' | 'import' | 'update';
+/** What the wizard was opened for, from the start view: import the theme, or update the UI kit. */
+export type WizardMode = 'import' | 'update';
 
-/** The parts of the work the wizard does. In the file mode the user chooses them on the check step. */
+/** The parts of the work. A UI kit update that needs variables from a newer config imports it too. */
 export type WizardScope = { import: boolean; update: boolean };
 
 export type StepId =
-  | 'check'
-  | 'import'
   | 'updates'
+  | 'import'
   | 'decisions'
   | 'preview'
   | 'applying'
@@ -22,22 +18,21 @@ export type StepId =
 
 /** Each step's heading, also the name the step indicator gives it. */
 export const STEP_TITLES: Record<StepId, string> = {
-  check: 'Check your file',
-  import: 'Import theme',
-  updates: 'UI kit updates',
+  updates: 'Choose an update',
+  import: 'Add your config',
   decisions: 'Decisions',
   preview: 'Preview',
   applying: 'Updating the file',
   done: 'Done',
 };
 
-/** The scope a mode starts with. The file mode's comes from the check, so it starts with nothing. */
+/** The scope a mode starts with. Updating the UI kit adds the import when the chosen update needs it. */
 export function initialScope(mode: WizardMode): WizardScope {
   return { import: mode === 'import', update: mode === 'update' };
 }
 
 /**
- * The wizard's steps, in order: the check (in the file mode), the parts in scope, the decisions when the plan asks
+ * The wizard's steps, in order: choosing a UI kit update, the import when it's in scope, the decisions when the plan asks
  * any, then preview, apply and done. Decisions are counted once a plan has questions, so the total can grow by one
  * after the preview is made.
  */
@@ -51,9 +46,8 @@ export function wizardSteps({
   hasQuestions: boolean;
 }): StepId[] {
   return [
-    mode === 'file' && 'check',
+    mode === 'update' && 'updates',
     scope.import && 'import',
-    scope.update && 'updates',
     hasQuestions && 'decisions',
     'preview',
     'applying',
@@ -74,17 +68,9 @@ export function previousStep(
 export const isNeeded = (migration: MigrationInfo): boolean =>
   migration.inFile && !migration.appliedAt;
 
-/** All UI kit updates, the ones the file needs first. Each group keeps the release order. */
-export function sortUpdates(available: MigrationInfo[]): MigrationInfo[] {
-  return [
-    ...available.filter(isNeeded),
-    ...available.filter((migration) => !isNeeded(migration)),
-  ];
-}
-
 /**
- * What an update's status is in this file, for the list on the UI kit updates step. An applied one names what it
- * left out, e.g. pages the user chose not to update, as running it again updates them.
+ * A UI kit update's status in this file, for its card. An applied one names what it left out, e.g. pages the user chose
+ * not to update, as running it again updates them.
  */
 export function updateStatus(
   migration: MigrationInfo,
@@ -105,6 +91,8 @@ export function updateStatus(
   }
   if (!migration.inFile)
     return 'Not applied. This file doesn’t look like a copy of the UI kit.';
+  if (migration.needsImport)
+    return 'Not applied to this file yet. Needs a newer config, which you import first.';
   return 'Not applied to this file yet.';
 }
 
@@ -115,72 +103,3 @@ export const formatDate = (iso: string, withTime = false): string =>
     month: 'short',
     ...(withTime && { hour: '2-digit', minute: '2-digit' }),
   });
-
-/** The result of checking the theme against the config kept in the file. */
-export type ThemeCheck =
-  /** Planned an import with the kept config: this many changes. */
-  | { kind: 'planned'; changes: number }
-  /** The plan couldn't be made, e.g. a font is missing. */
-  | { kind: 'failed'; message: string }
-  /** Not checked: the file has no theme, or no config kept from an import. */
-  | { kind: 'none' };
-
-export type Need = { needed: boolean; text: string };
-
-/**
- * What the check step says about each part, and whether it's needed, which ticks it. The step shows the config from
- * the last import in a card above, with its themes and date, so the texts only refer to it.
- */
-export function fileNeeds({
-  hasTheme,
-  lastImport,
-  themeCheck,
-  available,
-}: {
-  hasTheme: boolean;
-  lastImport?: LastImport;
-  themeCheck: ThemeCheck;
-  available: MigrationInfo[];
-}): { import: Need; update: Need } {
-  const theme: Need = !hasTheme
-    ? { needed: true, text: 'This file has no theme yet.' }
-    : !lastImport
-      ? {
-          needed: true,
-          text: 'This file has a theme, but the plugin doesn’t know the config it came from. Import your config to make sure the variables match it.',
-        }
-      : themeCheck.kind === 'failed'
-        ? {
-            needed: true,
-            text: `Couldn’t compare your theme with the config from your last import: ${themeCheck.message}`,
-          }
-        : themeCheck.kind === 'planned' && themeCheck.changes > 0
-          ? {
-              needed: true,
-              text: `Your theme differs from the config from your last import. Importing it again makes ${themeCheck.changes.toLocaleString('en')} ${themeCheck.changes === 1 ? 'change' : 'changes'}, e.g. from a new version of the plugin.`,
-            }
-          : {
-              needed: false,
-              text: 'Your theme matches the config from your last import. Import only if you have a new config.',
-            };
-
-  const needed = available.filter(isNeeded);
-  const inFile = available.some((migration) => migration.inFile);
-  const update: Need =
-    needed.length > 0
-      ? {
-          needed: true,
-          text: `${needed.length} ${needed.length === 1 ? 'update' : 'updates'} not applied: ${needed.map(({ title }) => title).join(', ')}.`,
-        }
-      : !inFile
-        ? {
-            needed: false,
-            text: 'This file doesn’t look like a copy of the UI kit.',
-          }
-        : {
-            needed: false,
-            text: 'The UI kit’s components are up to date.',
-          };
-
-  return { import: theme, update };
-}

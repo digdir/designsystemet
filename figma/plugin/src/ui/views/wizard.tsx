@@ -1,6 +1,6 @@
-// Updating a file, one step at a time. The steps depend on what the wizard was opened for and what the file needs
-// (see wizard-steps.ts): check the file, import the theme, choose UI kit updates, answer the plan's questions,
-// preview, apply, done. Nothing changes in the file until Apply, so going back only plans again.
+// Updating a file, one step at a time. The steps depend on what the wizard was opened for (see wizard-steps.ts):
+// choose a UI kit update, import the theme, answer the plan's questions, preview, apply, done. Nothing changes in the
+// file until Apply, so going back only plans again.
 //
 // The plugin checks, plans and applies (see plugin/session.ts). Each request has an ID; only the latest one's result
 // is used.
@@ -8,13 +8,18 @@
 import {
   Alert,
   Button,
+  Card,
   Checkbox,
   Fieldset,
   Heading,
   Paragraph,
   Radio,
 } from '@digdir/designsystemet-react';
-import { PaletteIcon, RocketIcon } from '@navikt/aksel-icons';
+import {
+  CheckmarkCircleFillIcon,
+  PaletteIcon,
+  RocketIcon,
+} from '@navikt/aksel-icons';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   type Decisions,
@@ -23,7 +28,6 @@ import {
 } from '../../plugin/engine/questions';
 import type {
   ImportChange,
-  LastImport,
   MigrationInfo,
   MigrationSummary,
   Notification,
@@ -32,15 +36,11 @@ import type {
 import { deletedSummary, previewChanges } from '../import-changes';
 import { onPluginMessage, postToPlugin } from '../plugin-messages';
 import {
-  fileNeeds,
   formatDate,
   initialScope,
-  isNeeded,
   previousStep,
   STEP_TITLES,
   type StepId,
-  sortUpdates,
-  type ThemeCheck,
   updateStatus,
   type WizardMode,
   type WizardScope,
@@ -50,7 +50,6 @@ import { FinishedView, importSummary } from './finished';
 import { ImportView } from './import';
 import { CopyLogButton, ImportLogView } from './import-log';
 import { ImportingView, type Progress } from './importing';
-import { KeptConfigCard } from './kept-config';
 import {
   MigrationSummaryView,
   NotFound,
@@ -83,10 +82,8 @@ type Result = {
 type State = {
   screen: Screen;
   scope: WizardScope;
-  /** The UI kit updates chosen, by ID. Null until the plugin has listed them, then the ones the file needs. */
-  updates: string[] | null;
-  /** The check of the theme against the config kept in the file. Null until it's done. */
-  themeCheck: ThemeCheck | null;
+  /** The chosen UI kit update's ID, in a list so the plan can take several. */
+  updates: string[];
   /** The answers given so far, by question ID. Unanswered questions have their default. */
   decisions: Decisions;
   plan: Plan | null;
@@ -117,10 +114,8 @@ const QUESTION_KINDS: Record<string, string> = {
 export function useWizard({
   mode,
   available,
-  hasTheme,
   unfinished,
   onDismissUnfinished,
-  lastImport,
   config,
   onConfigChange,
   onExit,
@@ -129,13 +124,9 @@ export function useWizard({
   mode: WizardMode;
   /** The UI kit updates, from the plugin, or null until it has listed them. */
   available: MigrationInfo[] | null;
-  /** Whether the file has a theme's variables, or null until the plugin has said. */
-  hasTheme: boolean | null;
   /** An Apply in this file that didn't finish, shown on the first step until it's dismissed or another finishes. */
   unfinished?: Unfinished;
   onDismissUnfinished: () => void;
-  /** The last import's config, kept in the file. Filled in when there's no config yet, and checked against. */
-  lastImport?: LastImport;
   config: string;
   onConfigChange: (config: string) => void;
   onExit: () => void;
@@ -149,11 +140,9 @@ export function useWizard({
   status: string;
 } {
   const [state, setState] = useState<State>({
-    screen:
-      mode === 'file' ? 'check' : mode === 'import' ? 'import' : 'updates',
+    screen: mode === 'import' ? 'import' : 'updates',
     scope: initialScope(mode),
-    updates: null,
-    themeCheck: mode === 'file' ? null : { kind: 'none' },
+    updates: [],
     decisions: {},
     plan: null,
     progress: null,
@@ -162,106 +151,68 @@ export function useWizard({
   const update = (changes: Partial<State>) =>
     setState((current) => ({ ...current, ...changes }));
 
-  // The config from the last import, once the plugin has sent it, when none is given yet. Only once, so a config the
-  // user cleared stays cleared.
-  const filled = useRef(false);
-  useEffect(() => {
-    if (filled.current || !lastImport) return;
-    filled.current = true;
-    if (!config.trim()) onConfigChange(lastImport.config);
-  }, [lastImport, config, onConfigChange]);
-
-  // The updates the file needs are chosen once the plugin has listed them. Later lists, e.g. when the plugin window
-  // gets focus again, keep the user's choice.
-  useEffect(() => {
-    if (available && state.updates === null) {
-      update({ updates: available.filter(isNeeded).map(({ id }) => id) });
-    }
-  }, [available, state.updates]);
-
   // The latest request, and the step a plan leads to. Results of older requests are dropped.
   const request = useRef<{
     id: number;
-    kind: 'check' | 'plan' | 'apply';
+    kind: 'plan' | 'apply';
     next?: StepId;
     /** The screen a plan was made from, to go back to with the error if it fails. */
     from?: Screen;
   } | null>(null);
   const nextId = useRef(Date.now());
   const send = (
-    kind: 'check' | 'plan' | 'apply',
+    kind: 'plan' | 'apply',
     payload: Record<string, unknown>,
     next?: StepId,
     from?: Screen,
   ) => {
     nextId.current += 1;
     request.current = { id: nextId.current, kind, next, from };
-    // A check is a plan of the import alone, with the kept config. It's never applied.
-    postToPlugin(kind === 'apply' ? 'apply' : 'plan', {
+    postToPlugin(kind, {
       requestId: nextId.current,
       ...payload,
     });
   };
 
-  // The check, in the file mode: once the plugin has said what the file has, the theme is planned with the config
-  // kept in the file, if there is one, to see if an import would change anything.
-  const checkSent = useRef(false);
-  useEffect(() => {
-    if (mode !== 'file' || checkSent.current) return;
-    if (available === null || hasTheme === null) return;
-    checkSent.current = true;
-    if (hasTheme && lastImport) {
-      send('check', {
-        config: lastImport.config,
-        migrationIds: [],
-        decisions: {},
-      });
-    } else {
-      update({ themeCheck: { kind: 'none' } });
-    }
-  });
-
-  // What the file needs, once checked. The parts it needs are ticked, once, so the user's choice is kept after that.
-  const needs =
-    state.themeCheck && available && hasTheme !== null
-      ? fileNeeds({
-          hasTheme,
-          lastImport,
-          themeCheck: state.themeCheck,
-          available,
-        })
-      : null;
-  const scopeSet = useRef(mode !== 'file');
-  useEffect(() => {
-    if (scopeSet.current || !needs) return;
-    scopeSet.current = true;
-    update({
-      scope: { import: needs.import.needed, update: needs.update.needed },
-    });
-  });
-
   // The updates to run, in release order.
-  const updateIds = (available ?? [])
-    .filter(({ id }) => state.updates?.includes(id))
-    .map(({ id }) => id);
+  const migrationIds = (updates: string[]) =>
+    (available ?? [])
+      .filter(({ id }) => updates.includes(id))
+      .map(({ id }) => id);
 
+  // `chosen` is for an update chosen in this render, before the state has it.
   const plan = (
     decisions: Decisions,
     next: StepId,
     notice?: string,
     from: Screen = state.screen,
+    chosen: Pick<State, 'scope' | 'updates'> = state,
   ) => {
     update({ screen: 'planning', progress: null, error: undefined, notice });
     send(
       'plan',
       {
-        ...(state.scope.import && { config }),
-        migrationIds: state.scope.update ? updateIds : [],
+        ...(chosen.scope.import && { config }),
+        migrationIds: chosen.scope.update ? migrationIds(chosen.updates) : [],
         decisions,
       },
       next,
       from,
     );
+  };
+
+  // An update's card: on to the import if it needs a newer config, or straight to the preview.
+  const choose = (migration: MigrationInfo) => {
+    const chosen = {
+      scope: { import: migration.needsImport, update: true },
+      updates: [migration.id],
+    };
+    if (migration.needsImport) {
+      update({ ...chosen, screen: 'import', error: undefined });
+    } else {
+      update(chosen);
+      plan(state.decisions, 'decisions', undefined, 'updates', chosen);
+    }
   };
 
   // The listener below is set up once, so it plans again through a ref, with the scope, config and answers as they
@@ -284,20 +235,6 @@ export function useWizard({
               label: msg.label,
               note: msg.note,
             },
-          });
-        } else if (msg.type === 'plan-result' && current.kind === 'check') {
-          const blockers = msg.blockers ?? [];
-          update({
-            progress: null,
-            themeCheck:
-              msg.status === 'error' || !msg.planId
-                ? { kind: 'failed', message: msg.message ?? 'Unknown error' }
-                : blockers.length > 0
-                  ? { kind: 'failed', message: blockers.join(' ') }
-                  : {
-                      kind: 'planned',
-                      changes: previewChanges(msg.changes ?? []).length,
-                    },
           });
         } else if (msg.type === 'plan-result') {
           const back = current.from ?? 'preview';
@@ -378,20 +315,6 @@ export function useWizard({
     error ? [title] : [],
   );
 
-  // Going forward from a step that collects input: to the next one, or, after the last, plan the preview.
-  const forward = (from: StepId) => {
-    const next = steps[steps.indexOf(from) + 1];
-    if (next === 'import' || next === 'updates') {
-      update({ screen: next, error: undefined });
-    } else {
-      plan(decisions, 'decisions');
-    }
-  };
-
-  const nothingChosen =
-    !scope.import && (!scope.update || updateIds.length === 0);
-  const checking = screen === 'check' && !needs;
-
   const footer = (() => {
     const goBack = (
       <Button
@@ -405,21 +328,6 @@ export function useWizard({
       </Button>
     );
     switch (screen) {
-      case 'check':
-        return (
-          <>
-            {goBack}
-            <div className='footer-actions'>
-              <Button
-                data-color='accent'
-                disabled={checking || nothingChosen}
-                onClick={() => forward('check')}
-              >
-                Continue
-              </Button>
-            </div>
-          </>
-        );
       case 'import':
         return (
           <>
@@ -432,7 +340,7 @@ export function useWizard({
                     update({ error: 'Upload or paste your config first.' });
                     return;
                   }
-                  forward('import');
+                  plan(decisions, 'decisions');
                 }}
               >
                 Continue
@@ -441,20 +349,7 @@ export function useWizard({
           </>
         );
       case 'updates':
-        return (
-          <>
-            {goBack}
-            <div className='footer-actions'>
-              <Button
-                data-color='accent'
-                disabled={nothingChosen}
-                onClick={() => forward('updates')}
-              >
-                Continue
-              </Button>
-            </div>
-          </>
-        );
+        return goBack;
       case 'decisions':
         return (
           <>
@@ -554,65 +449,17 @@ export function useWizard({
 
   const main = (() => {
     switch (screen) {
-      case 'check':
-        if (!needs) {
-          return (
-            <ImportingView
-              title='Checking your file'
-              progress={state.progress}
-              hint='Nothing in the file changes.'
-            />
-          );
-        }
-        return (
-          <div className='wizard-view'>
-            {header}
-            <Paragraph>
-              {needs.import.needed || needs.update.needed
-                ? 'This is what the file needs. The parts it needs are ticked, and you can change that.'
-                : 'Your file is up to date. Tick a part to update it anyway.'}
-            </Paragraph>
-            {hasTheme && lastImport && (
-              <KeptConfigCard lastImport={lastImport}>
-                The plugin keeps it in this file. Your theme was compared with
-                it, and it’s filled in if you import.
-              </KeptConfigCard>
-            )}
-            <Fieldset>
-              <Fieldset.Legend>What to update</Fieldset.Legend>
-              <Checkbox
-                label='Import theme'
-                description={needs.import.text}
-                checked={scope.import}
-                onChange={(event) =>
-                  update({
-                    scope: { ...scope, import: event.target.checked },
-                  })
-                }
-              />
-              <Checkbox
-                label='Update UI kit components'
-                description={needs.update.text}
-                checked={scope.update}
-                disabled={!available || available.length === 0}
-                onChange={(event) =>
-                  update({
-                    scope: { ...scope, update: event.target.checked },
-                  })
-                }
-              />
-            </Fieldset>
-          </div>
-        );
       case 'import':
         return (
           <div className='wizard-view'>
             {header}
-            <ImportView
-              value={config}
-              onChange={onConfigChange}
-              lastImport={lastImport}
-            />
+            {mode === 'update' && (
+              <Paragraph>
+                This update uses variables from a newer config. Import your
+                config first. It’s applied together with the update.
+              </Paragraph>
+            )}
+            <ImportView value={config} onChange={onConfigChange} />
           </div>
         );
       case 'updates':
@@ -621,15 +468,13 @@ export function useWizard({
             {header}
             <Paragraph>
               An update changes which variables the UI kit’s components use, to
-              match a release of the UI kit. The ones this file needs are
-              ticked.
+              match a release of the UI kit. You see what changes before
+              anything is applied.
             </Paragraph>
-            {available && available.length > 0 ? (
-              <UpdateList
-                available={available}
-                chosen={state.updates ?? []}
-                onChange={(updates) => update({ updates })}
-              />
+            {!available ? (
+              <ImportingView title='Loading updates' progress={null} />
+            ) : available.length > 0 ? (
+              <MigrationList available={available} onChoose={choose} />
             ) : (
               <Paragraph>There are no UI kit updates yet.</Paragraph>
             )}
@@ -836,35 +681,41 @@ export function useWizard({
   return { main, footer, count, status };
 }
 
-/** Every UI kit update, the ones the file needs first and ticked. The user chooses which to run in this update. */
-function UpdateList({
+/** The UI kit updates as cards, oldest first, each with its status in this file. Choosing one goes on with it. */
+function MigrationList({
   available,
-  chosen,
-  onChange,
+  onChoose,
 }: {
   available: MigrationInfo[];
-  chosen: string[];
-  onChange: (chosen: string[]) => void;
+  onChoose: (migration: MigrationInfo) => void;
 }): React.JSX.Element {
   return (
-    <Fieldset>
-      <Fieldset.Legend>Updates to apply</Fieldset.Legend>
-      {sortUpdates(available).map((migration) => (
-        <Checkbox
-          key={migration.id}
-          label={migration.title}
-          description={`${migration.description} ${updateStatus(migration, formatDate)}`}
-          checked={chosen.includes(migration.id)}
-          onChange={(event) =>
-            onChange(
-              event.target.checked
-                ? [...chosen, migration.id]
-                : chosen.filter((id) => id !== migration.id),
-            )
-          }
-        />
+    <div className='migration-list'>
+      {available.map((migration) => (
+        <Card key={migration.id} asChild className='migration-card'>
+          <button type='button' onClick={() => onChoose(migration)}>
+            <Heading level={3} data-size='xs'>
+              {migration.title}
+            </Heading>
+            <Paragraph data-size='sm'>{migration.description}</Paragraph>
+            {migration.appliedAt ? (
+              <Paragraph
+                data-size='sm'
+                data-color='success'
+                className='migration-status migration-status--applied'
+              >
+                <CheckmarkCircleFillIcon aria-hidden />
+                {updateStatus(migration, formatDate)}
+              </Paragraph>
+            ) : (
+              <Paragraph data-size='sm' className='migration-status'>
+                {updateStatus(migration, formatDate)}
+              </Paragraph>
+            )}
+          </button>
+        </Card>
       ))}
-    </Fieldset>
+    </div>
   );
 }
 

@@ -121,15 +121,19 @@ function writeApplied(applied: AppliedMigrations): void {
 /** The migrations recorded during the current run, so each is recorded once. */
 const recorded = new Set<string>();
 
-export function listMigrations(): MigrationInfo[] {
+/** The migrations, oldest first. `variables` are the file's own, by `refName`, to tell which need an import first. */
+export function listMigrations(
+  variables: { has: (name: string) => boolean } = new Set(),
+): MigrationInfo[] {
   const applied = readApplied();
-  return MIGRATIONS.map(({ id, title, description, pages }) => ({
+  return MIGRATIONS.map(({ id, title, description, pages, requires }) => ({
     id,
     title,
     description,
     appliedAt: applied[id]?.appliedAt,
     skipped: applied[id]?.skipped,
     inFile: isUiKitCopy(pages),
+    needsImport: requires.some((ref) => !variables.has(refName(ref))),
   }));
 }
 
@@ -144,7 +148,7 @@ export async function saveVersionBeforeMigrations(
     ({ title }) => title,
   );
   if (titles.length === 0) return undefined;
-  return saveVersion(`Before UI kit update: ${titles.join(', ')}`);
+  return saveVersion('Before UI kit update', { updates: titles });
 }
 
 export type RunOptions = {

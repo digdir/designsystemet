@@ -1,4 +1,4 @@
-// A mode moved to put the modes in the config's order is removed and added again (see `VariablePlan.moved`), so it
+// A mode moved to put the config's first mode first is removed and added again (see `VariablePlan.moved`), so it
 // gets a new ID. Layers set to it are set to the new mode, so they keep their color. They're found before anything
 // changes, as the old mode is gone afterwards. Only when a mode moves, as finding them loads every page.
 //

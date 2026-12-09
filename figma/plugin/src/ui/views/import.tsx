@@ -1,7 +1,7 @@
 import {
   Button,
-  Details,
   Field,
+  Label,
   Link,
   Paragraph,
   Textarea,
@@ -9,9 +9,7 @@ import {
 } from '@digdir/designsystemet-react';
 import { UploadIcon } from '@navikt/aksel-icons';
 import { type ChangeEvent, type ClipboardEvent, useState } from 'react';
-import type { LastImport } from '../../types';
 import { postToPlugin } from '../plugin-messages';
-import { KeptConfigCard } from './kept-config';
 
 const THEME_BUILDER_URL = 'https://theme.designsystemet.no';
 // Configs are far smaller. Anything larger is refused, as reading and importing it could make Figma stop responding.
@@ -21,8 +19,6 @@ const MAX_SIZE_LABEL = '1 MB';
 type ImportViewProps = {
   value: string;
   onChange: (value: string) => void;
-  /** The config kept in the file from the last import. Shown in a card while it's the config to import. */
-  lastImport?: LastImport;
 };
 
 // Where the config came from, when it was uploaded.
@@ -32,25 +28,17 @@ type Source =
   | { status: 'error'; field: 'file' | 'text'; message: string }
   | null;
 
-// Upload designsystemet.config.json, or paste it under "Paste or edit the config". An uploaded file ends up in
-// the same text, so it can be checked and edited there before importing.
+// Upload designsystemet.config.json, or paste it in the text field. An uploaded file ends up in the same text, so
+// it can be checked and edited there before importing.
 export function ImportView({
   value,
   onChange,
-  lastImport,
 }: ImportViewProps): React.JSX.Element {
   const [source, setSource] = useState<Source>(null);
-  // The card says what the kept config is, so the line about the config is only for one uploaded or pasted.
-  const fromLastImport =
-    lastImport !== undefined &&
-    value === lastImport.config &&
-    source?.status !== 'loaded';
-  const summary = fromLastImport
-    ? ''
-    : configSummary(
-        value,
-        source?.status === 'loaded' ? source.name : undefined,
-      );
+  const summary = configSummary(
+    value,
+    source?.status === 'loaded' ? source.name : undefined,
+  );
 
   const readFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -103,12 +91,6 @@ export function ImportView({
 
   return (
     <div className='import-view'>
-      {fromLastImport && (
-        <KeptConfigCard lastImport={lastImport}>
-          Filled in from the file. Import it again, or upload a new config
-          below.
-        </KeptConfigCard>
-      )}
       <Field className='import-upload'>
         <Field.Description className='import-intro'>
           Get your config from{' '}
@@ -135,7 +117,7 @@ export function ImportView({
               className='ds-sr-only'
             />
             <UploadIcon aria-hidden />
-            {fromLastImport ? 'Upload another config' : 'Upload file'}
+            Upload file
           </label>
         </Button>
         {/* Field links this description to the input. */}
@@ -144,54 +126,35 @@ export function ImportView({
           <ValidationMessage>{source.message}</ValidationMessage>
         )}
       </Field>
-      {/* Says what's in the config, also when it's from the last import or was pasted, and announces an upload. */}
+      {/* Says what's in the config, also when it was pasted, and announces an upload. */}
       <Paragraph data-size='sm' aria-live='polite' className='import-summary'>
         {summary}
       </Paragraph>
-      {lastImport && !fromLastImport && (
-        <Button
-          data-size='sm'
-          variant='tertiary'
-          data-color='accent'
-          className='import-use-last'
-          onClick={() => {
-            onChange(lastImport.config);
+      <Field className='import-field'>
+        <Label>Paste or edit the config</Label>
+        <Textarea
+          value={value}
+          onPaste={checkPasteSize}
+          onChange={(e) => {
+            // The whole text is checked, as several pastes or edits can add up to more than the limit.
+            // The change is refused, so the textarea keeps the text it had.
+            if (e.target.value.length > MAX_SIZE) {
+              setSource({
+                status: 'error',
+                field: 'text',
+                message: `The config would be larger than ${MAX_SIZE_LABEL}, which is too big to import.`,
+              });
+              return;
+            }
+            onChange(e.target.value);
+            // Once edited, the text is no longer just what was loaded.
             setSource(null);
           }}
-        >
-          Use the config from your last import
-        </Button>
-      )}
-      <Details>
-        <Details.Summary>Paste or edit the config</Details.Summary>
-        <Details.Content>
-          <Field className='import-field'>
-            <Textarea
-              aria-label='Config'
-              value={value}
-              onPaste={checkPasteSize}
-              onChange={(e) => {
-                // The whole text is checked, as several pastes or edits can add up to more than the limit.
-                // The change is refused, so the textarea keeps the text it had.
-                if (e.target.value.length > MAX_SIZE) {
-                  setSource({
-                    status: 'error',
-                    field: 'text',
-                    message: `The config would be larger than ${MAX_SIZE_LABEL}, which is too big to import.`,
-                  });
-                  return;
-                }
-                onChange(e.target.value);
-                // Once edited, the text is no longer just what was loaded.
-                setSource(null);
-              }}
-            />
-            {source?.status === 'error' && source.field === 'text' && (
-              <ValidationMessage>{source.message}</ValidationMessage>
-            )}
-          </Field>
-        </Details.Content>
-      </Details>
+        />
+        {source?.status === 'error' && source.field === 'text' && (
+          <ValidationMessage>{source.message}</ValidationMessage>
+        )}
+      </Field>
     </div>
   );
 }
@@ -222,7 +185,7 @@ export function configSummary(text: string, fileName?: string): string {
         ? Object.keys(config.themes)
         : [];
   } catch {
-    return `${name} isn’t valid JSON. Open “Paste or edit the config” to fix it, or upload another file.`;
+    return `${name} isn’t valid JSON. Fix it in the text field below, or upload another file.`;
   }
   if (themes.length === 0) return `${name}, with no themes.`;
   const quoted = themes.map((theme) => `“${theme}”`);

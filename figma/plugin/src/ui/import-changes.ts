@@ -22,7 +22,7 @@ export const ACTIONS: ImportAction[] = [
 ];
 
 /**
- * The changes the preview shows. A mode moved to keep the config's order isn't one: it's removed and added again
+ * The changes the preview shows. A mode moved to put the config's first color first isn't one: it's removed and added again
  * only because Figma can't move a mode, and its values don't change. The log after Apply still lists it, e.g. for
  * why layers in a file using this one as a library show the first color.
  */
@@ -89,7 +89,7 @@ export function formatImportChange(change: ImportChange): string {
       return action === 'renamed'
         ? `Renamed mode ${name} -> ${change.to} in ${collection}${values}`
         : action === 'moved'
-          ? `Moved mode ${name} in ${collection} into the config's order`
+          ? `Moved mode ${name} in ${collection}, to put the config's first color first`
           : `${verb} mode ${name} ${action === 'deleted' ? 'from' : 'in'} ${collection}${values}`;
     }
     default: {

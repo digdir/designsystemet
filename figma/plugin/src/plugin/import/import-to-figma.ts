@@ -89,7 +89,7 @@ export async function applyImport(
     log,
     pause,
   );
-  // Layers set to a mode moved to put the modes in the config's order get the new mode, so they keep their color.
+  // Layers set to a mode moved to put the config's first mode first get the new mode, so they keep their color.
   await applyLayerModes(plan.layerModes, variables.id, log, pause);
 
   await onStep('Importing text styles');
