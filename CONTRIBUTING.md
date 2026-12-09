@@ -104,7 +104,7 @@ So will changes to patterns and best practices on designsystemet.no (`apps/www/a
 We recommend you look at previous releases and what wording has been used there to describe changes.
 At a minimum, a prefix for which part or component the changes apply to.
 
-To do this, run the following command in the root of the repository:
+To add a changeset, run the following command in the root of the repository:
 
 ```bash
 pnpm changeset
