@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CollectionSpec } from './collection-specs';
+import type { ValueSpec } from '../types';
+import type { CollectionSpec, VariableSpec } from './collection-specs';
 import { createImportLog } from './log';
 import { isManaged, managedModeIds } from './ownership';
 import type { Pause } from './pause';
@@ -214,5 +215,98 @@ describe('syncVariables', () => {
     ).rejects.toThrow('Figma closed the plugin');
 
     expect(isManaged(created)).toBe(true);
+  });
+
+  it('writes values only when they differ, and returns the values new variables were left without', async () => {
+    /** A stand-in for a Figma variable that keeps what's written to it. */
+    const fakeVariable = (
+      id: string,
+      name: string,
+      valuesByMode: Record<string, VariableValue> = {},
+    ) => {
+      const pluginData = new Map<string, string>();
+      return {
+        id,
+        name,
+        resolvedType: 'COLOR',
+        variableCollectionId: 'collection',
+        codeSyntax: {},
+        scopes: [],
+        valuesByMode,
+        setValueForMode(modeId: string, value: VariableValue) {
+          this.valuesByMode = { ...this.valuesByMode, [modeId]: value };
+        },
+        getPluginData: (key: string) => pluginData.get(key) ?? '',
+        setPluginData: (key: string, value: string) => {
+          pluginData.set(key, value);
+        },
+      };
+    };
+    const existing = fakeVariable('VariableID:1', 'color/accent', {
+      m0: { r: 1, g: 0, b: 0, a: 1 },
+    });
+    vi.stubGlobal('figma', {
+      variables: {
+        getLocalVariablesAsync: async () => [existing],
+        // Like Figma, a new variable has a value in every mode before anything is written.
+        createVariable: (name: string) =>
+          fakeVariable(`VariableID:new-${name}`, name, {
+            m0: { r: 1, g: 1, b: 1, a: 1 },
+          }),
+        createVariableAlias: (variable: Variable) => ({
+          type: 'VARIABLE_ALIAS',
+          id: variable.id,
+        }),
+      },
+    });
+    const collection = {
+      id: 'collection',
+      name: 'Color',
+      modes: [{ modeId: 'm0', name: 'Light' }],
+    } as unknown as VariableCollection;
+    const color = (name: string, value: ValueSpec): [string, VariableSpec] => [
+      name,
+      {
+        name,
+        type: 'COLOR',
+        codeSyntax: null,
+        scopes: [],
+        valuesByMode: new Map([['Light', value]]),
+      },
+    ];
+    const spec: CollectionSpec = {
+      name: 'Color',
+      modeNames: ['Light'],
+      variables: new Map([
+        color('color/accent', {
+          kind: 'raw',
+          value: { r: 0, g: 0, b: 1, a: 1 },
+        }),
+        color('color/link', {
+          kind: 'alias',
+          collection: 'Color',
+          name: 'color/accent',
+        }),
+        // The target isn't in the config, so the value isn't written and Figma's default is left.
+        color('color/broken', {
+          kind: 'alias',
+          collection: 'Color',
+          name: 'color/missing',
+        }),
+      ]),
+    };
+    const { lookup, unwritten } = await syncVariables(
+      [spec],
+      new Map([['Color', collection]]),
+      createImportLog(),
+      noPause,
+    );
+
+    expect(existing.valuesByMode).toEqual({ m0: { r: 0, g: 0, b: 1, a: 1 } });
+    expect(lookup.get('Color::color/link')?.valuesByMode).toEqual({
+      m0: { type: 'VARIABLE_ALIAS', id: 'VariableID:1' },
+    });
+    // So the log doesn't show Figma's default as its value.
+    expect(unwritten).toEqual(new Set(['VariableID:new-color/broken|m0']));
   });
 });

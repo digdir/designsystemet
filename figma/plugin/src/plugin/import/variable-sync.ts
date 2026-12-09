@@ -1,5 +1,5 @@
 import type { CollectionSpec } from './collection-specs';
-import { changedFields, type ImportLog } from './log';
+import type { ImportLog } from './log';
 import {
   isManaged,
   keptWarning,
@@ -35,7 +35,12 @@ export async function syncCollections(
         collection,
         collection.modes.map((mode) => mode.modeId),
       );
-      log.info.push(`Created collection: ${spec.name}`);
+      log.changes.push({
+        action: 'created',
+        kind: 'collection',
+        collection: spec.name,
+        name: spec.name,
+      });
     }
 
     await ensureModes(collection, spec.modeNames, log, pause);
@@ -63,22 +68,36 @@ export async function ensureModes(
   if (plan.rename) {
     collection.renameMode(plan.rename.mode.modeId, plan.rename.to);
     saveManaged();
-    log.info.push(
-      `Renamed mode ${plan.rename.mode.name} -> ${plan.rename.to} in ${collection.name}`,
-    );
+    log.changes.push({
+      action: 'renamed',
+      kind: 'mode',
+      collection: collection.name,
+      name: plan.rename.mode.name,
+      to: plan.rename.to,
+    });
   }
 
   // Modes are removed before others are added, so replacing a mode works in a collection at Figma's mode limit.
   for (const mode of plan.remove) {
     collection.removeMode(mode.modeId);
-    log.info.push(`Deleted mode ${mode.name} from ${collection.name}`);
+    log.changes.push({
+      action: 'deleted',
+      kind: 'mode',
+      collection: collection.name,
+      name: mode.name,
+    });
     await pause(() => `Importing modes in ${collection.name}`);
   }
 
   for (const modeName of plan.add) {
     managed.add(collection.addMode(modeName));
     saveManaged();
-    log.info.push(`Created mode ${modeName} in ${collection.name}`);
+    log.changes.push({
+      action: 'created',
+      kind: 'mode',
+      collection: collection.name,
+      name: modeName,
+    });
     // Each new mode gets a value for every variable in the collection, so this can be slow.
     await pause(() => `Importing modes in ${collection.name}`);
   }
@@ -97,12 +116,23 @@ export async function ensureModes(
   setManagedModeIds(collection, managed);
 }
 
+export type SyncedVariables = {
+  /** The import's variables by `${collection}::${name}`; see findVariable. */
+  lookup: Map<string, Variable>;
+  /**
+   * `${variable id}|${mode id}` for values new variables didn't get, e.g. an alias to a missing variable. They keep
+   * Figma's default, so the log shows no value.
+   */
+  unwritten: Set<string>;
+};
+
+// Changes are logged by logVariableChanges, which compares the variables before and after.
 export async function syncVariables(
   specs: CollectionSpec[],
   collectionMap: Map<string, VariableCollection>,
   log: ImportLog,
   pause: Pause,
-): Promise<Map<string, Variable>> {
+): Promise<SyncedVariables> {
   const allVariables = await figma.variables.getLocalVariablesAsync();
   // Counts for the progress label shown while the import pauses.
   const variableCount = specs.reduce(
@@ -127,6 +157,8 @@ export async function syncVariables(
   // Values are only written when they differ from what the variable has, so an unchanged value is left alone.
   let valuesWritten = 0;
   let valuesUnchanged = 0;
+  const created = new Set<Variable>();
+  const unwritten = new Set<string>();
   const writeValue = (
     variable: Variable,
     modeId: string,
@@ -146,11 +178,6 @@ export async function syncVariables(
     `Writing aliases (${aliasesDone} of ${aliasCount})`;
   const byCompositeKey = new Map<string, Variable>();
   const variablesByCollection = new Map<string, Map<string, Variable>>();
-  const updateChecks: {
-    variable: Variable;
-    collection: VariableCollection;
-    before: VariableSnapshot;
-  }[] = [];
 
   for (const spec of specs) {
     const collection = collectionMap.get(spec.name);
@@ -173,7 +200,6 @@ export async function syncVariables(
     );
     for (const variable of leftovers.remove) {
       variable.remove();
-      log.info.push(`Deleted variable ${collection.name}/${variable.name}`);
       await pause(variablesDetail);
     }
     if (leftovers.keep.length > 0) {
@@ -204,9 +230,6 @@ export async function syncVariables(
           continue;
         }
         variable.remove();
-        log.info.push(
-          `Deleted variable ${collection.name}/${desired.name} because type changed to ${desired.type}`,
-        );
         variable = undefined;
       }
 
@@ -216,14 +239,7 @@ export async function syncVariables(
           collection,
           desired.type,
         );
-        log.info.push(`Created variable ${collection.name}/${desired.name}`);
-      } else {
-        // Snapshot existing variables before anything is written, so they can be logged as updated.
-        updateChecks.push({
-          variable,
-          collection,
-          before: snapshotVariable(variable, collection),
-        });
+        created.add(variable);
       }
 
       // Marks a new variable as the import's. An existing one with a name from the config, e.g. from an
@@ -301,6 +317,9 @@ export async function syncVariables(
         }
 
         if (!targetVariable) {
+          if (created.has(variable)) {
+            unwritten.add(`${variable.id}|${modeId}`);
+          }
           log.warnings.push(
             `Missing alias target ${valueSpec.collection}/${valueSpec.name} for ${collection.name}/${desired.name}`,
           );
@@ -322,37 +341,7 @@ export async function syncVariables(
     `Variable values: ${valuesWritten} written, ${valuesUnchanged} unchanged (${Date.now() - started} ms)`,
   );
 
-  for (const { variable, collection, before } of updateChecks) {
-    const changed = changedFields(
-      before,
-      snapshotVariable(variable, collection),
-    );
-    if (changed.length > 0) {
-      log.info.push(
-        `Updated variable ${collection.name}/${variable.name}: ${changed.join(', ')}`,
-      );
-    }
-    await pause(() => 'Checking what changed');
-  }
-
-  return byCompositeKey;
-}
-
-type VariableSnapshot = Record<string, unknown>;
-
-// The parts of a variable the import writes, keyed by how they are named in the log.
-function snapshotVariable(
-  variable: Variable,
-  collection: VariableCollection,
-): VariableSnapshot {
-  const snapshot: VariableSnapshot = {
-    'code syntax': variable.codeSyntax.WEB ?? null,
-    scopes: variable.scopes,
-  };
-  for (const mode of collection.modes) {
-    snapshot[`value in ${mode.name}`] = variable.valuesByMode[mode.modeId];
-  }
-  return snapshot;
+  return { lookup: byCompositeKey, unwritten };
 }
 
 export function findVariable(

@@ -1,16 +1,28 @@
 import '@digdir/designsystemet-css/theme';
 import '@digdir/designsystemet-css';
-import { Button, Heading } from '@digdir/designsystemet-react';
+import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
 import { useEffect, useReducer, useState } from 'react';
-import type { FigmaMessages, Notification } from '../types';
+import { version } from '../../package.json';
+import type {
+  FigmaMessages,
+  ImportChange,
+  MigrationInfo,
+  MigrationSummary,
+  Notification,
+} from '../types';
 import './app.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
 import { AboutView } from './views/about';
-import { FinishedView } from './views/finished';
+import { FinishedView, importSummary } from './views/finished';
 import { HomeView } from './views/home';
 import { ImportView } from './views/import';
+import { CopyLogButton, ImportLogView } from './views/import-log';
 import { ImportingView, type Progress } from './views/importing';
-import { NotificationsView } from './views/notifications';
+import {
+  type MigrationsState,
+  MigrationsView,
+  pagesChanged,
+} from './views/migrations';
 
 // One view is shown at a time, each replacing the main area.
 type View =
@@ -19,23 +31,45 @@ type View =
   | 'about'
   | 'importing'
   | 'finished'
-  | 'notifications';
+  | 'import-log'
+  | 'migrations';
 
 type UiState = {
   view: View;
   progress: Progress | null;
   /** The last import's outcome, shown in the finished view. */
   result: { status: 'success' | 'error'; message: string } | null;
+  /** The last import's errors, warnings and timings. */
   notifications: Notification[];
+  /** What the last import changed, for the import log. */
+  changes: ImportChange[];
+  /** Choosing, previewing and applying migrations, in the migrations view. */
+  migrations: MigrationsState;
 };
 
-const START_VIEW: View = 'import';
+const START_VIEW: View = 'home';
+// Dev-only features: on in `pnpm watch` (development mode), off in the release build. Checks MODE, not DEV, as
+// `vite build` sets DEV to false in every mode.
+const DEV_MODE = import.meta.env.MODE === 'development';
+// The import log shows how long each step took.
+const SHOW_TIMINGS = DEV_MODE;
+// The Stamp UI kit card, for maintainers before a release; see plugin/stamps/stamps.ts.
+const FEAT_STAMP_UI_KIT = DEV_MODE;
 
 const initialState: UiState = {
   view: START_VIEW,
   progress: null,
   result: null,
   notifications: [],
+  changes: [],
+  migrations: {
+    available: null,
+    selected: [],
+    pageIds: [],
+    ticked: [],
+    status: 'select',
+    summaries: [],
+  },
 };
 
 type Action =
@@ -45,10 +79,28 @@ type Action =
       type: 'import-finished';
       result: NonNullable<UiState['result']>;
       notifications: Notification[];
+      changes: ImportChange[];
     }
   | { type: 'show-import' }
-  | { type: 'show-notifications' }
+  | { type: 'show-import-log' }
   | { type: 'show-about' }
+  | { type: 'show-migrations' }
+  | { type: 'migrations-listed'; available: MigrationInfo[] }
+  | {
+      type: 'migrations-started';
+      ids: string[];
+      dryRun: boolean;
+      pageIds: string[];
+    }
+  | { type: 'migrations-ticked'; pageIds: string[] }
+  | { type: 'show-migrations-log' }
+  | {
+      type: 'migrations-finished';
+      dryRun: boolean;
+      summaries: MigrationSummary[];
+      savedVersion?: string;
+      error?: string;
+    }
   | { type: 'go-back' };
 
 function reducer(state: UiState, action: Action): UiState {
@@ -60,6 +112,7 @@ function reducer(state: UiState, action: Action): UiState {
         progress: null,
         result: null,
         notifications: [],
+        changes: [],
       };
     case 'import-progress':
       return { ...state, progress: action.progress };
@@ -67,29 +120,96 @@ function reducer(state: UiState, action: Action): UiState {
       return {
         ...state,
         // A failed import has nothing to show in the finished view, so go straight to what went wrong.
-        view: action.result.status === 'success' ? 'finished' : 'notifications',
+        view: action.result.status === 'success' ? 'finished' : 'import-log',
         progress: null,
         result: action.result,
         notifications: action.notifications,
+        changes: action.changes,
       };
     case 'show-import':
       return { ...state, view: 'import' };
-    case 'show-notifications':
-      return { ...state, view: 'notifications' };
+    case 'show-import-log':
+      return { ...state, view: 'import-log' };
     case 'show-about':
       return { ...state, view: 'about' };
+    case 'show-migrations':
+      return {
+        ...state,
+        view: 'migrations',
+        migrations: initialState.migrations,
+      };
+    case 'migrations-listed':
+      return {
+        ...state,
+        migrations: {
+          ...state.migrations,
+          available: action.available,
+        },
+      };
+    case 'migrations-started':
+      return {
+        ...state,
+        migrations: {
+          ...state.migrations,
+          selected: action.ids,
+          pageIds: action.pageIds,
+          ticked: action.pageIds,
+          status: action.dryRun ? 'previewing' : 'running',
+          error: undefined,
+        },
+      };
+    case 'migrations-ticked':
+      return {
+        ...state,
+        migrations: { ...state.migrations, ticked: action.pageIds },
+      };
+    case 'show-migrations-log':
+      return {
+        ...state,
+        migrations: { ...state.migrations, status: 'log' },
+      };
+    case 'migrations-finished':
+      return {
+        ...state,
+        migrations: {
+          ...state.migrations,
+          // A failure goes back to choosing, with the error shown there.
+          status: action.error ? 'select' : action.dryRun ? 'preview' : 'done',
+          summaries: action.summaries,
+          savedVersion: action.savedVersion,
+          error: action.error,
+        },
+      };
     case 'go-back':
+      // The preview goes back to choosing, and the log to the finished view, as an import's log does. The finished
+      // view goes back to the start.
+      if (state.view === 'migrations') {
+        const { status } = state.migrations;
+        if (status === 'preview' || status === 'log') {
+          return {
+            ...state,
+            migrations: {
+              ...state.migrations,
+              status: status === 'preview' ? 'select' : 'done',
+            },
+          };
+        }
+      }
       return { ...state, view: previousView(state) };
   }
 }
 
 function previousView(state: UiState): View {
   switch (state.view) {
-    // The import views go back to the config, except the log of a successful import, which goes back to its result.
+    // Opened from the start view.
     case 'about':
+      return START_VIEW;
+    // A finished import or migration goes back to the start.
     case 'finished':
-      return 'import';
-    case 'notifications':
+    case 'migrations':
+      return START_VIEW;
+    // A successful import's log goes back to its result, a failed one's to the config.
+    case 'import-log':
       return state.result?.status === 'success' ? 'finished' : 'import';
     default:
       return 'home';
@@ -101,18 +221,21 @@ function viewTitle(view: View): string {
   switch (view) {
     case 'home':
       return 'Designsystemet';
+    case 'migrations':
+      return 'Update UI kit';
+    case 'about':
+      return 'How it works';
     default:
       return 'Import';
   }
 }
 
-/** Turns an import result into notifications: the error, the warnings, the import log, and the timings. */
+/** Turns an import result into notifications: the error, the warnings, and the timings with SHOW_TIMINGS. */
 function toNotifications(
   msg: Extract<FigmaMessages, { type: 'import-result' }>,
 ): Notification[] {
   const warnings = msg.warnings ?? [];
-  const info = msg.info ?? [];
-  const timings = msg.timings ?? [];
+  const timings = SHOW_TIMINGS ? (msg.timings ?? []) : [];
   return [
     ...(msg.status === 'error'
       ? [{ kind: 'error' as const, text: msg.message }]
@@ -126,17 +249,14 @@ function toNotifications(
           },
         ]
       : []),
-    ...(info.length > 0
+    ...(timings.length > 0
       ? [
           {
             kind: 'info' as const,
-            text: `Import log (${info.length})`,
-            details: info,
+            text: 'Timings, for debugging',
+            details: timings,
           },
         ]
-      : []),
-    ...(timings.length > 0
-      ? [{ kind: 'info' as const, text: 'Timings', details: timings }]
       : []),
   ];
 }
@@ -144,9 +264,13 @@ function toNotifications(
 function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [configText, setConfigText] = useState('');
+  // For the spinner on the Stamp UI kit card. The plugin shows the result with figma.notify.
+  const [stamping, setStamping] = useState(false);
+  // Stamped pages in this file, for the Stamp UI kit card. Null until the plugin says.
+  const [stampedPages, setStampedPages] = useState<number | null>(null);
 
   useEffect(() => {
-    return onPluginMessage((msg) => {
+    const stopListening = onPluginMessage((msg) => {
       switch (msg.type) {
         case 'import-progress':
           dispatch({
@@ -164,10 +288,39 @@ function App() {
             type: 'import-finished',
             result: { status: msg.status, message: msg.message },
             notifications: toNotifications(msg),
+            changes: msg.changes ?? [],
           });
+          break;
+        case 'stamp-status':
+          setStamping(false);
+          setStampedPages(msg.stampedPages);
+          break;
+        case 'migrations-list':
+          dispatch({ type: 'migrations-listed', available: msg.migrations });
+          break;
+        case 'migrations-result':
+          dispatch({
+            type: 'migrations-finished',
+            dryRun: msg.dryRun,
+            summaries: msg.summaries,
+            savedVersion: msg.savedVersion,
+            error:
+              msg.status === 'error'
+                ? `Could not ${msg.dryRun ? 'preview' : 'apply'} the update: ${msg.message ?? 'Unknown error'}`
+                : undefined,
+          });
+          // Applied migrations are recorded in the file, so list them again to show when they were applied.
+          if (!msg.dryRun && msg.status === 'success') {
+            postToPlugin('list-migrations');
+          }
           break;
       }
     });
+    // For the home view's badge: how many migrations this file hasn't had yet.
+    postToPlugin('list-migrations');
+    if (FEAT_STAMP_UI_KIT) postToPlugin('get-stamp-status');
+
+    return stopListening;
   }, []);
 
   const importConfig = () => {
@@ -175,8 +328,52 @@ function App() {
     postToPlugin('import-config', { config: configText });
   };
 
+  const stampUiKit = () => {
+    if (stamping) return;
+    setStamping(true);
+    postToPlugin('stamp-ui-kit');
+  };
+
+  const showMigrations = () => {
+    dispatch({ type: 'show-migrations' });
+    postToPlugin('list-migrations');
+  };
+
+  // Previews the chosen migrations, or applies the ones that were previewed.
+  const runMigrations = (
+    ids: string[],
+    dryRun: boolean,
+    pageIds: string[] = [],
+  ) => {
+    dispatch({ type: 'migrations-started', ids, dryRun, pageIds });
+    postToPlugin('run-migrations', { ids, dryRun, pageIds });
+  };
+
+  // Only when the preview has changes and no pages were ticked or unticked since, as the preview is what's applied.
+  const canApply =
+    state.migrations.summaries.some(
+      (summary) => !summary.error && summary.total > 0,
+    ) && !pagesChanged(state.migrations);
+
+  // For the badge on the Update UI kit card. Only migrations whose UI kit pages are in this file.
+  const pendingMigrations =
+    state.migrations.available?.filter((m) => m.inFile && !m.appliedAt)
+      .length ?? 0;
+
+  // After a finished import or update, the way back is "Back to start".
+  const backToStart =
+    state.view === 'finished' ||
+    (state.view === 'migrations' && state.migrations.status === 'done');
+
   // Every view but the start view and a running import has a way back.
-  const canGoBack = state.view !== START_VIEW && state.view !== 'importing';
+  const canGoBack =
+    state.view !== START_VIEW &&
+    state.view !== 'importing' &&
+    !(
+      state.view === 'migrations' &&
+      (state.migrations.status === 'previewing' ||
+        state.migrations.status === 'running')
+    );
 
   // The number of warning entries. Not the number of affected items: some entries summarise several.
   const warningCount =
@@ -184,7 +381,8 @@ function App() {
 
   return (
     <div className='app'>
-      {START_VIEW === 'home' ? (
+      {/* The home view has its own title. */}
+      {START_VIEW === 'home' && state.view !== 'home' ? (
         <header>
           <Heading>{viewTitle(state.view)}</Heading>
         </header>
@@ -193,7 +391,14 @@ function App() {
       )}
       <main>
         {state.view === 'home' && (
-          <HomeView onImport={() => dispatch({ type: 'show-import' })} />
+          <HomeView
+            onImport={() => dispatch({ type: 'show-import' })}
+            onUpdateKit={showMigrations}
+            pendingMigrations={pendingMigrations}
+            onStampUiKit={FEAT_STAMP_UI_KIT ? stampUiKit : undefined}
+            stamping={stamping}
+            stampedPages={stampedPages}
+          />
         )}
         {state.view === 'import' && (
           <ImportView value={configText} onChange={setConfigText} />
@@ -204,69 +409,122 @@ function App() {
         )}
         {state.view === 'finished' && state.result && (
           <FinishedView
+            title='Import finished'
             message={state.result.message}
-            warningCount={warningCount}
+            summary={importSummary(state.changes.length, warningCount)}
+            warning={warningCount > 0}
+            onShowLog={() => dispatch({ type: 'show-import-log' })}
           />
         )}
-        {state.view === 'notifications' && (
-          <NotificationsView notifications={state.notifications} />
+        {state.view === 'import-log' && (
+          <ImportLogView
+            notifications={state.notifications}
+            changes={state.changes}
+            failed={state.result?.status === 'error'}
+          />
+        )}
+        {state.view === 'migrations' && (
+          <MigrationsView
+            state={state.migrations}
+            onChoose={(id) => runMigrations([id], true)}
+            onTick={(pageIds) =>
+              dispatch({ type: 'migrations-ticked', pageIds })
+            }
+            onChoosePages={(pageIds) =>
+              runMigrations(state.migrations.selected, true, pageIds)
+            }
+            onShowLog={() => dispatch({ type: 'show-migrations-log' })}
+          />
         )}
       </main>
       {/* Stays mounted across views, so screen readers announce the outcome when the view changes. */}
       <div className='ds-sr-only' role='status'>
-        {state.result &&
-          `${state.result.status === 'success' ? 'Import finished' : 'Import failed'}. ${state.result.message}`}
+        {state.view === 'migrations'
+          ? ['done', 'log'].includes(state.migrations.status) &&
+            'Update finished.'
+          : state.result &&
+            `${state.result.status === 'success' ? 'Import finished' : 'Import failed'}. ${state.result.message}`}
       </div>
       {/* Go back is always on the left, the view's actions on the right. */}
       <footer>
+        {/* How it works on the left, the version on the right. */}
+        {state.view === 'home' && (
+          <>
+            <Button
+              data-color='accent'
+              variant='tertiary'
+              onClick={() => dispatch({ type: 'show-about' })}
+            >
+              How it works
+            </Button>
+            <Paragraph data-size='sm' className='footer-version'>
+              Version {version}
+            </Paragraph>
+          </>
+        )}
         {canGoBack && (
           <Button
+            data-color='accent'
             onClick={() => dispatch({ type: 'go-back' })}
             variant='tertiary'
           >
-            {state.view === 'finished' ? 'Import again' : 'Go back'}
+            {backToStart ? 'Back to start' : 'Go back'}
           </Button>
         )}
         {state.view === 'import' && (
           <div className='footer-actions'>
             {START_VIEW === 'import' ? (
               <>
-                <Button onClick={importConfig} disabled={!configText.trim()}>
+                <Button
+                  data-color='accent'
+                  onClick={importConfig}
+                  disabled={!configText.trim()}
+                >
                   Import
                 </Button>
                 <Button
-                  data-color='neutral'
                   variant='tertiary'
                   onClick={() => dispatch({ type: 'show-about' })}
                 >
                   What does importing do?
+                </Button>
+                <Button variant='tertiary' onClick={showMigrations}>
+                  Update UI kit
                 </Button>
               </>
             ) : (
-              <>
-                <Button
-                  data-color='neutral'
-                  variant='tertiary'
-                  onClick={() => dispatch({ type: 'show-about' })}
-                >
-                  What does importing do?
-                </Button>
-                <Button onClick={importConfig} disabled={!configText.trim()}>
-                  Import
-                </Button>
-              </>
+              <Button
+                data-color='accent'
+                onClick={importConfig}
+                disabled={!configText.trim()}
+              >
+                Import
+              </Button>
             )}
           </div>
         )}
-        {state.view === 'finished' && state.notifications.length > 0 && (
-          <Button
-            onClick={() => dispatch({ type: 'show-notifications' })}
-            data-color='neutral'
-            variant='tertiary'
-          >
-            Show import log
-          </Button>
+        {state.view === 'import-log' && (
+          <CopyLogButton
+            notifications={state.notifications}
+            changes={state.changes}
+          />
         )}
+        {state.view === 'migrations' &&
+          state.migrations.status === 'preview' && (
+            <Button
+              data-color='accent'
+              onClick={() =>
+                runMigrations(
+                  state.migrations.selected,
+                  false,
+                  state.migrations.pageIds,
+                )
+              }
+              disabled={!canApply}
+            >
+              Apply changes
+            </Button>
+          )}
       </footer>
     </div>
   );

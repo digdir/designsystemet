@@ -5,7 +5,7 @@ import {
   findFontName,
   preloadAllFonts,
 } from './fonts';
-import { changedFields, type ImportLog } from './log';
+import { changedValues, type ImportLog } from './log';
 import {
   isManaged,
   keptWarning,
@@ -18,6 +18,18 @@ import type { TokenModel } from './types';
 import { parseNumber, pathToFigmaName, sameValue } from './utils';
 import { findVariable } from './variable-sync';
 
+/** Each text style's values by its ID, as the log names them. See readTextStyles. */
+export type TextStyleSnapshots = Map<string, Record<string, unknown>>;
+
+/**
+ * Reads the text styles' values. Call it before variables are written, as a style bound to a variable changes
+ * with it, e.g. its font when the font family variable changes.
+ */
+export async function readTextStyles(): Promise<TextStyleSnapshots> {
+  const styles = await figma.getLocalTextStylesAsync();
+  return new Map(styles.map((style) => [style.id, snapshotTextStyle(style)]));
+}
+
 // Figma text styles are not mode-aware, so theme-dependent values (the font family)
 // are written for the first theme; see getTokenSetLookupOrder.
 export async function syncTextStyles(
@@ -27,6 +39,8 @@ export async function syncTextStyles(
   fontCache: FontCache,
   log: ImportLog,
   pause: Pause,
+  /** From readTextStyles, before variables were written. */
+  stylesBefore: TextStyleSnapshots,
 ): Promise<void> {
   const desired = model.flatTokens.filter(
     (token) =>
@@ -48,7 +62,11 @@ export async function syncTextStyles(
   );
   for (const style of leftovers.remove) {
     style.remove();
-    log.info.push(`Deleted text style ${style.name}`);
+    log.changes.push({
+      action: 'deleted',
+      kind: 'text-style',
+      name: style.name,
+    });
   }
   if (leftovers.keep.length > 0) {
     log.warnings.push(
@@ -98,11 +116,16 @@ export async function syncTextStyles(
     const letterSpacing = toLetterSpacing(styleValue.letterSpacing);
 
     let style = existing.find((item) => item.name === styleName);
-    const before = style && snapshotTextStyle(style);
+    const before =
+      style && (stylesBefore.get(style.id) ?? snapshotTextStyle(style));
     if (!style) {
       style = figma.createTextStyle();
       style.name = styleName;
-      log.info.push(`Created text style ${styleName}`);
+      log.changes.push({
+        action: 'created',
+        kind: 'text-style',
+        name: styleName,
+      });
     }
     // An existing style with a name from the config becomes the import's too, as it's updated from the config.
     markManaged(style);
@@ -205,9 +228,14 @@ export async function syncTextStyles(
     await bindIfChanged(style, 'letterSpacing', null, beforeWrite);
 
     if (before) {
-      const changed = changedFields(before, snapshotTextStyle(style));
-      if (changed.length > 0) {
-        log.info.push(`Updated text style ${styleName}: ${changed.join(', ')}`);
+      const values = changedValues(before, snapshotTextStyle(style));
+      if (values.length > 0) {
+        log.changes.push({
+          action: 'updated',
+          kind: 'text-style',
+          name: styleName,
+          values,
+        });
       }
     }
   }
@@ -249,22 +277,18 @@ async function bindIfChanged(
   }
 }
 
-// The parts of a text style the import writes, keyed by how they are named in the log.
+// The parts of a text style the import writes, keyed by how they are named in the log. A value bound to a variable
+// is the variable's value, so which variable it's bound to isn't logged.
 function snapshotTextStyle(style: TextStyle): Record<string, unknown> {
   return {
-    font: style.fontName,
-    'font size': style.fontSize,
-    'line height': style.lineHeight,
-    'letter spacing': style.letterSpacing,
-    'paragraph spacing': style.paragraphSpacing,
-    'paragraph indent': style.paragraphIndent,
-    'text case': style.textCase,
-    'text decoration': style.textDecoration,
-    'font family variable': style.boundVariables?.fontFamily?.id ?? null,
-    'font weight variable': style.boundVariables?.fontStyle?.id ?? null,
-    'font size variable': style.boundVariables?.fontSize?.id ?? null,
-    'line height variable': style.boundVariables?.lineHeight?.id ?? null,
-    'letter spacing variable': style.boundVariables?.letterSpacing?.id ?? null,
+    Font: style.fontName,
+    'Font size': style.fontSize,
+    'Line height': style.lineHeight,
+    'Letter spacing': style.letterSpacing,
+    'Paragraph spacing': style.paragraphSpacing,
+    'Paragraph indent': style.paragraphIndent,
+    'Text case': style.textCase,
+    'Text decoration': style.textDecoration,
   };
 }
 

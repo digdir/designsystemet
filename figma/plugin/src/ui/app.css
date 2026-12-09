@@ -1,23 +1,38 @@
+/* Base */
+
 :root {
   color-scheme: light dark;
 }
 
+/*
+ * The app fills the plugin window, and only its views scroll. 100%, not 100vh: in Figma, 100vh can be shorter
+ * than the window, e.g. on a small screen, which left a gap and a second scrollbar below the app.
+ */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
+  --ds-size: var(--ds-size--sm);
+
   font-family: 'Inter', sans-serif;
   font-feature-settings: 'cv05' 1; /* Enable lowercase l with tail */
   margin: 0;
   padding: 0;
 
   color: var(--figma-color-text);
-  background: var(--ds-color-neutral-background-tinted);
+  background: var(--ds-color-background-tinted);
 }
 
 header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: var(--ds-size-4) var(--ds-size-5);
-  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
+  padding: var(--ds-size-4) var(--view-padding-inline);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
 }
 
 footer {
@@ -25,14 +40,25 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-size-2);
-  padding: var(--ds-size-4);
+  padding: var(--ds-size-4) var(--view-padding-inline);
+
   &:has(button) {
-    border-top: 1px solid var(--ds-color-neutral-border-subtle);
+    border-top: 1px solid var(--ds-color-border-subtle);
   }
 }
 
+.footer-version {
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+}
+
+.footer-actions {
+  display: flex;
+  gap: var(--ds-size-2);
+}
+
 details {
-  --dsc-details-border-color: var(--ds-color-neutral-border-subtle);
+  --dsc-details-border-color: var(--ds-color-border-muted);
   border-radius: var(--ds-border-radius-md);
   border: solid 1px var(--dsc-details-border-color);
 
@@ -45,6 +71,7 @@ details {
   }
 }
 
+/* Fixed size that scrolls inside; Designsystemet's textarea grows with its content. */
 textarea {
   flex: 1 1 auto;
   min-height: 160px;
@@ -53,36 +80,23 @@ textarea {
   field-sizing: fixed;
 }
 
+/* Layout */
+
 .app {
+  --view-padding-inline: var(--ds-size-6);
+  --view-padding: var(--ds-size-5) var(--view-padding-inline);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh;
+  height: 100%;
 }
 
-.import-view {
+:is(.home-view, .import-view, .import-log-view, .about-view, .migrations-view) {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-size-4);
   box-sizing: border-box;
   height: 100%;
-  padding: var(--ds-size-4);
+  padding: var(--view-padding);
   overflow-y: auto;
-}
-
-/* Compact, so the textarea below keeps most of the space. */
-.import-upload {
-  --dsc-file-upload-padding: var(--ds-size-4);
-  --dsc-file-upload-icon-size: var(--ds-size-6);
-}
-
-.import-field {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-
-  & textarea {
-    max-height: 155px;
-  }
 }
 
 .status-view {
@@ -97,55 +111,550 @@ textarea {
   text-align: center;
 }
 
-.progress {
-  width: min(400px, 100%);
-  height: var(--ds-size-6);
-  accent-color: var(--ds-color-accent-base-default);
+/* Shared by several views */
+
+.text-subtle {
+  color: var(--ds-color-text-subtle);
+  font-weight: var(--ds-font-weight-regular);
 }
 
-.notifications-view,
-.about-view {
+.alert-title {
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.detail-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+:is(.import-overview, .migration-overview) {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-size-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--ds-size-4) var(--ds-size-5);
-  overflow-y: auto;
+  padding: var(--ds-size-4);
+  border: 1px solid var(--ds-color-border-muted);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-surface-tinted);
 }
 
-.about-version {
-  margin-top: auto;
-  color: var(--ds-color-neutral-text-subtle);
+.group-list-heading {
+  margin-block: var(--ds-size-4) var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
-.home-view {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  align-content: center;
+:is(.home-view, .migrations-view) button.ds-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: start;
+}
+
+.status-view button.row-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: var(--ds-size-4);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--ds-size-6) var(--ds-size-5);
-  overflow-y: auto;
+  text-align: start;
 
-  & .ds-card > .ds-button {
-    margin-top: var(--ds-size-4);
+  & > * {
+    margin-block: 0;
   }
 }
 
-.footer-actions {
+.row-card-text {
   display: flex;
-  gap: var(--ds-size-2);
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-size-1);
 }
 
-.notification-details {
-  margin: 6px 0 0;
-  padding-left: 18px;
+.row-card-summary {
+  color: var(--ds-color-text-subtle);
+}
+
+.row-card-arrow {
+  flex: none;
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
+}
+
+/* Home */
+
+.home-view {
+  gap: var(--ds-size-7);
+}
+
+.home-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & .ds-paragraph {
+    max-width: 32rem;
+    color: var(--ds-color-text-muted);
+  }
+}
+
+.home-view button.ds-card > * {
+  margin-block: 0;
+}
+
+.home-view button.home-main-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--ds-size-4);
+}
+
+.home-main-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.home-card-icon {
+  flex: none;
+  display: flex;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.home-utilities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
+}
+
+.home-utility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-size-4);
+}
+
+.home-view button.home-utility-card {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-size-3);
+  min-height: 9rem;
+  text-align: center;
+}
+
+.home-utility-label {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.home-utility-note {
+  margin-top: calc(var(--ds-size-2) * -1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-minus-1);
+}
+
+.home-utility-badge {
+  position: absolute;
+  inset-block-start: var(--ds-size-3);
+  inset-inline-end: var(--ds-size-3);
+}
+
+/* Import */
+
+.import-view {
+  gap: var(--ds-size-4);
+}
+
+.import-upload {
+  --dsc-field-description-color: var(--ds-color-text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-3);
+
+  & > * {
+    margin-block: 0;
+  }
+
+  /* Field makes its <label> a semibold block; this one is a button. */
+  & > .ds-button {
+    display: flex;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  & > .import-intro {
+    flex-basis: 100%;
+    color: var(--ds-color-text-default);
+  }
+
+  & > [data-field='validation'] {
+    flex-basis: 100%;
+  }
+}
+
+.import-field {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  /* A basis of 0, so a long config scrolls the textarea, not the view. */
+  & textarea {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 300px;
+    font-size: 16px;
+  }
+}
+
+/* Importing and finished */
+
+.progress {
+  width: min(400px, 100%);
+  height: var(--ds-size-6);
+  accent-color: var(--ds-color-base-default);
 }
 
 .finished-icon {
   height: var(--ds-size-14);
   width: var(--ds-size-14);
-  color: var(--ds-color-success-base-default);
+  color: var(--ds-color-base-default);
+}
+
+.status-view button.finished-log-card {
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-4);
+}
+
+/* Import log */
+
+.import-log-view {
+  gap: var(--ds-size-3);
+}
+
+.import-overview {
+  gap: var(--ds-size-3);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.import-counts {
+  --dsc-table-background: transparent;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+
+  & :is(td, thead th) {
+    min-width: 5rem;
+    text-align: end;
+  }
+
+  & tbody th {
+    padding-inline-end: var(--ds-size-6);
+    font-weight: var(--ds-font-weight-regular);
+  }
+}
+
+.import-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+
+  & section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  & .import-action {
+    margin: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+}
+
+/* Path | name | mode | value, in subgrids so they line up across a section. */
+.import-rows {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  column-gap: var(--ds-size-6);
+  row-gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  &[data-paths] {
+    grid-template-columns: fit-content(12rem) max-content max-content minmax(0, 1fr);
+  }
+
+  & :is(.import-row-names, .import-values) {
+    grid-column: 1 / -1;
+  }
+
+  &[data-paths] :is(.import-row-names, .import-values) {
+    grid-column: 2 / -1;
+  }
+
+  & > li + li {
+    margin-block-start: var(--ds-size-4);
+  }
+
+  /* Subgrids share columns only, so each needs its own row gap. */
+  & :is(ul, li) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--ds-size-2);
+    /* Not baseline: in Figma it hides the values in these nested subgrids. */
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+:is(.import-row-label, .import-row-names) {
+  overflow-wrap: anywhere;
+}
+
+.import-rows .import-values {
+  & > li + li {
+    margin-block-start: var(--ds-size-2);
+  }
+
+  & ul {
+    grid-column: 2 / -1;
+  }
+}
+
+.import-value-name {
+  font-weight: var(--ds-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.import-value-field {
+  color: var(--ds-color-text-subtle);
+}
+
+:is(.import-value-change, .migration-change-values) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ds-size-2);
+  min-width: 0;
+}
+
+/* Numbers line up in the import log. Not on names, as it spaces out their hyphens. */
+.import-value-change {
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value-none {
+  color: var(--ds-color-text-subtle);
+}
+
+/* Checkerboard under the color, so transparency shows. */
+.swatch {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: var(--ds-border-radius-sm);
+  outline: 1px solid var(--ds-color-border-default);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--swatch), var(--swatch)),
+    repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
+}
+
+/* How it works */
+
+.about-view {
+  gap: var(--ds-size-10);
+}
+
+.about-intro {
+  max-width: 38rem;
+  margin: 0;
+}
+
+.about-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-5);
+  max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.about-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & li + li {
+    margin-block-start: var(--ds-size-3);
+  }
+}
+
+.about-group-title {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+/* Update UI kit */
+
+.migrations-view {
+  gap: var(--ds-size-3);
+}
+
+.migrations-view > h2 {
+  margin-block-start: var(--ds-size-4);
+}
+
+.migrations-choose {
+  gap: var(--ds-size-5);
+
+  & > h2 {
+    margin-block-start: var(--ds-size-3);
+  }
+}
+
+.migrations-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & li + li {
+    margin-block-start: var(--ds-size-2);
+  }
+}
+
+.migrations-view button.migration-card {
+  gap: var(--ds-size-2);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.migration-status {
+  color: var(--ds-color-text-muted);
+}
+
+.migration-status--applied {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+  color: var(--ds-color-text-default);
+  font-weight: var(--ds-font-weight-semibold);
+
+  & svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--ds-color-base-default);
+  }
+}
+
+.migration-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+.migration-overview {
+  gap: var(--ds-size-2);
+}
+
+.migration-total {
+  margin-block-start: var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* What | from → to | count, in subgrids so they line up across the components on a page. */
+.migration-page {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--ds-size-6);
+  row-gap: var(--ds-size-4);
+}
+
+.migration-component {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--ds-size-2);
+
+  & + & {
+    padding-block-start: var(--ds-size-4);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  & > * {
+    grid-column: 1 / -1;
+    margin-block: 0;
+  }
+
+  & h5 {
+    font-weight: var(--ds-font-weight-semibold);
+  }
+}
+
+.migration-changes {
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  & li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    /* Not baseline: a swatch first in the values has no text to line up with. */
+    align-items: start;
+  }
+}
+
+.migration-change-what {
+  color: var(--ds-color-text-subtle);
+}
+
+.migration-change-count {
+  color: var(--ds-color-text-subtle);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.migration-not-found {
+  margin-block-start: var(--ds-size-4);
+}
+
+.migration-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-size-3);
 }
