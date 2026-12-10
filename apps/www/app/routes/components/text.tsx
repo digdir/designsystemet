@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { cwd } from 'node:process';
 import {
   Alert,
   Button,
@@ -20,11 +19,15 @@ import {
 import { MDXComponents } from '~/_components/mdx-components/mdx-components';
 import { TableOfContents } from '~/_components/table-of-contents/toc';
 import { extractStories } from '~/_utils/extract-stories.server';
-import { getFileFromContentDir } from '~/_utils/files.server';
+import {
+  getFileFromContentDir,
+  resolveContentPath,
+} from '~/_utils/files.server';
 import { generateFromMdx } from '~/_utils/generate-from-mdx';
 import { generateMetadata } from '~/_utils/metadata';
 import { getStoryHtml } from '~/_utils/story-html';
 import { stripTrailingSlash } from '~/_utils/strip-trailing-slash';
+import i18nConf from '~/i18n';
 import type { Route } from './+types/text';
 import classes from './component.module.css';
 
@@ -32,8 +35,16 @@ export async function loader({ params }: Route.LoaderArgs) {
   const { lang } = params;
   // RR v8 prerenders HTML with a trailing slash; strip it from the splat param.
   const file = stripTrailingSlash(params['*']);
-  const dirname = cwd();
-  const basePath = join(dirname, './app/content');
+  const storiesPath = i18nConf.supportedLngs.includes(lang)
+    ? resolveContentPath('components-docs', lang, `${file}.stories.tsx`)
+    : null;
+
+  if (!storiesPath) {
+    throw new Response('Not Found', {
+      status: 404,
+      statusText: 'Not Found',
+    });
+  }
 
   // Read the file content
   const fileContent = getFileFromContentDir(
@@ -49,9 +60,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
   // Bundle the MDX content
   const result = await generateFromMdx(fileContent);
-  const storyEntries = extractStories(
-    join(basePath, 'components-docs', lang, `${file}.stories.tsx`),
-  );
+  const storyEntries = extractStories(storiesPath);
 
   return {
     code: result.code,

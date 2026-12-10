@@ -7,13 +7,14 @@ import {
   getFilesFromContentDir,
 } from '~/_utils/files.server';
 import { getFrontmatter } from '~/_utils/get-frontmatter.server';
+import i18nConf from '~/i18n';
 import type { Route } from './+types/layout';
 import classes from './layout.module.css';
 
 export { ErrorBoundary } from '~/root';
 
 export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
-  if (!lang) {
+  if (!lang || !i18nConf.supportedLngs.includes(lang)) {
     throw new Response('Not Found', {
       status: 404,
       statusText: 'Not Found',

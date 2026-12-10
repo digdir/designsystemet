@@ -29,6 +29,7 @@ import { getComponentDocs } from '~/_utils/get-react-props.server';
 import { generateMetadata, withMetaImage } from '~/_utils/metadata';
 import { getStoryHtml } from '~/_utils/story-html';
 import { stripTrailingSlash } from '~/_utils/strip-trailing-slash';
+import i18nConf from '~/i18n';
 import i18n from '~/i18next.server';
 import type { Route } from './+types/component';
 import classes from './component.module.css';
@@ -91,7 +92,13 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
   const { component } = params;
   const lang = params.lang ?? 'no';
 
-  if (!component) {
+  // `lang` and `component` end up in file paths and redirects, so only accept
+  // a supported language and a plain folder name (no `/` or `..`).
+  if (
+    !component ||
+    !/^[a-z0-9-]+$/.test(component) ||
+    !i18nConf.supportedLngs.includes(lang)
+  ) {
     throw new Response('Not Found', { status: 404, statusText: 'Not Found' });
   }
   const componentDir = join('app', 'content', 'components', component);

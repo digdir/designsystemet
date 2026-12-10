@@ -4,7 +4,10 @@ import type { Route } from './+types/config-schema';
 
 export const loader = async ({ params: { version } }: Route.LoaderArgs) => {
   /* get JSON schema from /content/schemas/config/{VERSION} */
-  const file = getFileFromContentDir(`schemas/config/${version}`);
+  /* only plain file names like `1.25.0.json`, never a path */
+  const file = /^[\w.-]+$/.test(version)
+    ? getFileFromContentDir(`schemas/config/${version}`)
+    : '';
 
   if (!file) {
     throw new Response('File not found', { status: 404 });
