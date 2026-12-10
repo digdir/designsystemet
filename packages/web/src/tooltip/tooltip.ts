@@ -124,7 +124,7 @@ const show = () => {
 
   attr(TIP, 'popover', 'manual'); // Ensure popover behavior
   attr(TIP, ATTR_SCHEME, scheme?.getAttribute(ATTR_SCHEME) || null); // Fallback to null to reset if not scheme found
-  attr(TIP, ATTR_COLOR, (isReset && color?.getAttribute(ATTR_COLOR)) || null); // Fallback to null to reset if not scheme found
+  attr(TIP, ATTR_COLOR, (!isReset && color?.getAttribute(ATTR_COLOR)) || null); // Fallback to null if no color found, or if a closer data-color-scheme resets it
   attr(TIP, ATTR_SIZE, size?.getAttribute(ATTR_SIZE) || null); // Fallback to null to reset if not size found
   setupText(OPEN, false); // If mutation observer is not triggered, ensure tooltip text is updated
   TIP.showPopover();
