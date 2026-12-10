@@ -23,7 +23,7 @@ const commitSubject = (commit: string): string | undefined => {
 };
 
 /** Per pull request, as the release line of a changeset is made once for each of its packages */
-const pullRequestChecks = new Map<number, Promise<boolean>>();
+const pullRequestChecks = new Map<string, Promise<boolean>>();
 
 /**
  * Whether a number is a pull request in the repo, and not an issue. Asked through the REST API,
@@ -33,7 +33,8 @@ const pullRequestChecks = new Map<number, Promise<boolean>>();
  * `@changesets/get-github-info` do, instead of linking the wrong pull request.
  */
 const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
-	let check = pullRequestChecks.get(pull);
+	const key = `${repo}#${pull}`;
+	let check = pullRequestChecks.get(key);
 	if (!check) {
 		check = (async () => {
 			const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
@@ -44,11 +45,13 @@ const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
 			});
 			if (response.status === 404) return false;
 			if (!response.ok) {
-				throw new Error(`Could not check if #${pull} is a pull request: ${response.status} ${await response.text()}`);
+				// The start of the body, as it can be a whole HTML error page
+				const body = (await response.text()).slice(0, 200);
+				throw new Error(`Could not check if #${pull} is a pull request: ${response.status} ${body}`);
 			}
 			return true;
 		})();
-		pullRequestChecks.set(pull, check);
+		pullRequestChecks.set(key, check);
 	}
 	return check;
 };
