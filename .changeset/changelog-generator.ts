@@ -6,10 +6,12 @@ import { getCommitInfo, getPullRequestInfo } from '@changesets/get-github-info';
 const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL || 'https://github.com';
 const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
 
+const SHA = /^[0-9a-f]{7,40}$/i;
+
 /** The subject of a commit, or undefined when it is not in this clone */
 const commitSubject = (commit: string): string | undefined => {
-	// Only a SHA, so a `commit:` hint in a changeset is never read as a git option
-	if (!/^[0-9a-f]{7,40}$/i.test(commit)) return undefined;
+	// Only a SHA, so it is never read as a git option
+	if (!SHA.test(commit)) return undefined;
 	try {
 		return execFileSync('git', ['log', '-1', '--format=%s', commit], {
 			encoding: 'utf8',
@@ -124,7 +126,9 @@ const changelogFunctions: ChangelogFunctions = {
 				return '';
 			})
 			.replace(/^\s*commit:\s*([^\s]+)/im, (_, commit) => {
-				commitFromSummary = commit;
+				// Anything else stops the release, as GitHub fails all lookups sent with it
+				if (SHA.test(commit)) commitFromSummary = commit;
+				else console.warn(`Ignored "commit: ${commit}" in .changeset/${changeset.id}.md, as it is not a commit SHA`);
 				return '';
 			})
 			.replace(/^\s*(?:author|user):\s*@?([^\s]+)/gim, (_, user) => {
@@ -153,10 +157,18 @@ const changelogFunctions: ChangelogFunctions = {
 			.map((l) => linkifyThanksHints(linkifyIssueHints(l.trimEnd())));
 
 		const links = await (async () => {
-			if (prFromSummary !== undefined) {
+			// An issue or a missing number stops the release in `getPullRequestInfo`, see isPullRequest
+			const pullFromSummary =
+				prFromSummary !== undefined && (await isPullRequest(repo, prFromSummary))
+					? prFromSummary
+					: undefined;
+			if (prFromSummary !== undefined && pullFromSummary === undefined) {
+				console.warn(`Ignored "pr: ${prFromSummary}" in .changeset/${changeset.id}.md, as it is not a pull request`);
+			}
+			if (pullFromSummary !== undefined) {
 				const info = await getPullRequestInfo({
 					repo,
-					pull: prFromSummary
+					pull: pullFromSummary
 				});
 				let commit = info?.commit?.markdownLink;
 				if (commitFromSummary) {
