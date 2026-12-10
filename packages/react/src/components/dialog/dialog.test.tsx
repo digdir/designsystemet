@@ -81,6 +81,76 @@ describe('Dialog', () => {
     expect(screen.getByText(children)).toBeInTheDocument();
   });
 
+  it('should focus the autofocus element each time the Dialog opens', async () => {
+    render(
+      <Comp>
+        {/* @ts-expect-error Lowercase to get the native attribute, as documented */}
+        <input aria-label='Name' autofocus='true' />
+      </Comp>,
+    );
+    const button = screen.getByRole('button', { name: OPEN_Dialog });
+
+    for (let i = 0; i < 2; i++) {
+      await act(async () => button.click());
+      await vi.waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus(),
+      );
+      await act(async () =>
+        screen.getByRole('button', { name: CLOSE_LABEL }).click(),
+      );
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    }
+  });
+
+  it('should focus the autofocus element when opened with the open prop', async () => {
+    const { rerender } = render(
+      <Dialog>
+        {/* @ts-expect-error Lowercase to get the native attribute, as documented */}
+        <input aria-label='Name' autofocus='true' />
+      </Dialog>,
+    );
+
+    rerender(
+      <Dialog open>
+        {/* @ts-expect-error Lowercase to get the native attribute, as documented */}
+        <input aria-label='Name' autofocus='true' />
+      </Dialog>,
+    );
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus(),
+    );
+  });
+
+  it('should move focus to the autofocus element if focus leaves the Dialog before it has opened', async () => {
+    const { rerender } = render(
+      <Dialog>
+        {/* @ts-expect-error Lowercase to get the native attribute, as documented */}
+        <input aria-label='Name' autofocus='true' />
+      </Dialog>,
+    );
+    const toggled = new Promise((resolve) =>
+      screen
+        .getByRole('dialog', { hidden: true })
+        .addEventListener('toggle', resolve, { once: true }),
+    );
+
+    rerender(
+      <Dialog open>
+        {/* @ts-expect-error Lowercase to get the native attribute, as documented */}
+        <input aria-label='Name' autofocus='true' />
+      </Dialog>,
+    );
+    // The browser has autofocused natively, and the async toggle event has not fired yet.
+    // Moving focus out means only @digdir/designsystemet-web can move it back.
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    input.blur();
+    expect(input).not.toHaveFocus();
+
+    await toggled;
+    expect(input).toHaveFocus();
+  });
+
   it('should call onClose when the Dialog is closed with ESC', async () => {
     const onClose = vi.fn();
     render(<Comp open onClose={onClose} />);
