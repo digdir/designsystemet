@@ -1,3 +1,5 @@
 ---
+"@digdir/designsystemet-css": major
 ---
-**ToggleGroup**: Remove CSS variable `--dsc-togglegroup-label`, use `aria-label` on `<fieldset class="ds-toggle-group" focusgroup="radiogroup">` instead
+
+**ToggleGroup**: Removed the `--dsc-togglegroup-label` CSS variable. Use `aria-label` on `<fieldset class="ds-toggle-group" focusgroup="radiogroup">` instead.
