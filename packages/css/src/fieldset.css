@@ -1,6 +1,7 @@
 .ds-fieldset {
   --dsc-fieldset-gap: var(--ds-size-4);
   --dsc-fieldset-description-color: inherit;
+  --_ds-fieldset-readonly: initial; /* Reset so nested fieldsets decide for themselves */
 
   border: 0;
   margin: 0;
@@ -12,8 +13,14 @@
   }
 
   /* Add lock icon to legend when only containing readonly inputs */
-  &:has(.ds-input[readonly]):not(:has(.ds-input:not([readonly]))) > legend {
-    @composes ds-readonly-icon from './base.css'; /* Activate lock icon for legend when all inputs are readonly */
+  &:has(.ds-input[readonly]):not(:has(.ds-input:not([readonly]))) {
+    --_ds-fieldset-readonly: ;
+  }
+  & > legend {
+    @composes ds-readonly-icon from './base.css';
+  }
+  & > legend::before {
+    content: var(--_ds-fieldset-readonly) ''; /* Invalid, and therefore no icon, unless --_ds-fieldset-readonly is set */
   }
 
   /* Stack everything that is not directly after legend */

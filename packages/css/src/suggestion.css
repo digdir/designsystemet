@@ -268,7 +268,7 @@
   /**
    * Multiple
    */
-  &[data-multiple]:has(data) {
+  &[data-multiple]:has(> data) {
     row-gap: var(--ds-size-2);
   }
   /* ::part(items) comes from u-combobox */
@@ -378,8 +378,15 @@
     padding-inline-end: calc(var(--dsc-suggestion-clear-size) + var(--dsc-suggestion-clear-gap));
   }
   /* Draw chevron even when input is empty and button[aria-expanded] does not exist */
+  /* Checking siblings before and after the input, instead of :has() on .ds-suggestion, so changing options does not restyle the whole component */
   /* @deprecated del:not([hidden]) supports old <del> element from u-combobox */
-  &:where(:has(u-datalist):not(:has(button[aria-expanded], button[type='reset']:not([hidden]), del:not([hidden])))) > input {
+  &
+    > input:where(
+      :is(:has(~ u-datalist), u-datalist ~ input):not(
+        :has(~ button[aria-expanded], ~ button[type='reset']:not([hidden]), ~ del:not([hidden])),
+        :is(button[aria-expanded], button[type='reset']:not([hidden]), del:not([hidden])) ~ input
+      )
+    ) {
     background-position: calc(100% - 1.2em + var(--dsc-input-stroke-width)), calc(100% - 0.8em);
     background-repeat: no-repeat;
     background-size: 0.4em 0.4em;
@@ -387,7 +394,7 @@
       linear-gradient(45deg, var(--_dsc-input-diagonal-1), var(--_dsc-input-diagonal-2), var(--_dsc-input-diagonal-3), var(--_dsc-input-diagonal-4)),
       linear-gradient(-45deg, var(--_dsc-input-diagonal-1), var(--_dsc-input-diagonal-2), var(--_dsc-input-diagonal-3), var(--_dsc-input-diagonal-4));
   }
-  &:has(u-datalist) > input:dir(rtl) {
+  & > input:is(:has(~ u-datalist), u-datalist ~ input):dir(rtl) {
     background-position: calc(1.2em - var(--dsc-input-stroke-width)), 0.8em;
   }
   /* @deprecated del supports old <del> element from u-combobox */
@@ -450,7 +457,7 @@
       border-inline-start: 0;
     }
   }
-  &:has(button:not([type='reset']):not([aria-expanded])) > input {
+  & > input:is(:has(~ button:not([type='reset']):not([aria-expanded])), button:not([type='reset']):not([aria-expanded]) ~ input) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }

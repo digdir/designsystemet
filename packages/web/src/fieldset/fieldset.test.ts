@@ -75,4 +75,49 @@ describe('Fieldset behavior', () => {
     expect(legend?.id).toBeTruthy();
     expect(fieldset).toHaveAttribute('aria-labelledby', legend?.id);
   });
+
+  it('should set aria-labelledby on fieldsets inside an added subtree', async () => {
+    document.body.innerHTML = '<main></main>';
+    await tick(); // Let mutation observer run
+
+    const section = document.createElement('section');
+    section.innerHTML = `
+			<div>
+				<fieldset>
+					<legend>Delivery method</legend>
+					<p data-field="description">Choose one option</p>
+				</fieldset>
+			</div>`;
+    document.querySelector('main')?.append(section);
+
+    const legend = section.querySelector('legend');
+    const description = section.querySelector('p');
+
+    await tick(); // Let mutation observer run
+    expect(section.querySelector('fieldset')).toHaveAttribute(
+      'aria-labelledby',
+      `${legend?.id} ${description?.id}`,
+    );
+  });
+
+  it('should not update fieldsets that are not affected by a mutation', async () => {
+    document.body.innerHTML = `
+			<fieldset>
+				<legend>Payment</legend>
+			</fieldset>
+			<div></div>`;
+
+    const fieldset = document.querySelector('fieldset');
+    const legend = document.querySelector('legend');
+
+    await tick(); // Let mutation observer run
+    const labelledby = legend?.id;
+    expect(fieldset).toHaveAttribute('aria-labelledby', labelledby);
+
+    legend?.removeAttribute('id'); // Not observed, so only a new run would give the legend a new id
+    document.querySelector('div')?.append(document.createElement('span'));
+    await tick(); // Let mutation observer run
+    expect(legend?.id).toBe('');
+    expect(fieldset).toHaveAttribute('aria-labelledby', labelledby);
+  });
 });
