@@ -1,8 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // The files here are run with Node as they are, which strips the types, like the scripts. So
-    // the test imports the generator with `.ts`, and only syntax that can be stripped is used.
+    // To make node run .ts files
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
