@@ -176,12 +176,11 @@
 }
 
 /* Prevent scroll when open modal dialog in Safari */
-@media not all and (min-resolution: 0.001dpcm) {
-  @supports (-webkit-appearance: none) {
-    body:has(.ds-dialog:modal) {
-      overflow: hidden;
-    }
+@supports (font: -apple-system-body) and (-webkit-appearance: none) {
+  body:has(.ds-dialog:modal) {
+    overflow: hidden;
   }
+}
 }
 
 @keyframes ds-dialog-fade-in {
