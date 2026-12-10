@@ -1,8 +1,71 @@
+import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 import type { ChangelogFunctions } from '@changesets/types';
 import { getCommitInfo, getPullRequestInfo } from '@changesets/get-github-info';
 
 const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL || 'https://github.com';
+const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
+
+/** The subject of a commit, or undefined when it is not in this clone */
+const commitSubject = (commit: string): string | undefined => {
+	// Only a SHA, so a `commit:` hint in a changeset is never read as a git option
+	if (!/^[0-9a-f]{7,40}$/i.test(commit)) return undefined;
+	try {
+		return execFileSync('git', ['log', '-1', '--format=%s', commit], {
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore']
+		}).trim();
+	} catch {
+		return undefined;
+	}
+};
+
+/**
+ * Whether a number is a pull request in the repo, and not an issue. Asked through the REST API,
+ * as `getPullRequestInfo` throws for an issue, and also fails the other lookups it is batched with.
+ */
+const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
+	try {
+		const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
+			headers: {
+				Accept: 'application/vnd.github+json',
+				...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
+			}
+		});
+		if (!response.ok && response.status !== 404) {
+			console.warn(`Could not check if #${pull} is a pull request: ${response.status}`);
+		}
+		return response.ok;
+	} catch (error) {
+		console.warn(`Could not check if #${pull} is a pull request`, error);
+		return false;
+	}
+};
+
+/** Per commit, as the release line of a changeset is made once for each of its packages */
+const pullsFromCommitSubjects = new Map<string, Promise<number | undefined>>();
+
+/**
+ * The pull request a commit came from, from the `(#1234)` that a squash merge adds to the end of
+ * its subject, e.g. `fix(Pagination): cleanup (#5581)`.
+ *
+ * GitHub only links a commit to the pull requests whose branch contains it. A branch that is
+ * rebased onto main, like feat-v2, gets new commits with new SHAs, which GitHub links to the pull
+ * request of that branch instead of the pull requests they came from.
+ */
+const pullFromCommitSubject = (repo: string, commit: string): Promise<number | undefined> => {
+	let pull = pullsFromCommitSubjects.get(commit);
+	if (!pull) {
+		pull = (async () => {
+			const match = /\(#(\d+)\)$/.exec(commitSubject(commit) ?? '');
+			if (!match) return undefined;
+			const number = Number(match[1]);
+			return (await isPullRequest(repo, number)) ? number : undefined;
+		})();
+		pullsFromCommitSubjects.set(commit, pull);
+	}
+	return pull;
+};
 
 /**
  * GitHub logins of core maintainers. Their changelog entries, and those of
@@ -106,6 +169,19 @@ const changelogFunctions: ChangelogFunctions = {
 			}
 			const commitToFetchFrom = commitFromSummary || changeset.commit;
 			if (commitToFetchFrom) {
+				const pullFromSubject = await pullFromCommitSubject(repo, commitToFetchFrom);
+				const pullInfo =
+					pullFromSubject !== undefined
+						? await getPullRequestInfo({ repo, pull: pullFromSubject })
+						: undefined;
+				// Without a pull request in the subject: the pull request GitHub links to the commit
+				if (pullInfo) {
+					return {
+						pull: pullInfo.pull.markdownLink,
+						commit: pullInfo.commit?.markdownLink,
+						author: pullInfo.author
+					};
+				}
 				const info = await getCommitInfo({
 					repo,
 					commit: commitToFetchFrom
