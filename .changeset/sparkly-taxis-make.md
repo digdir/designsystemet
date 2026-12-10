@@ -1,6 +1,6 @@
 ---
-"@digdir/designsystemet-css": minor
-"@digdir/designsystemet-react": minor
+"@digdir/designsystemet-css": major
+"@digdir/designsystemet-react": major
 ---
 
-**Button**: Now renders spinner in CSS `::before` when `aria-busy="true"`, so no need to add an `<svg>` inside
+**Button**: Shows a spinner with CSS `::before` when `aria-busy="true"`, so you no longer add one inside the button. Remove any spinner you placed inside a busy button yourself, or it shows twice.
