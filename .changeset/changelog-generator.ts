@@ -6,7 +6,8 @@ import { getCommitInfo, getPullRequestInfo } from '@changesets/get-github-info';
 const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL || 'https://github.com';
 const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
 
-const SHA = /^[0-9a-f]{7,40}$/i;
+// From 4 characters, the shortest abbreviation git accepts
+const SHA = /^[0-9a-f]{4,40}$/i;
 
 /** The subject of a commit, or undefined when it is not in this clone */
 const commitSubject = (commit: string): string | undefined => {
@@ -41,15 +42,20 @@ const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
 				headers: {
 					Accept: 'application/vnd.github+json',
 					...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
-				}
+				},
+				// A stalled connection stops the release with this pull request named, not at the job's timeout
+				signal: AbortSignal.timeout(30_000)
+			}).catch((error: unknown) => {
+				throw new Error(`Could not check if #${pull} is a pull request`, { cause: error });
 			});
-			if (response.status === 404) return false;
-			if (!response.ok) {
+			if (!response.ok && response.status !== 404) {
 				// The start of the body, as it can be a whole HTML error page
 				const body = (await response.text()).slice(0, 200);
 				throw new Error(`Could not check if #${pull} is a pull request: ${response.status} ${body}`);
 			}
-			return true;
+			// Only the status is needed
+			await response.body?.cancel();
+			return response.ok;
 		})();
 		pullRequestChecks.set(key, check);
 	}
@@ -68,7 +74,8 @@ const pullsFromCommitSubjects = new Map<string, Promise<number | undefined>>();
  * request of that branch instead of the pull requests they came from.
  */
 const pullFromCommitSubject = (repo: string, commit: string): Promise<number | undefined> => {
-	let pull = pullsFromCommitSubjects.get(commit);
+	const key = `${repo}@${commit}`;
+	let pull = pullsFromCommitSubjects.get(key);
 	if (!pull) {
 		pull = (async () => {
 			const match = /\(#(\d+)\)$/.exec(commitSubject(commit) ?? '');
@@ -76,7 +83,7 @@ const pullFromCommitSubject = (repo: string, commit: string): Promise<number | u
 			const number = Number(match[1]);
 			return (await isPullRequest(repo, number)) ? number : undefined;
 		})();
-		pullsFromCommitSubjects.set(commit, pull);
+		pullsFromCommitSubjects.set(key, pull);
 	}
 	return pull;
 };
