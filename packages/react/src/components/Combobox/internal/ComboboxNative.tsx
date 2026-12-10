@@ -21,7 +21,7 @@ const ComboboxNative = ({
     <select
       name={name}
       multiple={multiple}
-      style={{ display: 'none' }}
+      hidden
       value={multiple ? VALUE : VALUE[0]}
       onChange={() => {}}
     >

@@ -156,6 +156,22 @@
       "formatter": { "lineWidth": 120 }
     },
     {
+      // Warn about inline style in React to better support a strict Content Security Policy when server-side rendered
+      "includes": [
+        "**/packages/react/src/**/*.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.chromatic.tsx",
+        "!**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noInlineStyles": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/apps/_components/**", "**/apps/theme/**"],
       "linter": {
         "rules": {

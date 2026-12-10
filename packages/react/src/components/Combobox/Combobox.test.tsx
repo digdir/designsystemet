@@ -2,6 +2,7 @@ import { render as renderRtl, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { FormEvent } from 'react';
 import { act } from 'react';
+import { renderToString } from 'react-dom/server';
 import { Combobox } from './';
 import type { ComboboxProps } from './Combobox';
 
@@ -63,6 +64,13 @@ describe('Combobox', () => {
     const combobox = screen.getByRole('combobox');
 
     expect(combobox).toBeInTheDocument();
+  });
+
+  it('should not render inline style when server-side rendered with name', () => {
+    const html = renderToString(<Comp name='place' value={['oslo']} />);
+
+    expect(html).toContain('<select');
+    expect(html).not.toContain('style=');
   });
 
   it('should render children when we click on the combobox', async () => {

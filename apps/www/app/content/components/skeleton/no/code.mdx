@@ -4,7 +4,9 @@
 
 Legg klassenavnet `ds-skeleton` på en `<span>` med `aria-hidden="true"`.
 Du endrer variant med `data-variant`, og tekst-varianten bruker `data-text`.
-Du kan sette størrelse med `style`-attributtet eller CSS.
+Sett størrelse med CSS. Unngå `style`-attributtet hvis nettstedet ditt har en Content Security Policy (CSP) som blokkerer inline-stiler.
+
+I React lager `width` og `height` en `<svg>` med egne størrelsesattributter i stedet for en `<span>`, så de fungerer med en slik CSP. Bruk tall, lengder eller prosent; CSS-funksjoner som `var()` og `calc()` fungerer, men gir en advarsel i Firefox og Safari.
 
 ## CSS variabler og data-attributter
 
