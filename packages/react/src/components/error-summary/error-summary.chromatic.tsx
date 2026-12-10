@@ -10,6 +10,15 @@ const meta = preview.meta({
   parameters: {
     layout: 'padded',
   },
+  decorators: [
+    (Story) => (
+      <>
+        {/* No animation means no auto-focus, which would scroll the page and move the snapshot */}
+        <style>{'.ds-error-summary { animation: none }'}</style>
+        <Story />
+      </>
+    ),
+  ],
 });
 
 export const Snapshots = meta.story(createSingleStory(ErrorSummaryStories));
