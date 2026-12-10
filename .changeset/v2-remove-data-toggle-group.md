@@ -3,4 +3,4 @@
 "@digdir/designsystemet-web": major
 ---
 
-**ToggleGroup**: `data-toggle-group` is no longer turned into `focusgroup="radiogroup"` and an `aria-label`, and the `--dsc-togglegroup-label` CSS variable is removed. Use `focusgroup="radiogroup"` with `aria-label` or `aria-labelledby` instead.
+**ToggleGroup**: `data-toggle-group` attribute and `--dsc-togglegroup-label` CSS variable is no longer supported. Use `focusgroup="radiogroup"` with `aria-label` or `aria-labelledby` instead.
