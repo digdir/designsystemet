@@ -22,26 +22,35 @@ const commitSubject = (commit: string): string | undefined => {
 	}
 };
 
+/** Per pull request, as the release line of a changeset is made once for each of its packages */
+const pullRequestChecks = new Map<number, Promise<boolean>>();
+
 /**
  * Whether a number is a pull request in the repo, and not an issue. Asked through the REST API,
  * as `getPullRequestInfo` throws for an issue, and also fails the other lookups it is batched with.
+ *
+ * Throws when GitHub can't answer, e.g. when rate limited, like the lookups in
+ * `@changesets/get-github-info` do, instead of linking the wrong pull request.
  */
-const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
-	try {
-		const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
-			headers: {
-				Accept: 'application/vnd.github+json',
-				...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
+const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
+	let check = pullRequestChecks.get(pull);
+	if (!check) {
+		check = (async () => {
+			const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
+				headers: {
+					Accept: 'application/vnd.github+json',
+					...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
+				}
+			});
+			if (response.status === 404) return false;
+			if (!response.ok) {
+				throw new Error(`Could not check if #${pull} is a pull request: ${response.status} ${await response.text()}`);
 			}
-		});
-		if (!response.ok && response.status !== 404) {
-			console.warn(`Could not check if #${pull} is a pull request: ${response.status}`);
-		}
-		return response.ok;
-	} catch (error) {
-		console.warn(`Could not check if #${pull} is a pull request`, error);
-		return false;
+			return true;
+		})();
+		pullRequestChecks.set(pull, check);
 	}
+	return check;
 };
 
 /** Per commit, as the release line of a changeset is made once for each of its packages */
