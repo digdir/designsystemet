@@ -2,4 +2,4 @@
 "@digdir/designsystemet-css": minor
 ---
 
-**Spinner**: Use `--ds-icon-size` for `data-size="xs"` to align with other icons
+**Spinner**: `data-size="xs"` now uses `--ds-icon-size` as its height, instead of 1.25rem, to match other icons.
