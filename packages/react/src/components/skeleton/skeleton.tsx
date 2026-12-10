@@ -52,11 +52,11 @@ export const Skeleton = forwardRef<
   const isText = variant === 'text';
   const isSized = width !== undefined || height !== undefined;
   const isEmpty =
-    children === null || children === '' || typeof children === 'boolean'; // Same as what React renders nothing for
-  const isSvg = isSized && !isText && !isEmpty && !asChild;
+    children == null || children === '' || typeof children === 'boolean'; // Same as what React renders nothing for
+  const isSvg = isSized && !isText && isEmpty && !asChild;
   const Component: ElementType = asChild ? Slot : isSvg ? 'svg' : 'span';
 
-  if (isSized && !isText && (isEmpty || asChild))
+  if (isSized && !isText && (!isEmpty || asChild))
     warn(
       `Skeleton: width and height have no effect with ${asChild ? 'asChild' : 'children'}. Set the size with CSS instead.`,
     );
