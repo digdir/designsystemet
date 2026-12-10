@@ -1,6 +1,7 @@
 import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
-import type { AnimationEvent, DialogHTMLAttributes } from 'react';
+import '@digdir/designsystemet-web'; // Load dialog behavior, like autofocus and closedby polyfill
+import type { DialogHTMLAttributes } from 'react';
 import { forwardRef, useContext, useEffect, useId, useRef } from 'react';
 import type { DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
@@ -78,7 +79,6 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
       closeButton = 'Lukk dialogvindu',
       id,
       modal = true,
-      onAnimationEnd,
       onClick,
       onClose,
       open,
@@ -128,13 +128,6 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
                 'Designsystemet: data-command="close" is deprecated. Use command="close" and commandfor="DIALOG-ID" instead.',
               );
           }
-        }}
-        onAnimationEnd={(event: AnimationEvent<HTMLDialogElement>) => {
-          onAnimationEnd?.(event);
-          if (event.currentTarget !== event.target) return; // Only run if event is from the dialog itself
-          const autofocus =
-            event.currentTarget.querySelector<HTMLElement>('[autofocus]');
-          if (document.activeElement !== autofocus) autofocus?.focus(); // Handle autofocus on open
         }}
         ref={mergedRefs}
         {...rest}
