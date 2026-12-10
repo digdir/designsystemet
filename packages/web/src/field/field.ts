@@ -162,10 +162,8 @@ export class DSFieldElement extends DSElement {
       const total = limit - _input.value.length;
       const state = total < 0 ? 'over' : 'under';
       const key = `data-${state}` as const;
-      const val = attr(count, key) || attrOrCSS(count, key) || TEXTS[state];
+      const val = attrOrCSS(count, key) || TEXTS[state];
       const label = val?.replace('%d', `${Math.abs(total)}`); // Browser translation tools will not pick up dynamic text anyway, so no need to use aria-labelledby here
-
-      attr(count, key, val); // Cache so we do not read CSS on every render
       attr(count, 'data-state', state);
       attr(count, 'data-label', label);
       attr(count, 'data-color', total < 0 ? 'danger' : null);
