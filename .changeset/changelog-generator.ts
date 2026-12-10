@@ -1,10 +1,25 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
+import { parseEnv } from 'node:util';
 import type { ChangelogFunctions } from '@changesets/types';
 import { getCommitInfo, getPullRequestInfo } from '@changesets/get-github-info';
 
-const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL || 'https://github.com';
-const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
+/** `.env` in the folder it runs from, which `@changesets/get-github-info` also reads */
+const envFile = (() => {
+	try {
+		return parseEnv(readFileSync(path.resolve(process.cwd(), '.env'), 'utf8'));
+	} catch {
+		return {};
+	}
+})();
+/** Like in `@changesets/get-github-info`: from the environment, or else from `.env` */
+const env = (name: string): string | undefined => process.env[name] || envFile[name];
+
+const GITHUB_SERVER_URL = env('GITHUB_SERVER_URL') || 'https://github.com';
+const GITHUB_API_URL = env('GITHUB_API_URL') || 'https://api.github.com';
+const GITHUB_TOKEN = env('GITHUB_TOKEN');
 
 // From 4 characters, the shortest abbreviation git accepts
 const SHA = /^[0-9a-f]{4,40}$/i;
@@ -14,7 +29,8 @@ const commitSubject = (commit: string): string | undefined => {
 	// Only a SHA, so it is never read as a git option
 	if (!SHA.test(commit)) return undefined;
 	try {
-		return execFileSync('git', ['log', '-1', '--format=%s', commit], {
+		// `^{commit}` and `--`, so it is never read as a branch or a file path
+		return execFileSync('git', ['log', '-1', '--format=%s', `${commit}^{commit}`, '--'], {
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore']
 		}).trim();
@@ -41,22 +57,24 @@ const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
 			const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
 				headers: {
 					Accept: 'application/vnd.github+json',
-					...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
+					...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` })
 				},
 				// A stalled connection stops the release with this pull request named, not at the job's timeout
 				signal: AbortSignal.timeout(30_000)
-			}).catch((error: unknown) => {
-				throw new Error(`Could not check if #${pull} is a pull request`, { cause: error });
 			});
 			if (!response.ok && response.status !== 404) {
 				// The start of the body, as it can be a whole HTML error page
 				const body = (await response.text()).slice(0, 200);
-				throw new Error(`Could not check if #${pull} is a pull request: ${response.status} ${body}`);
+				throw new Error(`${response.status} ${body}`);
 			}
 			// Only the status is needed
 			await response.body?.cancel();
 			return response.ok;
-		})();
+		})().catch((error: unknown) => {
+			// The reason in the message, as changesets only prints the message
+			const reason = error instanceof Error ? error.message : String(error);
+			throw new Error(`Could not check if #${pull} is a pull request: ${reason}`, { cause: error });
+		});
 		pullRequestChecks.set(key, check);
 	}
 	return check;
@@ -182,7 +200,7 @@ const changelogFunctions: ChangelogFunctions = {
 					? prFromSummary
 					: undefined;
 			if (prFromSummary !== undefined && pullFromSummary === undefined) {
-				console.warn(`Ignored "pr: ${prFromSummary}" in .changeset/${changeset.id}.md, as it is not a pull request`);
+				console.warn(`Ignored "pr: ${prFromSummary}" in .changeset/${changeset.id}.md, as GitHub found no pull request with that number. If it is one, check that GITHUB_TOKEN can read the repo`);
 			}
 			if (pullFromSummary !== undefined) {
 				const info = await getPullRequestInfo({
