@@ -243,7 +243,7 @@ with layers like a CSS reset before "ds" and your own customizations after it:
   --ds-color-danger-base-contrast-default: #ffffff;
   --ds-color-focus-inner: #ffffff;
   --ds-color-focus-outer: #4a1f12;
-  --ds-link-color-visited: #663299; /** Deprecated: style .ds-link:visited instead. */
+  --ds-link-color-visited: #663299;
 
   color-scheme: light;
 }
@@ -396,7 +396,7 @@ with layers like a CSS reset before "ds" and your own customizations after it:
   --ds-color-danger-base-contrast-default: #ffffff;
   --ds-color-focus-inner: #ffffff;
   --ds-color-focus-outer: #4a1f12;
-  --ds-link-color-visited: #663299; /** Deprecated: style .ds-link:visited instead. */
+  --ds-link-color-visited: #663299;
 
   color-scheme: light;
 }
@@ -714,7 +714,7 @@ with layers like a CSS reset before "ds" and your own customizations after it:
   --ds-color-danger-base-contrast-default: #000000;
   --ds-color-focus-inner: #24140f;
   --ds-color-focus-outer: #f4eae7;
-  --ds-link-color-visited: #b49acd; /** Deprecated: style .ds-link:visited instead. */
+  --ds-link-color-visited: #b49acd;
 
   color-scheme: dark;
 }
@@ -867,7 +867,7 @@ with layers like a CSS reset before "ds" and your own customizations after it:
   --ds-color-danger-base-contrast-default: #000000;
   --ds-color-focus-inner: #24140f;
   --ds-color-focus-outer: #f4eae7;
-  --ds-link-color-visited: #b49acd; /** Deprecated: style .ds-link:visited instead. */
+  --ds-link-color-visited: #b49acd;
 
   color-scheme: dark;
 }
