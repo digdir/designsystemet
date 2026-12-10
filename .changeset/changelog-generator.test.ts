@@ -1,6 +1,3 @@
-// Run with: node --test .changeset/changelog-generator.test.ts
-// Without a `pr:` or `commit:` line the generator makes no GitHub calls, so the authors come
-// from `author:` lines here. Getting the author from a PR is not tested.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import generator from './changelog-generator.ts';
@@ -23,8 +20,8 @@ describe('thanks for the authors', () => {
 
 	it('thanks an external author, with a link to their profile', async () => {
 		assert.equal(
-			await firstLine('author: olros\n**Popover**: Fixed.'),
-			`**Popover**: Fixed. (thanks ${link('olros')})`
+			await firstLine('author: github\n**Popover**: Fixed.'),
+			`**Popover**: Fixed. (thanks ${link('github')})`
 		);
 	});
 
@@ -49,8 +46,8 @@ describe('thanks for the authors', () => {
 
 	it('thanks the same login given twice once, as first written', async () => {
 		assert.equal(
-			await firstLine('author: @olros\nuser: Olros\n**Popover**: Fixed.'),
-			`**Popover**: Fixed. (thanks ${link('olros')})`
+			await firstLine('author: @github\nuser: GitHub\n**Popover**: Fixed.'),
+			`**Popover**: Fixed. (thanks ${link('github')})`
 		);
 	});
 
