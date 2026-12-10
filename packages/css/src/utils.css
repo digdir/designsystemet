@@ -90,10 +90,7 @@
  */
 .ds-focus--within:focus-within {
   @composes ds-focus--visible from './utils.css';
-
-  /* remove focus from element that has real focus */
-  & :focus-visible {
-    outline: none;
-    --dsc-focus-boxShadow: none;
+  & :focus {
+    @composes ds-focus--hide from './utils.css';
   }
 }
