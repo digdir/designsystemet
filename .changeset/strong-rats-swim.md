@@ -4,7 +4,8 @@
 "@digdir/designsystemet-web": major
 ---
 
-**Pagination**:
+**Pagination**: Uses `inert` to hide buttons and links, and adds a `pagination()` helper that replaces `usePagination()`.
+
 - Now uses `inert` to hide buttons/links, instead of the `aria-hidden`, `role="none"` and placeholder `aria-label` values used before.
 - The `pagination()` helper is available without side effects from `@digdir/designsystemet-web/pagination`, and is re-exported from `@digdir/designsystemet-react` together with the types `PaginationOptions`, `PaginationResult` and `PaginationStep`.
 - `Button` in `@digdir/designsystemet-react` supports `inert` in both React 18 and 19.
