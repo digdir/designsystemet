@@ -6,7 +6,7 @@ Add the class name `ds-skeleton` to a `<span>` with `aria-hidden="true"`.
 Change the variant with `data-variant`, and use `data-text` for the text variant.
 Set the size with CSS. Avoid the `style` attribute if your site uses a Content Security Policy (CSP) that blocks inline styles.
 
-In React, `width` and `height` render an `<svg>` with native size attributes instead of a `<span>`, so they work with such a CSP. Use numbers, lengths or percentages; CSS functions such as `var()` and `calc()` work, but log a warning in Firefox and Safari.
+In React, `width` and `height` render an `<svg>` with native size attributes instead of a `<span>`, so they work with such a CSP. Use numbers, lengths or percentages. CSS functions such as `var()` and `calc()` work, but Firefox and Safari report them as invalid in the console, so set those sizes with CSS instead. `width` and `height` have no effect with children or `asChild`.
 
 ## CSS variables and data attributes
 

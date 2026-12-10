@@ -1,18 +1,22 @@
 import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
 import { type ElementType, forwardRef, type HTMLAttributes } from 'react';
+import { warn } from '../../utilities';
 
 export type SkeletonProps = {
   /**
    * The width of the component.
-   * Pixels, length or percentage, e.g. `200`, `'10rem'` or `'50%'` - no CSS variables.
+   * Pixels, length or percentage, e.g. `200`, `'10rem'` or `'50%'`.
+   * CSS functions such as `var()` and `calc()` work, but Firefox and Safari report them as invalid in the console; prefer CSS for those.
    * For `variant="text"`, the number of characters to fill.
+   * Has no effect with children or `asChild`.
    */
   width?: string | number;
   /**
    * The height of the component.
-   * Pixels, length or percentage, e.g. `100`, `'3rem'` or `'50%'` - no CSS variables.
-   * Has no effect on `variant="text"`.
+   * Pixels, length or percentage, e.g. `100`, `'3rem'` or `'50%'`.
+   * CSS functions such as `var()` and `calc()` work, but Firefox and Safari report them as invalid in the console; prefer CSS for those.
+   * Has no effect on `variant="text"`, with children or `asChild`.
    */
   height?: string | number;
   /**
@@ -47,8 +51,15 @@ export const Skeleton = forwardRef<
 ) {
   const isText = variant === 'text';
   const isSized = width !== undefined || height !== undefined;
-  const isSvg = isSized && !isText && !asChild && children == null;
+  const isEmpty =
+    children === null || children === '' || typeof children === 'boolean'; // Same as what React renders nothing for
+  const isSvg = isSized && !isText && !isEmpty && !asChild;
   const Component: ElementType = asChild ? Slot : isSvg ? 'svg' : 'span';
+
+  if (isSized && !isText && (isEmpty || asChild))
+    warn(
+      `Skeleton: width and height have no effect with ${asChild ? 'asChild' : 'children'}. Set the size with CSS instead.`,
+    );
 
   return (
     <Component

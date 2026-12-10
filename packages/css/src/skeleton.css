@@ -10,12 +10,18 @@
   pointer-events: none;
   user-select: none;
 
-  /* Only set default size when not sized by width/height attributes (rendered as <svg> to avoid inline style for CSP) */
-  &:not([height]) {
+  /* Only set default size when not sized by width/height attributes (rendered as <svg> to avoid inline style for CSP).
+   * Using :where() to keep specificity as a single class, so children (fit-content) and other components can still define size */
+  &:where(:not([height])) {
     height: 1.3em;
   }
-  &:not([width]) {
+  &:where(:not([width])) {
     width: 100%;
+  }
+
+  /* <svg> is not hidden by the browser default [hidden] style, as it only applies to HTML elements */
+  &[hidden] {
+    display: none;
   }
 
   &:not([hidden]) {
@@ -26,7 +32,7 @@
     aspect-ratio: 1 / 1;
     border-radius: var(--ds-border-radius-full);
 
-    &:not([width]) {
+    &:where(:not([width])) {
       width: 1.3em;
     }
     /* Let aspect-ratio derive the missing dimension */
