@@ -1,7 +1,7 @@
 ---
 title: CSS
 description: Get started with CSS including layers, data attributes and helpers.
-date: 2026-09-28
+date: 2026-12-10
 category: Code
 color: blue
 icon: CodeIcon
@@ -90,6 +90,17 @@ Adds Designsystemet's focus ring around the element _when it or any of its desce
 
 ### `ds-focus--visible` / `ds-focus--visible--inset`
 Static "always-on" classes that add Designsystemet's focus ring around the element. <span className='ds-focus--visible'>Example.</span>
+
+### `ds-focus--hide`
+Hides the focus ring on the element. Use it when a parent element shows the focus ring instead, so the user does not see two rings.
+For example, a custom component that shows the focus ring around the whole component when an `<input>` inside it has focus:
+
+```html
+<label class="my-option">
+  <input type="checkbox" class="ds-input ds-focus--hide" />
+  Option
+</label>
+```
 
 ## Tailwind CSS
 

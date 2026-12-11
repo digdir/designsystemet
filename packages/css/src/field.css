@@ -101,11 +101,6 @@
       @composes ds-focus--visible from './utils.css';
     }
 
-    /* Using .ds-input to ensure it's only our component */
-    & .ds-input:is([type='radio'], [type='checkbox']):not([aria-label]) {
-      translate: 0 calc((1lh - 100%) / 2); /* Align with first line of <label> text, but not if having aria-label as <label> */
-    }
-
     &[data-position='end'] {
       grid-template-areas: 'content input';
       grid-template-columns: 1fr auto;
@@ -152,6 +147,16 @@
       --_dsc-field-border-color: var(--dsc-field-border-color--readonly);
       --_dsc-field-outline-width: var(--ds-border-width-default);
     }
+  }
+
+  /* The field shows the focus ring for radio and checkbox, so hide the ring on the input itself */
+  & .ds-input:is([type='radio'], [type='checkbox']):focus-visible {
+    @composes ds-focus--hide from './utils.css';
+  }
+
+  /* Using .ds-input to ensure it's only our component */
+  & .ds-input:is([type='radio'], [type='checkbox']):not([aria-label]) {
+    translate: 0 calc((1lh - 100%) / 2); /* Align with first line of <label> text, but not if having aria-label as <label> */
   }
 }
 

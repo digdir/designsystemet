@@ -77,13 +77,16 @@
     --dsc-input-size--toggle: var(--dsc-chip-input-size);
     --dsc-input-outline-width--hover: 0;
   }
+  & > input:focus-visible {
+    @composes ds-focus--hide from './utils.css';
+  }
 
   &:not([hidden]) {
     display: inline-block;
   }
 
   /* Show focus ring when input inside is focused by keyboard interaction */
-  &:has(:focus-visible) {
+  &:has(input:focus-visible) {
     @composes ds-focus--visible from './utils.css';
   }
 

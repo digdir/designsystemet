@@ -29,6 +29,13 @@ const ATTR_INDETERMINATE = 'data-indeterminate';
 const SELECTOR_VALIDATION = `:scope > [${ATTR_FIELD}="validation"]`;
 const COUNTER_DEBOUNCE = isWindows() ? 800 : 200; // Longer debounce on Windows due to NVDA performance
 const WARNING_MULTIPLE_INPUTS = `Fields should only have one input element. Use <fieldset> to group multiple fields:`;
+const CSS_SIZE = '--_ds-field-sizing';
+const CAN_SIZE =
+  isBrowser() && !!window.CSS?.supports?.('field-sizing', 'content'); // Only size textarea with JS when CSS can not do it
+const TEXTS = {
+  over: '%d tegn for mye',
+  under: '%d tegn igjen',
+}; // Used as fallback in tests when CSS is not loaded
 
 const handleFieldMutation = (field: DSFieldElement) => {
   const labels: HTMLLabelElement[] = [];
@@ -101,10 +108,10 @@ const handleFieldMutation = (field: DSFieldElement) => {
   field.handleEvent(); // Update counter and textarea sizing
 };
 
-// Used as fallback in tests when CSS is not loaded
-const TEXTS = {
-  over: '%d tegn for mye',
-  under: '%d tegn igjen',
+// A change of only the value attribute (React controlled inputs) does not affect labels or descriptions, so only update counter and sizing
+const handleMutations = (field: DSFieldElement, records?: MutationRecord[]) => {
+  if (records?.every((r) => r.attributeName === 'value')) field.handleEvent();
+  else handleFieldMutation(field);
 };
 
 const debouncedCounterLiveRegion = debounce((input: Element, text: string) => {
@@ -133,7 +140,7 @@ export class DSFieldElement extends DSElement {
 
   connectedCallback() {
     this._unevents = on(this, 'input', this, QUICK_EVENT);
-    this._unmutate = onMutation(this, () => handleFieldMutation(this), {
+    this._unmutate = onMutation(this, handleMutations, {
       attributeFilter: [
         ATTR_FIELD,
         ATTR_LIMIT,
@@ -148,31 +155,28 @@ export class DSFieldElement extends DSElement {
     });
   }
   handleEvent(event?: Event) {
-    const { _counter, _input } = this;
+    const { _counter: count, _input } = this;
 
-    if (_counter?.isConnected && _input) {
-      const limit = Number(attr(_counter, ATTR_LIMIT)) || 0;
-      const count = limit - _input.value.length;
-      const state = count < 0 ? 'over' : 'under';
-      const label = (attrOrCSS(_counter, `data-${state}`) || TEXTS[state]) // Browser translation tools will not pick up dynamic text anyway, so no need to use aria-labelledby here
-        ?.replace('%d', `${Math.abs(count)}`);
-
-      if (!label) warn(`Missing data-${state} on:`, _counter);
-      attr(_counter, 'data-label', label); // Using attribute to prevent hydration errors, not using aria-label to make axe tests happy
-      attr(_counter, 'data-state', state);
-      attr(_counter, 'data-color', count < 0 ? 'danger' : null);
-      attr(_input, 'aria-invalid', count < 0 ? 'true' : null); // Toggle aria-invalid of textarea
+    if (count?.isConnected && _input) {
+      const limit = Number(attr(count, ATTR_LIMIT)) || 0;
+      const total = limit - _input.value.length;
+      const state = total < 0 ? 'over' : 'under';
+      const key = `data-${state}` as const;
+      const val = attrOrCSS(count, key) || TEXTS[state];
+      const label = val?.replace('%d', `${Math.abs(total)}`); // Browser translation tools will not pick up dynamic text anyway, so no need to use aria-labelledby here
+      attr(count, 'data-state', state);
+      attr(count, 'data-label', label);
+      attr(count, 'data-color', total < 0 ? 'danger' : null);
+      attr(_input, 'aria-invalid', total < 0 ? 'true' : null); // Toggle aria-invalid of textarea
 
       // Only update live region when user is actually typing
       if (event?.type === 'input' && label)
         debouncedCounterLiveRegion(_input, label); // Debounce live region to avoid NVDA interupting announcing typed text
     }
-    if (_input instanceof HTMLTextAreaElement) {
-      _input.style.setProperty('--_ds-field-sizing', 'auto');
-      _input.style.setProperty(
-        '--_ds-field-sizing',
-        `${_input.scrollHeight}px`,
-      );
+
+    if (!CAN_SIZE && _input?.nodeName === 'TEXTAREA' && !attr(_input, 'rows')) {
+      _input.style.setProperty(CSS_SIZE, 'auto');
+      _input.style.setProperty(CSS_SIZE, `${_input.scrollHeight}px`);
     }
   }
   disconnectedCallback() {

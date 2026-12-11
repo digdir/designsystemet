@@ -1,7 +1,7 @@
 ---
 title: CSS
 description: Kom i gang med CSS, layers, dataattributter og hjelpeklasser.
-date: 2026-09-28
+date: 2026-12-10
 category: Kode
 color: blue
 icon: CodeIcon
@@ -91,6 +91,17 @@ Legger til Designsystemets fokusring rundt elementet _når det eller et av eleme
 
 ### `ds-focus--visible` / `ds-focus--visible--inset`
 Statiske "alltid på" klasser som legger til Designsystemets fokusring rundt elementet. <span className='ds-focus--visible'>Eksempel.</span>
+
+### `ds-focus--hide`
+Skjuler fokusringen på elementet. Bruk den når et forelderelement viser fokusringen i stedet, så brukeren ikke ser to ringer.
+For eksempel en egen komponent som viser fokusringen rundt hele komponenten når en `<input>` inni den har fokus:
+
+```html
+<label class="mitt-valg">
+  <input type="checkbox" class="ds-input ds-focus--hide" />
+  Valg
+</label>
+```
 
 ## Tailwind CSS
 
