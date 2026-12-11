@@ -131,7 +131,7 @@
     "@testing-library/user-event": "14.6.14",
     "invokers-polyfill": "1.0.5",
     "tsdown": "0.23.7",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1"
