@@ -23,16 +23,18 @@ export const EditPageOnGithub = ({
     : `https://github.com/digdir/designsystemet/tree/main/apps/www/app/content/${page}/${lang}/${restPath}.mdx`;
 
   return (
-    <Button
-      asChild
-      data-variant='secondary'
-      data-color='neutral'
-      data-size='sm'
-    >
-      <a href={genRef} target='_blank' rel='noopener noreferrer' {...rest}>
-        <Github aria-hidden='true' />
-        {t('editOnGithub')}
-      </a>
-    </Button>
+    <p>
+      <Button
+        asChild
+        data-variant='secondary'
+        data-color='neutral'
+        data-size='sm'
+      >
+        <a href={genRef} target='_blank' rel='noopener noreferrer' {...rest}>
+          <Github aria-hidden='true' />
+          {t('editOnGithub')}
+        </a>
+      </Button>
+    </p>
   );
 };

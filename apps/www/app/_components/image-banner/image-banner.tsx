@@ -142,7 +142,7 @@ const ImageBanner = ({
         </div>
         <div className={classes.textContainer} data-size='lg'>
           {title ? (
-            <Heading level={2} data-size='lg' className={classes.title}>
+            <Heading level={2} data-size='md' className={classes.title}>
               {title}
             </Heading>
           ) : null}
