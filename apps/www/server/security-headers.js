@@ -43,8 +43,11 @@ const contentSecurityPolicy = Object.entries(csp)
   .map(([directive, sources]) => [directive, ...sources].join(' '))
   .join('; ');
 
+const isPage = (path) =>
+  /^\/(?:no|en)(?:\/|$)/.test(path) && !path.split('/').pop()?.includes('.');
+
 /**
- * Security/CSP headers, homepage Link headers (RFC 8288 / RFC 9727) and TRACE
+ * Security/CSP headers, Link headers (RFC 8288 / RFC 9727) and TRACE
  * blocking.
  *
  * `server.js` applies this to every response, in development and production.
@@ -60,14 +63,22 @@ export function securityHeaders(req, res, next) {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Content-Security-Policy', contentSecurityPolicy);
 
-  /* Add Link headers for agent discovery (RFC 8288 / RFC 9727) on the homepage */
-  if (req.path === '/') {
-    res.setHeader('Link', [
-      '</.well-known/api-catalog>; rel="api-catalog"',
-      '</.well-known/security.txt>; rel="disclosure"',
-      '</sitemap.xml>; rel="sitemap"',
-    ]);
+  /* Link headers for agent discovery (RFC 8288 / RFC 9727) */
+  const links = [];
+  links.push(
+    '</.well-known/api-catalog>; rel="api-catalog"',
+    '</.well-known/security.txt>; rel="disclosure"',
+    '</sitemap.xml>; rel="sitemap"',
+    '</llms.txt>; rel="describedby"; type="text/plain"',
+  );
+  if (isPage(req.path)) {
+    /* On every page, whatever the method or the Accept header: its Markdown version, which is at
+     * its URL with `.md`. */
+    links.push(
+      `<${req.path.replace(/\/+$/, '')}.md>; rel="alternate"; type="text/markdown"`,
+    );
   }
+  if (links.length > 0) res.setHeader('Link', links.join(', '));
 
   /* Stop TRACE request */
   if (req.method === 'TRACE') {
