@@ -6,19 +6,19 @@ export type AvatarStackProps = {
   /**
    *  Adjusts gap-mask between avatars in the stack. Must be a valid css length value (px, em, rem, var(--ds-size-1) etc.)
    *  @default 2px
-   *  @deprecated Please use `style={{ '--dsc-avatar-stack-gap': VALUE }}` instead
+   *  @deprecated Set `--dsc-avatar-stack-gap` in CSS instead, for example `.my-avatar-stack { --dsc-avatar-stack-gap: 2px; }`
    */
   gap?: string;
   /**
    *  Control the size of the avatars. Must be a valid css length value (px, em, rem, var(--ds-size-12) etc.)
    *  @default 'var(--ds-size-12)'
-   *  @deprecated Please use `style={{ '--dsc-avatar-stack-size': VALUE }}` instead
+   *  @deprecated Set `--dsc-avatar-stack-size` in CSS instead, for example `.my-avatar-stack { --dsc-avatar-stack-size: var(--ds-size-10); }`
    */
   avatarSize?: string;
   /**
    *  A number which represents the percentage value of how much avatars should overlap.
    *  @default 50
-   *  @deprecated Please use `style={{ '--dsc-avatar-stack-overlap': VALUE }}` instead
+   *  @deprecated Set `--dsc-avatar-stack-overlap` in CSS instead, for example `.my-avatar-stack { --dsc-avatar-stack-overlap: var(--ds-size-4); }`
    */
   overlap?: number | string;
   /**
@@ -72,6 +72,7 @@ export const AvatarStack = forwardRef<HTMLUListElement, AvatarStackProps>(
         data-expandable={expandable || undefined}
         tabIndex={rest.tabIndex ?? (expandable ? 0 : undefined)}
         ref={ref}
+        // biome-ignore lint/style/noInlineStyles: only set by deprecated props; renders no style attribute when they are unused
         style={
           {
             '--dsc-avatar-stack-gap': gap,

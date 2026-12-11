@@ -1,5 +1,5 @@
 import preview from '../../../../../apps/storybook/.storybook/preview';
-import { Button, Heading, Paragraph } from '../';
+import { Avatar, Button, Heading, Paragraph } from '../';
 import { Skeleton } from './skeleton';
 
 const meta = preview.meta({
@@ -85,6 +85,14 @@ export const Children = meta.story(() => {
         Se hvordan Skeleton da dekker den samlede bredden og høyden til barna.
       </Paragraph>
       <Button>Knapp</Button>
+    </Skeleton>
+  );
+});
+
+export const CircleChildren = meta.story(() => {
+  return (
+    <Skeleton variant='circle'>
+      <Avatar aria-label='Ola Nordmann'>ON</Avatar>
     </Skeleton>
   );
 });
