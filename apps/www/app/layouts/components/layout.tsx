@@ -7,6 +7,7 @@ import {
   getFoldersInContentDir,
 } from '~/_utils/files.server';
 import { getFrontmatter } from '~/_utils/get-frontmatter.server';
+import i18nConf from '~/i18n';
 import i18n from '~/i18next.server';
 import type { Route } from './+types/layout';
 import classes from './layout.module.css';
@@ -17,7 +18,7 @@ export const loader = async ({
   params: { lang },
   request,
 }: Route.LoaderArgs) => {
-  if (!lang) {
+  if (!lang || !i18nConf.supportedLngs.includes(lang)) {
     throw new Response('Not Found', {
       status: 404,
       statusText: 'Not Found',

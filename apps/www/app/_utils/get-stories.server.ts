@@ -1,16 +1,14 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
 import { extractExportedFunctions } from './extract-stories.server';
+import { resolveContentPath } from './files.server';
 import { addStoryHtml } from './render-story.server';
 
 export const getStories = async ({ path }: { path: string }) => {
-  const dirname = cwd();
-  const basePath = join(dirname, './app/content');
+  const storyPath = resolveContentPath(path);
 
-  /* check if file exists */
-  if (!existsSync(join(basePath, path))) return null;
-  const stats = statSync(join(basePath, path));
+  /* check if file exists (and is inside the content directory) */
+  if (!storyPath || !existsSync(storyPath)) return null;
+  const stats = statSync(storyPath);
 
   try {
     if (!stats.isFile()) {
@@ -21,7 +19,7 @@ export const getStories = async ({ path }: { path: string }) => {
       return null;
     }
 
-    const storyContent = readFileSync(join(basePath, path), 'utf-8');
+    const storyContent = readFileSync(storyPath, 'utf-8');
 
     return addStoryHtml(extractExportedFunctions(storyContent));
   } catch (_error) {
