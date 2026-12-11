@@ -1,5 +1,4 @@
-import { Paragraph } from '@digdir/designsystemet-react';
-import cl from 'clsx/lite';
+import { Card, Paragraph } from '@digdir/designsystemet-react';
 import type { ReactNode } from 'react';
 import classes from './example-figure.module.css';
 
@@ -17,9 +16,9 @@ export const ExampleFigure = ({
   children,
 }: ExampleFigureProps) => (
   <figure className={classes.figure}>
-    <div className={cl(classes.card, className)}>{children}</div>
+    <Card className={className}>{children}</Card>
     {caption && (
-      <Paragraph className={classes.caption} data-size='sm' asChild>
+      <Paragraph data-size='sm' asChild>
         <figcaption>{caption}</figcaption>
       </Paragraph>
     )}

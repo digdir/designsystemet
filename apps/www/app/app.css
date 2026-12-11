@@ -522,3 +522,15 @@
     z-index: 1;
   }
 }
+
+/*
+  The current page or section in navigation made of tertiary buttons: the sidebar, the table of
+  contents and the tabs on component pages. Not in a layer, so it wins over the component modules,
+  which set the font-weight of the items that are not current. Pagination, Dropdown and ToggleGroup
+  mark the current item their own way.
+*/
+.ds-button[data-variant='tertiary']:is([aria-current='page'], [aria-current='true']):not(:is(.ds-pagination, .ds-dropdown, .ds-toggle-group) *) {
+  --dsc-button-background: var(--ds-color-surface-tinted);
+  --dsc-button-color: var(--ds-color-text-default);
+  font-weight: var(--ds-font-weight-semibold);
+}

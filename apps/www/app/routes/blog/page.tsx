@@ -1,10 +1,10 @@
 import { join } from 'node:path';
-import { Heading, Paragraph } from '@digdir/designsystemet-react';
+import { Card, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { RRLink } from '@internal/components';
 import cl from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { AvatarStack } from '~/_components/avatar-stack/avatar-stack';
 import { Image } from '~/_components/image/image';
-import { RRLink } from '~/_components/link';
 import { MDXComponents } from '~/_components/mdx-components/mdx-components';
 import { formatDate } from '~/_utils/date';
 import { getFileFromContentDir } from '~/_utils/files.server';
@@ -138,7 +138,11 @@ export default function Blog({
         alt=''
         data-variant='4'
       />
-      <div className={classes.wantToWrite} data-color='brand1'>
+      <Card
+        variant='tinted'
+        data-color='brand1'
+        className={classes.wantToWrite}
+      >
         <Heading level={3} data-size='xs'>
           {t('blog.write.title')}
         </Heading>
@@ -152,7 +156,7 @@ export default function Blog({
             {t('blog.write.email')}
           </RRLink>
         </Paragraph>
-      </div>
+      </Card>
     </div>
   );
 }

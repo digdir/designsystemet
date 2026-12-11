@@ -12,7 +12,7 @@
   text-align: center;
   width: 100%;
   position: relative;
-  font-size: 16px;
+  font-size: var(--ds-body-sm-font-size);
 }
 
 .names {
@@ -24,7 +24,7 @@
 }
 
 .names div {
-  font-size: 14px;
+  font-size: var(--ds-body-xs-font-size);
   width: 100%;
   text-align: center;
   align-items: center;

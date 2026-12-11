@@ -1,6 +1,5 @@
-import { Heading, Textfield } from '@digdir/designsystemet-react';
+import { Heading, Textfield, ToggleGroup } from '@digdir/designsystemet-react';
 import { useDebounceCallback } from '@internal/components';
-import cl from 'clsx/lite';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useThemeStore } from '~/model/theme-store';
@@ -43,39 +42,29 @@ export const BorderRadiusSettings = () => {
       <Heading className={classes.heading} data-size='xs'>
         {t('borderRadius.suggested')}
       </Heading>
-      <div
+      <ToggleGroup
         className={classes.items}
-        role='radiogroup'
+        variant='secondary'
+        data-size='sm'
         aria-label={t('borderRadius.label')}
-        focusgroup='radiogroup wrap'
-        suppressHydrationWarning // Since @digdir/designsystemet-web adds attributes
+        value={String(baseBorderRadius)}
+        onChange={(value) => setBorderRadius(Number(value))}
       >
-        {borderRadiusItems.map((item) => {
-          const checked = baseBorderRadius === item.value;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: focusgroup radiogroup with custom preview content
-            <button
-              type='button'
-              role='radio'
-              aria-checked={checked}
-              className={cl('ds-focus', classes.box, checked && classes.active)}
-              // React only renders unknown attributes as strings, so `true` would be dropped
-              {...(checked && { focusgroupstart: '' as unknown as boolean })}
-              key={item.value}
-              onClick={() => {
-                setBorderRadius(item.value);
-              }}
-            >
-              <span className={classes.text}>{item.name}</span>
-              <span
-                className={classes.inner}
-                aria-hidden='true'
-                style={{ borderRadius: item.value }}
-              />
-            </button>
-          );
-        })}
-      </div>
+        {borderRadiusItems.map((item) => (
+          <ToggleGroup.Item
+            key={item.value}
+            value={String(item.value)}
+            className={classes.item}
+          >
+            <span>{item.name}</span>
+            <span
+              className={classes.preview}
+              aria-hidden='true'
+              style={{ borderRadius: item.value }}
+            />
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup>
       <Heading className={classes.heading} data-size='xs'>
         {t('borderRadius.manual')}
       </Heading>

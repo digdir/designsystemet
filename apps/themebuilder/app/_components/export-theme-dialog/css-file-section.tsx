@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   Field,
   Paragraph,
@@ -39,7 +40,7 @@ export function CssFileSection({
         <Field data-size='sm'>
           {/** biome-ignore lint/a11y/noLabelWithoutControl: field adds this */}
           <label className={cl(classes.step, 'ds-paragraph')}>
-            <span>1</span>
+            <Badge data-color='accent' count={1} />
             {t('exportTheme.css.select-theme')}
           </label>
           <Select
@@ -56,7 +57,7 @@ export function CssFileSection({
         </Field>
       )}
       <div className={classes.step}>
-        <span>{hasMultipleThemes ? 2 : 1}</span>
+        <Badge data-color='accent' count={hasMultipleThemes ? 2 : 1} />
         <Paragraph>{t('exportTheme.css.step-one')}</Paragraph>
       </div>
       {error ? (

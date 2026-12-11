@@ -103,7 +103,12 @@ export default function Text({
       <TableOfContents items={toc} level={3}>
         <div className={'toc-feedback'}>
           <Paragraph data-size='sm'>{t('toc.feedback.component')}</Paragraph>
-          <Button data-size='sm' variant='secondary' asChild>
+          <Button
+            data-size='sm'
+            variant='secondary'
+            data-color='neutral'
+            asChild
+          >
             <a href={feedbackUrl.toString()}>
               <PencilLineIcon aria-hidden /> {t('toc.feedback.link')}
             </a>

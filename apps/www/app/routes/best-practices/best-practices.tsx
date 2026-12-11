@@ -92,18 +92,16 @@ export default function BestPractices() {
               {descriptions[key as keyof typeof descriptions] || 'Beskrivelse'}
             </Paragraph>
             <Grid>
-              {value.map((item) => {
-                return (
-                  <TeaserCard
-                    key={item.title}
-                    title={item.title}
-                    href={item.url}
-                    description={item.description}
-                    author={item.author}
-                    date={formatDate(item.date, lang)}
-                  />
-                );
-              })}
+              {value.map((item) => (
+                <TeaserCard
+                  key={item.title}
+                  title={item.title}
+                  href={item.url}
+                  description={item.description}
+                  author={item.author}
+                  date={formatDate(item.date, lang)}
+                />
+              ))}
             </Grid>
           </Fragment>
         );

@@ -1,5 +1,6 @@
 import {
   Button,
+  Card,
   Checkbox,
   Heading,
   Paragraph,
@@ -85,7 +86,7 @@ const HorizontalCard = ({ color, ...rest }: CardProps) => {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.card} {...rest}>
+    <Card variant='tinted' className={classes.card} {...rest}>
       <Heading className={classes.title} data-size='2xs'>
         {color.name}
       </Heading>
@@ -111,14 +112,18 @@ const HorizontalCard = ({ color, ...rest }: CardProps) => {
           {t('colorPreview.secondary')}
         </Button>
       </div>
-    </div>
+    </Card>
   );
 };
 const VerticalCard = ({ color, ...rest }: CardProps) => {
   const { t } = useTranslation();
 
   return (
-    <div className={cl(classes.card, listClasses.card)} {...rest}>
+    <Card
+      variant='tinted'
+      className={cl(classes.card, listClasses.card)}
+      {...rest}
+    >
       <div className={listClasses.text}>
         <Heading className={listClasses.title} data-size='2xs'>
           {color.name}
@@ -145,6 +150,6 @@ const VerticalCard = ({ color, ...rest }: CardProps) => {
           {t('colorPreview.secondary')}
         </Button>
       </div>
-    </div>
+    </Card>
   );
 };

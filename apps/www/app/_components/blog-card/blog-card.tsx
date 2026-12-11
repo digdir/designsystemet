@@ -52,32 +52,17 @@ export const BlogCard = ({
         </CardBlock>
         <CardBlock>
           {tagText && (
-            <Tag className={classes.tag} data-color={tagColor} data-size='sm'>
+            <Tag data-color={tagColor} data-size='sm'>
               {tagText}
             </Tag>
           )}
-          <Heading
-            className={classes.heading}
-            level={level}
-            data-size={featured ? 'md' : 'xs'}
-          >
+          <Heading level={level} data-size={featured ? 'md' : 'xs'}>
             <Link to={href}>{title}</Link>
           </Heading>
           <Paragraph data-size={featured ? 'md' : 'sm'}>{desc}</Paragraph>
           <div className={classes.meta}>
             <AvatarStack authors={author || ''} />
-            {author ||
-              (date && (
-                <>
-                  <span>{date}</span>
-                  {author && (
-                    <>
-                      <span aria-hidden className={classes.metaSquare} />
-                      <span>{author}</span>
-                    </>
-                  )}
-                </>
-              ))}
+            {author}
           </div>
         </CardBlock>
       </article>

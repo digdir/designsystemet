@@ -1,11 +1,7 @@
-.avatar {
-  font-size: 13px;
-}
-
 .toolbar {
   display: flex;
   justify-content: space-between;
-  gap: 32px;
+  gap: var(--ds-size-8);
 
   @media screen and (max-width: 768px) {
     flex-direction: column;
@@ -15,7 +11,7 @@
 
 .toolbarLeft {
   display: flex;
-  gap: 12px;
+  gap: var(--ds-size-3);
   width: 45%;
 
   @media screen and (max-width: 768px) {

@@ -1,13 +1,13 @@
 .card {
   flex-direction: row !important;
-  gap: 24px;
+  gap: var(--ds-size-6);
   justify-content: space-between;
 }
 
 .text {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-size-2);
   justify-content: center;
 }
 
@@ -18,5 +18,5 @@
 .checkGroup {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--ds-size-6);
 }

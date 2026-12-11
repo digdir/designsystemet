@@ -9,6 +9,7 @@ export type { FooterLinkListItemProps } from './footer/footer';
 export { Footer } from './footer/footer';
 export type { HeaderSearchConfig } from './header/header';
 export { Header } from './header/header';
+export { RRLink, type RRLinkProps } from './link';
 export * from './logos';
 export {
   BorderRadiusVariablesTable,

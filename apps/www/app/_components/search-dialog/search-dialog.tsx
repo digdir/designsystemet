@@ -9,7 +9,7 @@ import {
   Tag,
 } from '@digdir/designsystemet-react';
 import type { Color, SeverityColors } from '@digdir/designsystemet-types';
-import { useDebounceCallback } from '@internal/components';
+import { RRLink as Link, useDebounceCallback } from '@internal/components';
 import {
   ComponentFillIcon,
   FileSearchIcon,
@@ -24,7 +24,6 @@ import type { CSSProperties, InputEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { highlightText } from '~/_utils/highlight';
-import { RRLink as Link } from '../link';
 import classes from './search-dialog.module.css';
 
 type SearchResult = {
