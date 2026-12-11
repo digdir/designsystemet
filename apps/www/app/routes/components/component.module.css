@@ -63,12 +63,20 @@
   padding-bottom: var(--ds-size-8);
 }
 
-.headerBottom {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-size-2);
-  padding-bottom: var(--ds-size-4);
+.headerBottom > [role='tablist'] {
+  border: 0;
 }
+
+.headerBottom a {
+  text-decoration: none;
+}
+
+.split {
+  grid-column: span 2;
+  display: inherit;
+  grid-template: inherit;
+}
+
 @container header-container (max-width: 800px) {
   .headerUpper {
     display: block;

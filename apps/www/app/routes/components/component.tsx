@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { Button, Heading, Paragraph, Tabs } from '@digdir/designsystemet-react';
 import { PencilLineIcon } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
 import type { ComponentType } from 'react';
 import type { ComponentDoc } from 'react-docgen-typescript';
 import { useTranslation } from 'react-i18next';
-import { NavLink, redirect, useRouteLoaderData } from 'react-router';
+import { Link, redirect, useRouteLoaderData } from 'react-router';
 import {
   CssAttributes,
   getAttributes,
@@ -47,6 +47,9 @@ const cssCache = new Map<
 const warnedCssFiles = new Set<string>();
 const componentPages = ['overview', 'code', 'accessibility'] as const;
 type ComponentPage = (typeof componentPages)[number];
+
+const TAB_ID_PREFIX = 'component-tab-';
+const TABPANEL_ID = 'component-tabpanel';
 
 const isComponentPage = (page: string): page is ComponentPage =>
   componentPages.includes(page as ComponentPage);
@@ -196,6 +199,7 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
       codeLink: `/${lang}/components/docs/${component}/code`,
       accessibilityLink: `/${lang}/components/docs/${component}/accessibility`,
     },
+    currentPage: compPage,
     githubLink: `https://github.com/digdir/designsystemet/tree/main/apps/www/app/content/components/${component}/${lang}/${compPage}.mdx`,
   };
 };
@@ -211,9 +215,23 @@ export const meta = ({ loaderData, location }: Route.MetaArgs) => {
 };
 
 export default function Components({
-  loaderData: { stories, mdxCode, metadata, toc, navigation, githubLink },
+  loaderData: {
+    stories,
+    mdxCode,
+    metadata,
+    toc,
+    navigation,
+    currentPage,
+    githubLink,
+  },
 }: Route.ComponentProps) {
   const { t } = useTranslation();
+  const tabs = [
+    { page: 'overview', to: navigation.overviewLink },
+    { page: 'code', to: navigation.codeLink },
+    { page: 'accessibility', to: navigation.accessibilityLink },
+  ] as const;
+  const showTabs = metadata.tabs && isComponentPage(currentPage);
   const feedbackUrl = new URL(
     'https://github.com/digdir/designsystemet/issues/new',
   );
@@ -242,62 +260,78 @@ export default function Components({
             </IconFrame>
           )}
         </div>
-        {metadata.tabs && (
-          <div className={classes.headerBottom}>
-            <Button asChild variant='tertiary' data-color='neutral'>
-              <NavLink to={navigation.overviewLink}>
-                {t('component.overview')}
-              </NavLink>
-            </Button>
-            <Button asChild variant='tertiary' data-color='neutral'>
-              <NavLink to={navigation.codeLink}>{t('component.code')}</NavLink>
-            </Button>
-            <Button asChild variant='tertiary' data-color='neutral'>
-              <NavLink to={navigation.accessibilityLink}>
-                {t('component.accessibility')}
-              </NavLink>
-            </Button>
-          </div>
+        {showTabs && (
+          <Tabs className={classes.headerBottom}>
+            <Tabs.List aria-label={metadata.title}>
+              {tabs.map(({ page, to }) => {
+                const selected = page === currentPage;
+                return (
+                  <Link
+                    key={page}
+                    to={to}
+                    id={`${TAB_ID_PREFIX}${page}`}
+                    role='tab'
+                    aria-selected={selected}
+                    aria-controls={selected ? TABPANEL_ID : undefined}
+                    tabIndex={selected ? 0 : -1}
+                    suppressHydrationWarning // Since <ds-tablist> adds attributes
+                  >
+                    {t(`component.${page}`)}
+                  </Link>
+                );
+              })}
+            </Tabs.List>
+          </Tabs>
         )}
       </div>
-      <TableOfContents items={toc} level={3}>
-        <div className={'toc-feedback'}>
-          <Paragraph data-size='sm'>{t('toc.feedback.component')}</Paragraph>
-          <Button
-            data-size='sm'
-            variant='secondary'
-            data-color='neutral'
-            asChild
-          >
-            <a href={feedbackUrl.toString()}>
-              <PencilLineIcon aria-hidden /> {t('toc.feedback.link')}
-            </a>
-          </Button>
-        </div>
-      </TableOfContents>
-
-      <div className={cl(classes.content, 'u-rich-text')}>
-        {mdxCode ? (
-          <MDXComponents
-            code={mdxCode}
-            components={{
-              ReactComponentDocs:
-                PropsTable as unknown as ComponentType<unknown>,
-              CssVariables: CssVars as unknown as ComponentType<unknown>,
-              CssAttributes: Attributes as unknown as ComponentType<unknown>,
-            }}
-          />
-        ) : (
-          stories.map((story) => (
-            <LiveComponent
-              key={story.name}
-              story={story.code}
-              name={story.name}
-              html={getStoryHtml(story)}
+      <div
+        className={classes.split}
+        {...(showTabs && {
+          'aria-labelledby': `${TAB_ID_PREFIX}${currentPage}`,
+          id: TABPANEL_ID,
+          role: 'tabpanel',
+          suppressHydrationWarning: true, // Since <ds-tablist> adds attributes,
+          tabIndex: 0,
+        })}
+      >
+        <TableOfContents items={toc} level={3}>
+          <div className={'toc-feedback'}>
+            <Paragraph data-size='sm'>{t('toc.feedback.component')}</Paragraph>
+            <Button
+              data-size='sm'
+              variant='secondary'
+              data-color='neutral'
+              asChild
+            >
+              <a href={feedbackUrl.toString()}>
+                <PencilLineIcon aria-hidden /> {t('toc.feedback.link')}
+              </a>
+            </Button>
+          </div>
+        </TableOfContents>
+        <div className={cl(classes.content, 'u-rich-text')}>
+          {mdxCode ? (
+            <MDXComponents
+              code={mdxCode}
+              components={{
+                ReactComponentDocs:
+                  PropsTable as unknown as ComponentType<unknown>,
+                CssVariables: CssVars as unknown as ComponentType<unknown>,
+                CssAttributes: Attributes as unknown as ComponentType<unknown>,
+              }}
             />
-          ))
-        )}
-        <EditPageOnGithub href={githubLink} />
+          ) : (
+            stories.map((story) => (
+              <LiveComponent
+                key={story.name}
+                story={story.code}
+                name={story.name}
+                html={getStoryHtml(story)}
+              />
+            ))
+          )}
+          <EditPageOnGithub href={githubLink} />
+        </div>
       </div>
     </>
   );
