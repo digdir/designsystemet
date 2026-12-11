@@ -47,5 +47,7 @@ jobs:
       # It can be edited by hand, e.g. in the release PR
       - name: Check changelog.json
         run: pnpm node scripts/group-changelogs.ts --check
+      - name: Test changelog generator
+        run: node --test .changeset/changelog-generator.test.ts
       - name: Biome CI
         run: pnpm biome ci .
