@@ -230,4 +230,39 @@ describe('tooltip behavior', () => {
     expect(offCenter()).toBeLessThan(1);
     tip.remove(); // Remove element
   });
+
+  it.each([
+    ['color only', '<div data-color="brand1">#</div>', 'brand1'],
+    [
+      'color and scheme on same element',
+      '<div data-color="brand1" data-color-scheme="dark">#</div>',
+      'brand1',
+    ],
+    [
+      'color closer than scheme',
+      '<div data-color-scheme="dark"><div data-color="brand1">#</div></div>',
+      'brand1',
+    ],
+    [
+      'scheme closer than color',
+      '<div data-color="brand1"><div data-color-scheme="dark">#</div></div>',
+      null,
+    ],
+    ['neither', '#', null],
+  ])('forwards data-color to tooltip: %s', async (_, html, expected) => {
+    const tip = document.createElement('div');
+    tip.showPopover = vi.fn();
+    tip.hidePopover = vi.fn();
+    setTooltipElement(tip);
+
+    document.body.innerHTML = html.replace(
+      '#',
+      '<button data-tooltip="Tip">Button</button>',
+    );
+    await tick(); // Let MutationObserver run
+
+    document.querySelector('button')?.dispatchEvent(new FocusEvent('focus'));
+    expect(tip.getAttribute('data-color')).toBe(expected);
+    tip.remove(); // Remove element
+  });
 });
