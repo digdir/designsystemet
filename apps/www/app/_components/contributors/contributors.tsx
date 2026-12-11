@@ -1,4 +1,4 @@
-import { Heading, List } from '@digdir/designsystemet-react';
+import { Card, Heading, List } from '@digdir/designsystemet-react';
 import { useTranslation } from 'react-i18next';
 
 import classes from './contributors.module.css';
@@ -14,23 +14,25 @@ export const Contributors = ({
 }: ContributorsProps) => {
   const { t } = useTranslation();
   return (
-    <section className={classes.container}>
-      <img
-        src='/img/diamond-logo.svg'
-        alt='Designsystemet logo'
-        className={classes.logo}
-      />
+    <Card asChild data-color='neutral' className={classes.container}>
+      <section>
+        <img
+          src='/img/diamond-logo.svg'
+          alt='Designsystemet logo'
+          className={classes.logo}
+        />
 
-      <div>
-        <Heading level={headingLevel} data-size='2xs'>
-          {t('contributors')}
-        </Heading>
-        <List.Unordered data-size='sm' className={classes.meta}>
-          {authors?.map((author, index) => (
-            <List.Item key={index}>{author}</List.Item>
-          ))}
-        </List.Unordered>
-      </div>
-    </section>
+        <div>
+          <Heading level={headingLevel} data-size='2xs'>
+            {t('contributors')}
+          </Heading>
+          <List.Unordered data-size='sm' className={classes.meta}>
+            {authors?.map((author, index) => (
+              <List.Item key={index}>{author}</List.Item>
+            ))}
+          </List.Unordered>
+        </div>
+      </section>
+    </Card>
   );
 };

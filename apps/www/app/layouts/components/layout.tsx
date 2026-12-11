@@ -197,7 +197,7 @@ export default function Layout({
   loaderData: { cats, sidebarSuffix },
 }: Route.ComponentProps) {
   return (
-    <div className={'l-content-container'} data-color='neutral'>
+    <div className='l-content-container'>
       <Sidebar
         cats={cats}
         title={'Components'}

@@ -2,9 +2,11 @@
   margin-inline-end: var(--ds-size-2);
 }
 
+/* Shows only its icon on narrow screens, so it gets the square shape of an icon button */
 @media (max-width: 668px) {
   .triggerButton {
-    --dsc-button-padding: var(--ds-size-2) var(--ds-size-2);
+    padding: 0;
+    width: var(--dsc-button-size);
   }
   .triggerText {
     display: none;

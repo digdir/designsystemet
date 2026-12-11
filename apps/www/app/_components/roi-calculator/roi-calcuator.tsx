@@ -1,4 +1,5 @@
 import {
+  Card,
   Fieldset,
   Heading,
   Paragraph,
@@ -27,7 +28,11 @@ export const RoiCalculator = () => {
   const savedHours = savingsFormula(numberOfDevs, newSolutions);
 
   return (
-    <div className={classes.roiCalculator}>
+    <Card
+      variant='tinted'
+      data-color='success'
+      className={classes.roiCalculator}
+    >
       <Heading>{t('roi-calculator.title')}</Heading>
       <Paragraph>{t('roi-calculator.description')}</Paragraph>
 
@@ -67,7 +72,7 @@ export const RoiCalculator = () => {
         />
       </div>
 
-      <div className={classes.result}>
+      <Card data-color='success' className={classes.result}>
         <Heading level={3}>
           {t('roi-calculator.savedHours', {
             hours: savedHours.toLocaleString(lang, {
@@ -77,7 +82,7 @@ export const RoiCalculator = () => {
             years: Math.round((savedHours / MAN_HOURS_PER_YEAR) * 10) / 10,
           })}
         </Heading>
-      </div>
-    </div>
+      </Card>
+    </Card>
   );
 };

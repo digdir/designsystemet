@@ -10,12 +10,6 @@
     background-position: center;
   }
 
-  & a svg {
-    height: 1.5rem;
-    width: auto;
-    margin-inline-end: var(--ds-size-1);
-  }
-
   @media screen and (max-width: 600px) {
     flex-direction: column;
 

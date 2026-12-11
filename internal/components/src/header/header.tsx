@@ -1,5 +1,6 @@
 import {
   Button,
+  Dialog,
   Dropdown,
   Paragraph,
   Tooltip,
@@ -9,16 +10,9 @@ import {
   MenuHamburgerIcon,
   MoonIcon,
   SunIcon,
-  XMarkIcon,
 } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
-import {
-  type FocusEvent,
-  type MouseEvent,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { DsEmbledLogo, DsFullLogo } from '../logos/designsystemet';
@@ -93,22 +87,10 @@ const Header = ({
   const [viewportWidth, setViewportWidth] = useState(0);
   const langRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
-  const hamburgerMenu = useRef<HTMLDivElement>(null);
-  const closeMenuRef = useRef<HTMLButtonElement>(null);
+  const hamburgerMenu = useRef<HTMLDialogElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   const [theme, setTheme] = useState('light');
-
-  //close mobile menu when tabfocus leaves the header
-  const handleBlur = (e: FocusEvent) => {
-    if (
-      hamburgerMenu.current &&
-      e.relatedTarget instanceof Node &&
-      !hamburgerMenu.current.contains(e.relatedTarget)
-    ) {
-      closeMenuRef.current?.click();
-    }
-  };
 
   const handleThemeChange = (
     newTheme: 'dark' | 'light',
@@ -206,18 +188,20 @@ const Header = ({
             </Link>
           </div>
           <nav data-mobile={isHamburger}>
-            <ul ref={menuRef} className={classes.desktopMenu}>
+            <ul
+              ref={menuRef}
+              className={cl('ds-list--unstyled', classes.desktopMenu)}
+            >
               {menu.map((item, index) => (
                 <li key={index}>
                   <Paragraph data-size='md' asChild>
                     <Link
                       suppressHydrationWarning
                       to={item.href}
-                      className={cl(
-                        pathname?.includes(item.href) && classes.active,
-                        classes.headerLink,
-                        'ds-focus',
-                      )}
+                      aria-current={
+                        pathname?.includes(item.href) ? 'page' : undefined
+                      }
+                      className={cl(classes.headerLink, 'ds-focus')}
                     >
                       {t(item.name)}
                     </Link>
@@ -310,59 +294,44 @@ const Header = ({
                   icon={true}
                   data-color='neutral'
                   aria-label={t('header.open-menu')}
-                  className={cl(classes.toggle, 'ds-focus')}
-                  popoverTarget='hamburgerMenu'
-                  popoverTargetAction='show'
+                  command='show-modal'
+                  commandfor='hamburgerMenu'
                 >
-                  <MenuHamburgerIcon
-                    aria-hidden
-                    color='var(--ds-color-neutral-text-default)'
-                  />
+                  <MenuHamburgerIcon aria-hidden />
                 </Button>
-                {/* biome-ignore lint/a11y/noStaticElementInteractions: onBlur bubbles from children that are interactive and must be captured here */}
-                <div
-                  className={classes.listContainer}
+                <Dialog
                   id='hamburgerMenu'
-                  popover='auto'
                   ref={hamburgerMenu}
-                  onBlur={handleBlur}
+                  placement='top'
+                  closedby='any'
+                  closeButton={t('header.close-menu')}
+                  className={classes.hamburgerMenu}
                 >
-                  <div className={classes.hamburgerHeader}>
-                    <Link
-                      className={cl(classes.hamburgerLogo, 'ds-focus')}
-                      to={logoLink}
-                      aria-label={t('header.home-link')}
-                    >
-                      <DsFullLogo />
-                    </Link>
-                    <Button
-                      data-color='neutral'
-                      ref={closeMenuRef}
-                      icon={true}
-                      popoverTarget='hamburgerMenu'
-                      popoverTargetAction='hide'
-                      variant='tertiary'
-                      aria-label={t('header.close-menu')}
-                    >
-                      <XMarkIcon
-                        aria-hidden
-                        color='var(--ds-color-neutral-text-default)'
-                      />
-                    </Button>
-                  </div>
-                  <ul className={classes.hamburgerMenuList}>
+                  <Link
+                    className={cl(classes.hamburgerLogo, 'ds-focus')}
+                    to={logoLink}
+                    aria-label={t('header.home-link')}
+                    onClick={() => hamburgerMenu.current?.close()}
+                  >
+                    <DsFullLogo />
+                  </Link>
+                  <ul
+                    className={cl(
+                      'ds-list--unstyled',
+                      classes.hamburgerMenuList,
+                    )}
+                  >
                     {menu.map((item, index) => (
                       <li key={index}>
                         <Paragraph data-size='md' asChild>
                           <Link
                             suppressHydrationWarning
                             to={item.href}
-                            onClick={() => closeMenuRef.current?.click()}
-                            className={cl(
-                              pathname?.includes(item.href) && classes.active,
-                              classes.headerLink,
-                              'ds-focus',
-                            )}
+                            onClick={() => hamburgerMenu.current?.close()}
+                            aria-current={
+                              pathname?.includes(item.href) ? 'page' : undefined
+                            }
+                            className={cl(classes.headerLink, 'ds-focus')}
                           >
                             {t(item.name)}
                           </Link>
@@ -370,7 +339,7 @@ const Header = ({
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Dialog>
               </>
             )}
           </nav>

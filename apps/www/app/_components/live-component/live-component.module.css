@@ -42,8 +42,6 @@
   }
 
   & .codeButton {
-    font-size: var(--ds-font-size-3);
-    color: var(--ds-color-neutral-text-subtle);
     font-weight: var(--ds-font-weight-regular);
     border-radius: 0;
     border-bottom-right-radius: var(--_border-radius);
@@ -55,7 +53,6 @@
     }
   }
   & .themeToggle {
-    font-size: var(--ds-font-size-3);
     border-radius: 0;
     border-bottom-left-radius: var(--_border-radius);
   }
@@ -158,7 +155,6 @@
   align-self: stretch;
   height: unset;
   border-radius: 0;
-  font-size: var(--ds-font-size-3);
   font-weight: var(--ds-font-weight-regular);
   z-index: 1;
   --dsc-button-padding: var(--ds-size-2);

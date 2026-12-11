@@ -1,4 +1,4 @@
-import { Field, Label, Select } from '@digdir/designsystemet-react';
+import { Card, Field, Label, Select } from '@digdir/designsystemet-react';
 import cl from 'clsx/lite';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -101,23 +101,40 @@ const ColorSystemView = () => {
 
   return (
     <>
-      <div
+      <Card
+        variant='tinted'
+        data-color='neutral'
         className={cl(classes.paddedPanel, classes.scroll)}
         data-color-scheme={colorScheme}
       >
         <ColorScales />
-      </div>
+      </Card>
 
-      <div className={classes.splitPanel} data-color-scheme={colorScheme}>
+      <Card
+        variant='tinted'
+        data-color='neutral'
+        className={classes.splitPanel}
+        data-color-scheme={colorScheme}
+      >
         <ColorPreview />
-      </div>
-      <div className={classes.splitPanel} data-color-scheme={colorScheme}>
+      </Card>
+      <Card
+        variant='tinted'
+        data-color='neutral'
+        className={classes.splitPanel}
+        data-color-scheme={colorScheme}
+      >
         <ColorPreviewTokens />
-      </div>
+      </Card>
 
-      <div className={classes.splitPanel} data-color-scheme={colorScheme}>
+      <Card
+        variant='tinted'
+        data-color='neutral'
+        className={classes.splitPanel}
+        data-color-scheme={colorScheme}
+      >
         <ColorContrasts />
-      </div>
+      </Card>
     </>
   );
 };
@@ -126,8 +143,13 @@ const ExamplesView = () => {
   const [colorScheme] = useColorScheme();
 
   return (
-    <div className={classes.paddedPanel} data-color-scheme={colorScheme}>
+    <Card
+      variant='tinted'
+      data-color='neutral'
+      className={classes.paddedPanel}
+      data-color-scheme={colorScheme}
+    >
       <Examples />
-    </div>
+    </Card>
   );
 };

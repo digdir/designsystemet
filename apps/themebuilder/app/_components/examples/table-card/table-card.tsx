@@ -87,13 +87,13 @@ export const TableCard = () => {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
+                      gap: 'var(--ds-size-3)',
                     }}
                   >
                     <Avatar
                       aria-label={user.name}
                       variant='circle'
-                      className={classes.avatar}
+                      data-size='xs'
                     >
                       <img src={user.avatar} alt='' />
                     </Avatar>

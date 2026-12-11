@@ -174,7 +174,7 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
           </div>
         </div>
       </div>
-      <ul className={classes.legend}>
+      <ul className={`ds-list--unstyled ${classes.legend}`}>
         <li data-mark='md'>{sizes.md}</li>
         <li data-mark='lg'>{sizes.lg}</li>
       </ul>

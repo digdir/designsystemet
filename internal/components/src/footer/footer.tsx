@@ -22,12 +22,12 @@ const LinkList = (links: FooterLinkListItemProps[]) => {
   const { t } = useTranslation();
 
   return (
-    <ul className={classes.links}>
+    <ul className={cl('ds-list--unstyled', classes.links)}>
       {links.map((item, index) => (
         <li key={index}>
           <RRLink data-color='neutral' className={classes.link} to={item.url}>
             {item.prefix}
-            {t(item.text)}
+            <span>{t(item.text)}</span>
           </RRLink>
         </li>
       ))}
@@ -65,14 +65,17 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
           </Heading>
           {LinkList(centerLinks)}
           {resetCookies && (
-            <form method='post' action='/api/consent'>
+            <form
+              method='post'
+              action='/api/consent'
+              className={classes.cookies}
+            >
               <Link asChild className={classes.link}>
                 <button
                   type='submit'
                   name='action'
                   value='delete'
                   data-color='neutral'
-                  style={{ marginTop: 'var(--ds-size-5)' }}
                 >
                   {t('footer.cookies')}
                 </button>

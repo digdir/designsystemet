@@ -1,12 +1,12 @@
 import type { ButtonProps } from '@digdir/designsystemet-react';
 import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { RRLink } from '@internal/components';
 import { PauseFillIcon, PlayFillIcon } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
 import type React from 'react';
 import type { HTMLAttributes } from 'react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RRLink } from '../link';
 import classes from './image-banner.module.css';
 
 type ImageBannerProps = {
@@ -140,18 +140,21 @@ const ImageBanner = ({
             />
           )}
         </div>
-        <div className={classes.textContainer}>
+        <div className={classes.textContainer} data-size='lg'>
           {title ? (
-            <Heading level={2} data-size='lg' className={classes.title}>
+            <Heading level={2} data-size='md' className={classes.title}>
               {title}
             </Heading>
           ) : null}
-          {description && <Paragraph data-size='lg'>{description}</Paragraph>}
+          {description && <Paragraph>{description}</Paragraph>}
           {content && content}
           {link && (
-            <RRLink to={link.href} className={classes.link}>
-              {link.prefix} {link.text}
-            </RRLink>
+            <Paragraph className={classes.link}>
+              <RRLink to={link.href}>
+                {link.prefix}
+                <span>{link.text}</span>
+              </RRLink>
+            </Paragraph>
           )}
 
           {buttons && (

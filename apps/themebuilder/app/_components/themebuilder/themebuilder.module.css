@@ -3,9 +3,9 @@
 }
 
 .content {
-  padding: 32px 40px 40px 40px;
+  padding: var(--ds-size-8) var(--ds-size-10) var(--ds-size-10);
   width: calc(100% - 550px);
-  margin-bottom: 40px;
+  margin-bottom: var(--ds-size-10);
   flex-grow: 500;
   display: flex;
   flex-direction: column;
@@ -24,7 +24,7 @@
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: var(--ds-size-6);
   flex-direction: row-reverse;
   width: 100%;
   max-width: 1920px;
@@ -77,24 +77,20 @@
   gap: var(--ds-size-4);
 }
 
-.splitPanel {
-  background-color: var(--ds-color-neutral-background-tinted);
-  border: 1px solid var(--ds-color-neutral-border-subtle);
-  border-radius: 8px;
-  margin-top: 28px;
+/* Cards around the views. Their content is spaced by itself, not by the card */
+.splitPanel,
+.paddedPanel {
+  --dsc-card-content-margin-block: 0;
+  margin-top: var(--ds-size-7);
   width: 100%;
   max-width: 1390px;
-  overflow: hidden;
+}
+
+.splitPanel {
+  --dsc-card-padding: 0;
 }
 
 .paddedPanel {
-  background-color: var(--ds-color-neutral-background-tinted);
-  border: 1px solid var(--ds-color-neutral-border-subtle);
-  border-radius: 8px;
-  margin-top: 28px;
-  width: 100%;
-  max-width: 1390px;
-  padding: var(--ds-size-6);
   align-self: flex-start;
 }
 

@@ -1,4 +1,4 @@
-import { Link, Paragraph } from '@digdir/designsystemet-react';
+import { Button, Paragraph } from '@digdir/designsystemet-react';
 import cl from 'clsx/lite';
 import type { HTMLAttributes } from 'react';
 import { useEffect, useState } from 'react';
@@ -55,8 +55,6 @@ export const TableOfContents = ({
 
   return (
     <aside
-      data-color='neutral'
-      data-size='md'
       data-toc
       className={cl(classes['table-of-contents'], className)}
       {...props}
@@ -66,17 +64,23 @@ export const TableOfContents = ({
           <Paragraph data-size='sm' asChild>
             <h2>{t('toc.title')}</h2>
           </Paragraph>
-          <ol>
+          <ol className='ds-list--unstyled'>
             {filteredItems.map((item) => (
               <li key={item.id}>
-                <Link
+                <Button
+                  asChild
+                  variant='tertiary'
                   data-size='sm'
-                  href={`#${item.id}`}
-                  data-level={item.level}
-                  aria-current={activeItem === item.id}
+                  className={classes.link}
                 >
-                  {item.title}
-                </Link>
+                  <a
+                    href={`#${item.id}`}
+                    data-level={item.level}
+                    aria-current={activeItem === item.id ? 'true' : undefined}
+                  >
+                    {item.title}
+                  </a>
+                </Button>
               </li>
             ))}
           </ol>

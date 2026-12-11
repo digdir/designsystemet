@@ -21,7 +21,7 @@
   height: 48px;
   display: flex;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--ds-body-sm-font-size);
   color: var(--ds-color-neutral-text-default);
   flex-shrink: 0;
   width: 95px;

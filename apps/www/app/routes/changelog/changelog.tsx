@@ -12,7 +12,7 @@ import {
   Tag,
   usePagination,
 } from '@digdir/designsystemet-react';
-import { Error404 } from '@internal/components';
+import { Error404, RRLink } from '@internal/components';
 import {
   ExclamationmarkTriangleIcon,
   PackageIcon,
@@ -36,7 +36,6 @@ import {
   useNavigation,
   useSearchParams,
 } from 'react-router';
-import { RRLink } from '~/_components/link';
 import { defaultComponents } from '~/_components/mdx-components/mdx-components';
 import {
   CHANGE_HEADINGS,
@@ -282,7 +281,7 @@ function Change({
         {t('changelog.packages-label')}
       </p>
       {/* A list, so screen readers read the packages separately */}
-      <ul className={classes.tags} lang={lang}>
+      <ul className={`ds-list--unstyled ${classes.tags}`} lang={lang}>
         {changelogPackages(packages).map((pkg) => (
           <li key={pkg.id}>
             <Tag data-color={pkg.color} data-size='sm'>

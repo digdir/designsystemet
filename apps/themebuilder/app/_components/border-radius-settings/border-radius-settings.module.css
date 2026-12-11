@@ -1,60 +1,41 @@
+/* Two columns of choices, each with a preview of the radius */
 .items {
+  --dsc-togglegroup-spacing: var(--ds-size-2);
+  --dsc-togglegroup-border-color: none;
+  --dsc-togglegroup-background: none;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 1.5em;
+  grid-auto-flow: row;
+  height: auto;
+  max-width: 100%;
+  margin-bottom: var(--ds-size-6);
 }
 
-.box {
-  appearance: none;
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  text-align: start;
-  width: 100%;
-  margin: 0;
-  border: 1px solid var(--ds-color-neutral-border-subtle);
-  border-radius: 4px;
-  height: 52px;
-  display: flex;
+.item {
   justify-content: space-between;
-  align-items: center;
-  padding-left: 12px;
+  border: var(--ds-border-width-default) solid var(--ds-color-border-muted);
   overflow: hidden;
-  font-size: 16px;
-  cursor: pointer;
+  padding-inline-end: 0;
+  width: auto;
+}
+.item:has(:checked) {
+  background-color: var(--ds-color-surface-hover);
 }
 
-.text {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.box:hover {
-  background-color: var(--ds-color-neutral-background-tinted);
-}
-
-.inner {
+.preview {
   background-color: var(--ds-color-neutral-background-tinted);
   border: 5px solid var(--ds-color-neutral-border-default);
-  height: 33px;
+  height: var(--ds-size-8);
   width: 72px;
   margin-right: -34px;
-}
 
-.active .inner {
-  border-color: var(--ds-color-accent-border-default);
-  background-color: var(--ds-color-accent-surface-tinted);
-}
-
-.active.box {
-  border-color: var(--ds-color-neutral-border-default);
-
-  &:not(:focus-visible) {
-    outline: 1px solid var(--ds-color-neutral-border-default);
+  .item:has(:checked) & {
+    border-color: var(--ds-color-accent-border-default);
+    background-color: var(--ds-color-accent-surface-tinted);
   }
 }
 
 .heading {
-  margin-bottom: 0.75em;
+  margin-bottom: var(--ds-size-3);
 }

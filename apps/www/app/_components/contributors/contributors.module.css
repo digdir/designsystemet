@@ -4,15 +4,14 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--ds-size-3);
+  --dsc-card-border-radius: var(--ds-border-radius-xl);
   margin-top: var(--ds-size-10);
-  padding: var(--ds-size-6);
-  border-radius: var(--ds-border-radius-xl);
-  border: 1px solid var(--ds-color-neutral-border-subtle);
   max-width: var(--short-content-width);
   scroll-margin-top: calc(var(--header-height) + 1lh);
 
   > div {
     overflow: clip;
+    margin-block: 0; /* Instead of the spacing Card gives its children, as the grid has a gap */
   }
 
   & li {
@@ -31,7 +30,7 @@
 
   @media screen and (max-width: 860px) {
     & {
-      padding: var(--ds-size-5);
+      --dsc-card-padding: var(--ds-size-5);
       margin-top: var(--ds-size-8);
     }
   }
@@ -61,8 +60,8 @@
   column-gap: var(--_column-gap);
   row-gap: 8px;
   color: var(--ds-color-neutral-text-subtle);
+  --dsc-list-padding-inline: 0;
   list-style-type: '';
-  padding-inline-start: 0;
   margin-left: calc(-1 * (var(--_column-gap) + var(--_square-size)));
 
   li {

@@ -9,11 +9,8 @@
 }
 
 .card {
-  border-radius: var(--ds-border-radius-md);
-  background-color: var(--ds-color-surface-default);
-  border: 1px solid var(--ds-color-border-muted);
-  padding: 24px;
-  gap: 20px;
+  --dsc-card-content-margin-block: 0; /* Spaced by the gap instead */
+  gap: var(--ds-size-5);
   display: flex;
   flex-direction: column;
   max-width: 100%;
@@ -21,13 +18,13 @@
 
 .tags {
   display: flex;
-  gap: 12px;
+  gap: var(--ds-size-3);
   flex-wrap: wrap;
 }
 
 .btn {
   width: 100%;
-  margin-top: 4px;
+  margin-top: var(--ds-size-1);
 }
 
 .img {
@@ -38,18 +35,17 @@
 
 .imgText {
   display: flex;
-  gap: 8px;
+  gap: var(--ds-size-2);
   flex-direction: column;
 }
 
 .imgTitle {
   margin-bottom: 0;
-  margin-top: 6px;
+  margin-top: var(--ds-size-1);
 }
 
 .imgDesc {
-  color: var(--ds-color-text-muted);
-  font-size: 16px;
+  color: var(--ds-color-neutral-text-muted);
 }
 
 .users {
@@ -60,10 +56,10 @@
 .user {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--ds-color-border-muted);
-  gap: 16px;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
+  border-bottom: var(--ds-border-width-default) solid var(--ds-color-neutral-border-muted);
+  gap: var(--ds-size-4);
+  padding-bottom: var(--ds-size-4);
+  margin-bottom: var(--ds-size-4);
 }
 
 .user:last-child {
@@ -73,14 +69,7 @@
 }
 
 .userRole {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ds-color-text-muted);
-  margin-bottom: -1px;
-}
-
-.userRole {
-  color: var(--ds-color-text-muted);
+  color: var(--ds-color-neutral-text-muted);
   font-size: 16px;
 }
 
