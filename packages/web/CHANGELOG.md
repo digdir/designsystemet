@@ -1,5 +1,15 @@
 # @digdir/designsystemet-web
 
+## 1.25.1
+
+### Patch Changes
+
+- **clickdelegatefor**: The hovered delegate target now sets attribute `data-clickdelegatehover`. The `.:click-delegate-hover` class is deprecated since CSS modules can rename it. ([#5735](https://github.com/digdir/designsystemet/pull/5735))
+
+- Update npm non-major dependencies ([#5749](https://github.com/digdir/designsystemet/pull/5749))
+
+- **Tooltip**: Now inherits `data-color` from the nearest ancestor, unless a closer `data-color-scheme` resets it. ([#5760](https://github.com/digdir/designsystemet/pull/5760))
+
 ## 1.25.0
 
 ### Patch Changes

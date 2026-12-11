@@ -1,5 +1,19 @@
 # Change Log
 
+## 1.25.1
+
+### Patch Changes
+
+- **List**: Bullets and numbers now show when a CSS reset such as Tailwind Preflight sets `list-style: none`. ([#5742](https://github.com/digdir/designsystemet/pull/5742))
+
+- **Dialog**: Use native scroll prevention for modal dialogs in Chrome, Edge, and Firefox, and apply `overflow: hidden` to `body` only in Safari. This prevents page jumps when the scrollbar disappears. ([#5744](https://github.com/digdir/designsystemet/pull/5744))
+
+- **clickdelegatefor**: The hovered delegate target now sets attribute `data-clickdelegatehover`. The `.:click-delegate-hover` class is deprecated since CSS modules can rename it. ([#5735](https://github.com/digdir/designsystemet/pull/5735))
+
+- **Popover, Tooltip**: Arrow is no longer above the floating element. ([#5739](https://github.com/digdir/designsystemet/pull/5739))
+
+- **Input**: Hover effect now renders with better performance. (thanks [@torgeirf](https://github.com/torgeirf)) ([#5735](https://github.com/digdir/designsystemet/pull/5735))
+
 ## 1.25.0
 
 ### Patch Changes
