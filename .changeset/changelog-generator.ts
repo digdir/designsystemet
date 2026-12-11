@@ -1,17 +1,36 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
+import { parseEnv } from 'node:util';
 import type { ChangelogFunctions } from '@changesets/types';
 import { getCommitInfo, getPullRequestInfo } from '@changesets/get-github-info';
 
-const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL || 'https://github.com';
-const GITHUB_API_URL = process.env.GITHUB_API_URL || 'https://api.github.com';
+/** `.env` in the folder it runs from, which `@changesets/get-github-info` also reads */
+const envFile = (() => {
+	try {
+		return parseEnv(readFileSync(path.resolve(process.cwd(), '.env'), 'utf8'));
+	} catch {
+		return {};
+	}
+})();
+/** Like in `@changesets/get-github-info`: from the environment, or else from `.env` */
+const env = (name: string): string | undefined => process.env[name] || envFile[name];
+
+const GITHUB_SERVER_URL = env('GITHUB_SERVER_URL') || 'https://github.com';
+const GITHUB_API_URL = env('GITHUB_API_URL') || 'https://api.github.com';
+const GITHUB_TOKEN = env('GITHUB_TOKEN');
+
+// From 4 characters, the shortest abbreviation git accepts
+const SHA = /^[0-9a-f]{4,40}$/i;
 
 /** The subject of a commit, or undefined when it is not in this clone */
 const commitSubject = (commit: string): string | undefined => {
-	// Only a SHA, so a `commit:` hint in a changeset is never read as a git option
-	if (!/^[0-9a-f]{7,40}$/i.test(commit)) return undefined;
+	// Only a SHA, so it is never read as a git option
+	if (!SHA.test(commit)) return undefined;
 	try {
-		return execFileSync('git', ['log', '-1', '--format=%s', commit], {
+		// `^{commit}` and `--`, so it is never read as a branch or a file path
+		return execFileSync('git', ['log', '-1', '--format=%s', `${commit}^{commit}`, '--'], {
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore']
 		}).trim();
@@ -20,26 +39,45 @@ const commitSubject = (commit: string): string | undefined => {
 	}
 };
 
+/** Per pull request, as the release line of a changeset is made once for each of its packages */
+const pullRequestChecks = new Map<string, Promise<boolean>>();
+
 /**
  * Whether a number is a pull request in the repo, and not an issue. Asked through the REST API,
  * as `getPullRequestInfo` throws for an issue, and also fails the other lookups it is batched with.
+ *
+ * Throws when GitHub can't answer, e.g. when rate limited, like the lookups in
+ * `@changesets/get-github-info` do, instead of linking the wrong pull request.
  */
-const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
-	try {
-		const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
-			headers: {
-				Accept: 'application/vnd.github+json',
-				...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
+const isPullRequest = (repo: string, pull: number): Promise<boolean> => {
+	const key = `${repo}#${pull}`;
+	let check = pullRequestChecks.get(key);
+	if (!check) {
+		check = (async () => {
+			const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
+				headers: {
+					Accept: 'application/vnd.github+json',
+					...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` })
+				},
+				// A stalled connection stops the release with this pull request named, not at the job's timeout
+				signal: AbortSignal.timeout(30_000)
+			});
+			if (!response.ok && response.status !== 404) {
+				// The start of the body, as it can be a whole HTML error page
+				const body = (await response.text()).slice(0, 200);
+				throw new Error(`${response.status} ${body}`);
 			}
+			// Only the status is needed
+			await response.body?.cancel();
+			return response.ok;
+		})().catch((error: unknown) => {
+			// The reason in the message, as changesets only prints the message
+			const reason = error instanceof Error ? error.message : String(error);
+			throw new Error(`Could not check if #${pull} is a pull request: ${reason}`, { cause: error });
 		});
-		if (!response.ok && response.status !== 404) {
-			console.warn(`Could not check if #${pull} is a pull request: ${response.status}`);
-		}
-		return response.ok;
-	} catch (error) {
-		console.warn(`Could not check if #${pull} is a pull request`, error);
-		return false;
+		pullRequestChecks.set(key, check);
 	}
+	return check;
 };
 
 /** Per commit, as the release line of a changeset is made once for each of its packages */
@@ -54,7 +92,8 @@ const pullsFromCommitSubjects = new Map<string, Promise<number | undefined>>();
  * request of that branch instead of the pull requests they came from.
  */
 const pullFromCommitSubject = (repo: string, commit: string): Promise<number | undefined> => {
-	let pull = pullsFromCommitSubjects.get(commit);
+	const key = `${repo}@${commit}`;
+	let pull = pullsFromCommitSubjects.get(key);
 	if (!pull) {
 		pull = (async () => {
 			const match = /\(#(\d+)\)$/.exec(commitSubject(commit) ?? '');
@@ -62,7 +101,7 @@ const pullFromCommitSubject = (repo: string, commit: string): Promise<number | u
 			const number = Number(match[1]);
 			return (await isPullRequest(repo, number)) ? number : undefined;
 		})();
-		pullsFromCommitSubjects.set(commit, pull);
+		pullsFromCommitSubjects.set(key, pull);
 	}
 	return pull;
 };
@@ -124,7 +163,9 @@ const changelogFunctions: ChangelogFunctions = {
 				return '';
 			})
 			.replace(/^\s*commit:\s*([^\s]+)/im, (_, commit) => {
-				commitFromSummary = commit;
+				// Anything else stops the release, as GitHub fails all lookups sent with it
+				if (SHA.test(commit)) commitFromSummary = commit;
+				else console.warn(`Ignored "commit: ${commit}" in .changeset/${changeset.id}.md, as it is not a commit SHA`);
 				return '';
 			})
 			.replace(/^\s*(?:author|user):\s*@?([^\s]+)/gim, (_, user) => {
@@ -153,10 +194,18 @@ const changelogFunctions: ChangelogFunctions = {
 			.map((l) => linkifyThanksHints(linkifyIssueHints(l.trimEnd())));
 
 		const links = await (async () => {
-			if (prFromSummary !== undefined) {
+			// An issue or a missing number stops the release in `getPullRequestInfo`, see isPullRequest
+			const pullFromSummary =
+				prFromSummary !== undefined && (await isPullRequest(repo, prFromSummary))
+					? prFromSummary
+					: undefined;
+			if (prFromSummary !== undefined && pullFromSummary === undefined) {
+				console.warn(`Ignored "pr: ${prFromSummary}" in .changeset/${changeset.id}.md, as GitHub found no pull request with that number. If it is one, check that GITHUB_TOKEN can read the repo`);
+			}
+			if (pullFromSummary !== undefined) {
 				const info = await getPullRequestInfo({
 					repo,
-					pull: prFromSummary
+					pull: pullFromSummary
 				});
 				let commit = info?.commit?.markdownLink;
 				if (commitFromSummary) {
