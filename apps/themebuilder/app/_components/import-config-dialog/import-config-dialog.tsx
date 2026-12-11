@@ -1,5 +1,6 @@
 import {
   Button,
+  Card,
   Dialog,
   Field,
   Heading,
@@ -119,7 +120,7 @@ export function ImportConfigDialog() {
                   aria-invalid={errors.length > 0 || undefined}
                   suppressHydrationWarning
                 />
-                <ul lang='en'>
+                <ul className='ds-list--unstyled' lang='en'>
                   {errors.map((message) => (
                     <ValidationMessage key={message} asChild>
                       <li>{message}</li>
@@ -156,7 +157,11 @@ export function ImportConfigDialog() {
                   <div className={classes.themeList}>
                     {Object.entries(config.themes).map(
                       ([themeName, themeConfig]) => (
-                        <div key={themeName} className={classes.themeItem}>
+                        <Card
+                          key={themeName}
+                          data-color='neutral'
+                          className={classes.themeItem}
+                        >
                           <div>
                             <Paragraph className={classes.themeName}>
                               {themeName}
@@ -189,7 +194,7 @@ export function ImportConfigDialog() {
                             <PencilIcon aria-hidden='true' />
                             {t('importConfig.edit-theme')}
                           </Button>
-                        </div>
+                        </Card>
                       ),
                     )}
                   </div>

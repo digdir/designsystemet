@@ -5,9 +5,9 @@
   align-items: center;
   justify-content: center;
   color: black;
-  font-weight: 400;
+  font-weight: var(--ds-font-weight-regular);
   border: 1px solid var(--ds-color-neutral-border-subtle);
-  border-radius: 4px;
+  border-radius: var(--ds-border-radius-sm);
   cursor: pointer;
 }
 

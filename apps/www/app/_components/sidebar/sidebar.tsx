@@ -1,11 +1,11 @@
 import {
   Button,
-  Link,
+  Dialog,
   Paragraph,
   EXPERIMENTAL_Suggestion as Suggestion,
 } from '@digdir/designsystemet-react';
 import { useDebounceCallback } from '@internal/components';
-import { ChevronRightLastIcon, XMarkIcon } from '@navikt/aksel-icons';
+import { ChevronRightLastIcon } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
 import {
   type HTMLAttributes,
@@ -51,7 +51,7 @@ export const Sidebar = ({
   ...props
 }: SidebarProps) => {
   const { t } = useTranslation();
-  const closeMenuRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
 
   const filteredCats = useMemo(() => {
@@ -101,6 +101,75 @@ export const Sidebar = ({
     );
   }, [searchable, query, resultCount, t, debouncedAnnounce]);
 
+  /* Rendered twice: inline on wide screens, and in a drawer on narrow screens. Only one is shown at a time */
+  const nav = (
+    <nav aria-label={t(`sidebar.${title}`, title)}>
+      {hideCatTitle ? null : (
+        <Paragraph data-size='md' className={classes.title}>
+          {t(`sidebar.${title}`, title)}
+        </Paragraph>
+      )}
+      {searchable ? (
+        <Suggestion className={classes.search} data-size='sm'>
+          <Suggestion.Input
+            type='search'
+            aria-label={t('sidebar.search.label', 'Search')}
+            onInput={(e) => setQuery(e.currentTarget.value)}
+          />
+          <Suggestion.Clear onClick={() => setQuery('')} />
+        </Suggestion>
+      ) : null}
+      {searchable ? (
+        <div
+          className='ds-sr-only'
+          aria-live='assertive'
+          aria-atomic='true'
+          aria-relevant='text'
+        >
+          {announce}
+        </div>
+      ) : null}
+      {searchable && !hasResults ? (
+        <Paragraph data-size='sm' className={classes.noResults}>
+          {t('sidebar.search.noResults', 'No results')}
+        </Paragraph>
+      ) : null}
+      <ul className='ds-list--unstyled'>
+        {Object.entries(filteredCats).map(([key, value]) => {
+          if (!value.length) {
+            return null;
+          }
+          return (
+            <li key={key} className={classes.listGroup}>
+              <Paragraph data-size='sm' className={classes.innerTitle} asChild>
+                <div>{t(`sidebar.categories.${key}`, key)}</div>
+              </Paragraph>
+              <ul className={cl('ds-list--unstyled', classes.innerList)}>
+                {value.map((item) => (
+                  <li key={item.url}>
+                    <Button
+                      asChild
+                      variant='tertiary'
+                      data-size='sm'
+                      className={classes.link}
+                    >
+                      <NavLink
+                        to={item.url + (suffix[key] || '')}
+                        onClick={() => dialogRef.current?.close()}
+                      >
+                        {t(`sidebar.items.${item.title}`, item.title)}
+                      </NavLink>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+
   return (
     <div
       className={cl(className, 'l-sidebar-left', classes.sidebar)}
@@ -111,95 +180,23 @@ export const Sidebar = ({
         data-size='md'
         data-color='neutral'
         variant='secondary'
-        popoverTarget='sidebar-nav'
-        popoverTargetAction='show'
+        command='show-modal'
+        commandfor='sidebar-nav'
       >
         {t('sidebar.show')} {t(`sidebar.sidebar`)}
         <ChevronRightLastIcon aria-hidden />
       </Button>
-
-      <nav popover='auto' id='sidebar-nav' className={cl(classes.menu)}>
-        <Button
-          data-color='neutral'
-          ref={closeMenuRef}
-          icon={true}
-          popoverTarget='sidebar-nav'
-          popoverTargetAction='hide'
-          variant='secondary'
-          aria-label={t('header.close-menu')}
-          className={classes.closeButton}
-        >
-          <XMarkIcon aria-hidden />
-          {/* {t('sidebar.hide')} {t(`sidebar.sidebar`)} */}
-        </Button>
-        {hideCatTitle ? null : (
-          <Paragraph data-size='md' className={classes.title}>
-            {t(`sidebar.${title}`, title)}
-          </Paragraph>
-        )}
-        {searchable ? (
-          <Suggestion className={classes.search} data-size='sm'>
-            <Suggestion.Input
-              type='search'
-              aria-label={t('sidebar.search.label', 'Search')}
-              onInput={(e) => setQuery(e.currentTarget.value)}
-            />
-            <Suggestion.Clear onClick={() => setQuery('')} />
-          </Suggestion>
-        ) : null}
-        {searchable ? (
-          <div
-            className='ds-sr-only'
-            aria-live='assertive'
-            aria-atomic='true'
-            aria-relevant='text'
-          >
-            {announce}
-          </div>
-        ) : null}
-        {searchable && !hasResults ? (
-          <Paragraph data-size='sm' className={classes.noResults}>
-            {t('sidebar.search.noResults', 'No results')}
-          </Paragraph>
-        ) : null}
-        <ul className={classes.list}>
-          {Object.entries(filteredCats).map(([key, value]) => {
-            if (!value.length) {
-              return null;
-            }
-            return (
-              <li key={key} className={classes.listGroup}>
-                <Paragraph asChild>
-                  <div className={classes.innerTitle}>
-                    {t(`sidebar.categories.${key}`, key)}
-                  </div>
-                </Paragraph>
-                <ul className={classes.innerList}>
-                  {value.map((item) => {
-                    const url = `${item.url}`;
-
-                    return (
-                      <li key={item.url} className={classes.listItem}>
-                        <Paragraph asChild data-size='sm'>
-                          <Link asChild>
-                            <NavLink
-                              to={url + (suffix[key] || '')}
-                              className={cl(classes.link)}
-                              onClick={() => closeMenuRef.current?.click()}
-                            >
-                              {t(`sidebar.items.${item.title}`, item.title)}
-                            </NavLink>
-                          </Link>
-                        </Paragraph>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <div className={classes.inline}>{nav}</div>
+      <Dialog
+        id='sidebar-nav'
+        ref={dialogRef}
+        placement='left'
+        closedby='any'
+        closeButton={t('header.close-menu')}
+        className={classes.drawer}
+      >
+        {nav}
+      </Dialog>
     </div>
   );
 };

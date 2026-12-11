@@ -32,14 +32,14 @@
 }
 
 .help {
-  gap: 8px;
+  gap: var(--ds-size-2);
   display: flex;
 }
 
 .helpContent {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--ds-size-1);
 }
 
 .helpIcon {
@@ -110,21 +110,11 @@
 }
 
 .step {
+  --dsc-badge-size--count: var(--ds-size-8);
   display: flex;
+  align-items: center;
   gap: var(--ds-size-4);
   margin-block-start: var(--ds-size-4);
-  & > span {
-    background-color: var(--ds-color-accent-base-default);
-    color: var(--ds-color-accent-base-contrast-default);
-    aspect-ratio: 1;
-    border-radius: var(--ds-border-radius-full);
-    width: var(--ds-size-8);
-    height: var(--ds-size-8);
-    display: grid;
-    place-items: center;
-    font-size: var(--ds-body-sm-font-size);
-    font-weight: 500;
-  }
 }
 
 @media (max-width: 1150px) {

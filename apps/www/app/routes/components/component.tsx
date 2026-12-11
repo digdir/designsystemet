@@ -244,15 +244,15 @@ export default function Components({
         </div>
         {metadata.tabs && (
           <div className={classes.headerBottom}>
-            <Button asChild variant='tertiary'>
+            <Button asChild variant='tertiary' data-color='neutral'>
               <NavLink to={navigation.overviewLink}>
                 {t('component.overview')}
               </NavLink>
             </Button>
-            <Button asChild variant='tertiary'>
+            <Button asChild variant='tertiary' data-color='neutral'>
               <NavLink to={navigation.codeLink}>{t('component.code')}</NavLink>
             </Button>
-            <Button asChild variant='tertiary'>
+            <Button asChild variant='tertiary' data-color='neutral'>
               <NavLink to={navigation.accessibilityLink}>
                 {t('component.accessibility')}
               </NavLink>
@@ -263,7 +263,12 @@ export default function Components({
       <TableOfContents items={toc} level={3}>
         <div className={'toc-feedback'}>
           <Paragraph data-size='sm'>{t('toc.feedback.component')}</Paragraph>
-          <Button data-size='sm' variant='secondary' asChild>
+          <Button
+            data-size='sm'
+            variant='secondary'
+            data-color='neutral'
+            asChild
+          >
             <a href={feedbackUrl.toString()}>
               <PencilLineIcon aria-hidden /> {t('toc.feedback.link')}
             </a>

@@ -3,7 +3,7 @@
   inset: 0;
   background-color: var(--ds-color-neutral-background-default);
   padding: 24px;
-  border-radius: 8px;
+  border-radius: var(--ds-border-radius-md);
   z-index: 5;
   overflow-y: auto;
 }
@@ -18,8 +18,8 @@
 }
 
 .label {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
   margin-bottom: 12px;
 }
 
@@ -33,13 +33,13 @@
 .colorPreviewContainer {
   border: 1px solid var(--ds-color-neutral-border-subtle);
   margin-bottom: 16px;
-  border-radius: 8px;
+  border-radius: var(--ds-border-radius-md);
 }
 
 .colorPreview {
   height: 60px;
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--ds-border-radius-md);
 }
 
 .back {

@@ -179,8 +179,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-size-2);
-  list-style: none;
-  padding: 0;
 
   :global(.ds-tag) {
     font-weight: var(--ds-font-weight-medium);

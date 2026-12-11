@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { Heading, Link, Paragraph } from '@digdir/designsystemet-react';
+import { Card, Heading, Link, Paragraph } from '@digdir/designsystemet-react';
 import {
   BranchingIcon,
   ComponentIcon,
@@ -299,7 +299,7 @@ export default function Home({ loaderData: { posts } }: Route.ComponentProps) {
             </span>
           </div>
         </div>
-        <div className={classes.joinCard}>
+        <Card data-color='neutral' className={classes.joinCard}>
           <img src={logoPath} alt='' />
           <div>
             <Heading level={2} data-size='md'>
@@ -342,7 +342,7 @@ export default function Home({ loaderData: { posts } }: Route.ComponentProps) {
               </Link>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

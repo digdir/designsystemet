@@ -1,9 +1,7 @@
-import { Link, type LinkProps } from '@digdir/designsystemet-react';
-import cl from 'clsx/lite';
+import { Button, type LinkProps } from '@digdir/designsystemet-react';
+import { Github } from '@internal/components';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { Github } from '../logos/github';
-import classes from './edit-page-on-github.module.css';
 
 export const EditPageOnGithub = ({
   className,
@@ -25,15 +23,16 @@ export const EditPageOnGithub = ({
     : `https://github.com/digdir/designsystemet/tree/main/apps/www/app/content/${page}/${lang}/${restPath}.mdx`;
 
   return (
-    <Link
-      href={genRef}
-      target='_blank'
-      rel='noopener noreferrer'
-      {...rest}
-      className={cl(classes.githubLink, className)}
+    <Button
+      asChild
+      data-variant='secondary'
+      data-color='neutral'
+      data-size='sm'
     >
-      <Github aria-hidden='true' />
-      {t('editOnGithub')}
-    </Link>
+      <a href={genRef} target='_blank' rel='noopener noreferrer' {...rest}>
+        <Github aria-hidden='true' />
+        {t('editOnGithub')}
+      </a>
+    </Button>
   );
 };
