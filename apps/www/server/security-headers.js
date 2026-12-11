@@ -44,7 +44,8 @@ const contentSecurityPolicy = Object.entries(csp)
   .join('; ');
 
 const isPage = (path) =>
-  /^\/(?:no|en)(?:\/|$)/.test(path) && !path.split('/').pop()?.includes('.');
+  /^\/(?:no|en)(?:\/|$)/.test(path) &&
+  !path.replace(/\/+$/, '').split('/').pop()?.includes('.');
 
 /**
  * Security/CSP headers, Link headers (RFC 8288 / RFC 9727) and TRACE
