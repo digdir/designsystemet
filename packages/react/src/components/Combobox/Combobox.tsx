@@ -377,6 +377,7 @@ export const ComboboxComponent = forwardRef<HTMLInputElement, ComboboxProps>(
             disabled && 'ds-combobox__disabled',
             className,
           )}
+          // biome-ignore lint/style/noInlineStyles: passes through the consumer's own style prop
           style={style}
           ref={portalRef}
         >
@@ -438,6 +439,7 @@ export const ComboboxComponent = forwardRef<HTMLInputElement, ComboboxProps>(
               >
                 {virtual && (
                   <div
+                    // biome-ignore lint/style/noInlineStyles: only rendered client-side when the list is open
                     style={{
                       height: `${rowVirtualizer.getTotalSize()}px`,
                       width: '100%',
@@ -450,6 +452,7 @@ export const ComboboxComponent = forwardRef<HTMLInputElement, ComboboxProps>(
                         key={virtualRow.index}
                         ref={rowVirtualizer.measureElement}
                         data-index={virtualRow.index}
+                        // biome-ignore lint/style/noInlineStyles: only rendered client-side when the list is open
                         style={{
                           position: 'absolute',
                           top: 0,
