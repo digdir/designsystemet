@@ -1,7 +1,7 @@
 {
   "name": "figma-ui-kit",
   "private": true,
-  "version": "1.25.0",
+  "version": "1.25.1",
   "description": "",
   "main": "index.js",
   "scripts": {

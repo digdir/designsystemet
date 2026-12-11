@@ -1,7 +1,7 @@
 {
   "name": "@web/www",
   "private": true,
-  "version": "1.25.0",
+  "version": "1.25.1",
   "type": "module",
   "scripts": {
     "build": "react-router typegen && react-router build",
