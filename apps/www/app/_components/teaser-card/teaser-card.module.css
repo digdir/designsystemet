@@ -1,19 +1,18 @@
 .card {
-  background-color: var(--ds-color-neutral-surface-default);
-  padding: var(--ds-size-7);
+  padding: var(--ds-size-6);
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-3);
   color: inherit;
   text-decoration: none;
   border-radius: var(--ds-border-radius-xl);
-  border: 1px solid var(--ds-color-neutral-border-subtle);
+  border: 1px solid var(--ds-color-border-subtle);
   outline: 1px solid transparent;
   transition: 0.2s ease;
   transition-property: border-color, outline;
   &:hover {
-    border-color: var(--ds-color-neutral-border-strong);
-    outline: 1px solid var(--ds-color-neutral-border-strong);
+    border-color: var(--ds-color-border-strong);
+    outline: 1px solid var(--ds-color-border-strong);
   }
   &:has(:focus-visible) {
     box-shadow: var(--dsc-focus-boxShadow);
@@ -36,7 +35,7 @@
 
 .desc {
   margin-block: 0;
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
 }
 .seperator {
   font-size: 2rem;
@@ -44,9 +43,11 @@
 }
 
 .meta {
+  border-top: 1px solid var(--ds-color-border-subtle);
+  padding-top: var(--ds-size-4);
   font-size: 1rem;
   margin-top: auto;
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
   display: flex;
   align-items: center;
   flex-wrap: wrap;

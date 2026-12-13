@@ -19,7 +19,7 @@ const TeaserCard = ({
   date,
 }: TeaserCardProps) => {
   return (
-    <Card className={classes.card} asChild>
+    <Card className={classes.card} data-color='neutral' asChild>
       <article>
         <Heading level={3} data-size='xs' className={classes.title}>
           <Link to={href}>{title}</Link>

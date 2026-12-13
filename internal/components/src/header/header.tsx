@@ -79,6 +79,10 @@ const Header = ({
 }: HeaderProps) => {
   const { pathname, search } = useLocation();
   const { t } = useTranslation();
+  const currentSection = (href: string) => {
+    if (pathname === href || pathname === `${href}/`) return 'page';
+    if (pathname.startsWith(`${href}/`)) return 'location';
+  };
 
   const getNewLangPaths = () => {
     const pathWithoutLang = pathname.split('/').slice(2).join('/');
@@ -186,6 +190,7 @@ const Header = ({
         );
       })}
       <header
+        data-color='neutral'
         className={cl(
           classes.header,
           isHamburger && classes.hamburger,
@@ -213,11 +218,9 @@ const Header = ({
                     <Link
                       suppressHydrationWarning
                       to={item.href}
-                      className={cl(
-                        pathname?.includes(item.href) && classes.active,
-                        classes.headerLink,
-                        'ds-focus',
-                      )}
+                      aria-current={currentSection(item.href)}
+                      data-color='accent'
+                      className={cl(classes.headerLink, 'ds-focus')}
                     >
                       {t(item.name)}
                     </Link>
@@ -358,11 +361,9 @@ const Header = ({
                             suppressHydrationWarning
                             to={item.href}
                             onClick={() => closeMenuRef.current?.click()}
-                            className={cl(
-                              pathname?.includes(item.href) && classes.active,
-                              classes.headerLink,
-                              'ds-focus',
-                            )}
+                            aria-current={currentSection(item.href)}
+                            data-color='accent'
+                            className={cl(classes.headerLink, 'ds-focus')}
                           >
                             {t(item.name)}
                           </Link>

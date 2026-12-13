@@ -17,7 +17,12 @@ const BannerRoot = ({ icon, className, children, ...props }: BannerProps) => {
   return (
     <div {...props} className={cl(classes.bannerContainer, className)}>
       <div className={classes.banner}>
-        <div className={classes.text}>{children}</div>
+        <div
+          className={cl('u-page-heading', classes.text)}
+          data-color='neutral'
+        >
+          {children}
+        </div>
         <IconFrame className={classes.iconFrame}>{icon}</IconFrame>
       </div>
     </div>
@@ -26,26 +31,14 @@ const BannerRoot = ({ icon, className, children, ...props }: BannerProps) => {
 
 type BannerHeadingProps = Omit<HeadingProps, 'size'>;
 
-const BannerHeading = ({ className, ...props }: BannerHeadingProps) => {
-  return (
-    <Heading
-      data-size='lg'
-      className={cl(classes.heading, className)}
-      {...props}
-    />
-  );
+const BannerHeading = (props: BannerHeadingProps) => {
+  return <Heading data-size='lg' {...props} />;
 };
 
 type BannerIngressProps = ParagraphProps;
 
-const BannerIngress = ({ className, ...props }: BannerIngressProps) => {
-  return (
-    <Paragraph
-      variant='long'
-      className={cl(classes.ingress, className)}
-      {...props}
-    />
-  );
+const BannerIngress = (props: BannerIngressProps) => {
+  return <Paragraph variant='long' {...props} />;
 };
 
 type BannerComponent = typeof BannerRoot & {

@@ -95,7 +95,7 @@ export default function Text({
   feedbackUrl.searchParams.set('title', `Feedback: ${frontmatter.title}`);
   return (
     <>
-      <div className={classes.textPageHeader}>
+      <div className={cl('u-page-heading', classes.textPageHeader)}>
         <Heading data-size='lg' level={1}>
           {frontmatter.title}
         </Heading>

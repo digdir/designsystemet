@@ -1,11 +1,19 @@
 import {
   Button,
+  Details,
   Link,
   Paragraph,
   EXPERIMENTAL_Suggestion as Suggestion,
 } from '@digdir/designsystemet-react';
 import { useDebounceCallback } from '@internal/components';
-import { ChevronRightLastIcon, XMarkIcon } from '@navikt/aksel-icons';
+import {
+  ChevronDownIcon,
+  ComponentFillIcon,
+  HexagonGridIcon,
+  InformationIcon,
+  TasklistIcon,
+  XMarkIcon,
+} from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
 import {
   type HTMLAttributes,
@@ -15,8 +23,15 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { NavLink, useParams } from 'react-router';
 import classes from './sidebar.module.css';
+
+const sections = {
+  intro: { icon: <InformationIcon aria-hidden />, color: 'brand2' },
+  fundamentals: { icon: <TasklistIcon aria-hidden />, color: 'brand2' },
+  patterns: { icon: <HexagonGridIcon aria-hidden />, color: 'brand1' },
+  components: { icon: <ComponentFillIcon aria-hidden />, color: 'brand3' },
+} as const;
 
 export type SidebarProps = {
   cats: {
@@ -26,8 +41,7 @@ export type SidebarProps = {
       keywords?: string;
     }[];
   };
-  title: string;
-  hideCatTitle?: boolean;
+  section: keyof typeof sections;
   /**
    * Show a search input above the sidebar navigation that filters items by
    * title and keywords.
@@ -43,14 +57,16 @@ export type SidebarProps = {
 
 export const Sidebar = ({
   cats,
-  title,
-  hideCatTitle = false,
+  section,
   searchable = false,
   suffix = {},
   className,
   ...props
 }: SidebarProps) => {
   const { t } = useTranslation();
+  const { lang } = useParams();
+  const { color, icon } = sections[section];
+  const title = t(`${section}.title`);
   const closeMenuRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState('');
 
@@ -104,49 +120,68 @@ export const Sidebar = ({
   return (
     <div
       className={cl(className, 'l-sidebar-left', classes.sidebar)}
+      data-color='neutral'
       {...props}
     >
       <Button
         className={classes.toggleBtn}
         data-size='md'
-        data-color='neutral'
-        variant='secondary'
+        data-color={color}
+        variant='tertiary'
         popoverTarget='sidebar-nav'
         popoverTargetAction='show'
       >
-        {t('sidebar.show')} {t(`sidebar.sidebar`)}
-        <ChevronRightLastIcon aria-hidden />
+        {icon}
+        {title}
+        <span className='ds-sr-only'>
+          {t('sidebar.show')} {t('sidebar.sidebar')}
+        </span>
+        <ChevronDownIcon aria-hidden />
       </Button>
 
-      <nav popover='auto' id='sidebar-nav' className={cl(classes.menu)}>
-        <Button
-          data-color='neutral'
-          ref={closeMenuRef}
-          icon={true}
-          popoverTarget='sidebar-nav'
-          popoverTargetAction='hide'
-          variant='secondary'
-          aria-label={t('header.close-menu')}
-          className={classes.closeButton}
-        >
-          <XMarkIcon aria-hidden />
-          {/* {t('sidebar.hide')} {t(`sidebar.sidebar`)} */}
-        </Button>
-        {hideCatTitle ? null : (
-          <Paragraph data-size='md' className={classes.title}>
-            {t(`sidebar.${title}`, title)}
-          </Paragraph>
-        )}
-        {searchable ? (
-          <Suggestion className={classes.search} data-size='sm'>
-            <Suggestion.Input
-              type='search'
-              aria-label={t('sidebar.search.label', 'Search')}
-              onInput={(e) => setQuery(e.currentTarget.value)}
-            />
-            <Suggestion.Clear onClick={() => setQuery('')} />
-          </Suggestion>
-        ) : null}
+      <nav
+        popover='auto'
+        id='sidebar-nav'
+        aria-label={title}
+        className={classes.menu}
+      >
+        <div className={classes.tools}>
+          <div className={classes.title}>
+            <Link asChild data-color={color}>
+              <NavLink
+                to={`/${lang}/${section}`}
+                end
+                onClick={() => closeMenuRef.current?.click()}
+              >
+                {icon}
+                {title}
+              </NavLink>
+            </Link>
+            <Button
+              data-color='neutral'
+              ref={closeMenuRef}
+              icon={true}
+              popoverTarget='sidebar-nav'
+              popoverTargetAction='hide'
+              variant='tertiary'
+              aria-label={t('header.close-menu')}
+              className={classes.closeButton}
+            >
+              <XMarkIcon aria-hidden />
+            </Button>
+          </div>
+          {searchable ? (
+            <Suggestion className={classes.search} data-size='sm'>
+              <Suggestion.Input
+                type='search'
+                aria-label={t('sidebar.search.label')}
+                placeholder={t('sidebar.search.label')}
+                onInput={(e) => setQuery(e.currentTarget.value)}
+              />
+              <Suggestion.Clear onClick={() => setQuery('')} />
+            </Suggestion>
+          ) : null}
+        </div>
         {searchable ? (
           <div
             className='ds-sr-only'
@@ -162,43 +197,53 @@ export const Sidebar = ({
             {t('sidebar.search.noResults', 'No results')}
           </Paragraph>
         ) : null}
-        <ul className={classes.list}>
-          {Object.entries(filteredCats).map(([key, value]) => {
-            if (!value.length) {
-              return null;
-            }
+        {Object.entries(filteredCats).map(([key, value]) => {
+          if (!value.length) {
+            return null;
+          }
+          const label = t(`sidebar.categories.${key}`, key);
+          const links = (
+            <ul className={classes.list}>
+              {value.map((item) => (
+                <li key={item.url}>
+                  <Link asChild data-color='accent' data-size='sm'>
+                    <NavLink
+                      to={item.url + (suffix[key] || '')}
+                      className={classes.link}
+                      onClick={() => closeMenuRef.current?.click()}
+                    >
+                      {t(`sidebar.items.${item.title}`, item.title)}
+                    </NavLink>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          );
+          if (!key.trim()) return <div key={key}>{links}</div>;
+          if (query.trim())
             return (
-              <li key={key} className={classes.listGroup}>
-                <Paragraph asChild>
-                  <div className={classes.innerTitle}>
-                    {t(`sidebar.categories.${key}`, key)}
-                  </div>
+              <div key={key}>
+                <Paragraph className={classes.resultTitle} data-size='sm'>
+                  {label}
                 </Paragraph>
-                <ul className={classes.innerList}>
-                  {value.map((item) => {
-                    const url = `${item.url}`;
-
-                    return (
-                      <li key={item.url} className={classes.listItem}>
-                        <Paragraph asChild data-size='sm'>
-                          <Link asChild>
-                            <NavLink
-                              to={url + (suffix[key] || '')}
-                              className={cl(classes.link)}
-                              onClick={() => closeMenuRef.current?.click()}
-                            >
-                              {t(`sidebar.items.${item.title}`, item.title)}
-                            </NavLink>
-                          </Link>
-                        </Paragraph>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
+                {links}
+              </div>
             );
-          })}
-        </ul>
+          return (
+            <Details
+              key={key}
+              className={classes.group}
+              defaultOpen
+              data-size='sm'
+            >
+              <Details.Summary>
+                {label}
+                <span>{value.length}</span>
+              </Details.Summary>
+              <Details.Content>{links}</Details.Content>
+            </Details>
+          );
+        })}
       </nav>
     </div>
   );

@@ -2,13 +2,15 @@
   --padding-left: 14px;
   position: sticky;
   top: calc(var(--ds-size-6) + var(--header-height, 75px));
-  border-radius: var(--ds-border-radius-lg);
+  border-inline-start: 1px solid var(--ds-color-border-subtle);
+  max-block-size: calc(100dvh - var(--header-height) - var(--ds-size-10));
+  overflow-y: auto;
 
   > h2 {
     font-weight: 600;
     margin-bottom: var(--ds-size-2);
     padding-inline-start: var(--padding-left);
-    color: var(--ds-color-neutral-text-subtle);
+    color: var(--ds-color-text-subtle);
   }
   > ol {
     margin: 0;
@@ -19,7 +21,7 @@
     gap: var(--ds-size-1);
     > li {
       > a {
-        color: inherit;
+        color: var(--ds-color-text-subtle);
         display: block;
         position: relative;
         text-decoration: none;
@@ -35,20 +37,20 @@
           outline-offset: calc(-1 * var(--ds-border-width-focus));
         }
         &:hover {
-          background-color: var(--ds-color-neutral-surface-tinted);
+          background-color: var(--ds-color-surface-tinted);
         }
 
         &[aria-current='true'] {
-          font-weight: 500;
-          margin-inline-end: -2px; /*prevents line break due to bolder text*/
-          background-color: var(--ds-color-neutral-background-tinted);
+          font-weight: 600;
+          color: var(--ds-color-text-default);
+          background-color: var(--ds-color-background-tinted);
           &::before {
             content: '';
             width: 3px;
-            background-color: var(--ds-color-neutral-border-default);
+            background-color: var(--ds-color-base-default);
             position: absolute;
             top: 0;
-            left: -2px;
+            left: 0;
             bottom: 0;
             border-radius: 3px;
           }
@@ -57,7 +59,7 @@
     }
   }
   &:has(ol) :global(.toc-feedback) {
-    border-top: 1px solid var(--ds-color-neutral-border-subtle);
+    border-top: 1px solid var(--ds-color-border-subtle);
   }
 }
 :global(.toc-feedback) {

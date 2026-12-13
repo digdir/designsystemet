@@ -12,72 +12,70 @@ export default {
       'You got here through an old link ({{from}}) that stops working on {{date}}. Please update your link or bookmark to the address of this page.',
   },
   frontpage: {
-    heading: 'Designsystemet helps you build better digital services',
-    'get-started': {
-      title: 'Get started',
-      description: 'Learn how to get started with Designsystemet',
+    heading: 'Build services',
+    emphasis: 'for everyone',
+    description:
+      'Build digital services with accessible components, patterns and guidance from designsystemet.no. Use what you need and apply your own visual identity.',
+    start: 'Get started',
+    components: 'Browse components',
+    preview: {
+      label: 'Try a theme on the illustration',
+      night: 'Night',
+      fjord: 'Fjord blue',
+      forest: 'Forest green',
+      heather: 'Heather purple',
+      sunset: 'Sunset red',
     },
-    patterns: {
-      title: 'Patterns',
+    figma: {
+      title: 'Design in Figma',
+      description: 'Get components and variables from our shared Figma UI kit.',
+    },
+    code: {
+      title: 'Start coding',
+      description: 'Set up your project with CSS, web components or React.',
+    },
+    theme: {
+      title: 'Build your theme',
+      description: 'Choose colours, typography and shapes that fit your brand.',
+    },
+    guides: {
+      title: 'Putting it all together',
       description:
-        'Understand how shared patterns contribute to consistent user experiences',
-    },
-    components: {
-      title: 'Components',
-      description: 'See the overview of framework-independent UI components.',
-    },
-    toolbox: {
-      title: 'A common design system',
-      description:
-        'Designsystemet is a shared toolkit of framework-independent UI components and guidelines for developing digital services. You can use the full toolkit, or pick the parts that add value in your solution. It is free to use, designed to work with an organisation’s own visual identity, and supports efficient product development and coherent user experiences.',
-      link: 'Read more about Designsystemet',
-    },
-    'components-section': {
-      title: 'Accessible and flexible components',
-      description:
-        'By creating the most basic components once in a common design system, we ensure high quality. Each component is thoroughly tested and meets accessibility requirements. Components are available for Figma, CSS, a framework-independent web package and React. Use the components that add value in your solution, and build on top of them when you need to.',
-      link: 'Read more about accessibility',
-      fallbackImgAlt:
-        'Design sketch of a mobile phone containing components from Designsystemet.',
-    },
-    'theme-section': {
-      title: 'Use your own themes',
-      description:
-        'With theming, Designsystemet makes it possible to support different visual identities. You can use the Theme Builder to get started, and build on the theme so it fits your own profile and solution. This means everyone can build on the same design system foundation, while adapting it to different sender identities.',
-      link: 'Build your theme',
-      fallbackImgAlt:
-        'Design sketch of a website showing how Designsystemet can be adapted to different identities.',
+        'What makes a form easy to complete? Learn how to combine components and guide people through a service.',
+      patterns: 'Explore patterns',
+      accessibility: 'Read about accessibility',
+      practices: 'Browse best practices',
     },
     'latest-news': {
-      title: 'Latest news from Designsystemet',
+      title: 'Latest from the blog',
       seeAllPosts: 'See all blog posts',
     },
-    'join-section': {
-      title: 'Join us in developing Designsystemet!',
+    community: {
+      title: 'Join the community',
       description:
-        'By collaborating on Designsystemet, we can create more recognizable behavior in components and interaction patterns across the public sector. Designsystemet is meant to be a shared home for reusable components, best practices, user dialogue, insights, and more. Want to learn more or get involved? Get in touch!',
-      buttons: {
-        slack: 'Join us on Slack',
-        github: 'Contribute on GitHub',
-        email: 'Send an email',
-      },
-    },
-    'collaborators-section': {
-      title: 'Created across services',
-      description:
-        'A joint effort to improve user experiences across public services. Together we develop a common foundation for good, accessible and holistic digital solutions.',
+        'Teams across the Norwegian public sector build designsystemet.no together. Share your experience, ask questions or contribute code.',
+      about: 'About the collaboration',
+      slack: 'Join us on Slack',
+      github: 'Contribute on GitHub',
+      email: 'Send an email',
     },
     meta: {
-      title: 'A common digital toolbox',
+      title: 'A shared digital toolkit',
       description:
-        'Designsystemet is a shared toolbox of core UI components, guidelines, and patterns for developing digital services. It supports efficient product development and helps create consistent and recognizable user experiences.',
+        'Explore accessible components for Figma and code, shared patterns and guidance for building digital services with your own visual identity.',
     },
   },
   blog: {
     tag: 'Blog',
     title: 'Blog',
     description:
-      'Here you will find stories, experiences, and updates from Designsystemet. A place to learn from each other and stay up to date. You can subscribe to this blog through <0>RSS</0> or <1>Atom</1>',
+      'Stories from teams building public services and news from designsystemet.no.',
+    search: 'Search posts',
+    subscribe: 'Subscribe via',
+    matches_one: '{{count}} post',
+    matches_other: '{{count}} posts',
+    empty: 'No posts found. Try another title, author or topic.',
+    latest: 'Latest post',
     write: {
       title: 'Want to write for the blog?',
       description:

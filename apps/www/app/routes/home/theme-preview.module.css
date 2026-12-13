@@ -1,0 +1,199 @@
+.canvas {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.4;
+  inline-size: min(100%, 40rem);
+  justify-self: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--canvas-grid);
+    mask-image: radial-gradient(ellipse, black 60%, transparent 80%);
+  }
+
+  &[data-palette='fjord'],
+  [data-palette='fjord'] {
+    --paint: #0065c8;
+  }
+  &[data-palette='forest'],
+  [data-palette='forest'] {
+    --paint: #007567;
+  }
+  &[data-palette='heather'],
+  [data-palette='heather'] {
+    --paint: #7744bd;
+  }
+  &[data-palette='sunset'],
+  [data-palette='sunset'] {
+    --paint: #cb404b;
+  }
+}
+
+.frame {
+  position: absolute;
+  inset: 50% 10% auto;
+  translate: 0 -50%;
+  padding: 1.2%;
+  border: 2px solid var(--paint);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: -0.4rem;
+    inset-block-start: -0.4rem;
+    inline-size: 0.6rem;
+    aspect-ratio: 1;
+    background: white;
+    box-shadow:
+      0 0 0 2px var(--paint),
+      calc(80cqi - 4px) 0 white,
+      calc(80cqi - 4px) 0 0 2px var(--paint);
+  }
+  &::after {
+    inset-block: auto -0.4rem;
+  }
+}
+
+.fjord {
+  display: block;
+  inline-size: 100%;
+  --sky: color-mix(in oklch, var(--paint) 21%, white);
+  --mist: color-mix(in oklch, var(--paint) 44%, white);
+  --ridge: color-mix(in oklch, var(--paint) 71%, white);
+  --mountain: var(--paint);
+  --deep: color-mix(in srgb, var(--paint) 52%, #071734);
+  --ink: color-mix(in srgb, var(--paint) 24%, #05162b);
+  --snow: white;
+  --water: color-mix(in oklch, var(--paint) 32%, white);
+  --glow: #ffedb7;
+
+  &[data-night='true'] {
+    --sky: color-mix(in srgb, var(--paint) 32%, #071734);
+    --mist: color-mix(in srgb, var(--paint) 64%, white);
+    --ridge: color-mix(in srgb, var(--paint) 78%, #071734);
+    --mountain: color-mix(in srgb, var(--paint) 58%, #071734);
+    --deep: color-mix(in srgb, var(--paint) 42%, #071734);
+    --ink: #050f23;
+    --snow: color-mix(in srgb, var(--paint), white);
+    --water: var(--paint);
+    --glow: var(--snow);
+  }
+}
+
+.type,
+.night,
+.swatches {
+  position: absolute;
+  background-color: var(--ds-color-background-default);
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-border-radius-lg);
+  box-shadow: var(--ds-shadow-md);
+}
+
+.type {
+  inset: 14% auto auto 1%;
+  padding: 0.22em 0.28em;
+  font:
+    600 10cqi / 1 Georgia,
+    serif;
+  letter-spacing: -0.07em;
+  rotate: -8deg;
+}
+
+.controls {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.night {
+  inset: 2% 2% auto auto;
+  padding: 0.5rem 1rem;
+}
+
+.swatches {
+  inset: auto auto 4% 3%;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem;
+
+  label {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    inline-size: clamp(2rem, 7cqi, 2.75rem);
+    aspect-ratio: 1;
+  }
+
+  input,
+  svg {
+    grid-area: 1 / 1;
+  }
+
+  input {
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    background: var(--paint);
+    inline-size: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    outline-offset: 2px;
+    &:checked,
+    &:hover {
+      outline: 2px solid var(--paint);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--ds-color-text-default);
+    }
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+  svg {
+    visibility: hidden;
+    color: white;
+    pointer-events: none;
+    font-size: 1.5rem;
+  }
+  input:checked + svg {
+    visibility: visible;
+    @media (forced-colors: active) {
+      visibility: hidden;
+    }
+  }
+}
+
+.cursor {
+  position: absolute;
+  inset: auto 2% 6% auto;
+  background: var(--paint);
+  color: white;
+  padding: 0.4em 0.8em;
+  border-radius: 0 var(--ds-border-radius-xl) var(--ds-border-radius-xl);
+  font-size: clamp(1rem, 3.5cqi, 1.375rem);
+  font-weight: 550;
+  rotate: -6deg;
+  svg {
+    color: var(--paint);
+    width: 2em;
+    position: absolute;
+    inset: auto 96% 86% auto;
+  }
+  @container (width < 23rem) {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    display: block;
+    inset: auto 0 34% auto;
+    rotate: none;
+    svg {
+      display: none;
+    }
+  }
+}

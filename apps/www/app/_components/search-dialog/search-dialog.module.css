@@ -3,24 +3,20 @@
   --this-border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
   width: min(77ch, 90vw);
   max-width: unset;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow: visible;
-  border-radius: var(--ds-border-radius-md);
+  border-radius: var(--ds-border-radius-xl);
   border: var(--this-border);
   padding: 0;
   box-shadow: var(--ds-shadow-lg);
   margin-top: 0;
-  top: 5vh;
+  top: 5dvh;
   ::highlight(custom-highlight) {
     background-color: var(--ds-color-success-base-default, #ff0066);
     color: white;
   }
   &::backdrop {
-    opacity: 0.8;
-    /* always use the dark version of these colors but loose single source of truth */
-    --ds-color-accent-surface-tinted: #172f4b;
-    --ds-color-accent-background-default: #0c1927;
-    background-image: linear-gradient(180deg, var(--ds-color-accent-surface-tinted), var(--ds-color-accent-background-default));
+    background: rgb(5 22 43 / 65%);
   }
   &[open] {
     display: flex;
@@ -40,6 +36,8 @@
 
 .aboveScroll {
   border-bottom: var(--this-border);
+  background: var(--ds-color-background-tinted);
+  border-radius: var(--ds-border-radius-xl) var(--ds-border-radius-xl) 0 0;
 }
 
 .searchBlock {

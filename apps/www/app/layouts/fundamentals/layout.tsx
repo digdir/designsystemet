@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { Sidebar } from '~/_components/sidebar/sidebar';
 import {
@@ -104,10 +103,9 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
 };
 
 export default function Layout({ loaderData: { cats } }: Route.ComponentProps) {
-  const { t } = useTranslation();
   return (
     <div className={'l-content-container'}>
-      <Sidebar cats={cats} hideCatTitle title={t('fundamentals.title')} />
+      <Sidebar cats={cats} section='fundamentals' />
       <div className={classes.content} id='main'>
         <Outlet />
       </div>

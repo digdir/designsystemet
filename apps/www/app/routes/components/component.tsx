@@ -223,17 +223,17 @@ export default function Components({
     <>
       <div className={classes.header}>
         <div className={classes.headerUpper}>
-          <div className={classes.headerText}>
-            <Heading data-size='xs' asChild>
-              <p>{t('components.title')}</p>
-            </Heading>
+          <div
+            className={cl('u-page-heading', classes.headerText)}
+            data-color='neutral'
+          >
             <Heading data-size='lg' level={1}>
               {metadata.title}
             </Heading>
             <MDXComponents code={metadata.subtitle} />
           </div>
           {metadata.image && (
-            <IconFrame className={classes.iconFrame} data-color='brand3'>
+            <IconFrame className={classes.iconFrame} data-color='neutral'>
               <img
                 src={'/img/component-previews/' + metadata.image}
                 alt={metadata.title}
@@ -243,16 +243,20 @@ export default function Components({
           )}
         </div>
         {metadata.tabs && (
-          <div className={classes.headerBottom}>
-            <Button asChild variant='tertiary'>
+          <div
+            className={classes.headerBottom}
+            data-color='neutral'
+            data-size='sm'
+          >
+            <Button asChild variant='tertiary' data-color='accent'>
               <NavLink to={navigation.overviewLink}>
                 {t('component.overview')}
               </NavLink>
             </Button>
-            <Button asChild variant='tertiary'>
+            <Button asChild variant='tertiary' data-color='accent'>
               <NavLink to={navigation.codeLink}>{t('component.code')}</NavLink>
             </Button>
-            <Button asChild variant='tertiary'>
+            <Button asChild variant='tertiary' data-color='accent'>
               <NavLink to={navigation.accessibilityLink}>
                 {t('component.accessibility')}
               </NavLink>

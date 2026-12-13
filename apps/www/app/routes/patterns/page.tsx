@@ -85,18 +85,13 @@ export default function Patterns({
   );
   return (
     <>
-      <div className={classes.header}>
-        <div className={classes.headerText}>
-          <Heading data-size='xs' asChild>
-            <p>{t('patterns.title')}</p>
-          </Heading>
+      <div className={classes.header} data-color='neutral'>
+        <div className='u-page-heading'>
           <Heading data-size='lg' level={1}>
             {frontmatter.title}
           </Heading>
           {frontmatter.description && (
-            <Paragraph data-size='lg' style={{ marginTop: '12px' }}>
-              {frontmatter.description}
-            </Paragraph>
+            <Paragraph>{frontmatter.description}</Paragraph>
           )}
           <div className={classes.meta}>
             {frontmatter.partners && (

@@ -90,7 +90,6 @@ export const LiveComponent = ({
           )}
         </Button>
         <Button
-          data-color='neutral'
           data-size='sm'
           variant='tertiary'
           onClick={() => setShowEditor((v) => !v)}

@@ -13,8 +13,6 @@ const IconFrame = ({ children, className, ...props }: IconFrameProps) => {
       aria-hidden='true'
       {...props}
     >
-      <div className={classes.decorator}></div>
-      <div className={classes.decorator}></div>
       {children}
     </div>
   );

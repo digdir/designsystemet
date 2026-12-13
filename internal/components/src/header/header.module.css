@@ -8,28 +8,33 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
-  background-color: var(--ds-color-neutral-background-default);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+  background-color: var(--ds-color-background-default);
 
   & :global(.ds-dropdown) {
     min-width: 12em;
   }
 
   .headerLink {
+    display: block;
     color: inherit;
     text-decoration: none;
-    border-bottom: 3px solid transparent;
-    padding-bottom: var(--ds-size-2);
-    transition: 0.1s border-color ease-out;
+    padding: 0.6rem clamp(0.55rem, 0.75vw, 0.9rem);
+    border-radius: var(--ds-border-radius-lg);
+    font-size: 1rem;
+    font-weight: 500;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--ds-color-neutral-border-subtle);
+      background: var(--ds-color-background-tinted);
     }
 
-    &.active {
-      border-color: var(--ds-color-neutral-border-strong);
+    &[aria-current] {
+      background: var(--ds-color-surface-tinted);
+      color: var(--ds-color-text-default);
       font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
     }
   }
 
@@ -44,18 +49,29 @@
 
     & nav {
       display: flex;
+      min-width: 0;
+      align-items: center;
+
+      > button {
+        flex-shrink: 0;
+        border-radius: var(--ds-border-radius-lg);
+        font-size: 1rem;
+      }
 
       & .desktopMenu {
         display: flex;
-        margin: 0;
+        flex-wrap: wrap;
+        min-width: 0;
+        /* Keep extra rows inside the header until the mobile menu takes over. */
+        max-block-size: var(--header-height, 75px);
+        overflow: clip;
+        white-space: nowrap;
+        margin: 0 var(--ds-size-4);
         padding: 0;
-        max-width: 100%;
         align-items: center;
-        margin-right: var(--ds-size-14);
 
         li {
           list-style-type: '';
-          margin-left: var(--ds-size-7);
         }
       }
       &[data-mobile='true'] {
@@ -97,7 +113,7 @@
     }
 
     & svg [data-text] {
-      fill: var(--ds-color-neutral-text-default);
+      fill: var(--ds-color-text-default);
     }
   }
 }
@@ -124,7 +140,7 @@
     }
 
     & svg [data-text] {
-      fill: var(--ds-color-neutral-text-default);
+      fill: var(--ds-color-text-default);
     }
   }
   &.header {
@@ -132,18 +148,18 @@
       gap: var(--ds-size-1);
 
       & .listContainer {
-        margin: 0;
+        margin: 0 0 0 auto;
         position: fixed;
         border: none;
         z-index: 1;
         inset: 0;
         display: none;
-        background-color: var(--ds-color-neutral-background-default);
+        background-color: var(--ds-color-background-default);
         box-shadow: var(--ds-shadow-lg);
         padding-bottom: var(--ds-size-5);
         padding-top: 0;
         padding-inline: var(--content-inline-padding, var(--_content-inline-padding));
-        width: 100%;
+        width: min(100%, 28rem);
         max-height: 100svh;
         overflow-y: auto;
         &:popover-open {
@@ -155,16 +171,16 @@
       }
 
       & .hamburgerMenuList {
-        flex-direction: column;
-        align-items: start;
+        margin: 0;
+        padding: 0;
 
         & li {
-          padding: 20px 0;
-          margin-left: 0;
+          padding-block: var(--ds-size-2);
+          border-top: 1px solid var(--ds-color-border-subtle);
           list-style-type: '';
 
-          & .active {
-            display: inline-block;
+          & .headerLink {
+            font-size: var(--ds-font-size-4);
           }
         }
       }

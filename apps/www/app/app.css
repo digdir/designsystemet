@@ -35,13 +35,14 @@
     --logo-yellow: #e5aa20;
     --logo-slate: #626b77;
 
-    --grid-gap: var(--ds-size-8);
+    --grid-gap: clamp(1rem, 2vw, 1.75rem);
+    --canvas-grid: radial-gradient(var(--ds-color-border-subtle) 1px, transparent 1.25px) center / 1rem 1rem;
 
     /*https://chrisburnell.com/clamp-calculator/*/
     --content-inline-padding: clamp(var(--ds-size-4), calc(0.27rem + 2.4vw), var(--ds-size-7)); /*from screen 500px to 1000px*/
     --page-spacing-top: clamp(var(--ds-size-8), -3.357rem + 5.714vi, var(--ds-size-14)); /*from screen 1500px to 1920px*/
     --page-spacing-bottom: clamp(var(--ds-size-12), 1.214rem + 1.905vi, var(--ds-size-14)); /*from screen 1500px to 1920px*/
-    --sidebar-left-width: clamp(240px, 25.714px + 14.286vi, 300px); /*from screen 1500px to 1920px*/
+    --sidebar-left-width: clamp(16rem, 20vi, 19rem);
     --sidebar-right-width: clamp(240px, 25.714px + 14.286vi, 300px); /*from screen 1500px to 1920px*/
     --max-page-width: 1920px;
     --max-content-width: 1300px;
@@ -114,6 +115,25 @@
   }
   .u-default-padding-top {
     padding-top: var(--page-spacing-top);
+  }
+
+  #main {
+    scroll-margin-block-start: var(--header-height);
+  }
+}
+
+.u-page-heading {
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2vi, var(--ds-heading-xl-font-size));
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h1 + p {
+    margin-block-start: var(--ds-size-3);
+    color: var(--ds-color-text-subtle);
+    text-wrap: pretty;
   }
 }
 @layer site.breakout-grid {
@@ -317,8 +337,10 @@
       scroll-margin-top: calc(var(--header-height) + 1lh);
     }
     & > h2 {
-      margin-top: var(--ds-size-10);
+      margin-top: var(--ds-size-12);
       margin-bottom: var(--ds-size-4);
+      letter-spacing: -0.025em;
+      text-wrap: balance;
     }
     & > h3 {
       margin-top: var(--ds-size-9);

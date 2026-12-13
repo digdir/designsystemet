@@ -202,9 +202,8 @@ export default function Layout({
     <div className={'l-content-container'} data-color='neutral'>
       <Sidebar
         cats={cats}
-        title={'Components'}
+        section='components'
         suffix={sidebarSuffix}
-        hideCatTitle
         searchable
       />
       <div className={classes.content} id='main'>

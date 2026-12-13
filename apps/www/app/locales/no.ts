@@ -11,72 +11,73 @@ export default {
       'Du kom hit via en gammel lenke ({{from}}) som slutter å virke {{date}}. Oppdater lenken eller bokmerket ditt til adressen på denne siden.',
   },
   frontpage: {
-    heading: 'Designsystemet hjelper deg å lage gode digitale tjenester',
-    'get-started': {
-      title: 'Kom i gang',
-      description: 'Lær hvordan du kommer i gang med Designsystemet',
+    heading: 'Bygg digitale tjenester',
+    emphasis: 'for alle',
+    description:
+      'På designsystemet.no finner du tilgjengelige komponenter, mønstre og veiledning. Bruk det du trenger, med din egen visuelle profil.',
+    start: 'Kom i gang',
+    components: 'Se komponenter',
+    preview: {
+      label: 'Prøv tema på illustrasjonen',
+      night: 'Natt',
+      fjord: 'Fjordblå',
+      forest: 'Skoggrønn',
+      heather: 'Lynglilla',
+      sunset: 'Solrød',
     },
-    patterns: {
-      title: 'Mønstre',
+    figma: {
+      title: 'Design i Figma',
       description:
-        'Forstå hvordan felles mønstre bidrar til gjenkjennelige brukeropplevelser',
+        'Hent komponentene og variablene fra vårt felles bibliotek i Figma.',
     },
-    components: {
-      title: 'Komponenter',
-      description: 'Se oversikten over rammeverkuavhengige UI-komponenter.',
-    },
-    toolbox: {
-      title: 'En felles digital verktøykasse',
+    code: {
+      title: 'Kom i gang med kode',
       description:
-        'Designsystemet er en felles verktøykasse med rammeverkuavhengige UI-komponenter og retningslinjer for utvikling av digitale tjenester. Du kan bruke hele verktøykassen, eller plukke ut de delene som gir verdi i din løsning. Det er gratis, brukes sammen med virksomhetens egen visuelle profil og bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
-      link: 'Les mer om Designsystemet',
+        'Sett opp prosjektet ditt med CSS, webkomponenter eller React.',
     },
-    'components-section': {
-      title: 'Tilgjengelige og fleksible komponenter',
+    theme: {
+      title: 'Bygg ditt eget tema',
       description:
-        'Når vi lager de mest grunnleggende komponentene bare én gang, sikrer vi god kvalitet. Komponenten blir godt testet og ivaretar krav til universell utforming. Komponentene finnes for Figma, CSS, en rammeverkuavhengig web-pakke og React. Bruk de komponentene som gir verdi i din løsning, og bygg videre på toppen av dem når du trenger det.',
-      link: 'Les mer om universell utforming',
-      fallbackImgAlt:
-        'Designskisse av en mobiltelefon som har komponenter fra Designsystemet i seg.',
+        'Velg farger, typografi og former som passer din visuelle profil.',
     },
-    'theme-section': {
-      title: 'Bruk egne tema',
+    guides: {
+      title: 'Fra del til helhet',
       description:
-        'Designsystemet støtter ulike identiteter gjennom tema. Du kan bruke Temabyggeren for å komme i gang, og bygge videre på temaet slik at det passer din profil og løsning. På denne måten kan alle ta utgangspunkt i samme designsystem-fundament, men tilpasse det til ulike avsenderidentiteter.',
-      link: 'Bygg ditt tema',
-      fallbackImgAlt:
-        'Designskisse av en nettside som viser hvordan Designsystemet kan tilpasses ulike identiteter.',
+        'Hvordan lager du et skjema som er lett å fylle ut? Se hvordan du kan kombinere komponenter og hjelpe folk gjennom en tjeneste.',
+      patterns: 'Utforsk mønstre',
+      accessibility: 'Les om universell utforming',
+      practices: 'Finn råd om god praksis',
     },
     'latest-news': {
-      title: 'Siste nytt fra Designsystemet',
+      title: 'Siste fra bloggen',
       seeAllPosts: 'Se alle blogginnlegg',
     },
-    'join-section': {
-      title: 'Bli med å utvikle Designsystemet!',
+    community: {
+      title: 'Bli med i fellesskapet',
       description:
-        'Ved å samarbeide om Designsystemet kan vi lage mer gjenkjennelige brukeropplevelser på tvers av offentlig sektor. Samtidig sparer vi oss for å gjøre de samme oppgavene flere ganger. Designsystemet skal være et felles hjem for gjenbrukbare komponenter, god praksis, interaksjonsmønstre, brukerdialog, innsikt og mer. Vil du høre mer eller hjelpe? Ta kontakt med oss!',
-      buttons: {
-        slack: 'Bli med på Slack',
-        github: 'Bidra på GitHub',
-        email: 'Send en epost',
-      },
-    },
-    'collaborators-section': {
-      title: 'Lages på tvers av virksomheter',
-      description:
-        'Et felles løft for bedre brukeropplevelser på tvers. Sammen utvikler vi et felles fundament for gode, tilgjengelige og helhetlige digitale løsninger.',
+        'Vi utvikler designsystemet.no på tvers av offentlig sektor. Del erfaringer, still spørsmål eller bidra med kode.',
+      about: 'Mer om samarbeidet',
+      slack: 'Bli med på Slack',
+      github: 'Bidra på GitHub',
+      email: 'Send en e-post',
     },
     meta: {
       title: 'En felles digital verktøykasse',
       description:
-        'Designsystemet er en felles verktøykasse med grunnleggende UI-komponenter, retningslinjer og mønstre, som du kan bruke når du utvikler digitale tjenester. Designsystemet bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
+        'Utforsk tilgjengelige komponenter for Figma og kode, felles mønstre og veiledning for å lage digitale tjenester med din egen visuelle profil.',
     },
   },
   blog: {
     tag: 'Bloggen',
     title: 'Bloggen',
     description:
-      'Her finner du historier, erfaringer og oppdateringer fra Designsystemet. Et sted for å lære av hverandre og holde deg oppdatert. Du kan abonnere på bloggen gjennom <0>RSS</0> eller <1>Atom</1>',
+      'Historier fra team som lager offentlige tjenester, og nytt fra designsystemet.no.',
+    search: 'Søk i innlegg',
+    subscribe: 'Abonner via',
+    matches_one: '{{count}} innlegg',
+    matches_other: '{{count}} innlegg',
+    empty: 'Ingen treff. Prøv en annen tittel, forfatter eller et annet tema.',
+    latest: 'Nyeste innlegg',
     write: {
       title: 'Vil du skrive for bloggen?',
       description:

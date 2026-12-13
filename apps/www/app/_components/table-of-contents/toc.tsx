@@ -71,6 +71,7 @@ export const TableOfContents = ({
               <li key={item.id}>
                 <Link
                   data-size='sm'
+                  data-color={activeItem === item.id ? 'accent' : 'neutral'}
                   href={`#${item.id}`}
                   data-level={item.level}
                   aria-current={activeItem === item.id}

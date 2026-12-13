@@ -2,69 +2,26 @@
   position: relative;
   overflow-x: clip;
 }
-.decoration {
-  display: block;
-  margin: 0;
-  box-shadow: initial;
-  border-radius: 0;
-  opacity: 0.6;
-  position: relative;
-  width: 100%;
-  max-width: 200px;
-
-  &[data-variant='1'] {
-    grid-column-start: content-max-start;
-    grid-column-end: text-start;
-    top: 120px;
-    grid-row: 1;
-  }
-  &[data-variant='2'] {
-    grid-column-start: content-end;
-    grid-column-end: content-page-end;
-    rotate: -90deg;
-    place-self: center;
-    grid-row-start: 3;
-    grid-row-end: 6;
-  }
-  &[data-variant='3'] {
-    grid-column-start: content-page-start;
-    grid-column-end: content-start;
-    rotate: 45deg;
-    place-self: center;
-    position: absolute;
-    bottom: 100vh;
-  }
-  &[data-variant='4'] {
-    grid-column-start: content-end;
-    grid-column-end: content-page-end;
-    place-self: center;
-    position: absolute;
-    bottom: 250px;
-  }
-}
 .intro {
   display: flex;
   flex-wrap: wrap;
   flex-direction: column;
-  gap: var(--ds-size-7);
-  text-align: center;
-  margin-top: var(--ds-size-22);
+  padding-top: clamp(2rem, 4vw, 4rem);
 }
 
 .ingress {
-  margin: 0;
-  text-wrap: pretty;
+  margin-block-end: 0;
 }
 
 .meta {
   --_column-gap: 10px;
   --_square-size: 7px;
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
-  margin: 0;
+  margin-block-start: var(--ds-size-4);
   gap: var(--_column-gap);
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
   & a {
     border-radius: 4px;
     outline: 2px solid transparent;
@@ -118,12 +75,6 @@
   }
 }
 
-@media screen and (max-width: 1023px) {
-  .decoration {
-    display: none;
-  }
-}
-
 @media screen and (max-width: 860px) {
   .content {
     font-size: var(--ds-body-sm-font-size);
@@ -140,14 +91,6 @@
     & > h5,
     & > h6 {
       font-size: var(--ds-heading-2xs-font-size);
-    }
-  }
-  .intro {
-    margin-top: var(--ds-size-8);
-    text-align: initial;
-    gap: var(--ds-size-3);
-    & h1 {
-      text-wrap: pretty;
     }
   }
   .ingress {

@@ -7,20 +7,20 @@ import {
   Tag,
 } from '@digdir/designsystemet-react';
 import cl from 'clsx/lite';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AvatarStack } from '~/_components/avatar-stack/avatar-stack';
+import { formatDate } from '~/_utils/date';
 import classes from './blog-card.module.css';
 
 type BlogCardProps = {
   title: string;
   desc: string;
   author?: string;
-  date?: string;
+  date: string;
   image: string;
   href: string;
   featured?: boolean;
-  tagText?: string;
-  tagColor?: 'brand1' | 'brand2' | 'brand3';
   level?: 2 | 3;
 } & Omit<CardProps, 'color' | 'children'>;
 
@@ -33,11 +33,10 @@ export const BlogCard = ({
   date,
   featured = false,
   className,
-  tagText,
-  tagColor,
   level = 3,
   ...props
 }: BlogCardProps) => {
+  const { t, i18n } = useTranslation();
   return (
     <Card
       data-featured={featured}
@@ -48,37 +47,38 @@ export const BlogCard = ({
     >
       <article>
         <CardBlock>
-          <img src={image} alt='' className={classes.image} />
+          <img
+            src={image}
+            alt=''
+            className={classes.image}
+            loading={featured ? 'eager' : 'lazy'}
+          />
         </CardBlock>
         <CardBlock>
-          {tagText && (
-            <Tag className={classes.tag} data-color={tagColor} data-size='sm'>
-              {tagText}
-            </Tag>
-          )}
+          <div className={classes.byline}>
+            {featured && (
+              <Tag data-color='accent' data-size='sm'>
+                {t('blog.latest')}
+              </Tag>
+            )}
+            <time dateTime={new Date(date).toISOString()}>
+              {formatDate(date, i18n.language)}
+            </time>
+          </div>
           <Heading
             className={classes.heading}
             level={level}
-            data-size={featured ? 'md' : 'xs'}
+            data-size={featured ? 'md' : 'sm'}
           >
             <Link to={href}>{title}</Link>
           </Heading>
           <Paragraph data-size={featured ? 'md' : 'sm'}>{desc}</Paragraph>
-          <div className={classes.meta}>
-            <AvatarStack authors={author || ''} />
-            {author ||
-              (date && (
-                <>
-                  <span>{date}</span>
-                  {author && (
-                    <>
-                      <span aria-hidden className={classes.metaSquare} />
-                      <span>{author}</span>
-                    </>
-                  )}
-                </>
-              ))}
-          </div>
+          {author && (
+            <div className={classes.meta}>
+              <AvatarStack authors={author} />
+              {author}
+            </div>
+          )}
         </CardBlock>
       </article>
     </Card>

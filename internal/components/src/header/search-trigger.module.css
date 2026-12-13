@@ -1,4 +1,6 @@
 .triggerButton {
+  background-color: var(--ds-color-background-tinted);
+  border-color: var(--ds-color-border-subtle);
   margin-inline-end: var(--ds-size-2);
 }
 

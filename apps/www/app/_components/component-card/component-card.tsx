@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
 
 import { Link } from 'react-router';
@@ -11,15 +12,19 @@ type ComponentCardProps = {
 
 const ComponentCard = ({ title, image, url }: ComponentCardProps) => {
   return (
-    <Link to={url} className={cl(classes.card, 'ds-focus')}>
+    <Link
+      to={url}
+      className={cl(classes.card, 'ds-focus')}
+      data-color='neutral'
+    >
       <img
         src={'/img/component-previews/' + image}
-        alt={title}
+        alt=''
         className={classes.image}
-        aria-hidden='true'
+        loading='lazy'
       />
-      <div data-size='lg' className={classes.title}>
-        {title}
+      <div className={classes.title}>
+        {title} <ArrowRightIcon aria-hidden />
       </div>
     </Link>
   );

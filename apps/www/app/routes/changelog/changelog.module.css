@@ -12,8 +12,6 @@
 }
 
 .header {
-  display: grid;
-  gap: var(--ds-size-4);
   margin-bottom: var(--ds-size-8);
 }
 
@@ -21,8 +19,9 @@
   display: grid;
   gap: var(--ds-size-5);
   margin-bottom: var(--ds-size-10);
-  padding-bottom: var(--ds-size-4);
-  border-bottom: 1px solid var(--ds-color-border-subtle);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--ds-border-radius-xl);
+  background-color: var(--ds-color-background-tinted);
 }
 .search {
   max-width: 28rem;

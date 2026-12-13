@@ -24,9 +24,9 @@ const FundamentalsCard = ({
   level = 3,
 }: FundamentalsCardProps) => {
   const iconColor =
-    color === 'red' ? 'danger' : color === 'blue' ? 'accent' : 'warning';
+    color === 'red' ? 'brand1' : color === 'blue' ? 'brand3' : 'brand2';
   return (
-    <Card className={cl(classes.card)} asChild>
+    <Card className={cl(classes.card)} data-color='neutral' asChild>
       <article>
         <div
           data-color={iconColor}

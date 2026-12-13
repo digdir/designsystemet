@@ -493,15 +493,18 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
   return (
     <div className='l-content-container' id='main'>
       <div className={classes.page}>
-        <div className={classes.header}>
+        <div
+          className={cl('u-page-heading', classes.header)}
+          data-color='neutral'
+        >
           <Heading data-size='lg' level={1}>
             {t('changelog.title')}
           </Heading>
-          <Paragraph data-size='lg'>{t('changelog.description')}</Paragraph>
+          <Paragraph>{t('changelog.description')}</Paragraph>
         </div>
 
         {/* Disabled until hydrated, as changes before that would be lost */}
-        <search className={classes.filters}>
+        <search className={classes.filters} data-color='neutral'>
           {/* The label is a direct child of Field, which spaces it from the field and links them */}
           <Field className={classes.search}>
             <Label>{t('changelog.search')}</Label>
@@ -516,7 +519,7 @@ export default function Changelog({ loaderData }: Route.ComponentProps) {
             </Suggestion>
           </Field>
 
-          <Fieldset>
+          <Fieldset data-color='accent'>
             <Fieldset.Legend>{t('changelog.packages')}</Fieldset.Legend>
             <div className={classes.chips}>
               {CHANGELOG_PACKAGES.map((pkg) => (

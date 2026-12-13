@@ -87,18 +87,14 @@ export default function BestPractices({
   return (
     <div className={cl('l-content-container')}>
       <div className={classes.container}>
-        <div className={classes.header}>
-          <Heading data-size='xs' asChild>
-            <p>{t('best-practices.title')}</p>
-          </Heading>
-          <Heading level={1} data-size='lg' className={classes.title}>
+        <div
+          className={cl('u-page-heading', classes.header)}
+          data-color='neutral'
+        >
+          <Heading level={1} data-size='lg'>
             {title}
           </Heading>
-          {description && (
-            <Paragraph data-size='lg' style={{ marginTop: '12px' }}>
-              {description}
-            </Paragraph>
-          )}
+          {description && <Paragraph>{description}</Paragraph>}
           <div className={classes.meta}>
             {author && (
               <>

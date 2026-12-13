@@ -1,5 +1,5 @@
 .preview {
-  --_border-radius: var(--ds-border-radius-lg);
+  --_border-radius: var(--ds-border-radius-xl);
 
   border-radius: var(--_border-radius);
   border: 1px solid var(--ds-color-neutral-border-subtle);
@@ -12,7 +12,7 @@
     border-top-right-radius: var(--_border-radius);
     background-color: var(--ds-color-neutral-background-tinted);
     grid-column: 1 / -1;
-    padding: var(--ds-size-8);
+    padding: clamp(1rem, 4cqi, 3rem);
     border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
     display: flex;
     gap: var(--ds-size-2);
@@ -43,8 +43,8 @@
 
   & .codeButton {
     font-size: var(--ds-font-size-3);
-    color: var(--ds-color-neutral-text-subtle);
-    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-text-subtle);
+    font-weight: var(--ds-font-weight-medium);
     border-radius: 0;
     border-bottom-right-radius: var(--_border-radius);
     grid-column: 4 / 5;

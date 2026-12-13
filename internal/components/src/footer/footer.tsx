@@ -25,7 +25,7 @@ const LinkList = (links: FooterLinkListItemProps[]) => {
     <ul className={classes.links}>
       {links.map((item, index) => (
         <li key={index}>
-          <RRLink data-color='neutral' className={classes.link} to={item.url}>
+          <RRLink data-color='accent' className={classes.link} to={item.url}>
             {item.prefix}
             {t(item.text)}
           </RRLink>
@@ -47,8 +47,13 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
   const { t } = useTranslation();
 
   return (
-    <footer ref={ref} className={cl(classes.footer, className)} {...rest}>
-      <div className={classes.container}>
+    <footer
+      data-color='accent'
+      ref={ref}
+      className={cl(classes.footer, className)}
+      {...rest}
+    >
+      <div className={classes.container} data-color='neutral'>
         <div>
           <DsFullNeutralLogo className={classes.logo} />
           <Paragraph
@@ -71,7 +76,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
                   type='submit'
                   name='action'
                   value='delete'
-                  data-color='neutral'
+                  data-color='accent'
                   style={{ marginTop: 'var(--ds-size-5)' }}
                 >
                   {t('footer.cookies')}
@@ -88,7 +93,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
         </div>
       </div>
       <div className={classes.bottom}>
-        <div className={classes.bottomContainer}>
+        <div className={classes.bottomContainer} data-color='neutral'>
           <Paragraph data-size='sm' className={classes.copyright}>
             © {getCurrentYear()} {t('footer.copyright')}
           </Paragraph>

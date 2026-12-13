@@ -1,33 +1,40 @@
 import { join } from 'node:path';
-import { Heading, Link, Paragraph } from '@digdir/designsystemet-react';
 import {
+  Button,
+  Card,
+  Heading,
+  Link,
+  Paragraph,
+} from '@digdir/designsystemet-react';
+import {
+  ArrowRightIcon,
   BranchingIcon,
+  CodeIcon,
   ComponentIcon,
   EnvelopeClosedIcon,
+  ExternalLinkIcon,
   PaletteIcon,
   PersonChatIcon,
-  WrenchIcon,
 } from '@navikt/aksel-icons';
-import cl from 'clsx/lite';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import { BlogCard } from '~/_components/blog-card/blog-card';
-import { ImageBanner } from '~/_components/image-banner/image-banner';
 import { Bronnoysund } from '~/_components/logos/bronnoysund';
 import { Digdir } from '~/_components/logos/digdir';
+import { Figma } from '~/_components/logos/figma';
 import { KsDigital } from '~/_components/logos/ks-digital';
 import { Mattilsynet } from '~/_components/logos/mattilsynet';
 import { Udir } from '~/_components/logos/udir';
-import { NavigationCard } from '~/_components/navigation-card/navigation-card';
-import { Section } from '~/_components/section/section';
 import {
   getFileFromContentDir,
   getFilesFromContentDir,
 } from '~/_utils/files.server';
-import { generateMetadata, logoPath } from '~/_utils/metadata';
+import { generateMetadata } from '~/_utils/metadata';
 import i18nConf from '~/i18n';
 import i18n from '~/i18next.server';
 import type { Route } from './+types/home';
 import classes from './home.module.css';
+import { ThemePreview } from './theme-preview';
 
 export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
   if (!i18nConf.supportedLngs.includes(lang)) {
@@ -125,225 +132,168 @@ export const meta: Route.MetaFunction = ({ loaderData }: Route.MetaArgs) => {
   return loaderData.metadata;
 };
 
-export default function Home({ loaderData: { posts } }: Route.ComponentProps) {
+export default function Home({
+  loaderData: { lang, posts },
+}: Route.ComponentProps) {
   const { t } = useTranslation();
+  const resources = [
+    {
+      title: t('frontpage.figma.title'),
+      description: t('frontpage.figma.description'),
+      href: 'https://www.figma.com/community/file/1322138390374166141/designsystemet-core-ui-kit',
+      color: 'brand1',
+      icon: Figma,
+    },
+    {
+      title: t('frontpage.code.title'),
+      description: t('frontpage.code.description'),
+      href: `/${lang}/fundamentals/code/setup`,
+      color: 'brand3',
+      icon: CodeIcon,
+    },
+    {
+      title: t('frontpage.theme.title'),
+      description: t('frontpage.theme.description'),
+      href: `https://theme.designsystemet.no/${lang}`,
+      color: 'brand2',
+      icon: PaletteIcon,
+    },
+  ] as const;
 
   return (
-    <div className={classes.mainContainer}>
-      <div className={classes.header}>
-        <div
-          className={classes.content}
-          /* We need this for firefox, because it focuses anything with overflow: hidden */
-          tabIndex={-1}
-        >
-          <div
-            className={cl('l-content-container', classes.container)}
-            id='main'
-          >
-            <img
-              draggable='false'
-              className={classes.decoration}
-              src='/img/figures/second.svg'
-              alt=''
-              data-variant='1'
-            />
-            <img
-              draggable='false'
-              className={classes.decoration}
-              src='/img/figures/third.svg'
-              alt=''
-              data-variant='2'
-            />
-            <div className={classes.text}>
-              <Heading data-size='lg' level={1}>
-                {t('frontpage.heading')}
-              </Heading>
-            </div>
-            <div className={classes.cards}>
-              <NavigationCard
-                title={t('frontpage.get-started.title')}
-                description={t('frontpage.get-started.description')}
-                color='blue'
-                url='fundamentals'
-                icon={<PaletteIcon aria-hidden='true' />}
-                level={2}
-              />
-
-              <NavigationCard
-                title={t('frontpage.components.title')}
-                description={t('frontpage.components.description')}
-                color='red'
-                url='components'
-                icon={<ComponentIcon aria-hidden='true' />}
-                level={2}
-              />
-
-              <NavigationCard
-                title={t('frontpage.patterns.title')}
-                description={t('frontpage.patterns.description')}
-                color='yellow'
-                url='patterns'
-                icon={<WrenchIcon aria-hidden='true' />}
-                level={2}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ImageBanner
-        className={classes.firstBanner}
-        title={t('frontpage.toolbox.title')}
-        description={t('frontpage.toolbox.description')}
-        imgSrc='/img/Toolbox.svg'
-        headingLevel='h2'
-        imgWidth='1195'
-        link={{
-          text: t('frontpage.toolbox.link'),
-          href: 'intro/about-the-design-system',
-        }}
-      >
-        <img
-          draggable='false'
-          className={classes.decoration}
-          src='/img/figures/second.svg'
-          style={{ rotate: '90deg' }}
-          alt=''
-          data-variant='3'
-        />
-      </ImageBanner>
-
-      <ImageBanner
-        title={t('frontpage.components-section.title')}
-        description={t('frontpage.components-section.description')}
-        videoSrc='/animations/Page'
-        imgPosition='right'
-        headingLevel='h2'
-        imgWidth='1195'
-        link={{
-          text: t('frontpage.components-section.link'),
-          href: 'components/accessibility',
-        }}
-        fallbackImgSrc='/img/reduced-motion/Page.png'
-        fallbackImgAlt={t('frontpage.components-section.fallbackImgAlt')}
-      >
-        <img
-          draggable='false'
-          className={classes.decoration}
-          src='/img/figures/fourth.svg'
-          alt=''
-          data-variant='4'
-        />
-      </ImageBanner>
-
-      <ImageBanner
-        title={t('frontpage.theme-section.title')}
-        description={t('frontpage.theme-section.description')}
-        videoSrc='/animations/Theme'
-        headingLevel='h2'
-        imgWidth='1195'
-        link={{
-          text: t('frontpage.theme-section.link'),
-          href: 'http://theme.designsystemet.no',
-        }}
-        fallbackImgSrc='/img/reduced-motion/Theme.png'
-        fallbackImgAlt={t('frontpage.theme-section.fallbackImgAlt')}
-      >
-        <img
-          draggable='false'
-          className={classes.decoration}
-          src='/img/figures/first.svg'
-          alt=''
-          data-variant='5'
-        />
-      </ImageBanner>
-
-      <Section title={t('frontpage.latest-news.title')}>
-        {posts.map((post) => (
-          <BlogCard
-            key={post.url}
-            title={post.title}
-            desc={post.description}
-            author={post.author}
-            href={`blog/${post.url}`}
-            image={post.image.src}
-            tagText={t('blog.tag')}
-            tagColor='brand1'
-            date={post.date}
-          />
-        ))}
-      </Section>
-      <div className='l-content-container'>
-        <div className={classes.collaborators}>
-          <Heading level={2} data-size='md'>
-            {t('frontpage.collaborators-section.title')}
+    <div className='l-content-container' id='main' data-color='accent'>
+      <div className={classes.hero} data-color='neutral'>
+        <div>
+          <Heading level={1} className={classes.title}>
+            {t('frontpage.heading')}{' '}
+            <span data-color='accent'>{t('frontpage.emphasis')}</span>
           </Heading>
-          <Paragraph>
-            {t('frontpage.collaborators-section.description')}
-          </Paragraph>
-          <div data-logos>
-            <span data-digdir>
-              <Digdir aria-label='Digitaliseringsdirektoratet' />
-            </span>
-            <span>
-              <Mattilsynet aria-label='Mattilsynet' />
-            </span>
-            <span>
-              <KsDigital aria-label='KS Digital' />
-            </span>
-            <span>
-              <Udir aria-label='Utdanningsdirektoratet' />
-            </span>
-            <span data-span-2>
-              <Bronnoysund aria-label='Brønnøysundregistrene' />
-            </span>
+          <Paragraph data-size='lg'>{t('frontpage.description')}</Paragraph>
+          <div className={classes.actions} data-color='accent'>
+            <Button asChild>
+              <RouterLink to='fundamentals'>
+                {t('frontpage.start')} <ArrowRightIcon aria-hidden />
+              </RouterLink>
+            </Button>
+            <Button asChild variant='secondary'>
+              <RouterLink to='components'>
+                <ComponentIcon aria-hidden /> {t('frontpage.components')}
+              </RouterLink>
+            </Button>
           </div>
         </div>
-        <div className={classes.joinCard}>
-          <img src={logoPath} alt='' />
-          <div>
-            <Heading level={2} data-size='md'>
-              {t('frontpage.join-section.title')}
-            </Heading>
-            <Paragraph data-size='md'>
-              {t('frontpage.join-section.description')}
-            </Paragraph>
-            <div data-links>
-              <Link href='/slack'>
-                <span>
-                  <PersonChatIcon
-                    height={'1.5rem'}
-                    width={'1.5rem'}
-                    aria-hidden='true'
-                  />
-                </span>
-
-                {t('frontpage.join-section.buttons.slack')}
-              </Link>
-              <Link href='https://github.com/digdir/designsystemet'>
-                <span>
-                  <BranchingIcon
-                    height={'1.5rem'}
-                    width={'1.5rem'}
-                    aria-hidden='true'
-                  />
-                </span>
-                {t('frontpage.join-section.buttons.github')}
-              </Link>
-              <Link href='mailto:designsystem@digdir.no'>
-                <span>
-                  <EnvelopeClosedIcon
-                    height={'1.5rem'}
-                    width={'1.5rem'}
-                    aria-hidden='true'
-                  />
-                </span>
-                {t('frontpage.join-section.buttons.email')}
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ThemePreview />
       </div>
+
+      <div className={classes.grid}>
+        {resources.map(({ title, description, href, color, icon: Icon }) => (
+          <Card
+            key={href}
+            asChild
+            data-color='neutral'
+            className={classes.resource}
+          >
+            <article>
+              <Icon aria-hidden data-color={color} />
+              <Heading level={2} data-size='sm'>
+                <RouterLink to={href}>
+                  {title}
+                  {href.startsWith('https:') ? (
+                    <ExternalLinkIcon aria-hidden />
+                  ) : (
+                    <ArrowRightIcon aria-hidden />
+                  )}
+                </RouterLink>
+              </Heading>
+              <Paragraph data-size='sm'>{description}</Paragraph>
+            </article>
+          </Card>
+        ))}
+      </div>
+
+      <section className={classes.guides} data-color='neutral'>
+        <div>
+          <Heading level={2} data-size='md'>
+            {t('frontpage.guides.title')}
+          </Heading>
+          <Paragraph>{t('frontpage.guides.description')}</Paragraph>
+        </div>
+        <div>
+          {[
+            ['patterns', t('frontpage.guides.patterns')],
+            ['components/accessibility', t('frontpage.guides.accessibility')],
+            ['best-practices', t('frontpage.guides.practices')],
+          ].map(([url, title]) => (
+            <Link key={url} asChild data-color='accent'>
+              <RouterLink to={url}>
+                {title}
+                <ArrowRightIcon aria-hidden />
+              </RouterLink>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className={classes.news}>
+        <div className={classes.newsHeader}>
+          <Heading level={2} data-size='md' data-color='neutral'>
+            {t('frontpage.latest-news.title')}
+          </Heading>
+          <Link asChild>
+            <RouterLink to='blog'>
+              {t('frontpage.latest-news.seeAllPosts')}{' '}
+              <ArrowRightIcon aria-hidden />
+            </RouterLink>
+          </Link>
+        </div>
+        <div className={classes.grid}>
+          {posts.map((post) => (
+            <BlogCard
+              key={post.url}
+              title={post.title}
+              desc={post.description}
+              author={post.author}
+              href={`blog/${post.url}`}
+              image={post.image.src}
+              date={post.date}
+            />
+          ))}
+        </div>
+      </section>
+      <section className={classes.community} data-color='neutral'>
+        <Heading level={2} data-size='md'>
+          {t('frontpage.community.title')}
+        </Heading>
+        <Paragraph>
+          {t('frontpage.community.description')}{' '}
+          <Link asChild data-color='accent'>
+            <RouterLink to='intro/about-the-design-system'>
+              {t('frontpage.community.about')}
+            </RouterLink>
+          </Link>
+        </Paragraph>
+        <div className={classes.logos}>
+          <Digdir role='img' aria-label='Digitaliseringsdirektoratet' />
+          <Mattilsynet role='img' aria-label='Mattilsynet' />
+          <KsDigital role='img' aria-label='KS Digital' />
+          <Udir role='img' aria-label='Utdanningsdirektoratet' />
+          <Bronnoysund role='img' aria-label='Brønnøysundregistrene' />
+        </div>
+        <div className={classes.actions} data-color='accent'>
+          <Link href='/slack'>
+            <PersonChatIcon aria-hidden />
+            {t('frontpage.community.slack')}
+          </Link>
+          <Link href='https://github.com/digdir/designsystemet'>
+            <BranchingIcon aria-hidden />
+            {t('frontpage.community.github')}
+          </Link>
+          <Link href='mailto:designsystem@digdir.no'>
+            <EnvelopeClosedIcon aria-hidden />
+            {t('frontpage.community.email')}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

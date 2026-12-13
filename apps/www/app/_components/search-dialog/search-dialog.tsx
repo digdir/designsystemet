@@ -202,7 +202,7 @@ export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
         variant='tertiary'
         data-command='close'
       />
-      <div className={classes.aboveScroll}>
+      <div className={classes.aboveScroll} data-color='accent'>
         <Dialog.Block className={classes.searchBlock}>
           <Heading data-size='sm' className={classes.title}>
             {t('search.title')}

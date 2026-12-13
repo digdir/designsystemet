@@ -1,17 +1,17 @@
 .card {
   display: grid;
   grid-template-rows: 1fr auto;
-  background-color: var(--ds-color-neutral-surface-default);
-  border: 1px solid var(--ds-color-neutral-border-subtle);
+  background-color: var(--ds-color-surface-default);
+  border: 1px solid var(--ds-color-border-subtle);
   outline: 1px solid transparent;
-  color: var(--ds-color-neutral-text-default);
-  border-radius: var(--ds-border-radius-lg);
+  color: inherit;
+  border-radius: var(--ds-border-radius-xl);
   text-decoration: none;
   transition: 0.2s ease;
   transition-property: border-color, outline;
   &:hover {
-    border-color: var(--ds-color-neutral-border-strong);
-    outline: 1px solid var(--ds-color-neutral-border-strong);
+    border-color: var(--ds-color-border-strong);
+    outline: 1px solid var(--ds-color-border-strong);
   }
   &:focus-visible {
     box-shadow: var(--dsc-focus-boxShadow);
@@ -24,15 +24,24 @@
 }
 
 .title {
-  padding: 20px;
-  padding-bottom: 24px;
-  border-top: 1px solid var(--ds-color-neutral-border-subtle);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ds-size-4);
+  font-weight: var(--ds-font-weight-semibold);
+  font-size: var(--ds-font-size-4);
+  svg {
+    color: var(--ds-color-text-subtle);
+    font-size: 1.5rem;
+  }
 }
 
 .image {
-  width: 100%;
-  padding: var(--ds-size-8) var(--ds-size-10);
+  width: calc(100% - 1rem);
+  height: 8.5rem;
+  object-fit: contain;
+  margin: 0.5rem 0.5rem 0;
+  padding: var(--ds-size-6);
+  border-radius: var(--ds-border-radius-lg);
+  background: var(--ds-color-background-tinted);
 }

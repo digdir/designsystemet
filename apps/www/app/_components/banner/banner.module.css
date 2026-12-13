@@ -4,30 +4,25 @@
 
 .banner {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 9cqi;
+  grid-template-columns: minmax(0, 1fr) min(26%, 16rem);
+  column-gap: 4cqi;
   align-items: center;
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  color: var(--ds-color-text-default);
   max-width: var(--short-content-width);
 }
-.heading {
-  margin-bottom: var(--ds-size-3);
-}
-.ingress {
-  text-wrap: pretty;
+
+.banner .iconFrame {
+  aspect-ratio: 1.8;
 }
 
-@container banner-container (max-width: 768px) {
+@container banner-container (width < 40rem) {
   .banner {
-    display: flex;
-    flex-direction: column-reverse;
+    display: block;
   }
-  .iconFrame {
-    margin-bottom: var(--ds-size-6);
+  .banner .iconFrame {
+    display: none;
   }
 }
