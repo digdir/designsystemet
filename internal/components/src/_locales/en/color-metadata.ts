@@ -31,9 +31,8 @@ export default {
     short: 'Active color for surfaces / components.',
   },
   'border-subtle': {
-    long: 'Border Subtle is the lightest border color. It is used on decorative borders around content and dividers. It has low contrast, so do not use it on borders users must be able to see, such as on fields.',
-    short:
-      'Border color with low contrast, for decorative borders and dividers.',
+    long: 'Border Subtle is the lightest border color. It is used on decorative borders around content. It has low contrast, so do not use it on borders users must be able to see, such as on fields.',
+    short: 'Border color with low contrast, for decorative borders.',
   },
   'border-default': {
     long: 'Border Default is a border color that is used when you want good contrast against the background colors.',
