@@ -165,7 +165,7 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
 
   return (
     <ExampleFigure caption={caption} className={classes.mix}>
-      <div className={classes.page} inert>
+      <div className={classes.page}>
         {/* Their own elements, so the components keep the page's color */}
         <span
           className={classes.pageBackground}
