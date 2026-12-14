@@ -72,15 +72,15 @@ export default {
     short: 'Farge med god kontrast mot Base-default og Base-hover.',
   },
   'surface-muted': {
-    long: 'Surface Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den brukes på flater som ikke skal skille seg ut i fargen, som skrivebeskyttede felt, prefiks og suffiks i felt, og skeletons.',
-    short: 'Nesten grå flate, f.eks. til skrivebeskyttede felt.',
+    long: 'Surface Muted brukes som en dempet bakgrunn på overflater.',
+    short: 'Dempet bakgrunn for overflater.',
   },
   'border-muted': {
-    long: 'Border Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den har nok kontrast mot bakgrunns- og surface-fargene til å markere kantene på skjemakomponenter, og brukes på felt, nedtrekkslister, faner og skillelinjer.',
-    short: 'Nesten grå border-farge til skjemakomponenter og skillelinjer.',
+    long: 'Border Muted brukes som en dempet kantlinje.',
+    short: 'Dempet kantlinje.',
   },
   'text-muted': {
-    long: 'Text Muted er en dempet versjon av fargen: nesten grå, med et hint av fargetonen. Den har god kontrast mot bakgrunns- og surface-fargene, og brukes på tekst som ikke skal skille seg ut i fargen, som skrivebeskyttede felt og faner som ikke er valgt.',
-    short: 'Nesten grå tekst- og ikonfarge, f.eks. til skrivebeskyttede felt.',
+    long: 'Text Muted brukes som en dempet tekstfarge.',
+    short: 'Dempet tekstfarge.',
   },
 };
