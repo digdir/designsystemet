@@ -29,9 +29,9 @@ export default {
     short: 'Active-farge til overflater / komponenter.',
   },
   'border-subtle': {
-    long: 'Border Subtle er den lyseste border-fargen. Den brukes på dekorative kanter rundt innhold, som kort, tabeller, details, chips og tags. Den har lav kontrast, så ikke bruk den på kanter brukerne må kunne se, som på felt.',
+    long: 'Border Subtle er den lyseste border-fargen. Den brukes på dekorative kanter rundt innhold og skillelinjer. Den har lav kontrast, så ikke bruk den på kanter brukerne må kunne se, som på felt.',
     short:
-      'Border-farge med lav kontrast, til dekorative kanter på kort og tabeller.',
+      'Border-farge med lav kontrast, til dekorative kanter og skillelinjer.',
   },
   'border-default': {
     long: 'Border Default er en border-farge som brukes når man ønsker god kontrast mot bakgrunnsfargene.',
