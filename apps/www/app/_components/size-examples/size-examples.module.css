@@ -153,6 +153,7 @@
 .markOutline {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   border-radius: inherit;
   outline: 2px dashed var(--ds-color-border-default);
 }

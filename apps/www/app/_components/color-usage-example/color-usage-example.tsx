@@ -180,9 +180,9 @@ const measure = (drawing: HTMLElement): Placement[] => {
       x = r.x - 10;
       y =
         r.y -
-        Number.parseFloat(
-          getComputedStyle(r.element.parentElement ?? r.element).rowGap || '0',
-        ) /
+        (Number.parseFloat(
+          getComputedStyle(r.element.parentElement ?? r.element).rowGap,
+        ) || 0) /
           2;
     }
     return [
@@ -236,13 +236,8 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
         aria-label={t('color-usage.label')}
         tabIndex={scrolls ? 0 : undefined}
       >
-        <div
-          className={classes.drawing}
-          ref={drawingRef}
-          data-color='neutral'
-          aria-hidden
-        >
-          <div className={classes.labels} data-labels>
+        <div className={classes.drawing} ref={drawingRef} data-color='neutral'>
+          <div className={classes.labels} data-labels aria-hidden>
             {placements.map(({ note, labelY }) => (
               <span
                 key={note.part}
@@ -274,13 +269,18 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
             <div className={classes.fields}>
               <Field>
                 <Label>{t('color-usage.username')}</Label>
-                <Input defaultValue='Ola Normann' data-note='username' />
+                <Input
+                  defaultValue='Ola Normann'
+                  autoComplete='off'
+                  data-note='username'
+                />
               </Field>
               <Field data-note='password-field'>
                 <Label>{t('color-usage.password')}</Label>
                 <Input
                   type='password'
                   defaultValue='1234'
+                  autoComplete='off'
                   aria-invalid
                   data-note='password'
                 />
@@ -307,7 +307,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
             ))}
           </svg>
         </div>
-        {/* The drawing is hidden from screen readers */}
+        {/* The labels and lines are hidden from screen readers */}
         <ul className='ds-sr-only'>
           {NOTES.map((note) => (
             <li key={note.part}>

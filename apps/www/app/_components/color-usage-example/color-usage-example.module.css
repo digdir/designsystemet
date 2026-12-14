@@ -41,6 +41,7 @@
 .lines {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   width: 100%;
   height: 100%;
 

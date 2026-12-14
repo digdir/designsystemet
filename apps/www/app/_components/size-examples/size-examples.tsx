@@ -156,10 +156,7 @@ export const ComponentSizeBalance = ({ caption }: SizeExampleProps) => {
   );
 };
 
-/**
- * A page where the search is Large and the header is Medium.
- * The page is an illustration, so it is `inert` to keep it out of the tab order.
- */
+/** A page where the search is Large and the header is Medium */
 export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
   const { t } = useTranslation();
 
