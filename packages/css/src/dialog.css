@@ -1,3 +1,11 @@
+/** NOTE:
+ * Support for non-scrollable areas supported from Chrome 144,
+ * Edge 144 and Firefox 150, but not by Safari yet https://bugs.webkit.org/show_bug.cgi?id=243452.
+ * For Safari, we instead use body { overflow: hidden }, which works identically for
+ * iOS users, MacOS users with trackpad or magic mouse, but can cause a content "jump"
+ * if using another external mouse where scrollbars reserve persistent space.
+ * More info: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/prevent-page-scroll-under-modal-dialog
+ */
 .ds-dialog {
   --dsc-dialog-backdrop-background: rgb(0 0 0 / 0.5);
   --dsc-dialog-background: var(--ds-color-neutral-surface-default);
@@ -167,9 +175,11 @@
   }
 }
 
-/* Prevent scroll when open */
-body:has(.ds-dialog:modal) {
-  overflow: hidden;
+/* Prevent scroll when open modal dialog in Safari */
+@supports (font: -apple-system-body) and (-webkit-appearance: none) {
+  body:has(.ds-dialog:modal) {
+    overflow: hidden;
+  }
 }
 
 @keyframes ds-dialog-fade-in {

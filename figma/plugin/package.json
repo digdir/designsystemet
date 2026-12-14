@@ -38,7 +38,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "rimraf": "6.1.4",
     "typescript": "6.0.3",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-singlefile": "^2.3.4"
   }
 }

@@ -54,7 +54,7 @@
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "@digdir/designsystemet-types": "workspace:*",
-    "@inquirer/confirm": "^6.4.1",
+    "@inquirer/confirm": "^6.4.2",
     "@tokens-studio/sd-transforms": "2.0.3",
     "@tokens-studio/types": "0.5.2",
     "chroma-js": "^3.3.0",

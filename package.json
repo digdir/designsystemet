@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=24.23.0",
     "runtime": {
@@ -57,7 +57,7 @@
     "@types/node": "24.19.4",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "chromatic": "18.16.0",
+    "chromatic": "18.17.0",
     "mdast-util-to-string": "4.0.0",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
@@ -65,7 +65,7 @@
     "typescript": "6.0.3",
     "typescript-plugin-css-modules": "5.3.1",
     "unified": "11.0.5",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "dependencies": {}
