@@ -87,7 +87,9 @@ const handleFieldMutation = (field: DSFieldElement) => {
 
   // Expand click area to ds-field if radio/checkbox
   const isBoolish = input.type === 'radio' || input.type === 'checkbox';
-  if (isBoolish) attr(field, 'data-clickdelegatefor', useId(input));
+  const disabled = input.disabled || input.hasAttribute('readonly');
+  if (isBoolish)
+    attr(field, 'data-clickdelegatefor', disabled ? null : useId(input));
 
   // Setup aria-describedby, but repsect existing ids in aria-describedby
   const describedby = attr(input, ATTR_DESCRIBEDBY)?.trim().split(/\s+/);
@@ -142,12 +144,13 @@ export class DSFieldElement extends DSElement {
     this._unevents = on(this, 'input', this, QUICK_EVENT);
     this._unmutate = onMutation(this, handleMutations, {
       attributeFilter: [
-        ATTR_FIELD,
         ATTR_LIMIT,
-        'hidden', // Needed to check validation visibility
-        'id', // Needed to sync label "for" when ID of input/selec/textarea changes
-        'value', // Needed to detect changes in controlled React inputs as they do not trigger input events
         ATTR_INDETERMINATE,
+        ATTR_FIELD,
+        'value', // Needed to detect changes in controlled React inputs as they do not trigger input events
+        'rows', // Amount of rows in textarea changed
+        'id', // Needed to sync label "for" when ID of input/selec/textarea changes
+        'hidden', // Needed to check validation visibility
       ],
       attributes: true,
       childList: true,

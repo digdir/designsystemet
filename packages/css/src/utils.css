@@ -58,7 +58,7 @@
 /**
  * Used to hide in case focus is handled on both parent and child
  */
-.ds-focus--hide {
+.ds-focus--hide:focus {
   box-shadow: none;
   outline: none;
 }
