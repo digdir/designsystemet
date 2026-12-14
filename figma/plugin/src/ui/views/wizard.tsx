@@ -398,7 +398,7 @@ export function useWizard({
                 result?.failed ? onExit() : update({ screen: 'done' })
               }
             >
-              {result?.failed ? 'Back to start' : 'Go back'}
+              {result?.failed ? 'Back to start' : 'Start over'}
             </Button>
             {result && (
               <div className='footer-actions'>
