@@ -13,7 +13,14 @@ import { createRefs, isPlanned } from '../engine/refs';
 import type { CollectionSpec } from './collection-specs';
 import type { VariableState } from './file-state';
 import type { ImportLog } from './log';
-import { keptWarning, planModes, splitLeftovers } from './ownership';
+import {
+  byGroup,
+  groupOptions,
+  idsInGroups,
+  keptWarning,
+  planModes,
+  splitLeftovers,
+} from './ownership';
 import type { Pause } from './pause';
 import { sameValue } from './utils';
 import { logVariableChanges } from './variable-changes';
@@ -163,17 +170,16 @@ export function planVariables(
       name: (variable) => variable.name,
       managed: (variable) => variable.managed,
     });
-    // The user's own are kept, unless they choose to remove them.
-    const chosen = new Set(
-      leftovers.keep.length > 0
+    // The user's own are kept, unless they choose to remove them, by group.
+    const groups = byGroup(leftovers.keep);
+    const chosen = idsInGroups(
+      groups,
+      groups.size > 0
         ? ask({
             id: `extra-variables:${spec.name}`,
             kind: 'extra-variables',
-            title: `Variables in ${spec.name} that aren’t in the config, and weren’t made by this plugin. Remove any?`,
-            options: leftovers.keep.map((variable) => ({
-              value: variable.id,
-              label: variable.name,
-            })),
+            title: `Variables in ${spec.name} that aren’t in the config, and weren’t made by this plugin, by group. Remove any?`,
+            options: groupOptions(groups, 'variables'),
             multiple: true,
             default: [],
           })

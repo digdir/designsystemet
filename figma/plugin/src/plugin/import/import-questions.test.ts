@@ -86,9 +86,9 @@ describe('import questions', () => {
 
     const { log } = await importWith(config(COLORS), {
       [`extra-mode:Size:${modeId}`]: ['remove'],
-      'extra-variables:Color': [variable.id],
-      'extra-text-styles': [textStyle.id],
-      'extra-effect-styles': [effectStyle.id],
+      'extra-variables:Color': ['my'],
+      'extra-text-styles': ['typography'],
+      'extra-effect-styles': ['shadow'],
     });
 
     expect(
@@ -98,6 +98,38 @@ describe('import questions', () => {
     expect(textStyle.removed).toBe(true);
     expect(effectStyle.removed).toBe(true);
     expect(log.warnings).toEqual([]);
+  });
+
+  it('asks about the user’s own variables by group, and removes the whole group', async () => {
+    await importToFigma(await createTokenModel(config(COLORS)));
+    const color = collectionNamed(FIGMA_COLLECTION.COLOR);
+    const scale = ['1', '2', '3'].map((step) =>
+      fake.api.variables.createVariable(
+        `color/fjordgronn/${step}`,
+        color,
+        'COLOR',
+      ),
+    );
+    const single = fake.api.variables.createVariable('mine', color, 'COLOR');
+
+    const { plan } = await importWith(config(COLORS));
+    const question = plan.questions.find(
+      ({ id }) => id === 'extra-variables:Color',
+    );
+    expect(question?.options).toEqual([
+      { value: 'color/fjordgronn', label: 'color/fjordgronn (3 variables)' },
+      { value: 'mine', label: 'mine' },
+    ]);
+
+    await importWith(config(COLORS), {
+      'extra-variables:Color': ['color/fjordgronn'],
+    });
+    expect(scale.map((variable) => variable.removed)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(single.removed).toBe(false);
   });
 
   it('renames a mode the user says was renamed, so it keeps its place and its ID', async () => {

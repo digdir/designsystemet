@@ -6,7 +6,14 @@ import { answerTo, type Decisions, type Question } from '../engine/questions';
 import { parseColorValue } from './color';
 import type { FileState } from './file-state';
 import { changedValues, type ImportLog } from './log';
-import { keptWarning, markManaged, splitLeftovers } from './ownership';
+import {
+  byGroup,
+  groupOptions,
+  idsInGroups,
+  keptWarning,
+  markManaged,
+  splitLeftovers,
+} from './ownership';
 import { resolveCompositeValue } from './resolver';
 import type { TokenModel } from './types';
 import { parseNumber, sameValue, toFloat32 } from './utils';
@@ -58,22 +65,21 @@ export function planEffectStyles(
     { name: (style) => style.name, managed: (style) => style.managed },
   );
   const questions: Question[] = [];
+  // The user's own are kept, unless they choose to remove them, by group.
+  const groups = byGroup(leftovers.keep);
   let chosen = new Set<string>();
-  if (leftovers.keep.length > 0) {
+  if (groups.size > 0) {
     const question: Question = {
       id: 'extra-effect-styles',
       kind: 'extra-styles',
       title:
-        'Effect styles that aren’t in the config, and weren’t made by this plugin. Remove any?',
-      options: leftovers.keep.map((style) => ({
-        value: style.id,
-        label: style.name,
-      })),
+        'Effect styles that aren’t in the config, and weren’t made by this plugin, by group. Remove any?',
+      options: groupOptions(groups, 'effect styles'),
       multiple: true,
       default: [],
     };
     questions.push(question);
-    chosen = new Set(answerTo(question, decisions));
+    chosen = idsInGroups(groups, answerTo(question, decisions));
   }
   const kept = leftovers.keep.filter((style) => !chosen.has(style.id));
   if (kept.length > 0) {

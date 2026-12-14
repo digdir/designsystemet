@@ -7,6 +7,7 @@
 // plugin's.
 
 import pkg from '../../../package.json';
+import type { QuestionOption } from '../engine/questions';
 
 /**
  * What the import stores on a variable, style or collection, as JSON under one plugin data key. More fields can be
@@ -174,6 +175,45 @@ export function splitLeftovers<T>(
     remove: leftovers.filter(managed),
     keep: leftovers.filter((item) => !managed(item)),
   };
+}
+
+type Named = { id: string; name: string };
+
+/**
+ * Items by the group Figma shows them in, in order: `color/fjordgronn/1` is in `color/fjordgronn`. One without a group
+ * is a group of its own, by its name. The user's own items are asked about by group, as the items in a group, e.g. a
+ * color scale, usually go together.
+ */
+export function byGroup<T extends Named>(items: T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const slash = item.name.lastIndexOf('/');
+    const group = slash > 0 ? item.name.slice(0, slash) : item.name;
+    groups.set(group, [...(groups.get(group) ?? []), item]);
+  }
+  return groups;
+}
+
+/** An option for each group, e.g. `color/fjordgronn (12 variables)`. A group of one is listed by the item's name. */
+export function groupOptions(
+  groups: Map<string, Named[]>,
+  many: string,
+): QuestionOption[] {
+  return [...groups].map(([group, items]) => ({
+    value: group,
+    label:
+      items.length === 1 ? items[0].name : `${group} (${items.length} ${many})`,
+  }));
+}
+
+/** The IDs of the items in the chosen groups. */
+export function idsInGroups(
+  groups: Map<string, Named[]>,
+  chosen: string[],
+): Set<string> {
+  return new Set(
+    chosen.flatMap((group) => (groups.get(group) ?? []).map(({ id }) => id)),
+  );
 }
 
 /** A warning listing kept items, e.g. "Kept 2 variables in Theme that aren't in the config …: a, b". */
