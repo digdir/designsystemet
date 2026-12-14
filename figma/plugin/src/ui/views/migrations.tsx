@@ -1,8 +1,8 @@
 import {
   Alert,
-  Button,
   Details,
   Heading,
+  Link,
   Paragraph,
 } from '@digdir/designsystemet-react';
 import type { MigrationChangeSummary, MigrationSummary } from '../../types';
@@ -110,24 +110,24 @@ export function MigrationSummaryView({
           <Details.Content className='migration-page'>
             {page.components.map((component) => (
               <section key={component.name} className='migration-component'>
-                <div className='migration-component-heading'>
-                  <Heading level={6} data-size='2xs'>
-                    {component.name}
-                  </Heading>
-                  {component.id && (
-                    <Button
-                      variant='tertiary'
-                      data-color='accent'
-                      data-size='sm'
-                      aria-label={`Show ${component.name} in Figma`}
-                      onClick={() =>
-                        postToPlugin('show-node', { id: component.id })
-                      }
-                    >
-                      Show
-                    </Button>
+                <Heading level={6} data-size='2xs'>
+                  {/* Goes to the component in Figma: its page, selected and zoomed to */}
+                  {component.id ? (
+                    <Link asChild data-color='accent'>
+                      <button
+                        type='button'
+                        title='Go to the component in Figma'
+                        onClick={() =>
+                          postToPlugin('show-node', { id: component.id })
+                        }
+                      >
+                        {component.name}
+                      </button>
+                    </Link>
+                  ) : (
+                    component.name
                   )}
-                </div>
+                </Heading>
                 <ChangeList changes={component.changes} />
               </section>
             ))}

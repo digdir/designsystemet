@@ -640,13 +640,6 @@ textarea {
   }
 }
 
-.migration-component-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-size-2);
-}
-
 .migration-changes {
   display: grid;
   grid-template-columns: subgrid;

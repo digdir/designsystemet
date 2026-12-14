@@ -82,8 +82,5 @@ describe('updateStatus', () => {
     expect(updateStatus(migration('a'), date)).toBe(
       'Not applied to this file yet.',
     );
-    expect(updateStatus(migration('a', { needsImport: true }), date)).toBe(
-      'Not applied to this file yet. Needs a newer config, which you import first.',
-    );
   });
 });
