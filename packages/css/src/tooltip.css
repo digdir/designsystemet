@@ -24,6 +24,7 @@
   line-height: var(--ds-line-height-sm);
   padding: var(--dsc-tooltip-padding);
   view-transition-name: ds-tooltip; /* Prevent being part of other view-transitions */
+  forced-color-adjust: none;
 
   /* Transparent box to make tooltip stay open when mouse is over it */
   &::after {

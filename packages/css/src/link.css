@@ -71,4 +71,10 @@
     background: var(--dsc-link-background--active);
     color: var(--dsc-link-color--active);
   }
+
+  @media (forced-colors: active) {
+    --dsc-link-color: LinkText;
+    --dsc-link-color--active: ActiveText;
+    --dsc-link-color--visited: VisitedText;
+  }
 }
