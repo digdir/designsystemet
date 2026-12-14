@@ -124,15 +124,14 @@ const NOTES: Note[] = [
 const noteName = ({ name, color }: Note) =>
   color ? `${name} (${color})` : name;
 
-type Placement = { labelY: number; path: string };
+type Placement = { note: Note; labelY: number; path: string };
 
 /** Measures where each label and line goes */
 const measure = (drawing: HTMLElement): Placement[] => {
   const box = drawing.getBoundingClientRect();
   const rect = (target: string) => {
     const element = drawing.querySelector(`[data-note="${target}"]`);
-    if (!element)
-      throw new Error(`ColorUsageExample: no element for ${target}`);
+    if (!element) return;
     const r = element.getBoundingClientRect();
     return {
       element,
@@ -147,15 +146,24 @@ const measure = (drawing: HTMLElement): Placement[] => {
     ? labels.getBoundingClientRect().right - box.left + 8
     : 0;
 
-  const place = ({ target, side, at = 0, offset = 0 }: Note): Placement => {
+  // A note whose element is missing is skipped, so the rest still show
+  const place = (note: Note): Placement[] => {
+    const { target, side, at = 0, offset = 0 } = note;
     const r = rect(target);
+    if (!r) {
+      console.warn(`ColorUsageExample: no element for ${target}`);
+      return [];
+    }
     if (side === 'above' || side === 'below') {
       const x = r.x + r.w * at;
       const y = side === 'above' ? r.y : r.y + r.h;
-      return {
-        labelY: y + offset,
-        path: `M${start},${y + offset} H${x} V${y}`,
-      };
+      return [
+        {
+          note,
+          labelY: y + offset,
+          path: `M${start},${y + offset} H${x} V${y}`,
+        },
+      ];
     }
     let x = r.x;
     let y = r.y + r.h / 2;
@@ -177,13 +185,12 @@ const measure = (drawing: HTMLElement): Placement[] => {
         ) /
           2;
     }
-    return {
-      labelY: y + offset,
-      path: `M${start},${y + offset} H${x}`,
-    };
+    return [
+      { note, labelY: y + offset, path: `M${start},${y + offset} H${x}` },
+    ];
   };
 
-  return NOTES.map(place);
+  return NOTES.flatMap(place);
 };
 
 type ColorUsageExampleProps = {
@@ -202,7 +209,9 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
     const scroller = scrollerRef.current;
     const drawing = drawingRef.current;
     if (!scroller || !drawing) return;
+    let cancelled = false;
     const update = () => {
+      if (cancelled) return;
       setPlacements(measure(drawing));
       setScrolls(scroller.scrollWidth > scroller.clientWidth);
     };
@@ -212,7 +221,10 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
     observer.observe(drawing);
     // Text moves when the web font loads
     document.fonts?.ready.then(update);
-    return () => observer.disconnect();
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -231,13 +243,13 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
           aria-hidden
         >
           <div className={classes.labels} data-labels>
-            {placements.map(({ labelY }, index) => (
+            {placements.map(({ note, labelY }) => (
               <span
-                key={NOTES[index].part}
+                key={note.part}
                 className={classes.label}
                 style={{ top: labelY }}
               >
-                {noteName(NOTES[index])}
+                {noteName(note)}
               </span>
             ))}
           </div>
@@ -290,8 +302,8 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
             </div>
           </div>
           <svg className={classes.lines} aria-hidden>
-            {placements.map(({ path }, index) => (
-              <path key={NOTES[index].part} d={path} />
+            {placements.map(({ note, path }) => (
+              <path key={note.part} d={path} />
             ))}
           </svg>
         </div>

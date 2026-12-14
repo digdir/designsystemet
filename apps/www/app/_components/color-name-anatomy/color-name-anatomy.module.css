@@ -3,7 +3,7 @@
 }
 
 .anatomy {
-  --note-color: light-dark(#9747ff, #c9a3ff);
+  --note-color: light-dark(#7a2fe0, #c9a3ff);
 
   display: flex;
   flex-direction: column;
