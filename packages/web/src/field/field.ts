@@ -149,7 +149,7 @@ export class DSFieldElement extends DSElement {
         ATTR_FIELD,
         'value', // Needed to detect changes in controlled React inputs as they do not trigger input events
         'rows', // Amount of rows in textarea changed
-        'id', // Needed to sync label "for" when ID of input/selec/textarea changes
+        'id', // Needed to sync label "for" when ID of input/select/textarea changes
         'hidden', // Needed to check validation visibility
       ],
       attributes: true,
