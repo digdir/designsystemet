@@ -2,7 +2,7 @@
 title: Colors
 sidebar_title: Colors
 description: How the semantic colors are structured, and how you use them in light and dark mode.
-date: 2026-12-09
+date: 2026-12-14
 category: Theme
 color: red
 icon: PaletteIcon
@@ -112,7 +112,7 @@ In dark mode, `surface-default`, `surface-tinted`, `surface-hover` and `surface-
 * `surface-tinted` gets a hint of color in it and can be used to distinguish elements from the background.
 * `surface-hover` can be used for hover states for elements or to create visual hierarchies in the Surface layer when combined with `surface-tinted` and `surface-active`.
 * `surface-active` can be used for active states for elements or to strengthen the hierarchy in the Surface layer together with `surface-tinted` and `surface-hover`.
-* `surface-muted` is an almost gray version of `surface-tinted`, with a hint of the color's hue and the same contrast. Components use it on surfaces that should not stand out in the color, such as read-only fields, prefixes and suffixes in fields, and skeletons.
+* `surface-muted` is a low-chroma version of `surface-tinted` with the same contrast. It can be used for quiet surfaces without needing a separate neutral color scale.
 
 <ColorSwatches
   steps={['surface-tinted', 'surface-muted']}
@@ -127,7 +127,7 @@ Common use cases are decorative frames around cards, tables and details.
 The color should not be the only visual indicator that an element is interactive.
 * `border-default` has good contrast against background and surface colors and is used on meaningful frames. Form components use it to show state, such as the hover outline on text fields and the frame of an outline Field when its checkbox or radio button is checked.
 * `border-strong` has higher contrast than `border-default` and can be used on frames to make elements extra visible.
-* `border-muted` is an almost gray version of `border-default`, with a hint of the color's hue and the same contrast. Components use it on frames that must be visible without standing out in the color, such as the borders of fields, dropdowns and tabs, and dividers.
+* `border-muted` is a low-chroma version of `border-default` with the same contrast. It can be used for quiet borders without needing a separate neutral color scale.
 
 <ColorSwatches
   steps={['border-subtle', 'border-default', 'border-muted']}
@@ -142,7 +142,7 @@ It also tries to preserve as much of the color saturation from the original colo
 * `text-default` is a text color with high contrast, optimal for readability. 
 It should be used for the main content and the primary text on a page.
 It is almost black in light mode and very light in dark mode, with a hint of the color's hue, so `text-default` from the color you use works for most of the text. You don't need a separate neutral color scale for it.
-* `text-muted` is an almost gray version of `text-subtle`, with a hint of the color's hue and the same contrast. Components use it on text that should not stand out in the color, such as read-only fields and tabs that are not selected.
+* `text-muted` is a low-chroma version of `text-subtle` with the same contrast. It can be used for quiet text without needing a separate neutral color scale.
 
 <ColorSwatches
   steps={['text-default', 'text-subtle', 'text-muted']}
