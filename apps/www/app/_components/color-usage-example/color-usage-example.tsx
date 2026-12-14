@@ -253,7 +253,7 @@ export const ColorUsageExample = ({ caption }: ColorUsageExampleProps) => {
               </span>
             ))}
           </div>
-          <div className={classes.ui} data-color='accent' data-size='sm' inert>
+          <div className={classes.ui} data-color='accent' data-size='sm'>
             <Card variant='tinted' className={classes.ai} data-note='card'>
               <span className={classes.aiIcon} data-note='ai-icon'>
                 <SparklesIcon />
