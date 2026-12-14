@@ -455,3 +455,49 @@ export const DontLanguageUrls = () => {
     </Table>
   );
 };
+
+export const DoLanguageLinkName = () => {
+  return (
+    <Table data-size='sm' style={{ width: '100%' }}>
+      <Table.Head>
+        <Table.Row>
+          <Table.HeaderCell>Code</Table.HeaderCell>
+          <Table.HeaderCell>Screen reader reads out</Table.HeaderCell>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>
+            <code>{'<a href="/nb/" lang="nb" hreflang="nb">Norsk</a>'}</code>
+          </Table.Cell>
+          <Table.Cell>«Norsk»</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  );
+};
+
+export const DontLanguageLinkName = () => {
+  return (
+    <Table data-size='sm' style={{ width: '100%' }}>
+      <Table.Head>
+        <Table.Row>
+          <Table.HeaderCell>Code</Table.HeaderCell>
+          <Table.HeaderCell>Screen reader reads out</Table.HeaderCell>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>
+            <code>
+              {
+                '<a href="/nb/" lang="nb" hreflang="nb" aria-label="Norwegian">Norsk</a>'
+              }
+            </code>
+          </Table.Cell>
+          <Table.Cell>«Norwegian»</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  );
+};

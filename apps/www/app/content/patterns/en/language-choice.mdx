@@ -4,7 +4,7 @@ description: How to help users find and change language.
 category: Basic patterns
 partners: Digdir, Nav, The Norwegian Tax Administration ++
 search_terms: language selector, language switcher, language choice, translation, flags, hreflang, lang, bokmål, nynorsk, sámi
-date: 2026-11-24
+date: 2026-12-14
 order: 100
 ---
 
@@ -121,7 +121,7 @@ Do not translate language names, and do not show a written standard without the 
   </DoDont>
 </div>
 
-It can also help some users if the language has an accessible name in the page's active language, so screen readers read it out, and users who hover over it with the mouse can see what the language is called.
+It can also help some users to see what the language is called in the page's active language, for example in a tooltip or as text next to the link. The translation is an addition and must not replace the language name. [Screen readers should read out the same text as the link shows](#use-the-language-name-for-screen-readers-too), that is «Norsk», not «Norwegian».
 
 <Story story="LanguageNameTooltip" />
 
@@ -147,7 +147,17 @@ Use `hreflang` on the links to indicate the language of the page they point to. 
 <a href="/en/" lang="en" hreflang="en">English</a>
 ```
 
-When the same content is available in several languages, you should also specify alternative language versions with `rel="alternate"` and `hreflang` in the document's metadata, or with other methods supported by search engines.
+### Use the language name for screen readers too
+Use the same language name for screen readers as the one shown, for example «Norsk», and mark the link text with `lang` so it is read out in the correct language. Do not add an `aria-label` with a translation.
+
+<div className="dodont-row" data-stacked>
+  <DoDont story="DoLanguageLinkName">
+The link text is the name the screen reader reads out, and lang gives the correct pronunciation.
+  </DoDont>
+  <DoDont story="DontLanguageLinkName">
+Do not translate the language name with aria-label. What the screen reader reads out then does not match what is shown, which fails [WCAG 2.5.3 Label in Name (uutilsynet.no, in Norwegian)](https://www.uutilsynet.no/wcag-standarden/253-ledetekst-i-navn-niva/150).
+  </DoDont>
+</div>
 
 ### Give each language version its own URL
 Each language version of the content should have its own stable URL. When users change language, the link should lead to the corresponding page in the selected language, if it exists.
