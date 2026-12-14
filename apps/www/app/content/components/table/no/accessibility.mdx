@@ -1,15 +1,15 @@
 ## Dette må du sjekke selv
 
-**Tabellen burde ha et tilgjengelig navn.**
+**Tabellen bør ha et tilgjengelig navn.**
 
-Om tittelen er synlig, skriv tittelen i et `<caption>`-element som første element i `<table>`. Da leser skjermlesere opp tittelen når brukeren kommer til tabellen. Om dere ikke har en synlig tittel gi tabellen et tilgjengelig navn ved hjelp av en `aria-label` i `<table>` elementet. 
+Om tittelen er synlig, skriv tittelen i et `<caption>`-element som første element i `<table>`. Da leser skjermlesere opp tittelen når brukeren kommer til tabellen. Om du ikke har en synlig tittel, gi tabellen et tilgjengelig navn ved hjelp av `aria-label` på `<table>`-elementet. 
 
 <span data-size="sm">
 WCAG: [1.3.1 Informasjon og relasjoner (uutilsynet)](https://www.uutilsynet.no/wcag-standarden/131-informasjon-og-relasjoner-niva/90)
 </span>
 
 {/*
-Dette kravet er kommentert ut til vi har testet det i (#5766)[https://github.com/digdir/designsystemet/issues/5766]
+Dette kravet er kommentert ut til vi har testet det i [#5766](https://github.com/digdir/designsystemet/issues/5766]
 
 **Bruk `scope` på overskriftsceller i tabeller med både kolonne- og radoverskrifter.**
 
@@ -25,16 +25,10 @@ WCAG: [1.3.1 Informasjon og relasjoner (uutilsynet)](https://www.uutilsynet.no/w
 \
 **Unngå komplekse tabeller.**
 
-I denne sammenhengen mener vi med en kompleks tabell at den har sammenslåtte celler (`colspan` eller `rowspan`) eller flere nivåer av overskrifter. Slike tabeller kan skape koordinatfeil i enkelte skjermleseres tabellnavigasjon og gjør det vanskeligere å orientere seg. Vurder om tabellen kan deles opp i flere enklere tabeller. Bruk kun komplekse tabeller når du må, for eksempel ved ekspanderbare rader.
+I denne sammenhengen mener vi med en kompleks tabell at den har sammenslåtte celler (`colspan` eller `rowspan`) eller flere nivåer av overskrifter. Slike tabeller kan skape koordinatfeil i enkelte skjermleseres tabellnavigasjon og kan gjøre det vanskeligere å orientere seg. Vurder om tabellen kan deles opp i flere enklere tabeller. 
 
-Test alltid komplekse tabeller med skjermleser.
+Bruk kun komplekse tabeller når du må og test alltid komplekse tabeller med skjermleser.
 
 <span data-size="sm"> 
 WCAG: [1.3.1 Informasjon og relasjoner (uutilsynet)](https://www.uutilsynet.no/wcag-standarden/131-informasjon-og-relasjoner-niva/90)
 </span>
-
-
-
-
-
-
