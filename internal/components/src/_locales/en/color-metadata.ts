@@ -31,8 +31,8 @@ export default {
     short: 'Active color for surfaces / components.',
   },
   'border-subtle': {
-    long: 'Border Subtle is the lightest border color and is used to separate elements from each other.',
-    short: 'Border color with low contrast for decorative use (dividers).',
+    long: 'Border Subtle is the lightest border color. It is used on decorative borders around content. It has low contrast, so do not use it on borders users must be able to see, such as on fields.',
+    short: 'Border color with low contrast, for decorative borders.',
   },
   'border-default': {
     long: 'Border Default is a border color that is used when you want good contrast against the background colors.',
@@ -51,8 +51,8 @@ export default {
     short: 'Text and icon color with high contrast and good visibility.',
   },
   'base-default': {
-    long: "Base Default gets the same hex code as the color selected in the tool. It is often used on important elements and on surfaces that should capture the user's attention.",
-    short: 'Default color for solid backgrounds.',
+    long: "Base Default gets the same hex code as the color selected in the tool. It is meant to be the accent in your UI: the solid color on buttons, checkboxes, badges and other important elements that should capture the user's attention.",
+    short: 'Default color for solid backgrounds, and the accent in your UI.',
   },
   'base-hover': {
     long: 'Base Hover is used as the hover color on elements that use the Base Default color.',
