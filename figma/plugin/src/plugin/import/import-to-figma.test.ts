@@ -221,10 +221,9 @@ describe('importToFigma, as it is today', () => {
       async () => {},
       async () => {},
     );
-    expect(plan.layerModes.map(({ nodeId }) => nodeId)).toEqual([
-      frame.id,
-      own.id,
-    ]);
+    // Set to accent after the preview: found when applying.
+    const later = fake.addLayer(page, 'Alert');
+    later.setExplicitVariableModeForCollection(color, accent.modeId);
     await applyImport(
       plan,
       createImportLog(),
@@ -237,6 +236,9 @@ describe('importToFigma, as it is today', () => {
     expect(movedAccent?.modeId).not.toBe(accent.modeId);
     expect(frame.explicitVariableModes[color.id]).toBe(movedAccent?.modeId);
     expect(own.explicitVariableModes[color.id]).toBe(movedAccent?.modeId);
+    expect(later.explicitVariableModes[color.id]).toBe(movedAccent?.modeId);
+    // Follows the frame, so it isn't set itself.
+    expect(follows.explicitVariableModes[color.id]).toBe(accent.modeId);
   });
 
   it('puts the colors in the CLI’s order, which has the severity colors last, as in the CSS', async () => {

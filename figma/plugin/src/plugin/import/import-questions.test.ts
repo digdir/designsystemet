@@ -132,6 +132,29 @@ describe('import questions', () => {
     expect(single.removed).toBe(false);
   });
 
+  it('removes a second mode renamed to the same name, and says so', async () => {
+    const themes = (...names: string[]) =>
+      JSON.stringify({
+        themes: Object.fromEntries(
+          names.map((name) => [name, { colors: COLORS }]),
+        ),
+      });
+    await importToFigma(await createTokenModel(themes('one', 'two', 'keep')));
+    const theme = collectionNamed(FIGMA_COLLECTION.THEME);
+    const [one, two] = theme.modes;
+
+    const { log } = await importWith(themes('new', 'keep'), {
+      [`mode-renamed:Theme:${one.modeId}`]: ['to:new'],
+      [`mode-renamed:Theme:${two.modeId}`]: ['to:new'],
+    });
+
+    expect(theme.modes.map((mode) => mode.name)).toEqual(['new', 'keep']);
+    expect(theme.modes[0].modeId).toBe(one.modeId);
+    expect(log.warnings).toContain(
+      '“two” in Theme is removed, as “new” is the new name of another mode.',
+    );
+  });
+
   it('renames a mode the user says was renamed, so it keeps its place and its ID', async () => {
     const themes = (...names: string[]) =>
       JSON.stringify({

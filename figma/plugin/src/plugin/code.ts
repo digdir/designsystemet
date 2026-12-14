@@ -89,9 +89,18 @@ async function showNode(id: unknown): Promise<void> {
 
 /** Tells the UI the file's UI kit updates, and what the wizard shows about the file. */
 async function sendMigrationsList(): Promise<void> {
-  const { local } = await createVariableIndex();
-  postMessage('migrations-list', {
-    migrations: listMigrations(local),
-    unfinished: await readUnfinished(),
-  });
+  try {
+    const { local } = await createVariableIndex();
+    postMessage('migrations-list', {
+      migrations: listMigrations(local),
+      unfinished: await readUnfinished(),
+    });
+  } catch (error) {
+    // The UI waits for the list, so it gets one, with the error.
+    console.error('Error listing the migrations:', error);
+    postMessage('migrations-list', {
+      migrations: [],
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }

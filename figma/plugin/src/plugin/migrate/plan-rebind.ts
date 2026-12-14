@@ -3,6 +3,7 @@
 // target component follow them, so only overrides are changed there. Layers in instances of other components are
 // changed in place, which overrides them.
 
+import { fingerprint } from '../engine/fingerprint';
 import { describeValue } from '../import/describe-value';
 import { describeVariable, refName } from './describe';
 import type { LayerSnap, PaintSnap, VariableData } from './layers';
@@ -22,7 +23,7 @@ export type RebindOp =
       kind: 'rebind-paints';
       nodeId: string;
       property: 'fill' | 'stroke';
-      /** The layer's paint signature when planned, to check it's unchanged when applying. */
+      /** The layer's paints when planned, in full (see `paintState`), to check they're unchanged when applying. */
       expect: string;
       paints: PaintEdit[];
     }
@@ -224,7 +225,6 @@ export async function planRebind(
   const rebindProperty = (
     layer: LayerSnap,
     property: 'fill' | 'stroke',
-    signature: string,
     follow?: Follow,
   ): Pick<PaintResult, 'targets' | 'removed'> | null => {
     const { context } = layer;
@@ -237,7 +237,7 @@ export async function planRebind(
         kind: 'rebind-paints',
         nodeId: layer.id,
         property,
-        expect: signature,
+        expect: paintState(layer, property),
         paints: result.edits,
       });
       addRows(context, result.rows);
@@ -285,7 +285,7 @@ export async function planRebind(
     ops.push({
       kind: 'rebind-text',
       nodeId: layer.id,
-      expect: signature,
+      expect: paintState(layer, property),
       empty: text.empty,
       fonts: text.fonts,
       ranges,
@@ -327,7 +327,7 @@ export async function planRebind(
       const signature = paintSignature(layer, property);
       if (!signature) continue;
       const follow = followedLayer(layer, property, signature);
-      const changed = rebindProperty(layer, property, signature, follow);
+      const changed = rebindProperty(layer, property, follow);
       if (!changed) continue;
       changedLayers.set(`${layer.id}|${property}`, {
         signature,
@@ -394,6 +394,35 @@ export async function planRebind(
   }
 
   return { ops, rows, warnings };
+}
+
+/**
+ * A layer's fills (with text ranges, for text) or strokes as planned, in full: every paint as read, and each text
+ * range's start and end. Applying writes the planned paints and ranges, so it checks the layer still has these, and
+ * a change to the text, or to a paint's opacity or visibility, makes the plan out of date.
+ */
+export function paintState(
+  layer: Pick<LayerSnap, 'fills' | 'strokes' | 'text'>,
+  property: 'fill' | 'stroke',
+): string {
+  const raw = (paints: PaintSnap[]) =>
+    paints.map((paint) => paint.raw ?? paint);
+  if (property === 'stroke') return fingerprint(raw(layer.strokes ?? []));
+  return fingerprint({
+    fills: Array.isArray(layer.fills)
+      ? raw(layer.fills)
+      : (layer.fills ?? null),
+    text: layer.text
+      ? {
+          empty: layer.text.empty,
+          segments: layer.text.segments.map(({ start, end, paints }) => ({
+            start,
+            end,
+            paints: raw(paints),
+          })),
+        }
+      : null,
+  });
 }
 
 /**

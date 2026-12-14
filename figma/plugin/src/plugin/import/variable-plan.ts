@@ -405,6 +405,11 @@ function planCollectionModes(
         remove.splice(remove.indexOf(mode), 1);
         add.splice(add.indexOf(to), 1);
         managed.push(mode.modeId);
+      } else if (to) {
+        // Another mode was already renamed to it, so this one is removed, as it would be without an answer.
+        warnings.push(
+          `“${mode.name}” in ${name} is removed, as “${to}” is the new name of another mode.`,
+        );
       }
     }
   }

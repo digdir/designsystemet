@@ -114,6 +114,7 @@ const QUESTION_KINDS: Record<string, string> = {
 export function useWizard({
   mode,
   available,
+  listError,
   unfinished,
   onDismissUnfinished,
   config,
@@ -124,6 +125,8 @@ export function useWizard({
   mode: WizardMode;
   /** The UI kit updates, from the plugin, or null until it has listed them. */
   available: MigrationInfo[] | null;
+  /** Why the migrations couldn't be listed, if they couldn't. */
+  listError?: string;
   /** An Apply in this file that didn't finish, shown on the first step until it's dismissed or another finishes. */
   unfinished?: Unfinished;
   onDismissUnfinished: () => void;
@@ -158,6 +161,8 @@ export function useWizard({
     next?: StepId;
     /** The screen a plan was made from, to go back to with the error if it fails. */
     from?: Screen;
+    /** For a plan: the IDs of the questions the user has seen, so new ones are asked before the preview. */
+    asked?: string[];
   } | null>(null);
   const nextId = useRef(Date.now());
   const send = (
@@ -199,6 +204,9 @@ export function useWizard({
       next,
       from,
     );
+    if (request.current) {
+      request.current.asked = (state.plan?.questions ?? []).map(({ id }) => id);
+    }
   };
 
   // An update's card: on to the import if it needs a newer config, or straight to the preview.
@@ -251,7 +259,17 @@ export function useWizard({
               ...(msg.questions ?? []),
               ...migrations.flatMap((summary) => summary.questions ?? []),
             ];
+            // Questions the user hasn't seen are asked before the preview, e.g. ones an answer raised about the
+            // components on a page the user chose.
+            const fresh = questions.some(
+              ({ id }) => !current.asked?.includes(id),
+            );
+            const raised = fresh && current.from === 'decisions';
             update({
+              ...(raised && {
+                notice:
+                  'Your answers raised new questions. Check them, and continue.',
+              }),
               plan: {
                 planId: msg.planId,
                 warnings: msg.warnings ?? [],
@@ -261,7 +279,7 @@ export function useWizard({
               },
               // Going forward, questions are asked first; answering them leads to the preview.
               screen:
-                current.next === 'decisions' && questions.length > 0
+                (current.next === 'decisions' && questions.length > 0) || fresh
                   ? 'decisions'
                   : 'preview',
             });
@@ -471,7 +489,11 @@ export function useWizard({
               to match a release of the UI kit. You see what changes before
               anything is applied.
             </Paragraph>
-            {!available ? (
+            {listError ? (
+              <Alert data-color='danger'>
+                Couldn’t list the migrations: {listError}
+              </Alert>
+            ) : !available ? (
               <ImportingView title='Loading migrations' progress={null} />
             ) : available.length > 0 ? (
               <MigrationList available={available} onChoose={choose} />
@@ -504,6 +526,7 @@ export function useWizard({
               Nothing is changed until you apply. Each question already has the
               safe answer chosen.
             </Paragraph>
+            {state.notice && <Alert data-color='warning'>{state.notice}</Alert>}
             {Object.keys(QUESTION_KINDS)
               .filter((kind) => questions.some((q) => q.kind === kind))
               .map((kind) => (

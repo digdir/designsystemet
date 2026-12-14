@@ -35,9 +35,7 @@ export async function planImportInFile(
   // Read before anything changes, so the import can be planned from it, and the log can show what changed in
   // variables and in text styles bound to them. Without a progress detail, so the label stays on this step.
   const file = await readFileState(() => pause());
-  const plan = planImport(model, file, decisions);
-  plan.layerModes = await readLayerModes(plan.variables.moved, pause);
-  return plan;
+  return planImport(model, file, decisions);
 }
 
 /**
@@ -54,8 +52,15 @@ export async function applyImport(
   /** Figma's ID for a variable or mode the plan created, by its planned ID; other IDs as they are. */
   variableId: (planned: string) => string;
 }> {
+  // Before anything is written, so the file isn't left half-imported.
+  if (plan.blockers.length > 0) {
+    throw new Error(plan.blockers.join('\n'));
+  }
   log.warnings.push(...plan.warnings);
   const fontCache = createFontCache(plan.file.fonts);
+  // Layers set to modes that move, found now, as a layer may have been set to one since the plan. Only reads, and
+  // only when a mode moves, as it loads every page.
+  const layerModes = await readLayerModes(plan.variables.moved, pause);
 
   // Fonts must be loaded before the variables are written. If text styles from a previous
   // import are already bound to font-family variables, Figma will immediately try to
@@ -90,7 +95,7 @@ export async function applyImport(
     pause,
   );
   // Layers set to a mode moved to put the config's first mode first get the new mode, so they keep their color.
-  await applyLayerModes(plan.layerModes, variables.id, log, pause);
+  await applyLayerModes(layerModes, variables.id, log, pause);
 
   await onStep('Importing text styles');
   await applyTextStyles(
@@ -117,9 +122,5 @@ export async function importToFigma(
 ): Promise<ImportLog> {
   const pause = createPause(onDetail);
   const plan = await planImportInFile(model, onStep, pause);
-  // Before anything is written, so the file isn't left half-imported.
-  if (plan.blockers.length > 0) {
-    throw new Error(plan.blockers.join('\n'));
-  }
   return (await applyImport(plan, log, onStep, pause)).log;
 }

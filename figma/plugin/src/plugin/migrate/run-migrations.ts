@@ -197,8 +197,13 @@ export async function runMigrations(
     // A migration that changed something is recorded with its changes; one that had nothing to change, here.
     recordSummaries(summaries);
   } catch (error) {
-    // A migration finds the file changed before it changes anything. With one migration, nothing has changed.
-    if (error instanceof StaleError) throw error;
+    // A migration finds the file changed before it changes anything, so nothing has changed unless one before it
+    // did. Then it's an error like any other, as the file is partly migrated.
+    if (
+      error instanceof StaleError &&
+      summaries.every((summary) => summary.total === 0)
+    )
+      throw error;
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(
       `${message.replace(/\.?$/, '.')} Some components may already have changed. Use Undo in Figma to take the changes back.`,

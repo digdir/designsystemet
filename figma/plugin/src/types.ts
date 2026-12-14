@@ -134,6 +134,8 @@ type MigrationsList = {
   migrations: MigrationInfo[];
   /** An Apply in this file that didn't finish on this device, e.g. as Figma was closed while it ran. */
   unfinished?: Unfinished;
+  /** Why the migrations couldn't be listed. `migrations` is empty then. */
+  error?: string;
 };
 
 /** An Apply that started in a file and didn't finish; see plugin/unfinished.ts. */

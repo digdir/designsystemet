@@ -16,7 +16,6 @@ import {
   missingFontsMessage,
   willChangeFontVariables,
 } from './fonts';
-import type { LayerMode } from './layer-modes';
 import { createImportLog, type ImportLog } from './log';
 import type { Pause } from './pause';
 import { getTokenSetLookupOrder } from './resolver';
@@ -44,8 +43,6 @@ export type ImportPlan = {
   effectStyles: EffectStylePlan;
   /** What the user can decide, e.g. whether to remove modes that aren't in the config. Defaults keep things. */
   questions: Question[];
-  /** Layers set to modes that move; see layer-modes.ts. Read by `planImportInFile`, as it loads every page. */
-  layerModes: LayerMode[];
   /**
    * Font families to load every style of before the variables are written, as Figma applies a new font variable
    * value to the text styles bound to it straight away. Empty when no font variable changes.
@@ -94,7 +91,6 @@ export function planImport(
       ...textStyles.questions,
       ...effectStyles.questions,
     ],
-    layerModes: [],
     preloadFamilies: willChangeFontVariables(specs, file.variables)
       ? [...new Set([...fontFamilies, ...collectFontFamiliesInFile(file)])]
       : [],

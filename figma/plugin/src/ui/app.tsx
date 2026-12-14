@@ -33,6 +33,8 @@ function App() {
   const [configText, setConfigText] = useState('');
   // The UI kit updates, oldest first, or null until the plugin has listed them.
   const [available, setAvailable] = useState<MigrationInfo[] | null>(null);
+  // Why the migrations couldn't be listed, if they couldn't.
+  const [listError, setListError] = useState<string>();
   // An Apply in this file that didn't finish, from the plugin.
   const [unfinished, setUnfinished] = useState<Unfinished | undefined>();
   // For the spinner on the Stamp UI kit card. The plugin shows the result with figma.notify.
@@ -55,6 +57,7 @@ function App() {
           return;
         case 'migrations-list':
           setAvailable(msg.migrations);
+          setListError(msg.error);
           setUnfinished(msg.unfinished);
           return;
       }
@@ -96,6 +99,7 @@ function App() {
           key={wizard.key}
           mode={wizard.mode}
           available={available}
+          listError={listError}
           unfinished={unfinished}
           onDismissUnfinished={() => {
             postToPlugin('dismiss-unfinished');
@@ -153,7 +157,7 @@ function App() {
           variant='tertiary'
           onClick={() => setView('about')}
         >
-          How it works
+          How it works?
         </Button>
         <Paragraph data-size='sm' className='footer-version'>
           Version {version}

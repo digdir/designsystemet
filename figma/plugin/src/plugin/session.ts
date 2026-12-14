@@ -12,7 +12,7 @@ import { StaleError } from './engine/stale';
 import { createTokenModel } from './import/create-token-model';
 import { fileFingerprint, readFileState } from './import/file-state';
 import type { ImportPlan } from './import/import-plan';
-import { planImport, previewImport } from './import/import-plan';
+import { previewImport } from './import/import-plan';
 import {
   APPLY_STEPS,
   applyImport,
@@ -235,27 +235,16 @@ async function applyImportSession(
     await progress.onStep('Saving a version of the file');
     const file = await readFileState(() => pause());
     if (
-      current.migrations &&
-      (fileFingerprint(file) !== current.fingerprint ||
+      fileFingerprint(file) !== current.fingerprint ||
+      (current.migrations &&
         !current.migrations.prepared.every(isPreparedCurrent))
     ) {
-      // The updates were planned against this import's plan, so both are planned again.
+      // Nothing is changed. The UI plans again and shows what would change now; until then there's nothing to
+      // apply, so a plan the user hasn't seen can't be applied.
       session = null;
       postMessage('apply-result', {
         requestId,
         status: 'stale',
-        message:
-          'The file has changed since the preview, so nothing was changed. Check what will change now, and apply again.',
-      });
-      return;
-    }
-    if (fileFingerprint(file) !== current.fingerprint) {
-      const plan = planImport(current.model, file, current.decisions);
-      session = { ...current, plan, fingerprint: fileFingerprint(file) };
-      postMessage('apply-result', {
-        requestId,
-        status: 'stale',
-        planId: current.planId,
         message:
           'The file has changed since the preview, so nothing was changed. Check what will change now, and apply again.',
       });
@@ -368,27 +357,17 @@ async function applyMigrationsSession(
   } catch (error) {
     // A stale plan changed nothing; any other error is shown, with the version to restore.
     await clearUnfinished();
+    session = null;
     if (error instanceof StaleError) {
-      // Nothing was changed. Preview again, so the user sees what would change now.
-      const fingerprints: Record<string, string> = {};
-      const summaries = await runMigrations(current.ids, true, undefined, {
-        decisions: current.decisions,
-        onPlanned: (id, fingerprint) => {
-          fingerprints[id] = fingerprint;
-        },
-      });
-      session = { ...current, planId: String(requestId), fingerprints };
+      // Nothing was changed. The UI plans again and shows what would change now.
       postMessage('apply-result', {
         requestId,
         status: 'stale',
-        planId: session.planId,
-        migrations: summaries,
         message:
           'The file has changed since the preview, so nothing was changed. Check what will change now, and apply again.',
       });
       return;
     }
-    session = null;
     postMessage('apply-result', {
       requestId,
       status: 'error',

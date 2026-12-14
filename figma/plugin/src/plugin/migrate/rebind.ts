@@ -27,7 +27,7 @@ import {
 } from './layers';
 import {
   type PaintEdit,
-  paintSignature,
+  paintState,
   planRebind,
   REMOVED,
   type RebindPlan,
@@ -254,12 +254,7 @@ export function isPreparedCurrent({ plan, nodes }: PreparedRebind): boolean {
     const node = nodes.get(op.nodeId);
     if (!node || node.removed) return false;
     const property = op.kind === 'rebind-paints' ? op.property : 'fill';
-    return (
-      paintSignature(
-        { type: node.type, ...readPaintsOf(node) } as LayerSnap,
-        property,
-      ) === op.expect
-    );
+    return paintState(readPaintsOf(node), property) === op.expect;
   });
 }
 

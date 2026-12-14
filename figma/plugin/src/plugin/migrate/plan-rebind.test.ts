@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StaleError } from '../engine/stale';
 import type { LayerSnap, PaintSnap, VariableData } from './layers';
-import { planRebind, REMOVED } from './plan-rebind';
+import { paintState, planRebind, REMOVED } from './plan-rebind';
 import {
   type LayerContext,
   type RebindRules,
@@ -74,6 +74,33 @@ const clearNeutral: RebindRules = {
     collection === 'Color' && mode === 'neutral',
 };
 
+describe('paintState', () => {
+  it('changes with a text range or a paint’s opacity, not only with its variable', () => {
+    const text = (end: number, opacity = 1) => ({
+      fills: 'mixed' as const,
+      text: {
+        empty: false,
+        fonts: [],
+        segments: [
+          {
+            start: 0,
+            end,
+            paints: [
+              { ...solid('n-text'), raw: { type: 'SOLID', opacity } as Paint },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(paintState(text(5), 'fill')).toBe(paintState(text(5), 'fill'));
+    expect(paintState(text(4), 'fill')).not.toBe(paintState(text(5), 'fill'));
+    expect(paintState(text(5, 0.5), 'fill')).not.toBe(
+      paintState(text(5), 'fill'),
+    );
+  });
+});
+
 describe('planRebind', () => {
   it('changes the main component’s layer, and a layer in an instance that follows it gets no change of its own', async () => {
     const plan = await planRebind(
@@ -95,7 +122,7 @@ describe('planRebind', () => {
         kind: 'rebind-paints',
         nodeId: '2:2',
         property: 'stroke',
-        expect: 'n-border',
+        expect: paintState({ strokes: [solid('n-border')] }, 'stroke'),
         paints: [{ index: 0, to: 'border-muted' }],
       },
     ]);
