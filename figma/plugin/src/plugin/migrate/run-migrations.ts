@@ -148,7 +148,7 @@ export async function saveVersionBeforeMigrations(
     ({ title }) => title,
   );
   if (titles.length === 0) return undefined;
-  return saveVersion('Before UI kit update', { updates: titles });
+  return saveVersion('Before migration', { migrations: titles });
 }
 
 export type RunOptions = {

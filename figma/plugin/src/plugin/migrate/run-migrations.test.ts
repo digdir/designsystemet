@@ -313,10 +313,10 @@ describe('saveVersionBeforeMigrations', () => {
 
     const name = await saveVersionBeforeMigrations(['muted-colors']);
 
-    expect(name).toBe('Before UI kit update');
+    expect(name).toBe('Before migration');
     expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
       name,
-      expect.stringContaining(`\nUpdate: ${title}`),
+      expect.stringContaining(`\nMigration: ${title}`),
     );
   });
 

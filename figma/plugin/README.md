@@ -4,9 +4,9 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 
 ## How the plugin updates a file
 
-**Import theme** and **Update UI kit**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that does it step by step. Each step shows where it is, e.g. "Step 2 of 4". The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
+**Import** and **Migrate**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that does it step by step. Each step shows where it is, e.g. "Step 2 of 4". The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
 
-1. **Choose an update** (Update UI kit only): every UI kit update as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. If the file lacks variables the update requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
+1. **Choose a migration** (Migrate only): every migration as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. If the file lacks variables the migration requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
 2. **Add your config:** upload the config, or paste it. A line under the upload names the file and its themes.
 3. **Decisions:** questions the plan has, e.g. whether to keep a mode the user made, or which page is a UI kit page that wasn't found. Each has the safe answer chosen. Only counted as a step once a plan has questions.
 4. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
@@ -21,7 +21,7 @@ If an Apply doesn't finish, e.g. because Figma was closed while it stopped respo
 
 An import makes the file match the config:
 
-- Saves a version of the file to its version history before applying, named "Before theme import", or "Before theme import and UI kit update" with an update, so the user can restore the file as it was. The description has the plugin's version, the themes and the updates, a line each (see [save-version.ts](./src/plugin/save-version.ts)).
+- Saves a version of the file to its version history before applying, named "Before import", or "Before import and migration" with a migration, so the user can restore the file as it was. The description has the plugin's version, the themes and the migrations, a line each (see [save-version.ts](./src/plugin/save-version.ts)).
 - Creates the collections, modes, variables, text styles and effect styles in the config, and updates the ones that already exist, matched by name.
 - Only writes what has changed, so importing the same config again changes nothing.
 - Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/ownership.ts)).
@@ -35,7 +35,7 @@ The Color collection has a mode per color, and its colors are always the config'
 
 The preview and the log show what the import changes, and what it kept. In the development build (`pnpm watch`), the log also has how long each step took.
 
-The plugin explains this and Update UI kit to users in [the about view](./src/ui/views/about.tsx), opened with **How it works** on the start view. Keep the two in sync.
+The plugin explains this and Migrate to users in [the about view](./src/ui/views/about.tsx), opened with **How it works** on the start view. Keep the two in sync.
 
 ### Limitations
 
@@ -45,7 +45,7 @@ The plugin explains this and Update UI kit to users in [the about view](./src/ui
 
 ## Migrations
 
-When a release changes which variables the UI kit's components use, users with their own copy of the UI kit need their layers updated too. An import can't do this, as it only updates variables and styles. A migration does: on the **Choose an update** step, the user chooses one, and the card says whether and when it was applied to the file. One already applied can run again, and finds nothing to change. The preview has a summary of what will change in each component. Before applying, the plugin saves a version of the file to its version history, named "Before UI kit update", with the update in its description. Undo in Figma takes back all of it at once. With an import in the same flow, the migration is planned against the variables as the import will leave them, and applied after it. The file records which migrations were applied, and when.
+When a release changes which variables the UI kit's components use, users with their own copy of the UI kit need their layers updated too. An import can't do this, as it only updates variables and styles. A migration does: on the **Choose a migration** step, the user chooses one, and the card says whether and when it was applied to the file. One already applied can run again, and finds nothing to change. The preview has a summary of what will change in each component. Before applying, the plugin saves a version of the file to its version history, named "Before migration", with the migration in its description. Undo in Figma takes back all of it at once. With an import in the same flow, the migration is planned against the variables as the import will leave them, and applied after it. The file records which migrations were applied, and when.
 
 A migration finds the UI kit's components by page and name (see [Finding the UI kit's pages](#finding-the-ui-kits-pages)), and rebinds the color variables on their layers by rules (see [rebind.ts](./src/plugin/migrate/rebind.ts)). It changes main components first. Layers in instances of those components follow them, so only their overrides are changed there, and layers whose rule in the instance's component differs, e.g. text from Typography in Error summary, which is danger. The rules see the variable such a layer had before the migration. Layers in instances of other components, e.g. text from Typography in Dialog, are changed in place, which overrides them in that component.
 
@@ -105,7 +105,7 @@ Other scripts, run in this folder:
 | `pnpm build` | Builds the plugin to `dist` |
 | `pnpm test` | Runs the tests |
 | `pnpm types` | Type checks |
-| `pnpm zip` | Builds the plugin and zips it with the manifest, as `designsystemet-figma-plugin.zip` |
+| `pnpm zip` | Builds the plugin and zips it with the manifest, named with the time it was made, e.g. `designsystemet-figma-plugin-2026-12-14-153012.zip`. Replaces the last one |
 
 ### Code
 
@@ -124,11 +124,11 @@ Import a config into an empty file, and into a file that has had an earlier impo
 3. **Text styles:** every typography style is there, and its font family, font weight and font size are bound to variables.
 4. **Effect styles:** every shadow is there.
 5. **Code syntax:** edit a variable in the Semantic collection. Its code syntax for Web is the CSS variable, e.g. `var(--ds-color-background-default)`.
-6. **Importing again:** import the same config again with **Import theme**. The import log says "Nothing was changed.", and Timings says no variable values were written. Timings are only shown in the development build (`pnpm watch`).
+6. **Importing again:** import the same config again with **Import**. The import log says "Nothing was changed.", and Timings says no variable values were written. Timings are only shown in the development build (`pnpm watch`).
 7. **Colors:** in a copy of the UI kit, import a config with other colors. The Color modes are the config's colors, with its first color first. Layers that had a Color mode still have one.
-8. **Migrations:** in a copy of the UI kit from before a migration, click **Update UI kit**. The migration's card says it isn't applied. Choose it: in a file without the variables it needs, the import step comes next. Check the preview, and click **Show** on a component: Figma goes to its page, selects it and zooms to it. Apply it, and compare the components with the updated UI kit. Run **Update UI kit** again: the migration is listed as applied, and running it again finds nothing to change.
-9. **Undo:** after an update, Undo in Figma once takes back all of it.
-10. **An Apply that doesn't finish:** start an import, and close the plugin while it applies. Open it again and choose **Import theme** or **Update UI kit**: the first step says the last update didn't finish, and names the saved version. Apply, or click **Don't show again**: it's gone the next time.
+8. **Migrations:** in a copy of the UI kit from before a migration, click **Migrate**. The migration's card says it isn't applied. Choose it: in a file without the variables it needs, the import step comes next. Check the preview, and click **Show** on a component: Figma goes to its page, selects it and zooms to it. Apply it, and compare the components with the updated UI kit. Run **Migrate** again: the migration is listed as applied, and running it again finds nothing to change.
+9. **Undo:** after a migration, Undo in Figma once takes back all of it.
+10. **An Apply that doesn't finish:** start an import, and close the plugin while it applies. Open it again and choose **Import** or **Migrate**: the first step says the last update didn't finish, and names the saved version. Apply, or click **Don't show again**: it's gone the next time.
 
 ## Versions and publishing
 

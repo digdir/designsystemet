@@ -15,11 +15,11 @@ describe('an Apply that didn’t finish', () => {
   it('is remembered from when it starts until it’s cleared', async () => {
     expect(await readUnfinished()).toBeUndefined();
 
-    await markApplying('Before theme import');
+    await markApplying('Before import');
 
     expect(await readUnfinished()).toEqual({
       startedAt: expect.any(String),
-      savedVersion: 'Before theme import',
+      savedVersion: 'Before import',
     });
 
     await clearUnfinished();
@@ -29,7 +29,7 @@ describe('an Apply that didn’t finish', () => {
   });
 
   it('is kept on this device, keyed by an ID in the file, so another file doesn’t see it', async () => {
-    await markApplying('Before theme import');
+    await markApplying('Before import');
 
     expect(fake.api.root.getPluginData('fileId')).not.toBe('');
     fake.api.root.setPluginData('fileId', 'another-file');

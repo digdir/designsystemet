@@ -13,8 +13,8 @@ import { isNeeded, type WizardMode } from './wizard-steps';
 
 // The wizard's title, by what it was opened for.
 const WIZARD_TITLES: Record<WizardMode, string> = {
-  import: 'Import theme',
-  update: 'Update UI kit',
+  import: 'Import',
+  update: 'Migrate',
 };
 
 // The start view, How it works, or the wizard.
@@ -83,7 +83,7 @@ function App() {
     postToPlugin('stamp-ui-kit');
   };
 
-  // For the Update UI kit card. Only updates whose UI kit pages are in this file, and not applied.
+  // For the Migrate card. Only updates whose UI kit pages are in this file, and not applied.
   const pendingMigrations = available?.filter(isNeeded).length ?? 0;
 
   if (wizard) {

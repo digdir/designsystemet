@@ -594,7 +594,7 @@ textarea {
   font-weight: var(--ds-font-weight-medium);
 }
 
-/* Update UI kit */
+/* Migrate */
 
 .migration-summary {
   display: flex;

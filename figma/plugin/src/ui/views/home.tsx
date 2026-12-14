@@ -28,7 +28,7 @@ export function HomeView({
 }: {
   onImport: () => void;
   onUpdateKit: () => void;
-  /** The number of UI kit updates not applied to this file yet. */
+  /** The number of migrations not applied to this file yet. */
   pendingMigrations?: number;
   /** Stamps the UI kit's source file for migrations. The maintainers' section is only shown when it's given. */
   onStampUiKit?: () => void;
@@ -68,19 +68,19 @@ export function HomeView({
 
       <div className='home-main-cards'>
         <MainCard
-          title='Import theme'
+          title='Import'
           icon={<PaletteIcon />}
           onClick={onImport}
           description='Creates or updates the variables and styles in this file from your config.'
         />
         <MainCard
-          title='Update UI kit'
+          title='Migrate'
           icon={<RocketIcon />}
           onClick={onUpdateKit}
           description='Brings the UI kit’s components in this file up to date with a new release.'
           status={
             pendingMigrations > 0
-              ? `${pendingMigrations} ${pendingMigrations === 1 ? 'update' : 'updates'} not applied`
+              ? `${pendingMigrations} ${pendingMigrations === 1 ? 'migration' : 'migrations'} not applied`
               : undefined
           }
         />

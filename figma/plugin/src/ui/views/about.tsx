@@ -18,9 +18,9 @@ export function AboutView(): React.JSX.Element {
         <Heading level={2} data-size='xs' id='about-steps'>
           Steps
         </Heading>
-        <AboutGroup title='Import theme and Update UI kit' ordered>
+        <AboutGroup title='Import and Migrate' ordered>
           <List.Item>
-            Add your config, or choose a UI kit update. If the update needs a
+            Add your config, or choose a migration. If the migration needs a
             newer config, you add it next.
           </List.Item>
           <List.Item>
@@ -39,7 +39,7 @@ export function AboutView(): React.JSX.Element {
 
       <section className='about-section' aria-labelledby='about-import'>
         <Heading level={2} data-size='xs' id='about-import'>
-          Import theme
+          Import
         </Heading>
         <Paragraph>
           Makes the variables and styles in this file match your config file
@@ -77,8 +77,8 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>
-            The version it saves is called “Before theme import”, and its
-            description names your themes.
+            The version it saves is called “Before import”, and its description
+            names your themes.
           </List.Item>
           <List.Item>
             If you add a variable or style with a name from your config, the
@@ -96,15 +96,15 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
       </section>
 
-      <section className='about-section' aria-labelledby='about-update'>
-        <Heading level={2} data-size='xs' id='about-update'>
-          Update UI kit
+      <section className='about-section' aria-labelledby='about-migrate'>
+        <Heading level={2} data-size='xs' id='about-migrate'>
+          Migrate
         </Heading>
         <Paragraph>
           Changes the components in your copy of the UI kit when a new release
-          changes which variables they use. If an update needs variables from a
-          newer config, you import it in the same go. The Update UI kit card
-          shows how many updates this file hasn’t had yet.
+          changes which variables they use. If a migration needs variables from
+          a newer config, you import it in the same go. The Migrate card shows
+          how many migrations this file hasn’t had yet.
         </Paragraph>
         <AboutGroup title='What it changes'>
           <List.Item>
@@ -122,12 +122,11 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>
-            The version it saves is called “Before UI kit update”, or “Before
-            theme import and UI kit update” with an import. Its description
-            names the update.
+            The version it saves is called “Before migration”, or “Before import
+            and migration” with an import. Its description names the migration.
           </List.Item>
           <List.Item>
-            Undo in Figma takes back a whole update of the components at once.
+            Undo in Figma takes back a whole migration at once.
           </List.Item>
         </AboutGroup>
       </section>

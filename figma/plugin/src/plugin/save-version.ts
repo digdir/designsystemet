@@ -3,8 +3,8 @@
 
 import pkg from '../../package.json';
 
-/** What's about to change, for a version's description, e.g. `{ themes: ['digdir'], updates: ['Muted colors'] }`. */
-export type VersionDetails = { themes?: string[]; updates?: string[] };
+/** What's about to change, for a version's description, e.g. `{ themes: ['digdir'], migrations: ['Muted colors'] }`. */
+export type VersionDetails = { themes?: string[]; migrations?: string[] };
 
 /**
  * A version's description: the plugin, as Figma names the user who ran it, then a line for each detail. Figma shows
@@ -12,21 +12,21 @@ export type VersionDetails = { themes?: string[]; updates?: string[] };
  */
 export function versionDescription({
   themes = [],
-  updates = [],
+  migrations = [],
 }: VersionDetails): string {
   return [
     `Designsystemet plugin ${pkg.version}`,
     themes.length > 0 &&
       `${themes.length === 1 ? 'Theme' : 'Themes'}: ${themes.join(', ')}`,
-    updates.length > 0 &&
-      `${updates.length === 1 ? 'Update' : 'Updates'}: ${updates.join(', ')}`,
+    migrations.length > 0 &&
+      `${migrations.length === 1 ? 'Migration' : 'Migrations'}: ${migrations.join(', ')}`,
   ]
     .filter(Boolean)
     .join('\n');
 }
 
 /**
- * Saves the file to its version history under the given name, e.g. "Before theme import". Call it before changing
+ * Saves the file to its version history under the given name, e.g. "Before import". Call it before changing
  * anything, as Figma doesn't promise to include changes made just before the call.
  *
  * Returns the name, or undefined if no version was saved (not an error).

@@ -57,7 +57,7 @@ describe('the import session', () => {
     expect(result).toMatchObject({
       requestId: 2,
       status: 'success',
-      savedVersion: 'Before theme import',
+      savedVersion: 'Before import',
     });
     expect(result?.changes?.length).toBeGreaterThan(0);
     expect(fake.collections.length).toBeGreaterThan(0);
@@ -135,12 +135,12 @@ describe('an import and a UI kit update together', () => {
 
     expect(last('apply-result')).toMatchObject({
       status: 'success',
-      savedVersion: 'Before theme import and UI kit update',
+      savedVersion: 'Before import and migration',
     });
     expect(saveVersionHistoryAsync).toHaveBeenCalledTimes(1);
     expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
-      'Before theme import and UI kit update',
-      expect.stringMatching(/\nThemes?: .+\nUpdate: Muted colors$/),
+      'Before import and migration',
+      expect.stringMatching(/\nThemes?: .+\nMigration: Muted colors$/),
     );
     // The update is recorded as applied, with the UI kit pages this file doesn't have.
     const record = JSON.parse(fake.api.root.getPluginData('migrations'));
@@ -177,7 +177,7 @@ describe('an Apply in progress', () => {
     expect(last('apply-result')?.status).toBe('success');
     expect(marked[0]).toEqual({
       startedAt: expect.any(String),
-      savedVersion: 'Before theme import',
+      savedVersion: 'Before import',
     });
     expect(fake.storage.size).toBe(0);
   }, 20000);

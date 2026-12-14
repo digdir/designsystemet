@@ -12,11 +12,9 @@ describe('saveVersion', () => {
     const saveVersionHistoryAsync = vi.fn(async () => ({ id: '1' }));
     vi.stubGlobal('figma', { saveVersionHistoryAsync });
 
-    expect(await saveVersion('Before theme import')).toBe(
-      'Before theme import',
-    );
+    expect(await saveVersion('Before import')).toBe('Before import');
     expect(saveVersionHistoryAsync).toHaveBeenCalledWith(
-      'Before theme import',
+      'Before import',
       expect.any(String),
     );
   });
@@ -26,10 +24,10 @@ describe('saveVersion', () => {
     expect(
       versionDescription({
         themes: ['digdir', 'altinn'],
-        updates: ['Muted colors'],
+        migrations: ['Muted colors'],
       }),
     ).toBe(
-      `Designsystemet plugin ${pkg.version}\nThemes: digdir, altinn\nUpdate: Muted colors`,
+      `Designsystemet plugin ${pkg.version}\nThemes: digdir, altinn\nMigration: Muted colors`,
     );
   });
 
@@ -45,6 +43,6 @@ describe('saveVersion', () => {
     vi.stubGlobal('figma', { saveVersionHistoryAsync: save });
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(await saveVersion('Before theme import')).toBeUndefined();
+    expect(await saveVersion('Before import')).toBeUndefined();
   });
 });

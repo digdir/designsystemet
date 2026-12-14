@@ -261,14 +261,12 @@ async function applyImportSession(
       });
       return;
     }
-    const updates = current.migrations?.summaries
+    const migrations = current.migrations?.summaries
       .filter((summary) => !summary.error)
       .map((summary) => summary.title);
     savedVersion = await saveVersion(
-      updates?.length
-        ? 'Before theme import and UI kit update'
-        : 'Before theme import',
-      { themes: themesOf(current.config), updates },
+      migrations?.length ? 'Before import and migration' : 'Before import',
+      { themes: themesOf(current.config), migrations },
     );
     await markApplying(savedVersion);
 

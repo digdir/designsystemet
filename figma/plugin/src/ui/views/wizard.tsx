@@ -455,8 +455,8 @@ export function useWizard({
             {header}
             {mode === 'update' && (
               <Paragraph>
-                This update uses variables from a newer config. Import your
-                config first. It’s applied together with the update.
+                This migration uses variables from a newer config. Import your
+                config first. It’s applied together with the migration.
               </Paragraph>
             )}
             <ImportView value={config} onChange={onConfigChange} />
@@ -467,16 +467,16 @@ export function useWizard({
           <div className='wizard-view'>
             {header}
             <Paragraph>
-              An update changes which variables the UI kit’s components use, to
-              match a release of the UI kit. You see what changes before
+              A migration changes which variables the UI kit’s components use,
+              to match a release of the UI kit. You see what changes before
               anything is applied.
             </Paragraph>
             {!available ? (
-              <ImportingView title='Loading updates' progress={null} />
+              <ImportingView title='Loading migrations' progress={null} />
             ) : available.length > 0 ? (
               <MigrationList available={available} onChoose={choose} />
             ) : (
-              <Paragraph>There are no UI kit updates yet.</Paragraph>
+              <Paragraph>There are no migrations yet.</Paragraph>
             )}
           </div>
         );
@@ -582,7 +582,7 @@ export function useWizard({
               result.migrations.length > 0 &&
                 (couldntRun.length === 0
                   ? 'The UI kit’s components are up to date.'
-                  : `${couldntRun.length === 1 ? 'A UI kit update' : 'Some UI kit updates'} couldn’t run: ${couldntRun.join(', ')}. See what has changed for why.`),
+                  : `${couldntRun.length === 1 ? 'A migration' : 'Some migrations'} couldn’t run: ${couldntRun.join(', ')}. See what has changed for why.`),
             ]
               .filter(Boolean)
               .join(' ')}
@@ -615,7 +615,7 @@ export function useWizard({
                   The file as it was before is saved as “{result.savedVersion}
                   ”. Restore it under File → Show version history.
                   {!scope.import &&
-                    ' Undo in Figma also takes back the whole update.'}
+                    ' Undo in Figma also takes back the whole migration.'}
                 </Paragraph>
               </section>
             )}
@@ -789,8 +789,8 @@ function PreviewSummary({
 
 /** The parts of the work, as on the start view: the same name and icon, so each part is easy to find. */
 const PARTS = {
-  import: { title: 'Import theme', icon: <PaletteIcon /> },
-  update: { title: 'UI kit updates', icon: <RocketIcon /> },
+  import: { title: 'Import', icon: <PaletteIcon /> },
+  update: { title: 'Migrations', icon: <RocketIcon /> },
 } as const;
 
 /** What the import will change in short, e.g. `93 changes`. */

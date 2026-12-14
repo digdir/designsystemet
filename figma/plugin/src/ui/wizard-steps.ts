@@ -18,7 +18,7 @@ export type StepId =
 
 /** Each step's heading, also the name the step indicator gives it. */
 export const STEP_TITLES: Record<StepId, string> = {
-  updates: 'Choose an update',
+  updates: 'Choose a migration',
   import: 'Add your config',
   decisions: 'Decisions',
   preview: 'Preview',
@@ -91,8 +91,6 @@ export function updateStatus(
   }
   if (!migration.inFile)
     return 'Not applied. This file doesn’t look like a copy of the UI kit.';
-  if (migration.needsImport)
-    return 'Not applied to this file yet. Needs a newer config, which you import first.';
   return 'Not applied to this file yet.';
 }
 
