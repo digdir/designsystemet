@@ -436,9 +436,7 @@ export const LanguageChoiceInDialog = () => {
         Language
       </Button>
       <Dialog id='language-dialog' closedby='any'>
-        <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>
-          Language
-        </Heading>
+        <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>Language</Heading>
         <Field style={{ marginBottom: 'var(--ds-size-4)' }}>
           <Label>Search languages</Label>
           <Input
@@ -588,8 +586,8 @@ export const UntranslatedContent = () => {
         }}
       >
         <Alert data-color='info' lang='en'>
-          This content is not yet translated to English and therefore shown in
-          Norwegian (bokmål).
+          This content is not yet translated to English and therefore shown in{' '}
+          <span lang='nb'>Bokmål (norsk)</span>.
         </Alert>
         <div lang='nb'>
           <Heading level={1} data-size='md'>
