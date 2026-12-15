@@ -243,7 +243,7 @@ export const DoFlagsForCountry = () => {
           }}
         >
           <GlobeIcon aria-hidden fontSize='1.5em' />
-          Velg region
+          Velg land
         </Paragraph>
         <Divider />
         {countries.map(({ name, flag }) => (

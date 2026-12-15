@@ -254,7 +254,7 @@ export const DoFlagsForCountry = () => {
           }}
         >
           <GlobeIcon aria-hidden fontSize='1.5em' />
-          Choose region
+          Choose country
         </Paragraph>
         <Divider />
         {countries.map(({ name, flag }) => (

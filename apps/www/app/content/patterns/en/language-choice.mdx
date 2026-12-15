@@ -62,13 +62,22 @@ We recommend using an icon together with the text. It makes the content easier t
 #### The language and translation icon
 <LanguageIcon aria-hidden fontSize="3rem" />
 
+We recommend the 文A icon for language choice. Use the icon together with the text «Language». The icon is available in [Aksel Icons](/en/fundamentals/theme/icons) under the name «Language».
+
+<Details data-color='neutral'>
+  <DetailsSummary>Background for the choice of icon</DetailsSummary>
+  <DetailsContent style={{ display: 'grid', gap: 'var(--ds-size-4)' }}>
+
 The 文A icon is widely used for language and translation, including in established international icon libraries and on several large international websites.
 
 The icon combines the Chinese character 文 (Unicode U+6587), which is associated with writing and text, with the letter A (Unicode U+0041) from the Latin alphabet. Together, the characters are often used as a symbol for language or translation.
 
-Use the icon together with the text «Language». The icon is available in [Aksel Icons](/en/fundamentals/theme/icons), which Designsystemet uses, under the name «Language».
+The globe icon is also widely used for language choice, but it is just as strongly associated with the world, the internet, geography and location. If users can also choose a country or region, the globe icon is better suited to that choice. This makes it easier to tell language apart from country or region.
 
-The globe icon is also widely used for language choice. Read more about how we chose the icon in the [blog post about the language icon](/en/blog).
+Read more about the choice of icon in the [blog post about the language choice pattern](/en/blog/language-selection#which-icon-should-mean-language).
+
+  </DetailsContent>
+</Details>
 
 #### Do not use flags as a symbol for language
 Flags in the language selector can cause confusion. Flags represent countries or regions, not languages. One language can be used in several countries, and one country can have several languages.
@@ -77,7 +86,7 @@ Flags can be relevant when users need to choose a country or region, for example
 
 <div className="dodont-row">
   <DoDont story="DoFlagsForCountry">
-Use flags together with the country name when users need to choose a country or region. Use the language icon and language names without flags when users need to choose a language.
+Use the globe icon, and flags together with the country name, when users need to choose a country or region. Use the language icon and language names without flags when users need to choose a language.
   </DoDont>
   <DoDont story="DontFlagsForLanguage">
 Do not use flags to show languages. English, Swedish and German are spoken in several countries, and Norway has several official languages.
@@ -189,7 +198,7 @@ Do not send users to the front page, and do not show different language versions
 - [Icon Usability: When and How to Evaluate Digital Icons at Nielsen Norman Group (2024)](https://www.nngroup.com/articles/how-to-test-digital-icons/). When testing and evaluating an icon, look at recognisability, interpretation, relevance and how easy it is to find, among other things. Test the icon both in and out of context.
 
 ### Basis for decisions
-- [Blog post about how we chose the language icon](/en/blog)
+- [Blog post about how the language choice pattern was made](/en/blog/language-selection)
 - [GitHub discussion on language choice (github.com)](https://github.com/digdir/designsystemet/discussions/1682)
 
 <br/>

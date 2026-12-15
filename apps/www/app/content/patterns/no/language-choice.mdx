@@ -62,13 +62,22 @@ Vi anbefaler å bruke et ikon sammen med teksten. Det gjør innholdet mer oversi
 #### Språk- og oversettelsesikonet
 <LanguageIcon aria-hidden fontSize="3rem" />
 
+Vi anbefaler ikonet 文A for språkvalg. Bruk ikonet sammen med teksten «Language». Ikonet finnes i [Aksel Icons](/no/fundamentals/theme/icons) med navnet «Language».
+
+<Details data-color='neutral'>
+  <DetailsSummary>Bakgrunn for valg av ikon</DetailsSummary>
+  <DetailsContent style={{ display: 'grid', gap: 'var(--ds-size-4)' }}>
+
 Ikonet 文A er mye brukt for språk og oversettelse, blant annet i etablerte internasjonale ikonbiblioteker og på flere store internasjonale nettsteder.
 
 Ikonet kombinerer det kinesiske tegnet 文 (Unicode U+6587), som blant annet forbindes med skrift og tekst, med bokstaven A (Unicode U+0041) fra det latinske alfabetet. Sammen brukes tegnene ofte som symbol for språk eller oversettelse.
 
-Bruk ikonet sammen med teksten «Language». Ikonet finnes i [Aksel Icons](/no/fundamentals/theme/icons), som Designsystemet bruker, med navnet «Language».
+Globusikonet er også mye brukt for språkvalg, men det forbindes like mye med verden, internett, geografi og lokasjon. Hvis brukerne også kan velge land eller region, passer globusikonet bedre til det valget. Da blir det lettere å skille mellom språk og land eller region.
 
-Globusikonet er også mye brukt for språkvalg. Les mer om hvordan vi valgte ikon i [bloggposten om språkikonet](/no/blog).
+Les mer om valget av ikon i [bloggposten om mønsteret for språkvalg](/no/blog/language-selection#hvilket-ikon-bør-bety-språk).
+
+  </DetailsContent>
+</Details>
 
 #### Ikke bruk flagg som symbol for språk
 Flagg i språkvelgeren kan skape forvirring. Flagg representerer land eller regioner, ikke språk. Ett språk kan brukes i flere land, og ett land kan ha flere språk.
@@ -77,7 +86,7 @@ Flagg kan være relevante når brukerne skal velge land eller region, for eksemp
 
 <div className="dodont-row">
   <DoDont story="DoFlagsForCountry">
-Bruk flagg sammen med navnet på landet når brukerne skal velge land eller region. Bruk språkikonet og språknavn uten flagg når brukerne skal velge språk.
+Bruk globusikonet, og flagg sammen med navnet på landet, når brukerne skal velge land eller region. Bruk språkikonet og språknavn uten flagg når brukerne skal velge språk.
   </DoDont>
   <DoDont story="DontFlagsForLanguage">
 Ikke bruk flagg for å vise språk. Engelsk, svensk og tysk snakkes i flere land, og Norge har flere offisielle språk.
@@ -189,7 +198,7 @@ Ikke send brukerne til forsiden, og ikke vis ulike språkversjoner på samme URL
 - [Icon Usability: When and How to Evaluate Digital Icons hos Nielsen Norman Group (2024)](https://www.nngroup.com/articles/how-to-test-digital-icons/). Når du tester og vurderer et ikon, bør du blant annet se på gjenkjennelighet, tolkning, relevans og hvor lett det er å finne. Test ikonet både i og utenfor kontekst.
 
 ### Beslutningsgrunnlag
-- [Bloggpost om hvordan vi valgte språkikon](/no/blog)
+- [Bloggpost om hvordan mønsteret for språkvalg ble laget](/no/blog/language-selection)
 - [GitHub-diskusjonen om språkvalg (github.com)](https://github.com/digdir/designsystemet/discussions/1682)
 
 <br/>
