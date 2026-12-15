@@ -352,13 +352,13 @@ export const LanguagePartlyTranslated = () => {
                     <span style={{ display: 'grid', textAlign: 'start' }}>
                       {name}
                       {note && (
-                        <small
+                        <span
                           style={{
                             color: 'var(--ds-color-neutral-text-subtle)',
                           }}
                         >
                           {note}
-                        </small>
+                        </span>
                       )}
                     </span>
                   </a>
