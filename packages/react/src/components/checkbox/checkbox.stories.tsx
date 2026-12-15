@@ -39,6 +39,7 @@ export const Preview = meta.story({
 export const AriaLabel = meta.story({
   args: {
     value: 'value',
+    // @ts-ignore: aria-label is required for accessibility when label is not provided
     'aria-label': 'Checkbox',
   },
 });
