@@ -29,17 +29,6 @@ export const DoLabel = () => {
           <Table.Cell>
             <Button variant='tertiary' data-size='sm'>
               <LanguageIcon aria-hidden />
-              Språk/Language
-            </Button>
-          </Table.Cell>
-          <Table.Cell>
-            Brukerne kan velge mellom bokmål, nynorsk og andre språk.
-          </Table.Cell>
-        </Table.Row>
-        <Table.Row>
-          <Table.Cell>
-            <Button variant='tertiary' data-size='sm'>
-              <LanguageIcon aria-hidden />
               Målform
             </Button>
           </Table.Cell>
