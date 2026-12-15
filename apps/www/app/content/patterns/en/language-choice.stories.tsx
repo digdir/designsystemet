@@ -437,10 +437,10 @@ export const LanguageChoiceInDialog = () => {
       </Button>
       <Dialog id='language-dialog' closedby='any'>
         <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>
-          Velg språk / Language
+          Language
         </Heading>
         <Field style={{ marginBottom: 'var(--ds-size-4)' }}>
-          <Label>Søk etter språk / Search languages</Label>
+          <Label>Search languages</Label>
           <Input
             type='search'
             value={search}
@@ -454,16 +454,21 @@ export const LanguageChoiceInDialog = () => {
             alignContent: 'start',
             gap: 'var(--ds-size-1)',
             height: 'min(20rem, 50vh)',
+            overflowX: 'hidden',
             overflowY: 'auto',
             margin: 0,
-            padding: 0,
+            padding: 'var(--ds-size-1)',
             listStyle: 'none',
           }}
         >
-          {filtered.length === 0 && <li>Ingen treff / No results</li>}
+          {filtered.length === 0 && <li>No results</li>}
           {filtered.map(({ code, name, current }) => (
             <li key={code}>
-              <Button variant='tertiary' asChild>
+              <Button
+                variant='tertiary'
+                asChild
+                style={{ width: '100%', justifyContent: 'start' }}
+              >
                 <a
                   href={`/${code}/`}
                   lang={code}
