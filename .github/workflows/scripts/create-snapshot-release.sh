@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Versions and publishes a changeset snapshot release, and outputs the
 # published package names.
-# Required env: SNAPSHOT_NAME, TAG
+# Required env: TAG
 set -euo pipefail
 
-pnpm changeset version --snapshot "$SNAPSHOT_NAME"
+pnpm changeset version --snapshot
 echo '---'
 echo 'Detected Changes:'
 git diff

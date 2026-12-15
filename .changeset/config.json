@@ -29,7 +29,8 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "snapshot": {
-    "useCalculatedVersion": true
+    "useCalculatedVersion": true,
+    "prereleaseTemplate": "prerelease-{datetime}"
   },
   "ignore": [
     "@web/themebuilder",
