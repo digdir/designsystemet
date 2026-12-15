@@ -28,6 +28,9 @@
   },
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
+  "snapshot": {
+    "useCalculatedVersion": true
+  },
   "ignore": [
     "@web/themebuilder",
     "@web/storybook",
