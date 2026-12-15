@@ -1,4 +1,4 @@
-import { Dialog, Heading, Tabs } from '@digdir/designsystemet-react';
+import { Button, Dialog, Heading, Tabs } from '@digdir/designsystemet-react';
 import { useMediaQuery } from '@internal/components';
 import { CogIcon } from '@navikt/aksel-icons';
 import cl from 'clsx/lite';
@@ -69,12 +69,13 @@ export const ThemeEditor = () => {
 
   return (
     <div>
-      <button
-        type='button'
+      <Button
+        variant='secondary'
+        data-color='neutral'
+        icon
         className={cl(
           classes.toggle,
           panelOpen && !isMobile && classes.toggleOpen,
-          'ds-focus-visible',
         )}
         onClick={() =>
           isMobile ? setDialogOpen(true) : setPanelOpen(!panelOpen)
@@ -82,8 +83,8 @@ export const ThemeEditor = () => {
         aria-label={t('themeBuilder.toggle-editor')}
         aria-expanded={open}
       >
-        <CogIcon aria-hidden height='1.5rem' width='1.5rem' />
-      </button>
+        <CogIcon aria-hidden />
+      </Button>
       {isMobile ? (
         <Dialog
           open={dialogOpen}

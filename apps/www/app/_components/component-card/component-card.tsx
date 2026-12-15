@@ -1,5 +1,4 @@
-import cl from 'clsx/lite';
-
+import { Card, Link as DsLink } from '@digdir/designsystemet-react';
 import { Link } from 'react-router';
 import classes from './component-card.module.css';
 
@@ -9,20 +8,22 @@ type ComponentCardProps = {
   url: string;
 };
 
-const ComponentCard = ({ title, image, url }: ComponentCardProps) => {
+export const ComponentCard = ({ title, image, url }: ComponentCardProps) => {
   return (
-    <Link to={url} className={cl(classes.card, 'ds-focus')}>
-      <img
-        src={'/img/component-previews/' + image}
-        alt={title}
-        className={classes.image}
-        aria-hidden='true'
-      />
-      <div data-size='lg' className={classes.title}>
-        {title}
-      </div>
-    </Link>
+    <Card asChild>
+      <Link to={url}>
+        <Card.Block>
+          <img
+            src={'/img/component-previews/' + image}
+            alt={title}
+            className={classes.image}
+            aria-hidden='true'
+          />
+        </Card.Block>
+        <DsLink asChild>
+          <Card.Block data-size='lg'>{title}</Card.Block>
+        </DsLink>
+      </Link>
+    </Card>
   );
 };
-
-export { ComponentCard };

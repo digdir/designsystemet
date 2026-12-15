@@ -116,7 +116,7 @@ export const EditThemesDialog = ({
               >
                 {t('editThemes.invalid-theme-name')}
               </Fieldset.Description>
-              <ul className={classes.rows}>
+              <ul className={`ds-list--unstyled ${classes.rows}`}>
                 {rows.map((row, index) => (
                   <li key={row.id} className={classes.row}>
                     <Textfield

@@ -15,11 +15,10 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  column-gap: var(--ds-size-8);
-  row-gap: var(--ds-size-8);
+  gap: var(--ds-size-8);
   max-width: var(--_mw);
   padding-inline: var(--_pi);
-  padding-block: 64px 50px;
+  padding-block: var(--ds-size-15) var(--ds-size-12);
   margin: 0 auto;
 
   > * {
@@ -38,17 +37,17 @@
   max-width: var(--_mw);
   padding-inline: var(--_pi);
   margin: 0 auto;
-  padding-block: 21px;
+  padding-block: var(--ds-size-5);
   > * {
     min-width: 0;
-    padding-inline: 23px;
+    padding-inline: var(--ds-size-6);
     position: relative;
     &::after {
       content: '';
       position: absolute;
       right: 0;
-      width: 1px;
-      height: 1.5rem;
+      width: var(--ds-border-width-default);
+      height: var(--ds-size-6);
       top: 50%;
       translate: 0 -50%;
       background-color: var(--ds-color-neutral-border-subtle);
@@ -99,44 +98,17 @@
 }
 
 .links {
-  margin: 0;
-  padding: 0;
+  display: grid;
+  gap: var(--ds-size-5);
 }
 
-.links li {
-  list-style-type: '';
-  margin-bottom: var(--ds-size-5);
-}
-
-.links li:last-child {
-  margin-bottom: 0;
-}
-
+/* The logos and icons before the link text are drawn in currentColor, so they follow the link colors */
 .link {
   --dsc-link-color--active: var(--text);
-  --dsc-link-background--active: transparent;
   --dsc-link-color--hover: var(--text);
   --dsc-link-color: var(--text-muted);
+}
 
-  & svg {
-    height: 1.5rem;
-    width: auto;
-    margin-right: 8px;
-
-    & * {
-      fill: var(--dsc-link-color);
-    }
-  }
-
-  &:hover {
-    & svg * {
-      fill: var(--dsc-link-color--hover);
-    }
-  }
-
-  &:active {
-    & svg * {
-      fill: var(--dsc-link-color--active);
-    }
-  }
+.cookies {
+  margin-top: var(--ds-size-5);
 }

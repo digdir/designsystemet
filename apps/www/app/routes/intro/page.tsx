@@ -89,9 +89,9 @@ export default function Intro({
             </Paragraph>
           )}
           {frontmatter.date && (
-            <div className={classes.date}>
-              {`${t('updated')} ${formatDate(frontmatter.date, lang)}`}
-            </div>
+            <p>
+              <small>{`${t('updated')} ${formatDate(frontmatter.date, lang)}`}</small>
+            </p>
           )}
         </div>
       </div>

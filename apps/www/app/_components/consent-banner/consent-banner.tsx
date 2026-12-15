@@ -1,8 +1,8 @@
 import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { RRLink as Link } from '@internal/components';
 import { forwardRef, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONSENT_VERSION, userConsent } from '~/_utils/cookies';
-import { RRLink as Link } from '../link';
 import classes from './consent-banner.module.css';
 
 type BannerProps = { lang: string } & HTMLAttributes<HTMLElement>;

@@ -1,10 +1,8 @@
 .roiCalculator {
-  background-color: var(--ds-color-success-background-tinted);
-  padding: var(--ds-size-9);
-  border-radius: var(--ds-border-radius-md);
+  --dsc-card-padding: var(--ds-size-9);
 
   @media screen and (max-width: 958px) {
-    padding: var(--ds-size-4);
+    --dsc-card-padding: var(--ds-size-4);
   }
 
   & p {
@@ -36,13 +34,10 @@
 }
 
 .result {
-  background-color: var(--ds-color-success-surface-tinted);
-  border: 1px solid var(--ds-color-success-border-subtle);
-  padding: var(--ds-size-7);
+  --dsc-card-padding: var(--ds-size-7);
   margin-block-start: var(--ds-size-8);
-  border-radius: var(--ds-border-radius-md);
 
   @media screen and (max-width: 958px) {
-    padding: var(--ds-size-4);
+    --dsc-card-padding: var(--ds-size-4);
   }
 }

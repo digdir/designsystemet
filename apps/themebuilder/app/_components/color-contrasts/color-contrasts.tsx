@@ -4,16 +4,20 @@ import type {
 } from '@digdir/designsystemet/internal';
 import { getContrastFromHex } from '@digdir/designsystemet/internal';
 import {
+  Badge,
   Field,
   Heading,
   Paragraph,
   Select,
+  Table,
+  type TagProps,
 } from '@digdir/designsystemet-react';
 import cl from 'clsx/lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from '~/_hooks/use-color-scheme';
 import {
+  type ContrastLevel,
   getContrastLevel,
   getContrastTargets,
   getMinContrast,
@@ -31,6 +35,14 @@ const baseContrasts: SemanticColorNames[] = [
   'base-contrast-subtle',
   'base-contrast-default',
 ];
+
+/** The color of the tag for each contrast level */
+const levelColors: Record<ContrastLevel, TagProps['data-color']> = {
+  AAA: 'info',
+  AA: 'success',
+  AA18: 'warning',
+  DECO: 'danger',
+};
 
 const levels = [
   { level: 'AAA', description: 'colorContrasts.aaa-description' },
@@ -53,7 +65,11 @@ export const ColorContrasts = () => {
           <div>
             {levels.map(({ level, description }) => (
               <div key={level} className={classes.tagGroup}>
-                <div className={cl(classes.tag, classes[level])}>{level}</div>
+                <Badge
+                  data-color={levelColors[level]}
+                  data-count={level}
+                  data-size='sm'
+                />
                 <Paragraph data-size='sm'>{t(description)}</Paragraph>
               </div>
             ))}
@@ -139,7 +155,12 @@ const ContrastTable = ({
         tabIndex={0}
         aria-label={title}
       >
-        <table className={classes.table}>
+        <Table
+          data-border
+          data-size='sm'
+          data-color='neutral'
+          className={classes.table}
+        >
           <tbody>
             <tr>
               <th />
@@ -162,7 +183,7 @@ const ContrastTable = ({
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </section>
     </>
   );
@@ -205,7 +226,11 @@ const TdCell = ({
       </div>
       <div className={classes.meta}>
         <div className={classes.tagContainer}>
-          <div className={cl(classes.tag, classes[level])}>{level}</div>
+          <Badge
+            data-color={levelColors[level]}
+            data-count={level}
+            data-size='sm'
+          />
         </div>
         <div className={classes.contrast}>{formattedContrast}:1</div>
       </div>
