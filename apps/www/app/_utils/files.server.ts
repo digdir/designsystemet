@@ -1,8 +1,24 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { cwd } from 'node:process';
 
 const dirname = cwd();
+const contentDir = join(dirname, './app/content');
+
+/**
+ * Resolve a path inside `app/content`. Returns `null` when the path would end
+ * up outside the content directory (e.g. `..` segments from a route param), so
+ * request input can never be used to read or list files elsewhere on disk.
+ */
+export const resolveContentPath = (...segments: string[]): string | null => {
+  const resolved = join(contentDir, ...segments);
+
+  if (resolved === contentDir || resolved.startsWith(contentDir + sep)) {
+    return resolved;
+  }
+
+  return null;
+};
 
 export const safeReadDir = (path: string): string[] => {
   try {
@@ -26,8 +42,8 @@ export const getFilesFromContentDir = (
   path: string,
   currentRelativePath = '',
 ) => {
-  const basePath = join(dirname, './app/content');
-  const currentPath = join(basePath, path, currentRelativePath);
+  const currentPath = resolveContentPath(path, currentRelativePath);
+  if (!currentPath) return [];
 
   try {
     const entries = safeReadDir(currentPath);
@@ -64,10 +80,11 @@ export const getFilesFromContentDir = (
 };
 
 export const getFileFromContentDir = (path: string) => {
-  const basePath = join(dirname, './app/content');
+  const filePath = resolveContentPath(path);
+  if (!filePath) return '';
 
   try {
-    return safeReadFile(join(basePath, path));
+    return safeReadFile(filePath);
   } catch (_error) {
     console.error(`Error reading file from content directory: ${path}`);
     return '';
@@ -75,12 +92,13 @@ export const getFileFromContentDir = (path: string) => {
 };
 
 export const getFoldersInContentDir = (path: string) => {
-  const basePath = join(dirname, './app/content');
+  const folderPath = resolveContentPath(path);
+  if (!folderPath) return [];
 
   try {
-    const entries = safeReadDir(join(basePath, path));
+    const entries = safeReadDir(folderPath);
     return entries.filter((entry) => {
-      const entryPath = join(basePath, path, entry);
+      const entryPath = join(folderPath, entry);
       return statSync(entryPath).isDirectory();
     });
   } catch (_error) {
