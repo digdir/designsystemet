@@ -135,11 +135,13 @@ Det kan også være nyttig for noen brukere å se hva språket heter på sidens 
 ## Kode
 
 ### Angi riktig språk på siden
-Bruk `lang` på `<html>`-elementet for å angi hovedspråket på siden. For en side på norsk bokmål:
+Bruk `lang` på `<html>`-elementet for å angi hovedspråket på siden. For en side på norsk:
 
 ```html
-<html lang="nb">
+<html lang="no">
 ```
+
+Hvis nettstedet finnes på både bokmål og nynorsk, bruker du `nb` for bokmål og `nn` for nynorsk. Da skiller koden mellom målformene, og nettleseren kan for eksempel bruke riktig ordliste til stavekontroll.
 
 Hvis deler av siden er på et annet språk, angir du språket på det aktuelle elementet, for eksempel `<span lang="en">English text</span>`. Da kan hjelpemidler tolke og uttale innholdet riktig.
 

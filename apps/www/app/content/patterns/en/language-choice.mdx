@@ -135,11 +135,13 @@ It can also help some users to see what the language is called in the page's act
 ## Code
 
 ### Set the correct language on the page
-Use `lang` on the `<html>` element to set the main language of the page. For a page in Norwegian bokmål:
+Use `lang` on the `<html>` element to set the main language of the page. For a page in Norwegian:
 
 ```html
-<html lang="nb">
+<html lang="no">
 ```
+
+If the website is available in both bokmål and nynorsk, use `nb` for bokmål and `nn` for nynorsk. This way the code distinguishes between the written standards, and the browser can, for example, use the right dictionary for spell checking.
 
 If parts of the page are in a different language, set the language on the relevant element, for example `<span lang="en">English text</span>`. This lets assistive technologies interpret and pronounce the content correctly.
 
