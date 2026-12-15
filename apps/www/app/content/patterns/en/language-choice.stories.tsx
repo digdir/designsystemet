@@ -1,6 +1,5 @@
 import {
   Alert,
-  Avatar,
   Button,
   Card,
   Dialog,
@@ -12,18 +11,13 @@ import {
   Label,
   Link,
   Paragraph,
-  ToggleGroup,
   Tooltip,
 } from '@digdir/designsystemet-react';
 import {
   CheckmarkIcon,
-  ChevronDownIcon,
   LanguageIcon,
-  LaptopIcon,
   MagnifyingGlassIcon,
   MenuHamburgerIcon,
-  MoonIcon,
-  SunIcon,
   XMarkIcon,
 } from '@navikt/aksel-icons';
 import { useState } from 'react';
@@ -72,37 +66,25 @@ export const LanguageChoiceInHeader = () => {
       <style>{`
         .page-header {
           display: grid;
-          grid-template-columns: 1fr auto auto auto;
+          grid-template-columns: 1fr auto auto;
           grid-template-areas:
-            'logo language profile menu'
-            'nav nav nav nav';
+            'logo language menu'
+            'nav nav nav';
           align-items: center;
           column-gap: var(--ds-size-3);
         }
         .page-header-logo { grid-area: logo; }
         .page-header-language { grid-area: language; }
-        .page-header-profile { grid-area: profile; }
         .page-header-menu { grid-area: menu; }
 
         .page-menu {
           grid-area: nav;
-          position: relative;
           display: grid;
           gap: var(--ds-size-2);
           margin-top: var(--ds-size-4);
           padding: var(--ds-size-4);
           border-radius: var(--ds-border-radius-lg);
           background: var(--ds-color-neutral-surface-tinted);
-        }
-        /* Arrow pointing up at the menu button */
-        .page-menu::before {
-          content: '';
-          position: absolute;
-          top: calc(var(--ds-size-2) * -1);
-          right: var(--ds-size-12);
-          border: var(--ds-size-2) solid transparent;
-          border-top: 0;
-          border-bottom-color: var(--ds-color-neutral-surface-tinted);
         }
         .page-menu[hidden] { display: none; }
         .page-menu ul {
@@ -115,15 +97,6 @@ export const LanguageChoiceInHeader = () => {
           width: 100%;
           justify-content: flex-start;
         }
-        .page-menu-tools {
-          display: flex;
-          flex-wrap: wrap;
-          gap: var(--ds-size-3);
-        }
-        .page-menu-tools .ds-button {
-          width: auto;
-        }
-        .page-menu-search { flex: 1; }
         .page-menu-heading {
           display: flex;
           align-items: center;
@@ -141,31 +114,14 @@ export const LanguageChoiceInHeader = () => {
         /* Not enough room: move language into the menu */
         @container (width < 42rem) {
           .page-header {
-            grid-template-columns: 1fr auto auto;
+            grid-template-columns: 1fr auto;
             grid-template-areas:
-              'logo profile menu'
-              'nav nav nav';
+              'logo menu'
+              'nav nav';
           }
           .page-header-language,
           .page-header-language-dropdown { display: none; }
           .page-menu-narrow { display: contents; }
-        }
-
-        /* Even less room: move the profile to its own line */
-        @container (width < 28rem) {
-          .page-header {
-            grid-template-columns: 1fr auto;
-            grid-template-areas:
-              'logo menu'
-              'nav nav'
-              'profile profile';
-          }
-          .page-header-profile {
-            width: 100%;
-            margin-top: var(--ds-size-4);
-            justify-content: flex-start;
-          }
-          .page-header-profile > svg { margin-inline-start: auto; }
         }
       `}</style>
       <header data-size='sm'>
@@ -194,11 +150,6 @@ export const LanguageChoiceInHeader = () => {
             <Dropdown.Trigger
               variant='tertiary'
               className='page-header-language'
-              style={{
-                background: languageOpen
-                  ? 'var(--dsc-button-background--hover)'
-                  : undefined,
-              }}
             >
               <LanguageIcon aria-hidden />
               Language
@@ -214,25 +165,6 @@ export const LanguageChoiceInHeader = () => {
               <Dropdown.List>{languageLinks}</Dropdown.List>
             </Dropdown>
           </Dropdown.TriggerContext>
-          <Button
-            variant='secondary'
-            className='page-header-profile'
-            style={{
-              padding: 0,
-              paddingInlineEnd: 'var(--ds-size-3)',
-              overflow: 'hidden',
-              background: 'var(--ds-color-surface-tinted)',
-            }}
-          >
-            <Avatar
-              aria-hidden
-              variant='square'
-              initials='Ka'
-              style={{ width: '2.5rem', height: '2.5rem', borderRadius: 0 }}
-            />
-            Kari Nordmann
-            <ChevronDownIcon aria-hidden />
-          </Button>
           <Button
             variant='secondary'
             className='page-header-menu'
@@ -253,29 +185,10 @@ export const LanguageChoiceInHeader = () => {
             className='page-menu'
             hidden={!menuOpen}
           >
-            <div className='page-menu-tools'>
-              <Button variant='secondary' className='page-menu-search'>
-                <MagnifyingGlassIcon aria-hidden />
-                Søk
-              </Button>
-              <ToggleGroup aria-label='Fargemodus' defaultValue='system'>
-                <Tooltip content='Systeminnstilling'>
-                  <ToggleGroup.Item value='system'>
-                    <LaptopIcon aria-hidden />
-                  </ToggleGroup.Item>
-                </Tooltip>
-                <Tooltip content='Lys'>
-                  <ToggleGroup.Item value='light'>
-                    <SunIcon aria-hidden />
-                  </ToggleGroup.Item>
-                </Tooltip>
-                <Tooltip content='Mørk'>
-                  <ToggleGroup.Item value='dark'>
-                    <MoonIcon aria-hidden />
-                  </ToggleGroup.Item>
-                </Tooltip>
-              </ToggleGroup>
-            </div>
+            <Button variant='secondary'>
+              <MagnifyingGlassIcon aria-hidden />
+              Søk
+            </Button>
             <Divider />
             <div className='page-menu-narrow'>
               <p className='page-menu-heading'>
