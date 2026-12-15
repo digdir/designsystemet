@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StaleError } from '../engine/stale';
 import { refName } from './describe';
 import {
   listMigrations,
@@ -15,6 +16,12 @@ describe('MIGRATIONS', () => {
   it('have unique IDs', () => {
     const ids = MIGRATIONS.map((migration) => migration.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('have page names without `:`, as a skipped component is read from `missing-component:<page>:<name>`', () => {
+    const pages = MIGRATIONS.flatMap((migration) => migration.pages);
+    expect(pages.length).toBeGreaterThan(0);
+    expect(pages.filter((page) => page.includes(':'))).toEqual([]);
   });
 });
 
@@ -121,6 +128,10 @@ describe('runMigrations', () => {
     vi.unstubAllGlobals();
   });
 
+  const MUTED_VARIABLES = ['surface-muted', 'border-muted', 'text-muted'].map(
+    (name) => ({ id: name, name, variableCollectionId: 'color' }),
+  );
+
   // A file with no pages, and no variables unless given.
   function stubEmptyFile(
     variables: Array<{
@@ -219,6 +230,92 @@ describe('runMigrations', () => {
     expect(info?.skipped?.pages).toEqual(['Dialog']);
   });
 
+  it('records a component left out with its page, and reads the `page/name` form earlier versions wrote', () => {
+    stubEmptyFile();
+    startRecording();
+
+    recordSummaries([
+      {
+        id: 'muted-colors',
+        title: 'Muted colors',
+        description: '',
+        pages: [],
+        total: 0,
+        warnings: [],
+        questions: [
+          {
+            id: 'missing-component:Card:_Header: wide',
+            kind: 'missing-component',
+            title: '',
+            options: [],
+            multiple: false,
+            default: ['skip'],
+          },
+        ],
+        pagesLeftOut: [],
+      },
+    ]);
+    expect(listMigrations()[0].skipped?.components).toEqual([
+      { page: 'Card', name: '_Header: wide' },
+    ]);
+
+    figma.root.setPluginData(
+      'migrations',
+      JSON.stringify({
+        'muted-colors': {
+          appliedAt: '2026-12-01T00:00:00.000Z',
+          pluginVersion: '0.0.0',
+          skipped: { pages: [], components: ['Card/_Header/wide'] },
+        },
+      }),
+    );
+    expect(listMigrations()[0].skipped?.components).toEqual([
+      { page: 'Card', name: '_Header/wide' },
+    ]);
+  });
+
+  it('keeps what other plugin versions recorded for a migration when it runs again', async () => {
+    stubEmptyFile(MUTED_VARIABLES);
+    figma.root.setPluginData(
+      'migrations',
+      JSON.stringify({
+        'muted-colors': {
+          appliedAt: '2026-12-01T00:00:00.000Z',
+          pluginVersion: '0.0.0',
+          fromNewerVersion: true,
+        },
+      }),
+    );
+
+    await runMigrations(['muted-colors'], false);
+
+    const record = JSON.parse(figma.root.getPluginData('migrations'));
+    expect(record['muted-colors'].fromNewerVersion).toBe(true);
+    expect(record['muted-colors'].appliedAt).not.toBe(
+      '2026-12-01T00:00:00.000Z',
+    );
+  });
+
+  it('finds the file changed when applying a migration that couldn’t be planned in the preview', async () => {
+    stubEmptyFile(MUTED_VARIABLES);
+
+    // The preview found the variables missing, so it has no fingerprint for the migration.
+    await expect(
+      runMigrations(['muted-colors'], false, undefined, { expect: {} }),
+    ).rejects.toThrow(StaleError);
+    expect(listMigrations()[0].appliedAt).toBeUndefined();
+  });
+
+  it('says the variables are still missing, rather than finding the file changed, when they are', async () => {
+    stubEmptyFile();
+
+    const [summary] = await runMigrations(['muted-colors'], false, undefined, {
+      expect: {},
+    });
+
+    expect(summary.error).toMatch(/doesn't have Color\/surface-muted/);
+  });
+
   it('says a migration needs an import when the file lacks a variable it requires', () => {
     stubEmptyFile();
     const muted = MIGRATIONS.find(({ id }) => id === 'muted-colors');
@@ -232,10 +329,6 @@ describe('runMigrations', () => {
     expect(needsImport(names.slice(1))).toBe(true);
     expect(needsImport(names)).toBe(false);
   });
-
-  const MUTED_VARIABLES = ['surface-muted', 'border-muted', 'text-muted'].map(
-    (name) => ({ id: name, name, variableCollectionId: 'color' }),
-  );
 
   // Records the order of undo steps and plugin data writes on the stubbed figma global.
   function recordCalls(): string[] {

@@ -2,7 +2,7 @@
 title: Figma-pluginen til Designsystemet
 sidebar_title: Figma-plugin
 description: Importer temaet ditt fra Temabyggeren til Figma med Designsystemet-pluginen.
-date: 2026-12-14
+date: 2026-12-15
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -72,8 +72,8 @@ Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette.
 - Hvert tema, hver fargemodus og hver størrelse blir en mode i Figma, og hvor mange modes en collection kan ha, avhenger av Figma-abonnementet ditt. Sjekk at abonnementet ditt har nok modes for config-filen din.
 - Fontene i temaet ditt må være tilgjengelige i Figma. Hvis én ikke er det, stopper pluginen før den endrer noe.
 - Tekststiler og effektstiler kan ikke ha modes i Figma, så de får verdiene til det første temaet, i lys fargemodus.
-- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i UI-kitet. Den spør om du vil fjerne dem som ikke er i config-filen din.
-- Hvis Figma lukkes før en import eller migrering er ferdig, sier pluginen fra neste gang du åpner den, og forteller hvilken versjon du kan gjenopprette.
+- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i UI-kitet. Den spør om du vil fjerne dem som ikke er i config-filen din. Modes i Color-collectionen er unntaket: den har alltid fargene i config-filen din, så en mode der som ikke er i config-filen, blir fjernet.
+- Hvis Figma lukkes før en import eller migrering er ferdig, sier pluginen fra neste gang du åpner den på samme maskin, og forteller hvilken versjon du kan gjenopprette.
 - Pluginen lagrer litt data i filen med [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), som bare Designsystemet-pluginen kan lese:
   - På det en import lager: versjonsnummeret sitt, navnet den ga variabelen eller stilen, og ID-ene til modes den har laget. Slik kan den oppdatere og slette riktig neste gang du importerer.
   - På filen: hvilke migreringer som er gjort, når, og med hvilken versjon av pluginen, og en ID, slik at pluginen kan si fra hvis en import eller migrering ikke ble ferdig.

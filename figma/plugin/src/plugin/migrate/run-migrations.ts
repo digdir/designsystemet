@@ -32,24 +32,40 @@ type AppliedMigrations = Record<
   {
     appliedAt: string;
     pluginVersion: string;
-    /** What the migration left out, as the user chose or by default: pages, and components as `page/name`. */
+    /** What the migration left out, as the user chose or by default. */
     skipped?: Skipped;
   }
 >;
 
-type Skipped = { pages: string[]; components: string[] };
+type Skipped = NonNullable<MigrationInfo['skipped']>;
 
-/** What a migration left out: the pages and components it asked about and didn't get, as the user chose. */
+/**
+ * What a migration left out: the pages and components it asked about and didn't get, as the user chose. A
+ * component's question ID is `missing-component:<page>:<name>`; the migrations' page names have no `:`.
+ */
 function skippedOf(
   log: Pick<MigrationLog, 'missingPages' | 'questions'>,
 ): Skipped {
   return {
     pages: log.missingPages ?? [],
-    components: (log.questions ?? []).flatMap(({ kind, id }) =>
-      kind === 'missing-component'
-        ? [id.slice('missing-component:'.length).replace(':', '/')]
-        : [],
-    ),
+    components: (log.questions ?? []).flatMap(({ kind, id }) => {
+      if (kind !== 'missing-component') return [];
+      const [, page, ...name] = id.split(':');
+      return [{ page, name: name.join(':') }];
+    }),
+  };
+}
+
+/** Components as earlier plugin versions recorded them, as `page/name`, read as `{ page, name }`. */
+function readSkipped(skipped: Skipped | undefined): Skipped | undefined {
+  if (!skipped) return undefined;
+  return {
+    pages: skipped.pages ?? [],
+    components: (skipped.components ?? []).map((component) => {
+      if (typeof component !== 'string') return component;
+      const [page, ...name] = (component as string).split('/');
+      return { page, name: name.join('/') };
+    }),
   };
 }
 
@@ -98,7 +114,10 @@ function recordApplied(
   const applied = readApplied();
   for (const { id, skipped } of migrations) {
     if (recorded.has(id)) continue;
+    // Kept: fields other plugin versions wrote. Replaced: when, by which version, and what was left out.
+    const { skipped: _, ...earlier } = applied[id] ?? {};
     applied[id] = {
+      ...earlier,
       appliedAt: new Date().toISOString(),
       pluginVersion: pkg.version,
       ...((skipped.pages.length > 0 || skipped.components.length > 0) && {
@@ -131,7 +150,7 @@ export function listMigrations(
     title,
     description,
     appliedAt: applied[id]?.appliedAt,
-    skipped: applied[id]?.skipped,
+    skipped: readSkipped(applied[id]?.skipped),
     inFile: isUiKitCopy(pages),
     needsImport: requires.some((ref) => !variables.has(refName(ref))),
   }));
@@ -249,6 +268,12 @@ async function runMigration(
     return summary(
       `This file doesn't have ${missing.map(refName).join(', ')}. Import a config made with the latest theme builder first.`,
     );
+  }
+
+  // A migration that couldn't run in the preview, e.g. as a variable was missing then, has no plan to compare with.
+  // Applying it would make changes nobody saw, so it's planned again.
+  if (!dryRun && expect && expect[migration.id] === undefined) {
+    throw new StaleError();
   }
 
   await migration.run({

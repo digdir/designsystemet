@@ -2,7 +2,7 @@
 title: Designsystemet Figma plugin
 sidebar_title: Figma plugin
 description: Import your theme from the Theme Builder into Figma with the Designsystemet plugin
-date: 2026-12-14
+date: 2026-12-15
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -72,8 +72,8 @@ If you use the UI kit as a library, without a copy of your own, you don't need t
 - Each theme, colour scheme and size is a mode in Figma, and how many modes a collection can have depends on your Figma plan. Check that yours allows enough for your configuration file.
 - The fonts in your theme must be available in Figma. If one isn't, the plugin stops before changing anything.
 - Text styles and effect styles can't have modes in Figma, so they get the values of the first theme, in the light colour scheme.
-- The plugin keeps variables, styles and modes it didn't create, such as the example themes in the UI kit. It asks whether to remove the ones that aren't in your configuration file.
-- If Figma closes before an import or migration has finished, the plugin says so the next time you open it, and names the version to restore.
+- The plugin keeps variables, styles and modes it didn't create, such as the example themes in the UI kit. It asks whether to remove the ones that aren't in your configuration file. Modes in the Color collection are the exception: it always has the colours in your configuration file, so a mode there that isn't in your file is removed.
+- If Figma closes before an import or migration has finished, the plugin says so the next time you open it on the same computer, and names the version to restore.
 - The plugin stores a little data in the file with [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), which only the Designsystemet plugin can read:
   - On what an import creates: its version number, the name it gave the variable or style, and the IDs of the modes it created. This is how it updates and deletes the right things the next time you import.
   - On the file: which migrations have been applied, when, and with which version of the plugin, and an ID, so the plugin can tell you if an import or migration didn't finish.

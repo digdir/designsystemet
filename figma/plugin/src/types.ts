@@ -57,17 +57,16 @@ type Apply = {
 type ApplyResult = {
   type: 'apply-result';
   requestId: number;
-  /** stale: the file changed since the plan, so nothing was changed. `planId` and `migrations` are a new plan. */
+  /** stale: the file changed since the plan, so nothing was changed, and the UI plans again. */
   status: 'success' | 'error' | 'stale';
   message: string;
-  planId?: string;
   /** For an import: what it did (created, renamed, deleted, ...), in the order it did it. */
   changes?: ImportChange[];
   /** For an import: what was skipped or could not be applied (unresolved aliases, rejected scopes, ...). */
   warnings?: string[];
   /** For an import: how long each step, and some parts of steps, took. For debugging slow imports. */
   timings?: string[];
-  /** For UI kit updates: what each changed, or for `stale`, would change now. */
+  /** For migrations: what each changed. */
   migrations?: MigrationSummary[];
   /** The version saved to the version history before applying, if one was. */
   savedVersion?: string;
@@ -174,8 +173,8 @@ export type MigrationInfo = {
   description: string;
   /** When the migration was applied to this file, as an ISO date, if it has been. */
   appliedAt?: string;
-  /** What it left out when it was applied: pages, and components as `page/name`. */
-  skipped?: { pages: string[]; components: string[] };
+  /** What it left out when it was applied: pages, and components with their page. */
+  skipped?: { pages: string[]; components: { page: string; name: string }[] };
   /** Whether the file looks like a copy of the UI kit, so the migration has something to update. */
   inFile: boolean;
   /** Whether the file lacks variables the migration needs, so a config must be imported first. */

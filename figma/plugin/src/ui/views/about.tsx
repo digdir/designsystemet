@@ -74,6 +74,10 @@ export function AboutView(): React.JSX.Element {
             remove them.
           </List.Item>
           <List.Item>Other collections and styles.</List.Item>
+          <List.Item>
+            Not color modes you’ve added: the Color collection always has the
+            colors in your config, so a mode there that isn’t in it is removed.
+          </List.Item>
         </AboutGroup>
         <AboutGroup title='Good to know'>
           <List.Item>

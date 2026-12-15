@@ -80,10 +80,7 @@ export function updateStatus(
     const { pages = [], components = [] } = migration.skipped ?? {};
     const leftOut = [
       ...pages.map((page) => `the ${page} page`),
-      ...components.map((path) => {
-        const [page, ...name] = path.split('/');
-        return `${name.join('/')} on the ${page} page`;
-      }),
+      ...components.map(({ page, name }) => `${name} on the ${page} page`),
     ];
     return `Applied ${formatDate(migration.appliedAt)}.${
       leftOut.length > 0 ? ` Not updated: ${leftOut.join(', ')}.` : ''

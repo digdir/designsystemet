@@ -72,7 +72,10 @@ describe('updateStatus', () => {
       updateStatus(
         migration('a', {
           appliedAt: '2026-11-01',
-          skipped: { pages: ['Dialog'], components: ['Card/_Header'] },
+          skipped: {
+            pages: ['Dialog'],
+            components: [{ page: 'Card', name: '_Header' }],
+          },
         }),
         date,
       ),

@@ -332,6 +332,12 @@ export function useWizard({
   const couldntRun = (result?.migrations ?? []).flatMap(({ title, error }) =>
     error ? [title] : [],
   );
+  const doneTitle =
+    couldntRun.length === 0
+      ? 'Your file is updated'
+      : scope.import || couldntRun.length < (result?.migrations.length ?? 0)
+        ? 'Your file is partly updated'
+        : 'Your file wasn’t updated';
 
   const footer = (() => {
     const goBack = (
@@ -416,7 +422,7 @@ export function useWizard({
                 result?.failed ? onExit() : update({ screen: 'done' })
               }
             >
-              {result?.failed ? 'Back to start' : 'Start over'}
+              {result?.failed ? 'Back to start' : 'Go back'}
             </Button>
             {result && (
               <div className='footer-actions'>
@@ -593,13 +599,7 @@ export function useWizard({
       case 'done':
         return result ? (
           <FinishedView
-            title={
-              couldntRun.length === 0
-                ? 'Your file is updated'
-                : scope.import || couldntRun.length < result.migrations.length
-                  ? 'Your file is partly updated'
-                  : 'Your file wasn’t updated'
-            }
+            title={doneTitle}
             message={[
               scope.import && 'Your variables and styles match your config.',
               result.migrations.length > 0 &&
@@ -698,7 +698,7 @@ export function useWizard({
     result && (screen === 'done' || screen === 'log')
       ? result.failed
         ? `The update stopped. ${result.message}`
-        : 'Your file is updated.'
+        : `${doneTitle}.`
       : '';
 
   return { main, footer, count, status };
