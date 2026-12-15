@@ -28,6 +28,10 @@
   },
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
+  "snapshot": {
+    "useCalculatedVersion": true,
+    "prereleaseTemplate": "{datetime}-{commit-short}"
+  },
   "ignore": [
     "@web/themebuilder",
     "@web/storybook",

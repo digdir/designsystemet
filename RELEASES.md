@@ -29,7 +29,7 @@ When working on new changes, you can publish a snapshot of your branch to npm fo
 
 2. Manually trigger the [Release workflow](https://github.com/digdir/designsystemet/actions/workflows/release.yml): select your branch under "Use workflow from", keep "Create snapshot release" checked, and choose the npm tag `test` (default) or `next`.
 
-3. The packages are published as `0.0.0-<branch>-<timestamp>` under the chosen tag (slashes in the branch name become dashes). If the branch has an open PR, the workflow comments the published versions on it. Install with, for example, `npm install @digdir/designsystemet-react@test`.
+3. The packages are published under the chosen tag, versioned from the branch's changesets. The version format is set by `snapshot` in `.changeset/config.json`. If the branch has an open PR, the workflow comments the published versions on it. Install with, for example, `npm install @digdir/designsystemet-react@test`.
 
 ## Patching older versions
 
