@@ -692,7 +692,7 @@ export const LanguageChoiceForPage = () => {
         }}
       >
         <nav
-          aria-label='Page language'
+          aria-label='Content language'
           style={{
             display: 'flex',
             flexWrap: 'wrap',
@@ -712,7 +712,7 @@ export const LanguageChoiceForPage = () => {
             }}
           >
             <LanguageIcon aria-hidden />
-            Page language
+            Content language
           </span>
           {languages.map((language) =>
             language.code === page.code ? (
