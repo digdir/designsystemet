@@ -39,6 +39,8 @@ You do not need to wait until the whole website is translated before offering a 
 
 Do not hide content that has not been translated. Show the content in the website's default language, but make it clear at the top of the page that it has not been translated. That way, users understand why the content is suddenly shown in a different language.
 
+Keep the language choice when users move on. Menus and other navigation should still be in the language users have chosen, and when they go to a page that is available in that language, it should be shown in that language.
+
 <Story story="UntranslatedContent" layout="page" />
 
 ### When only a limited part of the website will be available in other languages
@@ -154,6 +156,13 @@ Use `hreflang` on the links to indicate the language of the page they point to. 
 
 ```html
 <a href="/en/" lang="en" hreflang="en">English</a>
+```
+
+When the same content is available in several languages, you should also specify alternative language versions with `rel="alternate"` and `hreflang` in `<head>`. Use full URLs, as search engines require them:
+
+```html
+<link rel="alternate" hreflang="no" href="https://avsender.no/no/tjenester/tilskudd">
+<link rel="alternate" hreflang="en" href="https://avsender.no/en/services/grants">
 ```
 
 ### Use the language name for screen readers too
