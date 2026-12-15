@@ -23,23 +23,30 @@ const commitSubject = (commit: string): string | undefined => {
 /**
  * Whether a number is a pull request in the repo, and not an issue. Asked through the REST API,
  * as `getPullRequestInfo` throws for an issue, and also fails the other lookups it is batched with.
+ *
+ * Throws when GitHub doesn't answer, e.g. when rate limited, so the release stops instead of
+ * linking the pull request GitHub links to the commit, which for a rebased branch is the wrong one.
  */
 const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
+	let response: Response;
 	try {
-		const response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
+		response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
 			headers: {
 				Accept: 'application/vnd.github+json',
 				...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` })
 			}
 		});
-		if (!response.ok && response.status !== 404) {
-			console.warn(`Could not check if #${pull} is a pull request: ${response.status}`);
-		}
-		return response.ok;
 	} catch (error) {
-		console.warn(`Could not check if #${pull} is a pull request`, error);
-		return false;
+		throw new Error(`Could not check if #${pull} is a pull request`, { cause: error });
 	}
+	// An issue, or a number that doesn't exist
+	if (response.status === 404) return false;
+	if (!response.ok) {
+		throw new Error(
+			`Could not check if #${pull} is a pull request: ${response.status} ${response.statusText}`
+		);
+	}
+	return true;
 };
 
 /** Per commit, as the release line of a changeset is made once for each of its packages */
