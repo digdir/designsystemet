@@ -27,7 +27,9 @@ const commitSubject = (commit: string): string | undefined => {
  * Throws when GitHub doesn't answer, e.g. when rate limited, so the release stops instead of
  * linking the pull request GitHub links to the commit, which for a rebased branch is the wrong one.
  */
-const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
+const isPullRequest = async (repo: string, pull: number, commit: string): Promise<boolean> => {
+	const sha = commit.slice(0, 7);
+	const failed = `Could not check if #${pull}, from the subject of commit ${sha}, is a pull request`;
 	let response: Response;
 	try {
 		response = await fetch(`${GITHUB_API_URL}/repos/${repo}/pulls/${pull}`, {
@@ -37,14 +39,12 @@ const isPullRequest = async (repo: string, pull: number): Promise<boolean> => {
 			}
 		});
 	} catch (error) {
-		throw new Error(`Could not check if #${pull} is a pull request`, { cause: error });
+		throw new Error(failed, { cause: error });
 	}
 	// An issue, or a number that doesn't exist
 	if (response.status === 404) return false;
 	if (!response.ok) {
-		throw new Error(
-			`Could not check if #${pull} is a pull request: ${response.status} ${response.statusText}`
-		);
+		throw new Error(`${failed}: ${response.status} ${response.statusText}`);
 	}
 	return true;
 };
@@ -67,7 +67,7 @@ const pullFromCommitSubject = (repo: string, commit: string): Promise<number | u
 			const match = /\(#(\d+)\)$/.exec(commitSubject(commit) ?? '');
 			if (!match) return undefined;
 			const number = Number(match[1]);
-			return (await isPullRequest(repo, number)) ? number : undefined;
+			return (await isPullRequest(repo, number, commit)) ? number : undefined;
 		})();
 		pullsFromCommitSubjects.set(commit, pull);
 	}
