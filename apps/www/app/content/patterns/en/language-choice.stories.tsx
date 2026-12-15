@@ -539,10 +539,6 @@ export const UntranslatedContent = () => {
         <span
           style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-3)' }}
         >
-          <Button variant='secondary'>
-            <MagnifyingGlassIcon aria-hidden />
-            Search
-          </Button>
           <Dropdown.TriggerContext>
             <Dropdown.Trigger variant='tertiary'>
               <LanguageIcon aria-hidden />
@@ -672,10 +668,6 @@ export const LanguageChoiceForPage = () => {
         </span>
         <span style={{ display: 'flex', gap: 'var(--ds-size-3)' }}>
           <Button variant='secondary'>
-            <MagnifyingGlassIcon aria-hidden />
-            Søk
-          </Button>
-          <Button variant='secondary'>
             <MenuHamburgerIcon aria-hidden />
             Meny
           </Button>
@@ -799,10 +791,6 @@ export const ImportantLanguageOnFrontPage = () => {
         <span
           style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-3)' }}
         >
-          <Button variant='secondary'>
-            <MagnifyingGlassIcon aria-hidden />
-            Søk
-          </Button>
           <Button variant='tertiary'>
             <LanguageIcon aria-hidden />
             Language
