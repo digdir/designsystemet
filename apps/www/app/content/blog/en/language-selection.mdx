@@ -10,74 +10,157 @@ search_terms: icon, language choice, language, translation, iconography, languag
 ---
 
 ## How we arrived at the recommendations for language choice
-Method and working group, process, and how the result became a pattern
+Public digital services must be accessible to everyone, whatever language they speak. Even so, Norwegian websites and apps have solved language choice in very different ways: some use flags, others use globes, some hide languages behind hamburger menus, and a few guess the user's language based on their IP address.
+
+To create a more consistent and predictable practice, a cross-agency working group was set up with participants from Digdir, Nav, the Norwegian Tax Administration, the Brønnøysund Register Centre and NRK, among others. The goal was to establish a shared pattern in Designsystemet based on a solid knowledge base – not personal preferences or habits.
+
+The result of this work is the [language choice pattern](/en/patterns/language-choice). In this article, we go into depth on the assessments, dilemmas and insight behind the recommendations.
 
 ## Language choice is more than a language selector
-Which problems we identified, scenarios, for example fully vs partly translated content and content made for one language.
+When we discuss language choice, the conversation quickly ends up in details about icons and where to place a dropdown in the header. In practice, language choice is a complex design problem with many different scenarios:
+
+- All content is translated: Users can expect full navigation and content in every language offered.
+- Only selected content is translated: The website has some key pages in English, but the rest is in Norwegian. What happens when users click further?
+- Written standards and other languages: The service is offered in bokmål and nynorsk, as required by the Norwegian Language Act, and perhaps also in Sámi and English.
+- Content for a specific audience: For example, urgent information for Ukrainian refugees, where the content is written only for one particular group and does not exist as a general page in Norwegian.
+- Design and choice of label: Who actually needs to find the language options, and how do they recognise them?
+
+These scenarios place very different demands on how we present and limit the language for users.
 
 ## We looked at how language choice is actually solved
-Summary of research and the findings and observations made
+The working group started with a broad survey of existing practice in Norwegian and international solutions:
+
+- The working group's own solutions: We started by mapping what the organisations in the working group do, to find out what the group needed to discuss further. Among other things, we saw that
+    - icon use varied: language icon, globe icon, flags and variants without an icon
+    - the language selector was named differently: some used the name of the selected language, others «Språk» or «Language»
+    - placement varied a little: most had the language choice in the header or main menu, but some also had it in the footer
+    - there were special cases with partly translated content, or separate areas of the service made for another language.
+- Use of icons on public websites: We saw a lot of variation. Altinn and Nav have used a globe together with «Språk/Language», the Norwegian Tax Administration has used flags together with the names of the written standards, while the Norwegian Police Service has used direct links such as «English site» in the menu, or a globe on individual pages.
+- Labels and icons in apps in Norway: Popular apps such as Vipps and Android often use plain text («Språk: Norsk bokmål»), while apps such as Entur and Reddit use the language icon (文A). BankID, Ruter and Vy use different variants of the globe.
+- Large international services: After its own user testing, Wikipedia landed on the language icon (文A) placed next to the article. YouTube uses 文A for display language and the globe for location and country, while Google currently alternates between the globe and text-based solutions.
+- Presentation of the languages: We saw different placements and different ways of showing that the languages had different translation coverage.
+- Icon libraries: Aksel, Material 3, Font Awesome and Lucide all have the symbols «Language» (文A) and «Globe». Common to the libraries is that 文A is mainly tagged with language, text and translation, while the globe is tagged broadly with world, network, internet, geography and location.
 
 ## Which icon should mean language
+One of the most discussed questions in the working group was the choice of icon. Which symbol best supports a text label, and works best if it occasionally has to stand alone?
 
 ### The candidates
-Language icon - descriptions
-Globe icon - descriptions
+We considered two main candidates:
+- The language icon (文A): Made up of the Chinese character 文 (associated with text and literature) and the letter A from the Latin alphabet.
+- The globe icon: A circle with stylised lines of longitude and latitude.
 
-Icons ruled out early in the process, but considered: Earth, flags, more complex variants of the language icon
+Early in the process, we chose to rule out:
+- A globe with land masses (map): Maps give strong geographical associations and worked very poorly in tests for changing language.
+- Flags: Flags represent nation states and geographical areas, not languages (more on this below).
+- Complex variants of the language icon: Variants with speech bubbles, cogwheels or translation arrows add unnecessary visual noise.
 
 ### The criteria
-Description of each criterion
-Description of any weighting if some criteria are given more value
+We defined eight criteria for assessing the candidates:
+
+1. Semantic match: How directly is the symbol connected to the concept of «language»?
+2. User expectation: What do users expect to happen when the icon is activated?
+3. Ambiguity: How many other, competing meanings does the icon have?
+4. Coexistence with related concepts: Can the icon work in the same interface as choices for country or region, translation or international services?
+5. Visual suitability: How legible and recognisable is the icon at small sizes?
+6. Linguistic and cultural robustness: Is the icon independent of one particular country or a single culture?
+7. Interplay with the label: How well does the icon reinforce a text such as «Language»?
+8. Suitability without a label: How does the icon work in tight spaces where text is occasionally missing?
+
+In addition to the criteria, we discussed how widely the icons are used, but we did not use prevalence as a separate criterion. What is common is not necessarily what works best, and we wanted to avoid giving too much weight to established use. Prevalence was still given some weight where it was a natural part of one of the criteria.
 
 ### Methodological limitations
-Lacks a clear and thorough qualitative study. Observations only say something about what is used today, not how well it works or whether the designers made their choice out of habit or through a proper process. The basis for decisions is therefore limited to what we can observe, 2 association tests, and various professional articles that either address this icon problem directly or iconography more generally.
+It is important to be open about the limitations of the knowledge base: there is little published, independent and qualitative user testing of these icons in a realistic, non-leading context. Observations only show what designers have chosen in the past (often out of habit), not what works best for the user.
+
+Association tests (both Wikimedia's well-known test and a smaller test carried out by NRK using Testflow) give useful signals about what people think when they are confronted directly with the symbols, but they do not measure spontaneous behaviour while solving a real task. Our decision is therefore based on an overall assessment of semantics, the risk of misunderstanding and the icons' other uses.
 
 ### The assessments
-table here with columns: criterion, assessment language icon, assessment globe.
+The assessment was made on a scale from 1 (poor) to 3 (good):
+
+| Criterion | Language icon (文A) | Globe icon |
+| --- | :---: | :---: |
+| Semantic match | Good (3) | Medium (2) |
+| User expectation | Medium (2) | Good (3) |
+| Ambiguity | Good (3) (few other meanings) | Poor (1) (many competing meanings) |
+| Coexistence with other choices | Medium (2) | Medium (2) |
+| Visual suitability | Medium (2) (more details) | Good (3) (simple geometry) |
+| Linguistic and cultural robustness | Good (3) | Good (3) |
+| Interplay with the label | Good (3) | Medium (2) |
+| Suitability without a label | Good (3) | Medium (2) |
+| Total score | 21 points | 18 points |
+
+Even when we tested different models with more weight on the top three criteria, both the working group and independent reviews reached the same conclusion.
 
 #### Why the language icon
-Summary of why it is considered the best choice based on what we know today
+The main reason we landed on the language icon (文A) is its low ambiguity and strong semantic match.
 
-#### Related concepts: Language vs translation
+Today, the globe icon is used for everything from internet connection, VPN and network settings to country selection, international departments and «community». It depends on a clear text to mean language.
+
+The language icon (文A), on the other hand, is used almost exclusively for language and text-related purposes. Although its shape has more details than a simple circle, Wikimedia's research and our own tests show that it gives fewer mistaken associations with other domains.
+
+#### Related concepts: language and translation
+One concern in the working group was whether 文A is too strongly associated with machine translation (it resembles the Google Translate logo).
+
+Although translation and language choice are two different functions, they are semantically very close: both are about having content presented in a language you understand. If a service offers both a general language switch and automatic machine translation on individual pages, the translation function should be clearly distinguished with text or a separate translation symbol. But for the general choice of language, 文A gives a precise connection to writing and language.
+
+Our observations also show that the icon is used more often for language choice and language than for translation.
 
 #### Why we use icons at all, often together with text
+Research (for example [Icon Usability at Nielsen Norman Group](https://www.nngroup.com/articles/icon-usability/)) shows that universally understood icons hardly exist. The main rule in the pattern is therefore that icons should never stand alone. The icon works as a visual anchor that helps users scan the interface quickly, while the accompanying text removes any doubt about the function.
+
+We also know that some groups with different disabilities benefit greatly from symbols and icons to identify functions, areas and other content on a web page.
+
+We therefore do not advise against using an icon, but recommend caution when using an icon alone without a label.
 
 ## Users must be able to find the language choice before they understand the language
+A classic trap is to write the language selector's label in the page's default language (for example «Språk»). A user who only speaks Polish or English does not understand what «Språk» means.
 
-Identify the language selector itself with "Language", but not when the only choice is between Bokmål and Nynorsk. other nuances
-
-Identify each language by its name in that language. other nuances, for example things the pattern has no opinion on (e.g. also writing the language name in English)
+In the pattern, we therefore recommend:
+- Use «Language»: By using the English word «Language», far more people recognise the function.
+- Only bokmål and nynorsk? Use «Målform»: If the website only offers switching between bokmål and nynorsk (without other languages), «Målform» is a precise label rooted in Norwegian law.
+- Use the languages' own names (autonyms/endonyms): In the menu itself, each language should be written in its own language: «English», «Bokmål (norsk)», «Davvisámegiella», «Polski». Avoid translating the list into Norwegian.
 
 ## Language and geography are different things
-About flags, region choice, how symbols and concepts are kept more separate
+A clear rule in the pattern is: Do not use flags to represent languages.
+
+Flags represent states and geographical territories, not languages:
+
+- The Norwegian flag represents Norway, but in Norway we have bokmål, nynorsk, Kven and several Sámi languages.
+- The British flag represents the United Kingdom, while English is an official language in more than 60 countries.
+- Using a flag for a language creates unfortunate political and identity-related connections.
+
+Flags belong only where users need to choose a geographical region, customs area or nationality – never for the language of the content.
+
+The globe icon is not particularly well suited to represent language either. It works better when users need to choose a country or region.
 
 ## One language choice does not fit every website
-Everything is translated
-Everything will be translated
-Only selected parts are translated
-Specific content in a single language
+The public sector varies widely in digital maturity and translation resources. The pattern therefore gives advice for different levels of language offering. Even so, it does not cover every possible special case, as the pattern would then become far too extensive. We have therefore limited ourselves to a few general cases:
 
-The pattern cannot cover every complex case, but we try to land on something that makes it possible to find a direction for your context.
+- When not everything is translated yet: Do not wait to offer a language until 100 % of the website is ready. Start with the core information, but indicate in the language selector that the coverage is partial.
+- Untranslated content should never be hidden: If users navigate to a page that has not been translated, show the page in the default language, but explain clearly at the top of the page, in the language users have chosen, that the page is so far only available in Norwegian. Menus and other navigation should still be in the language users have chosen.
+- Local language selector for limited content: If only one particular service or application is translated, and there are no plans to translate more, the language choice should not be placed globally in the header. Place it locally, next to the content that is translated.
+
+The pattern cannot account for every complex case, but we try to land on something that makes it possible to find a direction for your own context.
 
 ## Let users choose
-A language signal is not the same as a language choice
-IP/location data: challenges/weaknesses/strengths
-Language header (browser/OS preference): challenges/weaknesses/strengths
-Explicit choice > detected direction
+Services often try to be «smart» by guessing which language users want. The pattern warns against relying blindly on such signals:
 
+- Location and IP address are not suitable for language: A citizen travelling abroad, or a person in Norway using a VPN or a corporate network with a foreign IP address, should not automatically get the wrong language.
+- The browser's Accept-Language setting is a hint, not a fact: Browser settings can be used to suggest a default language on the first visit, but must never override or lock the user.
+- An explicit choice beats everything: When users have actively chosen a language in the interface, that choice should be saved and respected across pages and visits.
 
 ## What we landed on
 The language choice pattern describes what is recommended, for example:
-- Language icon + visible text to identify the language choice
-- Language names in the language itself
-- Flags are not used to identify a language or a language choice
-- Make it clear what the language choice applies to
-- User preferences as help, but not as a replacement for the user's own choice
-- correct code and language markup in the implementation
+- The language icon (文A) combined with visible text («Language») to identify the language selector.
+- Language names written in the language itself in the list of available options.
+- No flags to symbolise a language or language choice.
+- A clear limit to what the language choice applies to (especially on partly translated websites).
+- The user's explicit choice beats automatic guesses based on IP address or browser.
+- A correct technical foundation: correct `lang` attributes, `hreflang` on links and separate, stable URLs for each language version.
 
-## Want to see the basis for decisions
-We have gathered many of the observations and the insight behind our decisions on GitHub
+## Want to see the basis for our decisions
+The pattern and the assessments are open for review and further debate. In the GitHub discussion, we have gathered all raw data, observations, screenshots and matrices from the working group's work:
+
+[Join the discussion and see the full knowledge base on GitHub](https://github.com/digdir/designsystemet/discussions/1682)
 
 <Contributors
   authors={[
