@@ -791,10 +791,6 @@ export const ImportantLanguageOnFrontPage = () => {
         <span
           style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-3)' }}
         >
-          <Button variant='tertiary'>
-            <LanguageIcon aria-hidden />
-            Language
-          </Button>
           <Button variant='secondary'>
             <MenuHamburgerIcon aria-hidden />
             Meny
