@@ -117,14 +117,6 @@ export const DoLanguageNames = () => {
           </Table.Cell>
           <Table.Cell>Nettstedet finnes på både bokmål og nynorsk.</Table.Cell>
         </Table.Row>
-        <Table.Row>
-          <Table.Cell>
-            Norsk bokmål · Norsk nynorsk · English · Davvisámegiella
-          </Table.Cell>
-          <Table.Cell>
-            Et alternativ når nettstedet finnes på både bokmål og nynorsk.
-          </Table.Cell>
-        </Table.Row>
       </Table.Body>
     </Table>
   );

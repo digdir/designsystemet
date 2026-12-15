@@ -123,11 +123,9 @@ Write the name of each language, together with the written standard where releva
 
 <div className="dodont-row" data-stacked>
   <DoDont story="DoLanguageNames">
-Write the language name in that language. Show the written standard when the website is available in both bokmål and nynorsk.
+Write the language name in that language. When the website is available in both bokmål and nynorsk, add «(norsk)» after the written standard, for example «Bokmål (norsk)». This way, users who do not know the words bokmål and nynorsk can also see that both options are Norwegian. The written standard comes first, so those who know which one they want can find it quickly.
   </DoDont>
-  <DoDont story="DontLanguageNames">
-Do not translate language names, and do not show a written standard without the language name alongside other languages.
-  </DoDont>
+  <DoDont story="DontLanguageNames" />
 </div>
 
 It can also help some users to see what the language is called in the page's active language, for example in a tooltip or as text next to the link. The translation is an addition and must not replace the language name. [Screen readers should read out the same text as the link shows](#use-the-language-name-for-screen-readers-too), that is «Norsk», not «Norwegian».
