@@ -353,6 +353,8 @@ export const LanguageChoiceInDialog = () => {
         <Field style={{ marginBottom: 'var(--ds-size-4)' }}>
           <Label>Search languages</Label>
           <Input
+            // @ts-expect-error
+            autofocus='true'
             type='search'
             value={search}
             onChange={(event) => setSearch(event.target.value)}
