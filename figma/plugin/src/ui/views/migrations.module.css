@@ -1,0 +1,72 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+.overview {
+  gap: var(--ds-size-2);
+}
+
+.total {
+  margin-block-start: var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
+.component {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & + & {
+    padding-block-start: var(--ds-size-4);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+/* Each change: what and on how many layers, then the old and the new value, a line each. */
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  & > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-1);
+  }
+}
+
+.changeHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-size-4);
+}
+
+.changeWhat {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.changeCount {
+  color: var(--ds-color-text-subtle);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.notFound {
+  margin-block-start: var(--ds-size-4);
+}

@@ -1,0 +1,37 @@
+.view {
+  gap: var(--ds-size-10);
+}
+
+.intro {
+  max-width: 38rem;
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-5);
+  max-width: 38rem;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & li + li {
+    margin-block-start: var(--ds-size-3);
+  }
+}
+
+.groupTitle {
+  font-weight: var(--ds-font-weight-medium);
+}

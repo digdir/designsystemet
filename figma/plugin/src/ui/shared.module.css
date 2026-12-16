@@ -1,0 +1,49 @@
+/* Styles used by several views, beside their own classes. Not with `composes`, which copies this file again. */
+
+.subtle {
+  color: var(--ds-color-text-subtle);
+  font-weight: var(--ds-font-weight-regular);
+}
+
+.alertTitle {
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.detailList {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* Details one after another, with no gap, so they read as one list. */
+.detailsStack {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupListHeading {
+  margin-block: var(--ds-size-4) var(--ds-size-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+/* The totals at the top of the import log and a migration's summary. */
+.overview {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-size-4);
+  border: 1px solid var(--ds-color-border-muted);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-surface-tinted);
+}
+
+/* The icon of a card that is a button. */
+.cardIcon {
+  flex: none;
+  display: flex;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}

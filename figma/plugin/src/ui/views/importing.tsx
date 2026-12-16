@@ -1,4 +1,6 @@
 import { Heading, Paragraph, Spinner } from '@digdir/designsystemet-react';
+import layout from '../layout.module.css';
+import classes from './importing.module.css';
 
 export type Progress = {
   /** 1-based number of the step in progress. */
@@ -20,7 +22,7 @@ export function ImportingView({
   hint?: string;
 }): React.JSX.Element {
   return (
-    <div className='status-view' role='status'>
+    <div className={layout.statusView} role='status'>
       <Spinner data-color='accent' aria-hidden data-size='lg' />
       <Heading level={2} data-size='sm'>
         {title}
@@ -28,7 +30,7 @@ export function ImportingView({
       {progress ? (
         <>
           <progress
-            className='progress'
+            className={classes.progress}
             data-color='accent'
             max={progress.total}
             value={progress.step}

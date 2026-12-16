@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { version } from '../../package.json';
 import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
+import layout from './layout.module.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
 import { AboutView } from './views/about';
 import { HomeView } from './views/home';
@@ -91,7 +92,7 @@ function App() {
 
   if (wizard) {
     return (
-      <div className='app'>
+      <div className={layout.app}>
         <header>
           <Heading>{WIZARD_TITLES[wizard.mode]}</Heading>
         </header>
@@ -116,7 +117,7 @@ function App() {
 
   if (view === 'about') {
     return (
-      <div className='app'>
+      <div className={layout.app}>
         <header>
           <Heading>How it works</Heading>
         </header>
@@ -137,7 +138,7 @@ function App() {
   }
 
   return (
-    <div className='app'>
+    <div className={layout.app}>
       {/* The start view has its own title. */}
       <span></span>
       <main>
@@ -159,7 +160,7 @@ function App() {
         >
           How it works?
         </Button>
-        <Paragraph data-size='sm' className='footer-version'>
+        <Paragraph data-size='sm' className={layout.version}>
           Version {version}
         </Paragraph>
       </footer>

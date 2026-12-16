@@ -28,7 +28,9 @@ import type {
 } from '../../types';
 import { formatLog } from '../copy-log';
 import { deletedSummary, previewChanges } from '../import-changes';
+import layout from '../layout.module.css';
 import { onPluginMessage, postToPlugin } from '../plugin-messages';
+import shared from '../shared.module.css';
 import {
   countedSteps,
   formatDate,
@@ -52,6 +54,10 @@ import {
   notFound,
   resultSummary,
 } from './migrations';
+import classes from './wizard.module.css';
+
+/** A step's view: the app's scrolling view, with the wizard's spacing. */
+const viewClass = `${layout.view} ${classes.view}`;
 
 /** The steps, and the screens between them: planning the preview, and the log of what changed. */
 type Screen = StepId | 'planning' | 'log';
@@ -340,7 +346,7 @@ export function useWizard({
         return (
           <>
             {goBack}
-            <div className='footer-actions'>
+            <div className={layout.footerActions}>
               <Button
                 data-color='accent'
                 onClick={() => {
@@ -362,7 +368,7 @@ export function useWizard({
         return (
           <>
             {goBack}
-            <div className='footer-actions'>
+            <div className={layout.footerActions}>
               <Button
                 data-color='accent'
                 onClick={() => {
@@ -395,7 +401,7 @@ export function useWizard({
               {result?.failed ? 'Back to start' : 'Go back'}
             </Button>
             {result && (
-              <div className='footer-actions'>
+              <div className={layout.footerActions}>
                 <CopyLogButton
                   log={() =>
                     formatLog({
@@ -451,7 +457,7 @@ export function useWizard({
     switch (screen) {
       case 'import':
         return (
-          <div className='wizard-view'>
+          <div className={viewClass}>
             {header}
             {mode === 'update' && (
               <Paragraph>
@@ -465,7 +471,7 @@ export function useWizard({
         );
       case 'updates':
         return (
-          <div className='wizard-view'>
+          <div className={viewClass}>
             {header}
             <Paragraph>
               A migration changes which variables the UI kit’s components use,
@@ -503,7 +509,7 @@ export function useWizard({
         );
       case 'preview':
         return (
-          <div className='wizard-view'>
+          <div className={viewClass}>
             {header}
             <Paragraph>Nothing has changed yet.</Paragraph>
             {state.notice && <Alert data-color='warning'>{state.notice}</Alert>}
@@ -563,8 +569,8 @@ export function useWizard({
             onShowLog={() => update({ screen: 'log' })}
             restorePoint={
               result.savedVersion && (
-                <Alert data-color='info' className='finished-restore'>
-                  <span className='alert-title'>
+                <Alert data-color='info' className={classes.restore}>
+                  <span className={shared.alertTitle}>
                     Saved before the changes as “{result.savedVersion}”
                   </span>
                   <Paragraph data-size='sm'>
@@ -576,11 +582,11 @@ export function useWizard({
               )
             }
           >
-            <section className='finished-section'>
+            <section className={classes.nextSteps}>
               <Heading level={3} data-size='xs'>
                 Next steps
               </Heading>
-              <ul className='detail-list'>
+              <ul className={shared.detailList}>
                 <li>
                   Check a few{' '}
                   {result.migrations.length > 0 ? 'components' : 'layers'} that
@@ -598,7 +604,7 @@ export function useWizard({
         );
       case 'log':
         return result ? (
-          <div className='wizard-view'>
+          <div className={viewClass}>
             {state.error && <Alert data-color='danger'>{state.error}</Alert>}
             <Heading level={2} data-size='sm'>
               {result.failed ? 'The update stopped' : 'What changed'}
@@ -660,9 +666,9 @@ function MigrationList({
   onChoose: (migration: MigrationInfo) => void;
 }): React.JSX.Element {
   return (
-    <div className='migration-list'>
+    <div className={classes.migrationList}>
       {available.map((migration) => (
-        <Card key={migration.id} asChild className='migration-card'>
+        <Card key={migration.id} asChild className={classes.migrationCard}>
           <button type='button' onClick={() => onChoose(migration)}>
             <Heading level={3} data-size='xs'>
               {migration.title}
@@ -672,13 +678,13 @@ function MigrationList({
               <Paragraph
                 data-size='sm'
                 data-color='success'
-                className='migration-status migration-status--applied'
+                className={classes.migrationApplied}
               >
                 <CheckmarkCircleFillIcon aria-hidden />
                 {updateStatus(migration, formatDate)}
               </Paragraph>
             ) : (
-              <Paragraph data-size='sm' className='migration-status'>
+              <Paragraph data-size='sm' className={classes.migrationStatus}>
                 {updateStatus(migration, formatDate)}
               </Paragraph>
             )}
@@ -708,16 +714,16 @@ function CheckFirst({
 
   return (
     <Alert data-color='warning'>
-      <span className='alert-title'>Before you apply</span>
+      <span className={shared.alertTitle}>Before you apply</span>
       {deleted.length > 0 && (
-        <ul className='detail-list'>
+        <ul className={shared.detailList}>
           {deleted.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       )}
       {cantRun.length > 0 && (
-        <ul className='detail-list'>
+        <ul className={shared.detailList}>
           {cantRun.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -756,17 +762,17 @@ function WizardPart({
   const headingId = useId();
   const { title, icon } = PARTS[kind];
   return (
-    <section className='wizard-part' aria-labelledby={headingId}>
-      <div className='wizard-part-header'>
-        <span aria-hidden className='wizard-part-icon' data-color='accent'>
+    <section className={classes.part} aria-labelledby={headingId}>
+      <div className={classes.partHeader}>
+        <span aria-hidden className={classes.partIcon} data-color='accent'>
           {icon}
         </span>
-        <div className='wizard-part-title'>
+        <div className={classes.partTitle}>
           <Heading id={headingId} level={3} data-size='xs'>
             {title}
           </Heading>
           {summary && (
-            <Paragraph data-size='sm' className='wizard-part-summary'>
+            <Paragraph data-size='sm' className={classes.partSummary}>
               {summary}
             </Paragraph>
           )}
@@ -786,11 +792,11 @@ function UpdatesLog({
   return (
     <>
       {migrations.some((summary) => !summary.error && summary.total > 0) && (
-        <section className='migration-summary'>
+        <section className={classes.whatToCheck}>
           <Heading level={4} data-size='2xs'>
             What to check
           </Heading>
-          <ul className='detail-list'>
+          <ul className={shared.detailList}>
             <li>Open the pages below, and check the components.</li>
             <li>
               Set a Color mode on an instance of one of them. It now follows
@@ -838,7 +844,7 @@ function UnfinishedWarning({
 }): React.JSX.Element {
   const started = formatDate(unfinished.startedAt, true);
   return (
-    <Alert data-color='warning' className='wizard-unfinished'>
+    <Alert data-color='warning' className={classes.unfinished}>
       <Heading level={2} data-size='xs'>
         The last update didn’t finish
       </Heading>
@@ -918,10 +924,10 @@ export function Wizard(
       <div className='ds-sr-only' role='status'>
         {status}
       </div>
-      <footer className='wizard-footer'>
+      <footer className={layout.stepsFooter}>
         {footer}
         {count && (
-          <Paragraph data-size='sm' className='wizard-footer-step' aria-hidden>
+          <Paragraph data-size='sm' className={layout.footerStep} aria-hidden>
             {count}
           </Paragraph>
         )}

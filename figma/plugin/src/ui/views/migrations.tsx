@@ -7,7 +7,9 @@ import {
 } from '@digdir/designsystemet-react';
 import type { MigrationChangeSummary, MigrationSummary } from '../../types';
 import { postToPlugin } from '../plugin-messages';
+import shared from '../shared.module.css';
 import { ValueChange } from '../value';
+import classes from './migrations.module.css';
 
 // How a UI kit update's changes are shown, in the wizard's preview and log.
 
@@ -28,13 +30,13 @@ export function NotFound({
 }): React.JSX.Element | null {
   if (warnings.length === 0) return null;
   return (
-    <Alert data-color='info' className='migration-not-found'>
-      <span className='alert-title'>
+    <Alert data-color='info' className={classes.notFound}>
+      <span className={shared.alertTitle}>
         {warnings.length === 1
           ? 'Not found:'
           : `Not found (${warnings.length}):`}
       </span>
-      <ul className='detail-list'>
+      <ul className={shared.detailList}>
         {warnings.map((warning) => (
           <li key={warning}>{warning}</li>
         ))}
@@ -71,8 +73,8 @@ export function MigrationSummaryView({
   const missing = notFound([summary]).length;
 
   return (
-    <section className='migration-summary'>
-      <div className='migration-overview'>
+    <section className={classes.summary}>
+      <div className={`${shared.overview} ${classes.overview}`}>
         <Heading level={4} data-size='xs'>
           {title}
         </Heading>
@@ -87,7 +89,7 @@ export function MigrationSummaryView({
               : 'The components in this file are already up to date.'}
           </Paragraph>
         ) : (
-          <Paragraph className='migration-total'>
+          <Paragraph className={classes.total}>
             {done ? 'Made' : 'Will make'} {plural(total, 'change')} to{' '}
             {plural(components, 'component')} on {plural(pages.length, 'page')}
             {missing > 0 && `, ${number(missing)} not found`}
@@ -96,7 +98,11 @@ export function MigrationSummaryView({
       </div>
       {pages.length > 0 && (
         <>
-          <Heading level={5} data-size='2xs' className='group-list-heading'>
+          <Heading
+            level={5}
+            data-size='2xs'
+            className={shared.groupListHeading}
+          >
             {done ? 'This changed' : 'This will change'}
           </Heading>
           <Paragraph data-size='sm'>
@@ -105,18 +111,18 @@ export function MigrationSummaryView({
         </>
       )}
       {pages.length > 0 && (
-        <div className='details-stack'>
+        <div className={shared.detailsStack}>
           {pages.map((page) => (
             <Details key={page.name}>
               <Details.Summary>
                 {page.name}{' '}
-                <span className='text-subtle'>
+                <span className={shared.subtle}>
                   {plural(page.components.length, 'component')}
                 </span>
               </Details.Summary>
-              <Details.Content className='migration-page'>
+              <Details.Content className={classes.page}>
                 {page.components.map((component) => (
-                  <section key={component.name} className='migration-component'>
+                  <section key={component.name} className={classes.component}>
                     <Heading level={6} data-size='2xs'>
                       {/* Goes to the component in Figma: its page, selected and zoomed to */}
                       {component.id ? (
@@ -154,12 +160,12 @@ function ChangeList({
   changes: MigrationChangeSummary[];
 }): React.JSX.Element {
   return (
-    <ul className='migration-changes'>
+    <ul className={classes.changes}>
       {changes.map((change, index) => (
         <li key={index}>
-          <div className='migration-change-header'>
-            <span className='migration-change-what'>{change.what}</span>
-            <span className='migration-change-count'>
+          <div className={classes.changeHeader}>
+            <span className={classes.changeWhat}>{change.what}</span>
+            <span className={classes.changeCount}>
               {plural(change.count, 'layer')}
             </span>
           </div>

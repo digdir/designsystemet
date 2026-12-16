@@ -10,6 +10,7 @@ import {
 import { UploadIcon } from '@navikt/aksel-icons';
 import { type ChangeEvent, type ClipboardEvent, useState } from 'react';
 import { postToPlugin } from '../plugin-messages';
+import classes from './import.module.css';
 
 const THEME_BUILDER_URL = 'https://theme.designsystemet.no';
 // Configs are far smaller. Anything larger is refused, as reading and importing it could make Figma stop responding.
@@ -90,9 +91,9 @@ export function ImportView({
   };
 
   return (
-    <div className='import-view'>
-      <Field className='import-upload'>
-        <Field.Description className='import-intro'>
+    <div className={classes.view}>
+      <Field className={classes.upload}>
+        <Field.Description className={classes.intro}>
           Get your config from{' '}
           <Link
             data-color='accent'
@@ -127,10 +128,10 @@ export function ImportView({
         )}
       </Field>
       {/* Says what's in the config, also when it was pasted, and announces an upload. */}
-      <Paragraph data-size='sm' aria-live='polite' className='import-summary'>
+      <Paragraph data-size='sm' aria-live='polite' className={classes.summary}>
         {summary}
       </Paragraph>
-      <Field className='import-field'>
+      <Field className={classes.field}>
         <Label>Paste or edit the config</Label>
         <Textarea
           value={value}

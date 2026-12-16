@@ -4,6 +4,9 @@ import {
   ChevronRightIcon,
   TasklistIcon,
 } from '@navikt/aksel-icons';
+import layout from '../layout.module.css';
+import shared from '../shared.module.css';
+import classes from './finished.module.css';
 
 // Shown when an import or a UI kit update has finished: how to go back, and a card that opens what it changed.
 export function FinishedView({
@@ -29,9 +32,9 @@ export function FinishedView({
   children?: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className='status-view'>
+    <div className={layout.statusView}>
       <CheckmarkCircleIcon
-        className='finished-icon'
+        className={classes.icon}
         data-color='success'
         data-size='lg'
       />
@@ -40,24 +43,24 @@ export function FinishedView({
       </Heading>
       <Paragraph>{message}</Paragraph>
       {restorePoint}
-      <Card asChild className='row-card finished-log-card'>
+      <Card asChild className={classes.card}>
         <button type='button' onClick={onShowLog}>
-          <span aria-hidden className='home-card-icon'>
+          <span aria-hidden className={shared.cardIcon}>
             <TasklistIcon />
           </span>
-          <span className='row-card-text'>
+          <span className={classes.cardText}>
             <Heading level={3} data-size='xs'>
               See what has changed
             </Heading>
             <Paragraph
               data-size='sm'
               data-color={warning ? 'warning' : undefined}
-              className='row-card-summary'
+              className={classes.cardSummary}
             >
               {summary}
             </Paragraph>
           </span>
-          <ChevronRightIcon aria-hidden className='row-card-arrow' />
+          <ChevronRightIcon aria-hidden className={classes.cardArrow} />
         </button>
       </Card>
       {children}

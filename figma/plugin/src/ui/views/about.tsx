@@ -1,5 +1,7 @@
 import { Heading, Link, List, Paragraph } from '@digdir/designsystemet-react';
+import layout from '../layout.module.css';
 import { postToPlugin } from '../plugin-messages';
+import classes from './about.module.css';
 
 const SLACK_URL = 'https://www.designsystemet.no/slack';
 const FIGMA_PRICING_URL = 'https://www.figma.com/pricing/';
@@ -8,13 +10,13 @@ const FIGMA_PRICING_URL = 'https://www.figma.com/pricing/';
 // on the start view. Keep in sync with the README.
 export function AboutView(): React.JSX.Element {
   return (
-    <div className='about-view'>
-      <Paragraph className='about-intro'>
+    <div className={`${layout.view} ${classes.view}`}>
+      <Paragraph className={classes.intro}>
         The plugin imports your theme, and updates the components in your copy
         of the UI kit.
       </Paragraph>
 
-      <section className='about-section' aria-labelledby='about-steps'>
+      <section className={classes.section} aria-labelledby='about-steps'>
         <Heading level={2} data-size='xs' id='about-steps'>
           Steps
         </Heading>
@@ -33,7 +35,7 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
       </section>
 
-      <section className='about-section' aria-labelledby='about-import'>
+      <section className={classes.section} aria-labelledby='about-import'>
         <Heading level={2} data-size='xs' id='about-import'>
           Import
         </Heading>
@@ -96,7 +98,7 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
       </section>
 
-      <section className='about-section' aria-labelledby='about-migrate'>
+      <section className={classes.section} aria-labelledby='about-migrate'>
         <Heading level={2} data-size='xs' id='about-migrate'>
           Migrate
         </Heading>
@@ -131,7 +133,7 @@ export function AboutView(): React.JSX.Element {
         </AboutGroup>
       </section>
 
-      <section className='about-section' aria-labelledby='about-help'>
+      <section className={classes.section} aria-labelledby='about-help'>
         <Heading level={2} data-size='xs' id='about-help'>
           Need help?
         </Heading>
@@ -156,8 +158,8 @@ function AboutGroup({
 }): React.JSX.Element {
   const ListOf = ordered ? List.Ordered : List.Unordered;
   return (
-    <div className='about-group'>
-      <Heading level={3} data-size='2xs' className='about-group-title'>
+    <div className={classes.group}>
+      <Heading level={3} data-size='2xs' className={classes.groupTitle}>
         {title}
       </Heading>
       <ListOf>{children}</ListOf>

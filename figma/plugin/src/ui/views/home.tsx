@@ -6,6 +6,9 @@ import {
   Tag,
 } from '@digdir/designsystemet-react';
 import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
+import layout from '../layout.module.css';
+import shared from '../shared.module.css';
+import classes from './home.module.css';
 
 // A small card for maintainers on the start view.
 type Utility = {
@@ -56,8 +59,8 @@ export function HomeView({
     : [];
 
   return (
-    <div className='home-view'>
-      <div className='home-intro'>
+    <div className={`${layout.view} ${classes.view}`}>
+      <div className={classes.intro}>
         <Heading level={1} data-size='sm'>
           Designsystemet
         </Heading>
@@ -67,7 +70,7 @@ export function HomeView({
         </Paragraph>
       </div>
 
-      <div className='home-main-cards'>
+      <div className={classes.mainCards}>
         <MainCard
           title='Import'
           icon={<PaletteIcon />}
@@ -115,22 +118,18 @@ function MainCard({
   status?: string;
 }): React.JSX.Element {
   return (
-    <Card asChild className='home-main-card'>
+    <Card asChild className={classes.mainCard}>
       <button type='button' onClick={onClick}>
-        <span aria-hidden className='home-card-icon'>
+        <span aria-hidden className={shared.cardIcon}>
           {icon}
         </span>
-        <span className='home-main-card-text'>
+        <span className={classes.mainCardText}>
           <Heading level={2} data-size='xs'>
             {title}
           </Heading>
           <Paragraph>{description}</Paragraph>
           {status && (
-            <Tag
-              data-color='accent'
-              data-size='sm'
-              className='home-main-card-status'
-            >
+            <Tag data-color='accent' data-size='sm' className={classes.status}>
               {status}
             </Tag>
           )}
@@ -152,12 +151,12 @@ function UtilitySection({
   children: Utility[];
 }): React.JSX.Element {
   return (
-    <section className='home-utilities' aria-labelledby={id}>
+    <section className={classes.utilities} aria-labelledby={id}>
       <Heading level={2} data-size='xs' id={id}>
         {title}
       </Heading>
       {description && <Paragraph data-size='sm'>{description}</Paragraph>}
-      <div className='home-utility-grid'>
+      <div className={classes.utilityGrid}>
         {children.map((utility) => (
           <UtilityCard key={utility.label} {...utility} />
         ))}
@@ -174,23 +173,23 @@ function UtilityCard({
   busyLabel,
 }: Utility): React.JSX.Element {
   return (
-    <Card asChild className='home-utility-card'>
+    <Card asChild className={classes.utilityCard}>
       <button
         type='button'
         onClick={onClick}
         aria-busy={busyLabel ? true : undefined}
         aria-disabled={busyLabel ? true : undefined}
       >
-        <span aria-hidden className='home-card-icon'>
+        <span aria-hidden className={shared.cardIcon}>
           {busyLabel ? (
             <Spinner data-color='accent' aria-hidden data-size='md' />
           ) : (
             icon
           )}
         </span>
-        <span className='home-utility-label'>{busyLabel ?? label}</span>
+        <span className={classes.utilityLabel}>{busyLabel ?? label}</span>
         {note && !busyLabel && (
-          <span className='home-utility-note'>{note}</span>
+          <span className={classes.utilityNote}>{note}</span>
         )}
       </button>
     </Card>

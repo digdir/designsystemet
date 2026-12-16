@@ -1,0 +1,121 @@
+/* In the wizard's preview and log, which scroll. */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+.overview {
+  gap: var(--ds-size-3);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.counts {
+  --dsc-table-background: transparent;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+
+  & :is(td, thead th) {
+    min-width: 5rem;
+    text-align: end;
+  }
+
+  & tbody th {
+    padding-inline-end: var(--ds-size-6);
+    font-weight: var(--ds-font-weight-regular);
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+
+  & section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+}
+
+.action {
+  margin: 0;
+  font-weight: var(--ds-font-weight-medium);
+}
+
+/* A row per path: the path, then its names or values. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-font-size-minus-1);
+
+  & > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-size-2) var(--ds-size-6);
+    align-items: start;
+  }
+
+  &[data-paths] > li {
+    grid-template-columns: fit-content(12rem) minmax(0, 1fr);
+  }
+}
+
+.rowLabel {
+  overflow-wrap: anywhere;
+}
+
+/* Each name, then a line per mode or field: the field, and its value or the old and new values. */
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-1);
+  }
+}
+
+.valueName {
+  font-weight: var(--ds-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.valueFields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ds-size-1) var(--ds-size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+}
+
+.valueField {
+  color: var(--ds-color-text-subtle);
+}
+
+/* Numbers line up in the import log. Not on names, as it spaces out their hyphens. */
+.valueChange {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}

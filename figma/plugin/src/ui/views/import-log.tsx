@@ -20,7 +20,9 @@ import {
   type ImportChangeRow,
   kindName,
 } from '../import-changes';
-import { ChangeLine, Value, ValueChange } from '../value';
+import shared from '../shared.module.css';
+import { ChangeLine, ChangeLines, Value, ValueChange } from '../value';
+import classes from './import-log.module.css';
 
 const ACTION_NAMES: Record<ImportAction, string> = {
   deleted: 'Deleted',
@@ -49,7 +51,7 @@ export function ImportLogView({
   const logs = notifications.filter((n) => n.kind === 'info');
 
   return (
-    <div className='import-log-view'>
+    <div className={classes.view}>
       {title && (
         <Heading level={2} data-size='sm'>
           {title}
@@ -63,9 +65,9 @@ export function ImportLogView({
             notification.kind === 'error' ? 'danger' : notification.kind
           }
         >
-          <span className='alert-title'>{notification.text}</span>
+          <span className={shared.alertTitle}>{notification.text}</span>
           {notification.details && notification.details.length > 0 && (
-            <ul className='detail-list'>
+            <ul className={shared.detailList}>
               {notification.details.map((line, lineIndex) => (
                 <li key={lineIndex}>{line}</li>
               ))}
@@ -75,12 +77,12 @@ export function ImportLogView({
       ))}
       <ImportChanges changes={changes} failed={failed} />
       {logs.length > 0 && (
-        <div className='details-stack'>
+        <div className={shared.detailsStack}>
           {logs.map((notification, index) => (
             <Details key={index}>
               <Details.Summary>{notification.text}</Details.Summary>
               <Details.Content>
-                <ul className='detail-list'>
+                <ul className={shared.detailList}>
                   {notification.details?.map((line, lineIndex) => (
                     <li key={lineIndex}>{line}</li>
                   ))}
@@ -168,11 +170,14 @@ function ImportChanges({
 
   return (
     <>
-      <section className='import-overview' aria-labelledby='import-total'>
+      <section
+        className={`${shared.overview} ${classes.overview}`}
+        aria-labelledby='import-total'
+      >
         <Heading level={3} data-size='xs' id='import-total'>
           {number(changes.length)} {changes.length === 1 ? 'change' : 'changes'}
         </Heading>
-        <Table data-size='sm' className='import-counts'>
+        <Table data-size='sm' className={classes.counts}>
           <Table.Head>
             <Table.Row>
               <Table.HeaderCell>
@@ -222,10 +227,10 @@ function ImportChanges({
         )}
       </section>
 
-      <Heading level={3} data-size='2xs' className='group-list-heading'>
+      <Heading level={3} data-size='2xs' className={shared.groupListHeading}>
         Changes by collection
       </Heading>
-      <div className='details-stack'>
+      <div className={shared.detailsStack}>
         {groups.map((group) => (
           <ImportChangeGroupView key={group.id} group={group} />
         ))}
@@ -252,31 +257,31 @@ function ImportChangeGroupView({
     >
       <Details.Summary>
         {group.title}
-        <span className='text-subtle'>
+        <span className={shared.subtle}>
           {' '}
           · {countsText(group.counts, group.created)}
         </span>
       </Details.Summary>
-      <Details.Content className='import-group'>
+      <Details.Content className={classes.group}>
         {opened &&
           group.sections.map(({ action, rows }) => (
             <section key={action}>
               <Heading
                 level={4}
                 data-size='2xs'
-                className='import-action'
+                className={classes.action}
                 data-action={action}
               >
                 {ACTION_NAMES[action]}
               </Heading>
               <ul
-                className='import-rows'
+                className={classes.rows}
                 data-paths={rows.some((row) => row.label) || undefined}
               >
                 {rows.map((row, index) => (
                   <li key={index}>
                     {row.label && (
-                      <span className='import-row-label'>{row.label}</span>
+                      <span className={classes.rowLabel}>{row.label}</span>
                     )}
                     {row.items ? (
                       <ImportValues items={row.items} action={action} />
@@ -305,21 +310,19 @@ function ImportNames({
   action: ImportAction;
 }): React.JSX.Element {
   const change =
-    action === 'created' ? 'after' : action === 'deleted' ? 'before' : null;
+    action === 'created'
+      ? 'after'
+      : action === 'deleted'
+        ? 'before'
+        : undefined;
   return (
-    <ul className='import-row-names change-lines'>
-      {names.map((name, index) =>
-        change ? (
-          <ChangeLine key={index} change={change}>
-            {name}
-          </ChangeLine>
-        ) : (
-          <li key={index} className='change-line'>
-            <span className='change-text'>{name}</span>
-          </li>
-        ),
-      )}
-    </ul>
+    <ChangeLines>
+      {names.map((name, index) => (
+        <ChangeLine key={index} change={change}>
+          {name}
+        </ChangeLine>
+      ))}
+    </ChangeLines>
   );
 }
 
@@ -335,23 +338,23 @@ function ImportValues({
   action: ImportAction;
 }): React.JSX.Element {
   return (
-    <ul className='import-values'>
+    <ul className={classes.values}>
       {items.map((item) => (
         <li key={item.name}>
-          <span className='import-value-name'>{item.name}</span>
-          <ul className='import-value-fields'>
+          <span className={classes.valueName}>{item.name}</span>
+          <ul className={classes.valueFields}>
             {item.values.map((value) => (
               <li key={value.field}>
-                <span className='import-value-field'>{value.field}</span>
-                <span className='import-value-change'>
+                <span className={classes.valueField}>{value.field}</span>
+                <span className={classes.valueChange}>
                   {action === 'updated' ? (
                     <ValueChange from={value.from} to={value.to} />
                   ) : action === 'created' ? (
-                    <ul className='change-lines'>
+                    <ChangeLines>
                       <ChangeLine change='after'>
                         <Value value={value.to} />
                       </ChangeLine>
-                    </ul>
+                    </ChangeLines>
                   ) : (
                     <Value value={value.to} />
                   )}
@@ -365,7 +368,6 @@ function ImportValues({
   );
 }
 
-/** E.g. "180 created, 4 updated, 8 deleted", in the order of ACTIONS, like the group's sections. */
 /** E.g. "8 created (surface-muted), 2 updated", or "26 created in color/brand4". */
 function countsText(counts: ActionCounts, created?: CreatedNames): string {
   return ACTIONS.filter((action) => counts[action] > 0)

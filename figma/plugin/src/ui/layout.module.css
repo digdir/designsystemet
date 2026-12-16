@@ -1,0 +1,90 @@
+/* The app's frame: a header, the view, and a footer. Only the view scrolls. */
+.app {
+  --view-padding-inline: var(--ds-size-6);
+  --view-padding: var(--ds-size-5) var(--view-padding-inline);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+
+  & > header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--ds-size-4) var(--view-padding-inline);
+    border-bottom: 1px solid var(--ds-color-border-subtle);
+  }
+
+  & > footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-size-2);
+    padding: var(--ds-size-4) var(--view-padding-inline);
+
+    &:has(button) {
+      border-top: 1px solid var(--ds-color-border-subtle);
+    }
+  }
+}
+
+/* The version, on the right of the start view's footer. */
+.version {
+  margin: 0;
+  color: var(--ds-color-text-subtle);
+}
+
+/* The wizard's footer: back on the left, the step in the middle, and the actions on the right. */
+.app > .stepsFooter {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+
+  & > :first-child {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  & > .footerActions {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  & > .footerStep {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.footerActions {
+  display: flex;
+  gap: var(--ds-size-2);
+}
+
+/*
+ * A view in the app's main area, which scrolls. Views add their own class beside it, not with `composes`: composing
+ * from another file copies that file into the bundle again.
+ */
+.view {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--view-padding);
+  overflow-y: auto;
+}
+
+/* A view with a status in its middle, e.g. while the plugin works, or when it's done. */
+.statusView {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Safe, so content taller than the view, e.g. the done step's, scrolls from its top instead of being cut off. */
+  justify-content: safe center;
+  gap: var(--ds-size-3);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--ds-size-8) var(--ds-size-30);
+  overflow-y: auto;
+  text-align: center;
+}
