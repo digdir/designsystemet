@@ -1,6 +1,6 @@
 import { Heading, Link, List, Paragraph } from '@digdir/designsystemet-react';
-import layout from '../layout.module.css';
-import { postToPlugin } from '../plugin-messages';
+import layout from '../../layout.module.css';
+import { postToPlugin } from '../../plugin-messages';
 import classes from './about.module.css';
 
 const SLACK_URL = 'https://www.designsystemet.no/slack';

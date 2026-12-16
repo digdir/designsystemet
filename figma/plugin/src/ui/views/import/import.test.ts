@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { configSummary } from './views/import';
+import { configSummary } from './import';
 
 describe('the line about the config', () => {
   it('names the uploaded file and its themes', () => {

@@ -1,5 +1,5 @@
 import { Heading, Paragraph, Spinner } from '@digdir/designsystemet-react';
-import layout from '../layout.module.css';
+import layout from '../../layout.module.css';
 import classes from './importing.module.css';
 
 export type Progress = {

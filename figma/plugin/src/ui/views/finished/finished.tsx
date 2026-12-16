@@ -4,8 +4,8 @@ import {
   ChevronRightIcon,
   TasklistIcon,
 } from '@navikt/aksel-icons';
-import layout from '../layout.module.css';
-import shared from '../shared.module.css';
+import layout from '../../layout.module.css';
+import shared from '../../shared.module.css';
 import classes from './finished.module.css';
 
 // Shown when an import or a UI kit update has finished: how to go back, and a card that opens what it changed.

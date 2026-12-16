@@ -7,9 +7,9 @@ import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
 import layout from './layout.module.css';
 import { onPluginMessage, postToPlugin } from './plugin-messages';
-import { AboutView } from './views/about';
-import { HomeView } from './views/home';
-import { Wizard } from './views/wizard';
+import { AboutView } from './views/about/about';
+import { HomeView } from './views/home/home';
+import { Wizard } from './views/wizard/wizard';
 import { isNeeded, type WizardMode } from './wizard-steps';
 
 // The wizard's title, by what it was opened for.

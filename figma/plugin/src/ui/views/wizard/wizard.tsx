@@ -18,19 +18,19 @@ import {
   RocketIcon,
 } from '@navikt/aksel-icons';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { version } from '../../../package.json';
+import { version } from '../../../../package.json';
 import type {
   ImportChange,
   MigrationInfo,
   MigrationSummary,
   Notification,
   Unfinished,
-} from '../../types';
-import { formatLog } from '../copy-log';
-import { deletedSummary, previewChanges } from '../import-changes';
-import layout from '../layout.module.css';
-import { onPluginMessage, postToPlugin } from '../plugin-messages';
-import shared from '../shared.module.css';
+} from '../../../types';
+import { formatLog } from '../../copy-log';
+import { deletedSummary, previewChanges } from '../../import-changes';
+import layout from '../../layout.module.css';
+import { onPluginMessage, postToPlugin } from '../../plugin-messages';
+import shared from '../../shared.module.css';
 import {
   countedSteps,
   formatDate,
@@ -43,17 +43,17 @@ import {
   type WizardMode,
   type WizardScope,
   wizardSteps,
-} from '../wizard-steps';
-import { FinishedView, importSummary } from './finished';
-import { ImportView } from './import';
-import { CopyLogButton, ImportLogView } from './import-log';
-import { ImportingView, type Progress } from './importing';
+} from '../../wizard-steps';
+import { FinishedView, importSummary } from '../finished/finished';
+import { ImportView } from '../import/import';
+import { CopyLogButton, ImportLogView } from '../import-log/import-log';
+import { ImportingView, type Progress } from '../importing/importing';
 import {
   MigrationSummaryView,
   NotFound,
   notFound,
   resultSummary,
-} from './migrations';
+} from '../migrations/migrations';
 import classes from './wizard.module.css';
 
 /** A step's view: the app's scrolling view, with the wizard's spacing. */

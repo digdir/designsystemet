@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { MigrationSummary } from '../types';
-import { resultSummary } from './views/migrations';
+import type { MigrationSummary } from '../../../types';
+import { resultSummary } from './migrations';
 
 const summary = (extra: Partial<MigrationSummary> = {}): MigrationSummary => ({
   id: 'muted-colors',

@@ -6,8 +6,8 @@ import {
   Tag,
 } from '@digdir/designsystemet-react';
 import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
-import layout from '../layout.module.css';
-import shared from '../shared.module.css';
+import layout from '../../layout.module.css';
+import shared from '../../shared.module.css';
 import classes from './home.module.css';
 
 // A small card for maintainers on the start view.

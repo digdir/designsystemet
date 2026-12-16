@@ -1,4 +1,4 @@
-import type { ImportValue } from '../types';
+import type { ImportValue } from '../../types';
 import classes from './value.module.css';
 
 /** A value, with a swatch when it has a color. Used by the import log and the UI kit update. */

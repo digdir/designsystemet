@@ -9,7 +9,7 @@ import {
 } from '@digdir/designsystemet-react';
 import { UploadIcon } from '@navikt/aksel-icons';
 import { type ChangeEvent, type ClipboardEvent, useState } from 'react';
-import { postToPlugin } from '../plugin-messages';
+import { postToPlugin } from '../../plugin-messages';
 import classes from './import.module.css';
 
 const THEME_BUILDER_URL = 'https://theme.designsystemet.no';

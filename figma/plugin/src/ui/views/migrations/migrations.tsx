@@ -5,10 +5,10 @@ import {
   Link,
   Paragraph,
 } from '@digdir/designsystemet-react';
-import type { MigrationChangeSummary, MigrationSummary } from '../../types';
-import { postToPlugin } from '../plugin-messages';
-import shared from '../shared.module.css';
-import { ValueChange } from '../value';
+import type { MigrationChangeSummary, MigrationSummary } from '../../../types';
+import { postToPlugin } from '../../plugin-messages';
+import shared from '../../shared.module.css';
+import { ValueChange } from '../../value/value';
 import classes from './migrations.module.css';
 
 // How a UI kit update's changes are shown, in the wizard's preview and log.

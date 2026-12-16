@@ -7,8 +7,8 @@ import {
   Table,
 } from '@digdir/designsystemet-react';
 import { useEffect, useState } from 'react';
-import type { ImportChange, Notification } from '../../types';
-import { copyText } from '../clipboard';
+import type { ImportChange, Notification } from '../../../types';
+import { copyText } from '../../clipboard';
 import {
   ACTIONS,
   type ActionCounts,
@@ -19,9 +19,9 @@ import {
   type ImportChangeGroup,
   type ImportChangeRow,
   kindName,
-} from '../import-changes';
-import shared from '../shared.module.css';
-import { ChangeLine, ChangeLines, Value, ValueChange } from '../value';
+} from '../../import-changes';
+import shared from '../../shared.module.css';
+import { ChangeLine, ChangeLines, Value, ValueChange } from '../../value/value';
 import classes from './import-log.module.css';
 
 const ACTION_NAMES: Record<ImportAction, string> = {
