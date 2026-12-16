@@ -55,8 +55,8 @@ const noCounts = (): ActionCounts => ({
 export type ImportChangeRow = {
   /** What the names are in, e.g. `color/accent` or "Modes". Not set for names without a path. */
   label?: string;
-  /** The names, e.g. "1–18" or "base-default, base-hover". */
-  names: string;
+  /** The names, a line each, e.g. ["1–18"] or ["base-default", "base-hover"]. */
+  names: string[];
   /** Each name with its values: from and to when updated, the values it got when created. */
   items?: Array<{ name: string; values: ImportValueChange[] }>;
 };
@@ -192,10 +192,10 @@ const FIRST = [COLLECTION, MODES, TOP_LEVEL];
 const rank = (label: string) =>
   FIRST.includes(label) ? FIRST.indexOf(label) : FIRST.length;
 
-/** Joins names with commas. When all are numbers, runs of three or more become a range, e.g. "1–18". */
-export function shortenNames(names: string[]): string {
+/** The names, a line each. When all are numbers, runs of three or more become a range, e.g. "1–18". */
+export function shortenNames(names: string[]): string[] {
   if (!names.every((name) => /^\d+$/.test(name))) {
-    return names.join(', ');
+    return names;
   }
   const numbers = [...new Set(names.map(Number))].sort((a, b) => a - b);
   const parts: string[] = [];
@@ -206,11 +206,13 @@ export function shortenNames(names: string[]): string {
     }
     const run = numbers.slice(start, i);
     parts.push(
-      run.length >= 3 ? `${run[0]}–${run[run.length - 1]}` : run.join(', '),
+      ...(run.length >= 3
+        ? [`${run[0]}–${run[run.length - 1]}`]
+        : run.map(String)),
     );
     start = i;
   }
-  return parts.join(', ');
+  return parts;
 }
 
 /** How many names a line in `deletedSummary` lists before it only counts the rest. */

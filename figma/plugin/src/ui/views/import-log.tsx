@@ -19,7 +19,7 @@ import {
   type ImportChangeRow,
   kindName,
 } from '../import-changes';
-import { Value, ValueChange } from '../value';
+import { ChangeLine, Value, ValueChange } from '../value';
 
 const ACTION_NAMES: Record<ImportAction, string> = {
   deleted: 'Deleted',
@@ -271,7 +271,7 @@ function ImportChangeGroupView({
                     {row.items ? (
                       <ImportValues items={row.items} action={action} />
                     ) : (
-                      <span className='import-row-names'>{row.names}</span>
+                      <ImportNames names={row.names} action={action} />
                     )}
                   </li>
                 ))}
@@ -283,7 +283,40 @@ function ImportChangeGroupView({
   );
 }
 
-/** Each name in a row with its values: from → to when updated, the values it got when created. */
+/**
+ * The names in a row, a line each. Created ones get a plus and deleted ones a minus, struck through, as the values
+ * do; the section's heading says which, so screen readers aren't told again.
+ */
+function ImportNames({
+  names,
+  action,
+}: {
+  names: string[];
+  action: ImportAction;
+}): React.JSX.Element {
+  const change =
+    action === 'created' ? 'after' : action === 'deleted' ? 'before' : null;
+  return (
+    <ul className='import-row-names change-lines'>
+      {names.map((name, index) =>
+        change ? (
+          <ChangeLine key={index} change={change}>
+            {name}
+          </ChangeLine>
+        ) : (
+          <li key={index} className='change-line'>
+            <span className='change-text'>{name}</span>
+          </li>
+        ),
+      )}
+    </ul>
+  );
+}
+
+/**
+ * Each name in a row, then its values, a line per mode or field: the old value and the new one when updated, the
+ * value it got when created.
+ */
 function ImportValues({
   items,
   action,
@@ -296,13 +329,19 @@ function ImportValues({
       {items.map((item) => (
         <li key={item.name}>
           <span className='import-value-name'>{item.name}</span>
-          <ul>
+          <ul className='import-value-fields'>
             {item.values.map((value) => (
               <li key={value.field}>
                 <span className='import-value-field'>{value.field}</span>
                 <span className='import-value-change'>
                   {action === 'updated' ? (
                     <ValueChange from={value.from} to={value.to} />
+                  ) : action === 'created' ? (
+                    <ul className='change-lines'>
+                      <ChangeLine change='after'>
+                        <Value value={value.to} />
+                      </ChangeLine>
+                    </ul>
                   ) : (
                     <Value value={value.to} />
                   )}

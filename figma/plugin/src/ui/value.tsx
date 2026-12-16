@@ -19,7 +19,37 @@ export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   );
 }
 
-/** From → to, with "to" for screen readers instead of the arrow. */
+/**
+ * One line of a change: what goes after a minus, struck through and red, what comes after a plus, green. The marks
+ * and the line through tell them apart, not only the colors. `label` is for screen readers, e.g. "Before:", when the
+ * heading above doesn't say it. Goes in a `change-lines` list.
+ */
+export function ChangeLine({
+  change,
+  label,
+  children,
+}: {
+  change: 'before' | 'after';
+  label?: string;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const before = change === 'before';
+  return (
+    <li
+      className='change-line'
+      data-change={change}
+      data-color={before ? 'danger' : 'success'}
+    >
+      <span className='change-mark' aria-hidden='true'>
+        {before ? '−' : '+'}
+      </span>
+      {label && <span className='ds-sr-only'>{label} </span>}
+      <span className='change-text'>{children}</span>
+    </li>
+  );
+}
+
+/** From and to, a line each: the old value struck through, then the new one. */
 export function ValueChange({
   from,
   to,
@@ -28,11 +58,13 @@ export function ValueChange({
   to?: ImportValue;
 }): React.JSX.Element {
   return (
-    <>
-      <Value value={from} />
-      <span aria-hidden='true'>→</span>
-      <span className='ds-sr-only'>to</span>
-      <Value value={to} />
-    </>
+    <ul className='change-lines'>
+      <ChangeLine change='before' label='Before:'>
+        <Value value={from} />
+      </ChangeLine>
+      <ChangeLine change='after' label='After:'>
+        <Value value={to} />
+      </ChangeLine>
+    </ul>
   );
 }

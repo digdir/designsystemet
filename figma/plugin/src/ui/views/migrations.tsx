@@ -143,7 +143,7 @@ export function MigrationSummaryView({
   );
 }
 
-/** A component's changes, one row each: what changed, from → to, and how many layers. */
+/** A component's changes: what changed and on how many layers, then the old value and the new one, a line each. */
 function ChangeList({
   changes,
 }: {
@@ -153,16 +153,16 @@ function ChangeList({
     <ul className='migration-changes'>
       {changes.map((change, index) => (
         <li key={index}>
-          <span className='migration-change-what'>{change.what}</span>
-          <span className='migration-change-values'>
-            <ValueChange
-              from={{ text: change.from, color: change.fromColor }}
-              to={{ text: change.to, color: change.toColor }}
-            />
-          </span>
-          <span className='migration-change-count'>
-            {plural(change.count, 'layer')}
-          </span>
+          <div className='migration-change-header'>
+            <span className='migration-change-what'>{change.what}</span>
+            <span className='migration-change-count'>
+              {plural(change.count, 'layer')}
+            </span>
+          </div>
+          <ValueChange
+            from={{ text: change.from, color: change.fromColor }}
+            to={{ text: change.to, color: change.toColor }}
+          />
         </li>
       ))}
     </ul>

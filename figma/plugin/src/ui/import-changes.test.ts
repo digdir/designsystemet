@@ -17,15 +17,17 @@ const variable = (
 
 describe('shortenNames', () => {
   it('writes runs of three or more numbers as a range, in order', () => {
-    expect(shortenNames(['19', '1', '2', '3', '17', '18', '5', '7', '8'])).toBe(
-      '1–3, 5, 7, 8, 17–19',
-    );
+    expect(
+      shortenNames(['19', '1', '2', '3', '17', '18', '5', '7', '8']),
+    ).toEqual(['1–3', '5', '7', '8', '17–19']);
   });
 
   it('keeps other names as they are, in their order', () => {
-    expect(shortenNames(['base-hover', 'base-default', '2'])).toBe(
-      'base-hover, base-default, 2',
-    );
+    expect(shortenNames(['base-hover', 'base-default', '2'])).toEqual([
+      'base-hover',
+      'base-default',
+      '2',
+    ]);
   });
 });
 
@@ -69,9 +71,9 @@ describe('groupImportChanges', () => {
       {
         action: 'created',
         rows: [
-          { label: undefined, names: 'gap' },
-          { label: 'color/forbruker', names: '1–3' },
-          { label: 'color/naering', names: '1' },
+          { label: undefined, names: ['gap'] },
+          { label: 'color/forbruker', names: ['1–3'] },
+          { label: 'color/naering', names: ['1'] },
         ],
       },
       {
@@ -79,7 +81,7 @@ describe('groupImportChanges', () => {
         rows: [
           {
             label: 'border-radius',
-            names: 'md, lg',
+            names: ['md', 'lg'],
             items: [
               {
                 name: 'md',
@@ -107,13 +109,13 @@ describe('groupImportChanges', () => {
       },
       {
         action: 'deleted',
-        rows: [{ label: 'color/gammel', names: '1' }],
+        rows: [{ label: 'color/gammel', names: ['1'] }],
       },
     ]);
     expect(groups[1].sections).toEqual([
       {
         action: 'deleted',
-        rows: [{ label: 'Modes', names: 'default-forbruker' }],
+        rows: [{ label: 'Modes', names: ['default-forbruker'] }],
       },
     ]);
   });
