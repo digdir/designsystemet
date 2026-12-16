@@ -35,23 +35,11 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
       url: string;
       description: string;
       partners: string;
-      order: number;
     }[];
-  } = {};
-
-  if (lang === 'no') {
-    cats['Grunnleggende mønstre'] = [];
-    cats['Spør brukerne om...'] = [];
-    cats['Språk og innhold'] = [];
-    cats['Kommende mønstre'] = [];
-  }
-
-  if (lang === 'en') {
-    cats['Basic patterns'] = [];
-    cats['Ask users for...'] = [];
-    cats['Language and content'] = [];
-    cats['Upcoming patterns'] = [];
-  }
+  } = {
+    /* Pages without a category are listed first, without a heading */
+    ' ': [],
+  };
 
   /* Map over files with mdx parser to get title */
   for (const file of mdxFiles) {
@@ -63,27 +51,22 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     const title = frontmatter.title || file.relativePath.replace('.mdx', '');
     const url = `/${lang}/patterns/${file.relativePath.replace('.mdx', '')}`;
 
-    if (!frontmatter.category) {
-      continue;
+    const category = frontmatter.category || ' ';
+
+    if (!cats[category]) {
+      cats[category] = [];
     }
 
-    if (!cats[frontmatter.category]) {
-      cats[frontmatter.category] = [];
-    }
-
-    cats[frontmatter.category].push({
+    cats[category].push({
       title: frontmatter.sidebar_title || title,
       url,
       description: frontmatter.description || '',
       partners: frontmatter.partners || '',
-      order: frontmatter.order || 10,
     });
   }
 
   for (const cat in cats) {
-    cats[cat].sort((a, b) => {
-      return a.order - b.order;
-    });
+    cats[cat].sort((a, b) => a.title.localeCompare(b.title, lang));
   }
 
   return { lang, cats };
