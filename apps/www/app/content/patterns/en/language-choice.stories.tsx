@@ -360,6 +360,12 @@ export const LanguageChoiceInDialog = () => {
             onChange={(event) => setSearch(event.target.value)}
           />
         </Field>
+        <p role='status' className='ds-sr-only'>
+          {search.trim() &&
+            (filtered.length === 0
+              ? 'No results'
+              : `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}`)}
+        </p>
         <ul
           style={{
             display: 'grid',
