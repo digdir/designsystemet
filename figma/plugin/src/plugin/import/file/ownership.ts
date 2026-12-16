@@ -65,8 +65,9 @@ export function updateImportData(
 }
 
 /**
- * Whether the import created or took over this variable or style, and it still has the name the import gave it. Data
- * written before names were stored has none, and counts as the import's.
+ * Whether the import created or took over this variable or style, and it still has the name the import gave it. One
+ * renamed since, or a duplicate under a new name, counts as made by hand. Data written before names were stored has
+ * none, and counts as the import's.
  */
 export function isManaged(item: NamedPluginDataItem): boolean {
   const { pluginVersion, name } = readImportData(item);
@@ -113,8 +114,9 @@ export type ModePlan = {
 
 /**
  * How to make a collection's modes match the config. Only modes the import created are removed or renamed, so a mode
- * made by hand is never touched, even one called "Mode 1". When every existing mode would be removed, one is renamed
- * to a mode the config adds instead, as a collection always has a mode.
+ * made by hand is never touched, even one called "Mode 1" in a collection made by hand with a name from the config.
+ * When every existing mode would be removed, one is renamed to a mode the config adds instead, as a collection always
+ * has a mode, e.g. the mode Figma gives a collection the import creates.
  */
 export function planModes(
   existing: Mode[],

@@ -19,7 +19,7 @@ function getTokenLookup(model: TokenModel): Map<string, FlatToken> {
 }
 
 // The order token sets are searched in when resolving a `{reference}`: the first set that defines the path wins.
-// Variables only depend on a mode's own sets (see collection-specs). Text and effect styles aren't mode-aware, so
+// Variables look in a mode's own sets first (see collection-specs). Text and effect styles aren't mode-aware, so
 // what differs per theme or scheme is taken from the first theme in the light scheme, whose sets come first here.
 export function getTokenSetLookupOrder(model: TokenModel): string[] {
   const order = new Set<string>();

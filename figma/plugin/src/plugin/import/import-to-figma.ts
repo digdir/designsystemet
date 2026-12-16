@@ -60,7 +60,8 @@ export async function applyImport(
   const layerModes = await readLayerModes(plan.variables.moved, pause);
 
   // Figma applies a new font-family variable value to the text styles bound to it straight away, with the font style
-  // they have now (e.g. "Bold"). So every style of the families used now and after the import is loaded first.
+  // they have now (e.g. "Bold"). So every style of the families used now and after the import is loaded first. When
+  // no font-family variable changes, nothing is applied, and the text styles load the fonts they need themselves.
   const preloadStarted = Date.now();
   if (plan.preloadFamilies.length > 0) {
     await preloadAllFonts(plan.preloadFamilies, fontCache);

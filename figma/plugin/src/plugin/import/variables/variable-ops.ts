@@ -80,6 +80,7 @@ export type VariableOp =
 export const changesOf = (op: VariableOp): ImportChange[] =>
   'change' in op && op.change ? [op.change].flat() : [];
 
+/** A copy of the state that ops can change without changing the original. */
 export function cloneVariableState(state: VariableState): VariableState {
   return {
     collections: new Map(

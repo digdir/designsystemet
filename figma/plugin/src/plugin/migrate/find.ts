@@ -254,8 +254,8 @@ export function findTargets({
 }
 
 /**
- * Which of several pages found for one of the migration's pages to update, e.g. `❖ Dialog` and its copy. Pages with
- * the same name are told apart by their place in the file.
+ * Which of several pages found for one of the migration's pages to update, e.g. `❖ Dialog` and its copy. All are
+ * updated by default. Pages with the same name are told apart by their place in the file.
  */
 function severalPagesQuestion(
   pageName: string,

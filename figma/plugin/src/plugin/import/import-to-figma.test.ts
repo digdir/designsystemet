@@ -90,7 +90,7 @@ function expectAllMarked(): void {
   expect(fake.effectStyles.every(isManaged)).toBe(true);
 }
 
-describe('importToFigma, as it is today', () => {
+describe('importToFigma', () => {
   it('creates the collections, modes, variables and styles in an empty file', async () => {
     const log = await runImport(config(COLORS));
 

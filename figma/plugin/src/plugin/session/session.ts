@@ -83,7 +83,7 @@ type Session =
       planId: string;
       ids: string[];
       decisions: Record<string, string[]>;
-      /** Each migration's fingerprint of the file when it was planned, by ID, to check it's unchanged on Apply. */
+      /** Each migration's plan fingerprint, by ID, to check on Apply that the plan is unchanged. */
       fingerprints: Record<string, string>;
     };
 

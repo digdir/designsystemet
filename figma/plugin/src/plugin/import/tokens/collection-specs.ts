@@ -74,7 +74,8 @@ function buildModeVariables(
     }
 
     // `primitives/globals` holds raw primitives (border-width, opacity, shadows) that must not become variables, e.g.
-    // an opacity variable named "30". Their values are inlined into the tokens that reference them.
+    // an opacity variable named "30". Their values are inlined into the tokens that reference them, which still find
+    // them through getModeTokenSetLookupOrder.
     if (selected.tokenSet === 'primitives/globals') {
       continue;
     }

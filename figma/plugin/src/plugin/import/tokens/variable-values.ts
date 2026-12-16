@@ -2,7 +2,8 @@ import { figmaVariableType } from '@digdir/designsystemet/internal';
 import { parseColorValue } from './color';
 import { parseNumber } from './utils';
 
-// Types that only exist as styles (typography, boxShadow) map to null.
+// Single source of truth for which token types become Figma variables. Types that only exist as styles (typography,
+// boxShadow) map to null.
 export function mapTokenTypeToVariableType(
   type: string | null,
 ): VariableResolvedDataType | null {

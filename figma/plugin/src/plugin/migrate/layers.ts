@@ -209,7 +209,7 @@ export function readPaints(
   result.fills =
     node.fills === figma.mixed ? 'mixed' : node.fills.map(readPaint);
   if (node.type === 'TEXT') {
-    // Text can have different colors in different ranges.
+    // Text can have different colors in different ranges. Empty text has no ranges, only its fills.
     const empty = node.characters.length === 0;
     result.text = {
       empty,
