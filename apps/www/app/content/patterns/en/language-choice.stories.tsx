@@ -5,10 +5,7 @@ import {
   Dialog,
   Divider,
   Dropdown,
-  Field,
   Heading,
-  Input,
-  Label,
   Link,
   Paragraph,
   Tooltip,
@@ -20,7 +17,7 @@ import {
   MenuHamburgerIcon,
   XMarkIcon,
 } from '@navikt/aksel-icons';
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 export const LanguageChoiceInHeader = () => {
   const [languageOpen, setLanguageOpen] = useState(true);
@@ -286,57 +283,51 @@ export const LanguagePartlyTranslated = () => {
 };
 
 export const LanguageChoiceInDialog = () => {
-  const [search, setSearch] = useState('');
-
   const languages = [
-    { code: 'nb', name: 'Bokmål (norsk)', terms: 'norwegian', current: true },
-    { code: 'nn', name: 'Nynorsk (norsk)', terms: 'norwegian' },
-    { code: 'se', name: 'Davvisámegiella', terms: 'nordsamisk north sami' },
-    { code: 'smj', name: 'Julevsámegiella', terms: 'lulesamisk lule sami' },
-    { code: 'sma', name: 'Åarjelsaemien gïele', terms: 'sørsamisk south sami' },
-    { code: 'en', name: 'English', terms: 'engelsk' },
-    { code: 'uk', name: 'Українська', terms: 'ukrainsk ukrainian' },
-    { code: 'pl', name: 'Polski', terms: 'polsk polish' },
-    { code: 'lt', name: 'Lietuvių', terms: 'litauisk lithuanian' },
-    { code: 'so', name: 'Soomaali', terms: 'somali' },
-    { code: 'ti', name: 'ትግርኛ', terms: 'tigrinja tigrinya' },
-    { code: 'ar', name: 'العربية', terms: 'arabisk arabic' },
-    { code: 'fa', name: 'فارسی', terms: 'persisk persian farsi' },
-    { code: 'es', name: 'Español', terms: 'spansk spanish' },
-    { code: 'fr', name: 'Français', terms: 'fransk french' },
-    { code: 'de', name: 'Deutsch', terms: 'tysk german' },
-    { code: 'sv', name: 'Svenska', terms: 'svensk swedish' },
-    { code: 'da', name: 'Dansk', terms: 'dansk danish' },
-    { code: 'fi', name: 'Suomi', terms: 'finsk finnish' },
-    { code: 'is', name: 'Íslenska', terms: 'islandsk icelandic' },
-    { code: 'it', name: 'Italiano', terms: 'italiensk italian' },
-    { code: 'pt', name: 'Português', terms: 'portugisisk portuguese' },
-    { code: 'nl', name: 'Nederlands', terms: 'nederlandsk dutch' },
-    { code: 'et', name: 'Eesti', terms: 'estisk estonian' },
-    { code: 'lv', name: 'Latviešu', terms: 'latvisk latvian' },
-    { code: 'ro', name: 'Română', terms: 'rumensk romanian' },
-    { code: 'sq', name: 'Shqip', terms: 'albansk albanian' },
-    { code: 'bs', name: 'Bosanski', terms: 'bosnisk bosnian' },
-    { code: 'ru', name: 'Русский', terms: 'russisk russian' },
-    { code: 'tr', name: 'Türkçe', terms: 'tyrkisk turkish' },
-    { code: 'ku', name: 'Kurdî', terms: 'kurdisk kurdish' },
-    { code: 'ur', name: 'اردو', terms: 'urdu' },
-    { code: 'ps', name: 'پښتو', terms: 'pashto' },
-    { code: 'am', name: 'አማርኛ', terms: 'amharisk amharic' },
-    { code: 'sw', name: 'Kiswahili', terms: 'swahili' },
-    { code: 'hi', name: 'हिन्दी', terms: 'hindi' },
-    { code: 'ta', name: 'தமிழ்', terms: 'tamil' },
-    { code: 'vi', name: 'Tiếng Việt', terms: 'vietnamesisk vietnamese' },
-    { code: 'th', name: 'ไทย', terms: 'thai' },
-    { code: 'tl', name: 'Filipino', terms: 'filippinsk tagalog' },
-    { code: 'zh', name: '中文', terms: 'kinesisk chinese' },
-    { code: 'ja', name: '日本語', terms: 'japansk japanese' },
-    { code: 'ko', name: '한국어', terms: 'koreansk korean' },
+    { code: 'nb', name: 'Bokmål (norsk)', current: true },
+    { code: 'nn', name: 'Nynorsk (norsk)' },
+    { code: 'se', name: 'Davvisámegiella' },
+    { code: 'smj', name: 'Julevsámegiella' },
+    { code: 'sma', name: 'Åarjelsaemien gïele' },
+    { code: 'en', name: 'English' },
+    { code: 'uk', name: 'Українська' },
+    { code: 'pl', name: 'Polski' },
+    { code: 'lt', name: 'Lietuvių' },
+    { code: 'so', name: 'Soomaali' },
+    { code: 'ti', name: 'ትግርኛ' },
+    { code: 'ar', name: 'العربية' },
+    { code: 'fa', name: 'فارسی' },
+    { code: 'es', name: 'Español' },
+    { code: 'fr', name: 'Français' },
+    { code: 'de', name: 'Deutsch' },
+    { code: 'sv', name: 'Svenska' },
+    { code: 'da', name: 'Dansk' },
+    { code: 'fi', name: 'Suomi' },
+    { code: 'is', name: 'Íslenska' },
+    { code: 'it', name: 'Italiano' },
+    { code: 'pt', name: 'Português' },
+    { code: 'nl', name: 'Nederlands' },
+    { code: 'et', name: 'Eesti' },
+    { code: 'lv', name: 'Latviešu' },
+    { code: 'ro', name: 'Română' },
+    { code: 'sq', name: 'Shqip' },
+    { code: 'bs', name: 'Bosanski' },
+    { code: 'ru', name: 'Русский' },
+    { code: 'tr', name: 'Türkçe' },
+    { code: 'ku', name: 'Kurdî' },
+    { code: 'ur', name: 'اردو' },
+    { code: 'ps', name: 'پښتو' },
+    { code: 'am', name: 'አማርኛ' },
+    { code: 'sw', name: 'Kiswahili' },
+    { code: 'hi', name: 'हिन्दी' },
+    { code: 'ta', name: 'தமிழ்' },
+    { code: 'vi', name: 'Tiếng Việt' },
+    { code: 'th', name: 'ไทย' },
+    { code: 'tl', name: 'Filipino' },
+    { code: 'zh', name: '中文' },
+    { code: 'ja', name: '日本語' },
+    { code: 'ko', name: '한국어' },
   ];
-
-  const filtered = languages.filter(({ name, terms }) =>
-    `${name} ${terms}`.toLowerCase().includes(search.trim().toLowerCase()),
-  );
 
   return (
     <>
@@ -348,40 +339,23 @@ export const LanguageChoiceInDialog = () => {
         <LanguageIcon aria-hidden />
         Language
       </Button>
-      <Dialog id='language-dialog' closedby='any'>
+      <Dialog
+        id='language-dialog'
+        closedby='any'
+        style={{ '--dsc-dialog-max-width': '50rem' } as CSSProperties}
+      >
         <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>Language</Heading>
-        <Field style={{ marginBottom: 'var(--ds-size-4)' }}>
-          <Label>Search languages</Label>
-          <Input
-            // @ts-expect-error
-            autofocus='true'
-            type='search'
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </Field>
-        <p role='status' className='ds-sr-only'>
-          {search.trim() &&
-            (filtered.length === 0
-              ? 'No results'
-              : `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}`)}
-        </p>
         <ul
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(12rem, 1fr))',
-            alignContent: 'start',
             gap: 'var(--ds-size-1)',
-            height: 'min(20rem, 50vh)',
-            overflowX: 'hidden',
-            overflowY: 'auto',
             margin: 0,
-            padding: 'var(--ds-size-1)',
+            padding: 0,
             listStyle: 'none',
           }}
         >
-          {filtered.length === 0 && <li>No results</li>}
-          {filtered.map(({ code, name, current }) => (
+          {languages.map(({ code, name, current }) => (
             <li key={code}>
               <Button
                 variant='tertiary'
