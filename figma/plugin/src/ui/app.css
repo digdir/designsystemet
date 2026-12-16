@@ -2,6 +2,8 @@
 
 :root {
   color-scheme: light dark;
+  /* Color swatches and the plus and minus of a change, so they line up. */
+  --mark-size: 1.125rem;
 }
 
 /*
@@ -540,25 +542,26 @@ textarea {
   align-items: center;
   gap: var(--ds-size-2);
   min-width: 0;
-  padding: var(--ds-size-1) var(--ds-size-2);
-  border-radius: var(--ds-border-radius-md);
   overflow-wrap: anywhere;
-
-  &[data-change] {
-    background: var(--ds-color-surface-tinted);
-    color: var(--ds-color-text-default);
-  }
 
   &[data-change='before'] :is(.change-text, .value) {
     text-decoration: line-through;
   }
 }
 
+/* A box the size of a swatch, in the line's color: red for a minus, green for a plus. */
 .change-mark {
   flex: none;
-  width: 1ch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border-radius: var(--ds-border-radius-sm);
+  background: var(--ds-color-surface-tinted);
+  color: var(--ds-color-text-default);
   font-weight: var(--ds-font-weight-semibold);
-  text-align: center;
+  line-height: 1;
 }
 
 .change-text {
@@ -580,8 +583,8 @@ textarea {
 /* Checkerboard under the color, so transparency shows. */
 .swatch {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--mark-size);
+  height: var(--mark-size);
   border-radius: var(--ds-border-radius-sm);
   outline: 1px solid var(--ds-color-border-default);
   outline-offset: -1px;

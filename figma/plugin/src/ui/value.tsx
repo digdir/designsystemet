@@ -10,6 +10,8 @@ export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
       {value.color && (
         <span
           className='swatch'
+          // Neutral, so the border isn't red or green inside a change line.
+          data-color='neutral'
           aria-hidden='true'
           style={{ '--swatch': value.color } as React.CSSProperties}
         />
