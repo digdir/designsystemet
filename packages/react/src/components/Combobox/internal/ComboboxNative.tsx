@@ -21,6 +21,7 @@ const ComboboxNative = ({
     <select
       name={name}
       multiple={multiple}
+      // biome-ignore lint/style/noInlineStyles: deprecated component, will not fix; inline style keeps the select hidden regardless of CSS targeting select elements
       style={{ display: 'none' }}
       value={multiple ? VALUE : VALUE[0]}
       onChange={() => {}}

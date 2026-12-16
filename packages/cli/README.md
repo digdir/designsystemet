@@ -69,8 +69,7 @@ In editors which support JSON Schema, the `$schema` will then  give you editor h
   "themes": {
     "theme": {
       "colors": {
-        "accent": "#1E98F5",
-        "neutral": "#1E2B3C",
+        "accent": "#1E98F5"
       },
       "borderRadius": 4
     }
@@ -104,7 +103,7 @@ Use `output` to choose what is created and where. Each item is either an output 
 
 Design tokens are always created first, then CSS, then types. If `tokensDir` is not set, CSS and types are built from the `dir` of the `design-tokens` output.
 
-The `types` output writes `types.d.ts` (and the deprecated `colors.d.ts`), which augment `@digdir/designsystemet-types` with your theme's color names.
+The `types` output writes `types.d.ts`, which augment `@digdir/designsystemet-types` with your theme's color names.
 
 Without a `design-tokens` output or `tokensDir`, CSS and types are created directly from the themes, without writing any design tokens. The default, `"output": ["css"]`, creates only CSS this way.
 

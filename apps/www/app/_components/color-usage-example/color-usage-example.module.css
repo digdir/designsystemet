@@ -1,0 +1,110 @@
+/* The drawing has its own padding */
+.card {
+  padding: 0;
+}
+
+/* Rounded, for the focus outline */
+.scroller {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.drawing {
+  --note-color: light-dark(#7a2fe0, #c9a3ff);
+  --labels-width: 12.5rem;
+
+  position: relative;
+  min-width: 35rem;
+  padding: var(--ds-size-6);
+  padding-inline-start: calc(var(--labels-width) + var(--ds-size-10));
+}
+
+/* From the top of the drawing, where the lines are measured from */
+.labels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--labels-width);
+}
+
+.label {
+  position: absolute;
+  right: 0;
+  translate: 0 -50%;
+  color: var(--note-color);
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+
+  & path {
+    fill: none;
+    stroke: var(--note-color);
+    stroke-width: 1.5;
+  }
+}
+
+.ui {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-size-10) var(--ds-size-7) 0;
+  border-radius: var(--ds-border-radius-lg);
+  background: var(--ds-color-background-default);
+}
+
+.ai {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-4);
+  border: 0;
+}
+
+.aiIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ds-size-8);
+  height: var(--ds-size-8);
+  border-radius: 50%;
+  background: var(--ds-color-surface-active);
+  font-size: var(--ds-size-5);
+}
+
+.eyebrow {
+  margin-top: var(--ds-size-6);
+  color: var(--ds-color-text-muted);
+}
+
+.title {
+  margin-top: var(--ds-size-1);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--ds-size-6);
+  margin-top: var(--ds-size-6);
+}
+
+/* Room for the labels between the error message, the divider and the buttons. The divider spans the whole form. */
+.footer {
+  margin: var(--ds-size-22) calc(var(--ds-size-7) * -1) 0;
+
+  & hr {
+    margin: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: var(--ds-size-4);
+  padding: var(--ds-size-15) var(--ds-size-7) var(--ds-size-7);
+}

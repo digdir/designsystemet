@@ -1,7 +1,7 @@
 ---
 title: CLI Config
 description: Information on how to use the CLI config file.
-date: 2026-11-09
+date: 2026-12-07
 category: Code
 color: blue
 icon: FileJsonIcon
@@ -116,7 +116,6 @@ All paths are relative to the config file.
 | tokensDir | String | No | `dir` of the `design-tokens` output | The folder containing the design tokens to build type declarations from. If neither is set, type declarations are created directly from the themes. |
 
 Creates `types.d.ts`, which adds your theme's colour names to the types in `@digdir/designsystemet-types`, so props like `data-color` only accept your colours.
-The deprecated `colors.d.ts` is also created, and will be removed in a future release.
 
 The `css` output no longer creates type declarations. Add `"types"` to `output` to get them.
 
@@ -209,9 +208,10 @@ If you include `typography` in your theme, `fontFamily` must be defined.
 | Name | Type | Required | Description |
 | ---- | ---- | ------- | ----------- |
 | "colorName" | String | No | A colour for the theme. |
-| neutral | String | Yes | Neutral colour for the theme. |
 
 Colours are defined directly under `colors`, where the key is the colour's name and the value is a hex code.
+Colour names may only contain lowercase letters (a-z), digits (0-9) and hyphens (-).
+`colors` must contain at least one colour that is not a severity colour (`success`, `warning`, `danger`, `info`). The severity colours are added automatically.
 
 ```json
 {
@@ -283,6 +283,8 @@ The `severity` override allows you to customise the colours used for severity, w
 | ---- | ---- | ------- | ----------- |
 | inner | Object | No | Contains colours for inner focus |
 | outer | Object | No | Contains colours for outer focus |
+
+Without overrides, the focus colours come from the first colour in `colors`: inner focus uses its `surface-default` and outer focus uses its `text-default`.
 
 ##### overrides.focus.(inner|outer)
 | Name | Type | Required | Description |

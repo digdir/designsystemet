@@ -1,16 +1,28 @@
 .ds-skeleton {
   --dsc-skeleton-animation-duration: 0.8s;
   --dsc-skeleton-animation: ds-skeleton-opacity-fade var(--dsc-skeleton-animation-duration) linear infinite alternate;
-  --dsc-skeleton-background: var(--ds-color-neutral-surface-tinted);
+  --dsc-skeleton-background: var(--ds-color-surface-muted);
 
   forced-color-adjust: none; /* Skeleton should not be affected by forced colors */
   animation: var(--dsc-skeleton-animation);
   border-radius: var(--ds-border-radius-lg);
   box-sizing: border-box;
-  height: 1.3em;
   pointer-events: none;
   user-select: none;
-  width: 100%;
+
+  /* Only set default size when not sized by width/height attributes (rendered as <svg> to avoid inline style for CSP).
+   * Using :where() to keep specificity as a single class, so children (fit-content) and other components can still define size */
+  &:where(:not([height])) {
+    height: 1.3em;
+  }
+  &:where(:not([width])) {
+    width: 100%;
+  }
+
+  /* <svg> is not hidden by the browser default [hidden] style, as it only applies to HTML elements */
+  &[hidden] {
+    display: none;
+  }
 
   &:not([hidden]) {
     display: block;
@@ -19,7 +31,17 @@
   &[data-variant='circle'] {
     aspect-ratio: 1 / 1;
     border-radius: var(--ds-border-radius-full);
-    width: 1.3em;
+
+    &:where(:not([width])) {
+      width: 1.3em;
+    }
+    /* Let aspect-ratio derive the missing dimension */
+    &[width]:not([height]) {
+      height: auto;
+    }
+    &[height]:not([width]) {
+      width: auto;
+    }
   }
 
   &[data-variant='text'] {

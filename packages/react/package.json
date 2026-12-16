@@ -22,9 +22,6 @@
         "default": "./dist/cjs/index.cjs"
       }
     },
-    "./colors": {
-      "types": "./dist/esm/colors.d.ts"
-    },
     "./react-types": {
       "types": "./dist/esm/react-types.d.ts"
     }

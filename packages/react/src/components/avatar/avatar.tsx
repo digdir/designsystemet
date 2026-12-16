@@ -35,7 +35,7 @@ export type AvatarProps = MergeRight<
      * The shape of the avatar.
      *
      * @default 'circle'
-     * @deprecated Please use `style={{ '--dsc-avatar-radius': VALUE }}` instead
+     * @deprecated Set `--dsc-avatar-radius` in CSS instead, for example `.my-avatar { --dsc-avatar-radius: var(--ds-border-radius-md); }`
      */
     variant?: 'circle' | 'square';
     /**

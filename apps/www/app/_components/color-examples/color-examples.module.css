@@ -39,7 +39,7 @@
 
   /* White steps would disappear against a white page */
   &:is([data-group='background'], [data-group='surface'], [data-group='text']) {
-    box-shadow: inset 0 0 0 1px var(--ds-color-neutral-border-subtle);
+    box-shadow: inset 0 0 0 1px var(--ds-color-border-subtle);
   }
 }
 
@@ -80,10 +80,10 @@
   height: var(--ds-size-12);
   border-radius: var(--ds-border-radius-md);
   background: light-dark(var(--bg-light), var(--bg-dark));
-  box-shadow: inset 0 0 0 1px var(--ds-color-neutral-border-subtle);
+  box-shadow: inset 0 0 0 1px var(--ds-color-border-subtle);
 }
 
 .stepLabel {
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-text-subtle);
   text-align: center;
 }

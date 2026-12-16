@@ -48,7 +48,7 @@ const HeightMarker = ({ height }: { height?: string }) => {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.heightMarker}>
+    <div className={classes.heightMarker} data-color='brand2'>
       <span className={classes.bracket} aria-hidden />
       <span className={classes.measurement}>
         {height && (
@@ -65,6 +65,18 @@ const HeightMarker = ({ height }: { height?: string }) => {
 const sizes = { sm: 'Small', md: 'Medium', lg: 'Large' } as const;
 type Size = keyof typeof sizes;
 
+/** Outline and legend color per size in ComponentSizeMix */
+const markColors = { md: 'success', lg: 'brand2' } as const;
+
+/** Its own element, so `data-color` doesn't change the components inside */
+const MarkOutline = ({ size }: { size: keyof typeof markColors }) => (
+  <span
+    className={classes.markOutline}
+    data-color={markColors[size]}
+    aria-hidden
+  />
+);
+
 const ButtonSize = ({ size }: { size: Size }) => {
   const { t } = useTranslation();
   const ref = useRef<HTMLButtonElement>(null);
@@ -79,7 +91,7 @@ const ButtonSize = ({ size }: { size: Size }) => {
         </Button>
         <HeightMarker height={measurement?.height} />
       </div>
-      <span className={classes.fontSize}>
+      <span className={classes.fontSize} data-color='neutral'>
         {measurement &&
           t('size-examples.font-size', { size: measurement.fontSize })}
       </span>
@@ -144,27 +156,49 @@ export const ComponentSizeBalance = ({ caption }: SizeExampleProps) => {
   );
 };
 
-/**
- * A page where the search is Large and the header is Medium.
- * The page is an illustration, so it is `inert` to keep it out of the tab order.
- */
+/** A page where the search is Large and the header is Medium */
 export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
   const { t } = useTranslation();
 
   return (
     <ExampleFigure caption={caption} className={classes.mix}>
-      <div className={classes.page} inert>
+      <div className={classes.page}>
+        {/* Their own elements, so the components keep the page's color */}
+        <span
+          className={classes.pageBackground}
+          data-color='neutral'
+          aria-hidden
+        />
         <div className={classes.pageHeader} data-size='md'>
-          <span className={classes.placeholderAvatar} aria-hidden />
-          <span className={classes.placeholderText} aria-hidden />
-          <div className={classes.marked} data-mark='md'>
+          <span
+            className={classes.placeholderAvatar}
+            data-color='neutral'
+            aria-hidden
+          />
+          <span
+            className={classes.placeholderText}
+            data-color='neutral'
+            aria-hidden
+          />
+          <div className={classes.marked}>
+            <MarkOutline size='md' />
             <Button>{t('size-examples.new-user')}</Button>
             <Button variant='secondary'>{t('size-examples.log-in')}</Button>
           </div>
         </div>
+        <span
+          className={classes.pageDivider}
+          data-color='neutral'
+          aria-hidden
+        />
         <div className={classes.pageMain} data-size='lg'>
-          <span className={classes.placeholderText} aria-hidden />
-          <div className={classes.marked} data-mark='lg'>
+          <span
+            className={classes.placeholderText}
+            data-color='neutral'
+            aria-hidden
+          />
+          <div className={classes.marked}>
+            <MarkOutline size='lg' />
             <Input
               className={classes.search}
               type='search'
@@ -175,8 +209,15 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
         </div>
       </div>
       <ul className={classes.legend}>
-        <li data-mark='md'>{sizes.md}</li>
-        <li data-mark='lg'>{sizes.lg}</li>
+        {(['md', 'lg'] as const).map((size) => (
+          <li key={size}>
+            <span
+              className={classes.legendMark}
+              data-color={markColors[size]}
+            />
+            {sizes[size]}
+          </li>
+        ))}
       </ul>
     </ExampleFigure>
   );

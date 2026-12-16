@@ -198,15 +198,6 @@ export { Popover, PopoverTrigger, PopoverTriggerContext } from './popover';
 export type { RadioProps } from './radio/radio';
 export { Radio } from './radio/radio';
 
-// @deprecated v2
-export type {
-  SearchButtonProps,
-  SearchClearProps,
-  SearchInputProps,
-  SearchProps,
-} from './search';
-export { Search, SearchButton, SearchClear, SearchInput } from './search';
-
 export type {
   SelectOptgroupProps,
   SelectOptionProps,

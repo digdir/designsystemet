@@ -29,8 +29,8 @@ export default {
     short: 'Active-farge til overflater / komponenter.',
   },
   'border-subtle': {
-    long: 'Border Subtle er den lyseste border-fargen og brukes for å skille elementer fra hverandre.',
-    short: 'Border-farge med lav kontrast til dekorativ bruk (skillelinjer).',
+    long: 'Border Subtle er den lyseste border-fargen. Den brukes på dekorative kanter rundt innhold. Den har lav kontrast, så ikke bruk den på kanter brukerne må kunne se, som på felt.',
+    short: 'Border-farge med lav kontrast, til dekorative kanter.',
   },
   'border-default': {
     long: 'Border Default er en border-farge som brukes når man ønsker god kontrast mot bakgrunnsfargene.',
@@ -50,8 +50,9 @@ export default {
     short: 'Tekst- og ikonfarge med høy kontrast og god synlighet.',
   },
   'base-default': {
-    long: 'Base Default fargen får den samme hex koden som fargen som er valgt i verktøyet. Brukes ofte som farge på viktige elementer og på flater som skal fange brukerens oppmerksomhet.',
-    short: 'Standardfarge for solide bakgrunner.',
+    long: 'Base Default får den samme hex-koden som fargen som er valgt i verktøyet. Den er ment som aksenten i grensesnittet ditt: den solide fargen på knapper, avkrysningsbokser, badges og andre viktige elementer som skal fange brukerens oppmerksomhet.',
+    short:
+      'Standardfarge for solide bakgrunner, og aksenten i grensesnittet ditt.',
   },
   'base-hover': {
     long: 'Base Hover brukes som hover farge på elementer som bruker Base Default fargen.',
@@ -68,5 +69,17 @@ export default {
   'base-contrast-default': {
     long: 'Contrast Default brukes som en viktig meningsbærende farge oppå alle Base fargene.',
     short: 'Farge med god kontrast mot Base-default og Base-hover.',
+  },
+  'surface-muted': {
+    long: 'Surface Muted brukes som en dempet bakgrunn på overflater.',
+    short: 'Dempet bakgrunn for overflater.',
+  },
+  'border-muted': {
+    long: 'Border Muted brukes som en dempet kantlinje.',
+    short: 'Dempet kantlinje.',
+  },
+  'text-muted': {
+    long: 'Text Muted brukes som en dempet tekstfarge.',
+    short: 'Dempet tekstfarge.',
   },
 };

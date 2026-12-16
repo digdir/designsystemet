@@ -1,10 +1,11 @@
-import { Slot, Slottable } from '@radix-ui/react-slot';
+import { Slot } from '@radix-ui/react-slot';
 import cl from 'clsx/lite';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 import { forwardRef, version } from 'react';
 import type { DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
-import { Spinner } from '../spinner/spinner';
+
+const IS_REACT_19 = Number(version.split('.')[0]) >= 19;
 
 export type ButtonProps = MergeRight<
   DefaultProps &
@@ -20,17 +21,19 @@ export type ButtonProps = MergeRight<
     variant?: 'primary' | 'secondary' | 'tertiary';
     /**
      * Toggle icon only styling, pass icon as children
-     * When combined with loading, the loading-icon will be shown instead of the icon.
+     * When combined with `aria-busy`, the loading-icon replaces the icon and the children are visually hidden.
      * @default false
      */
     icon?: boolean;
     /**
      * Toggle loading state.
-     * Pass an element if you want to display a custom loader.
-     *
-     * @default false
      */
-    loading?: boolean | ReactNode;
+    'aria-busy'?: ButtonHTMLAttributes<HTMLButtonElement>['aria-busy'];
+    /**
+     * Toggle loading state.
+     *  @deprecated Please use `aria-busy={true}` instead
+     */
+    loading?: boolean;
     /**
      * Change the default rendered element for the one passed as a child, merging their props and behavior.
      * @default false
@@ -66,8 +69,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     {
       asChild,
       className,
-      children,
       icon = false,
+      inert,
       loading = false,
       variant,
       popoverTarget,
@@ -80,10 +83,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) {
     const Component = asChild ? Slot : 'button';
     const popoverVal = popoverTarget ?? popovertarget;
-    const popoverKey = version.startsWith('19')
-      ? 'popoverTarget'
-      : 'popovertarget';
-
+    const popoverKey = IS_REACT_19 ? 'popoverTarget' : 'popovertarget';
+    const inertVal = inert ? (IS_REACT_19 ? true : '') : undefined; // React 19 uses true, React 18 uses ''
     const commandForVal = commandFor ?? commandfor;
 
     // Fallbacks to undefined to prevent rendering attribute="false"
@@ -95,19 +96,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         data-icon={icon || undefined}
         commandfor={commandForVal}
         data-variant={variant}
+        inert={inertVal as unknown as boolean}
         ref={ref}
         /* don't set type when we use `asChild` */
         type={asChild ? undefined : 'button'}
         /* if consumers set type, our default does not set anything, as `rest` contains this */
         {...{ [popoverKey]: popoverVal, ...rest }}
-      >
-        {loading === true ? (
-          <Spinner aria-hidden='true' />
-        ) : (
-          loading // Allow custom loading spinner
-        )}
-        <Slottable>{icon && loading ? null : children}</Slottable>
-      </Component>
+      />
     );
   },
 );
