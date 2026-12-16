@@ -4,7 +4,7 @@ A changeset describes a change for the people who use designsystemet.no. Its tex
 
 ## When a pull request needs one
 
-- Every user-facing change to a published package. Breaking changes are `major` and say what the user must do.
+- Every user-facing change to a published package. Breaking changes are `major` and say what the user must do, or link to a page on designsystemet.no that explains it.
 - A chore or internal change in a package that doesn't affect users needs an empty changeset if the check asks for one: a file in `.changeset/` with only two `---` lines.
 - A change to the Figma plugin or the Figma UI kit, see [Figma plugin and UI kit](#figma-plugin-and-ui-kit).
 - A change to a pattern or best practice on designsystemet.no, see [Patterns and best practices](#patterns-and-best-practices).
