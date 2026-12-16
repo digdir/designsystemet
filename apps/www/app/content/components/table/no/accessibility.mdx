@@ -1,18 +1,34 @@
-<Alert data-color="info">
-Vi jobber med å forbedre dokumentasjonen for tilgjengelighet på denne komponenten. Har du spørsmål eller ser noe som bør prioriteres, ta gjerne kontakt med oss på [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) eller [Slack](https://designsystemet.no/slack).
-</Alert>
+## Dette må du sjekke selv
 
-For å sikre at tabeller fungerer optimalt for alle brukere er det viktig å følge disse retningslinjene:
+**Tabellen bør ha et tilgjengelig navn.**
 
-- **Enkelt celleinnhold:**
-  Tabellceller bør ikke slås sammen, og hver celle bør inneholde kun ett interaktivt element. Dette bidrar til at brukerne raskt får oversikt over innholdet og lettere kan sammenligne og skanne informasjonen.
-- **Overskrifter:**
-  For at brukerne skal kunne navigere i innholdet med skjermleser, er det viktig å bruke rad- og/eller kolonneoverskrifter (`<Table.HeaderCell>`). Bruk `scope="row"` og `scope="col"` for å angi om overskriften gjelder en rad eller kolonne. Hvis det er behov for å spare plass, kan vi visuelt skjule én eller flere overskrifter.
-- **Caption-element:**
-  Tabeller skal alltid ha et caption-element med kort tekst om hva tabellen viser. Skjermlesere vil lese caption-elementet, og brukerne kan ta stilling til om de vil lese videre i tabellen.
-- **Tomme celler:**
-  Tomme celler skal være `Table.Cell`. Dette er viktig for å sikre at skjermlesere kan navigere riktig i tabellen.
-- **Tastaturnavigering:**
-  Sjekk at du kan velge ulik sortering med tastatur. Test med skjermleser at du hører hva som er sorterbart, typer sortering og at du ikke mister fokus når du endrer sortering.
-- **Tilpasning for mobil:**
-  Det kan være vanskelig å vise tabeller på mobil, siden det ikke finnes et felles design som fungerer i alle sammenhenger. De vanligste alternativene som brukes på mobil er en tabell som ruller horisontalt eller omgjøring til listevisning.
+Om tittelen er synlig, skriv tittelen i et `<caption>`-element som første element i `<table>`. Da leser skjermlesere opp tittelen når brukeren kommer til tabellen. Om du ikke har en synlig tittel, gi tabellen et tilgjengelig navn ved hjelp av `aria-label` på `<table>`-elementet. 
+
+<span data-size="sm">
+WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+</span>
+
+{/*
+Dette kravet er kommentert ut til vi har testet det i [#5766](https://github.com/digdir/designsystemet/issues/5766)
+
+**Bruk `scope` på overskriftsceller i tabeller med både kolonne- og radoverskrifter.**
+
+Bruk `scope="col"` på kolonneoverskrifter og `scope="row"` på radoverskrifter. Da blir det eksplisitt hvilke celler overskriften gjelder for, uten at skjermleseren må gjette.
+
+<span data-size="sm"> 
+WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+</span>
+
+*/}
+
+<Divider/>
+\
+**Unngå komplekse tabeller.**
+
+I denne sammenhengen mener vi med en kompleks tabell at den har sammenslåtte celler (`colspan` eller `rowspan`) eller flere nivåer av overskrifter. Slike tabeller kan skape koordinatfeil i enkelte skjermleseres tabellnavigasjon og kan gjøre det vanskeligere å orientere seg. Vurder om tabellen kan deles opp i flere enklere tabeller. 
+
+Bruk kun komplekse tabeller når du må og test alltid komplekse tabeller med skjermleser.
+
+<span data-size="sm"> 
+WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+</span>

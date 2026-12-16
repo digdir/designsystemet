@@ -1,23 +1,34 @@
-<Alert data-color="info">
-We are working to improve the accessibility documentation for this component. If you have questions or see something that should be prioritised, please contact us on [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) or [Slack](https://designsystemet.no/slack).
-</Alert>
+## What you need to check
 
-To ensure that tables work well for all users, it is important to follow these guidelines:
+**A table should have an accessible name.**
 
-- **Simple cell content:**  
-  Table cells should not be merged, and each cell should contain only one interactive element. This helps users quickly get an overview of the content and makes it easier to compare and scan information.
+If the title is visible, write it in a `<caption>` element as the first element in the `<table>`. Screen readers then read the title aloud when the user reaches the table. If there is no visible title, give the table an accessible name with `aria-label` on the `<table>` element.
 
-- **Headings:**  
-  For screen reader users to navigate the content, it is important to use row and/or column headers (`<Table.HeaderCell>`). Use `scope="row"` and `scope="col"` to indicate whether the header applies to a row or a column. If space is limited, you may visually hide one or more headers.
+<span data-size="sm">
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uutilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
+</span>
 
-- **Caption element:**  
-  Tables must always include a caption element that provides a brief description of what the table shows. Screen readers will read the caption, allowing users to decide whether they want to continue reading the table.
+{/*
+This requirement is commented out until we have tested it in [#5766](https://github.com/digdir/designsystemet/issues/5766)
 
-- **Empty cells:**  
-  Empty cells must use `Table.Cell`. This is important to ensure that screen readers can navigate the table correctly.
+**Use `scope` on header cells in tables with both column and row headers.**
 
-- **Keyboard navigation:**  
-  Make sure you can change the sorting using the keyboard. Test with a screen reader to verify that you hear what is sortable, the sorting types, and that focus is not lost when sorting changes.
+Use `scope="col"` on column headers and `scope="row"` on row headers. This makes it explicit which cells a header applies to, so the screen reader does not have to guess.
 
-- **Mobile adaptation:**  
-  Tables can be challenging on mobile, as there is no universal design that works well in all contexts. The most common approaches are a table that scrolls horizontally or converting the table into a list view.
+<span data-size="sm">
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uutilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
+</span>
+
+*/}
+
+<Divider/>
+\
+**Avoid complex tables.**
+
+In this context, a complex table is one that has merged cells (`colspan` or `rowspan`) or multiple levels of headers. Such tables can cause coordinate errors in some screen readers' table navigation, and can make it harder to find your way around. Consider whether the table can be split into several simpler tables.
+
+Only use complex tables when you have to, and always test complex tables with a screen reader.
+
+<span data-size="sm">
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uutilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
+</span>
