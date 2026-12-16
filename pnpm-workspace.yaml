@@ -39,8 +39,6 @@ skills:
   dirs:
     - .claude/skills
 overrides:
-  # GHSA-px8p-9vwx-vf98: satori 0.63 pins fflate 0.7.3. Remove when satori is >=0.64.2
-  fflate@>=0.7.0 <0.7.5: 0.7.5
   # toml advisories (GHSA-h895-cgqg-jf52 and others): remark-mdx-frontmatter 4 (via mdx-bundler) wants toml ^3
   toml@<5.0.1: ^5.0.1
   # GHSA-w5hq-g745-h8pq: mdx-bundler wants uuid ^9
