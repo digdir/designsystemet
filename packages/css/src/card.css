@@ -65,7 +65,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:where(a, button, [role='button']):hover,
-    &[data-clickdelegatefor]:has(.\:click-delegate-hover) {
+    &[data-clickdelegatefor]:has([data-clickdelegatehover]) {
       background: var(--dsc-card-background--hover);
 
       & > :is(h1, h2, h3, h4, h5, h6),

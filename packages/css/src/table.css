@@ -168,15 +168,16 @@
     }
 
     /* Add rounding to first row */
+    /* Not using :has() on the <table> itself, as that would restyle all cells when any cell content changes */
     & > thead:first-of-type /* If first <thead>, but using :first-of-type to support <caption> */,
-    &:not(:has(thead)) > tbody:first-of-type /* If <thead> is present, it will render before <tbody> */ {
+    & > tbody:first-of-type:not(thead ~ tbody) /* If <thead> is present, it will render before <tbody> */ {
       border-top-left-radius: var(--_dsc-table-border-radius--inner);
       border-top-right-radius: var(--_dsc-table-border-radius--inner);
     }
 
     /* Add rounding to last row */
     & > tfoot:last-of-type /* If last <tfoot>, but using :last-of-type to support <caption> */,
-    &:not(:has(tfoot)) > tbody:last-of-type /* If <tfoot> is present, it will render after <tbody> */ {
+    & > tbody:last-of-type:not(:has(~ tfoot)) /* If <tfoot> is present, it will render after <tbody> */ {
       border-bottom-left-radius: var(--_dsc-table-border-radius--inner);
       border-bottom-right-radius: var(--_dsc-table-border-radius--inner);
     }

@@ -74,18 +74,14 @@ async function index(release: Release) {
     ...rest,
     notes: notes ? await render(notes) : null,
     changes: await Promise.all(
-      changes.map(async ({ type, packages, markdown, thanks }) => {
-        // The thanks to a first-time contributor comes first. It is searched too, as it is shown.
-        const shown = thanks ? `${thanks}\n\n${markdown}` : markdown;
-        return {
-          type,
-          packages: packages.map(
-            (name) => PACKAGE_IDS.get(name) as ChangelogPackageId,
-          ),
-          body: await render(shown),
-          text: plainText(shown),
-        };
-      }),
+      changes.map(async ({ type, packages, markdown }) => ({
+        type,
+        packages: packages.map(
+          (name) => PACKAGE_IDS.get(name) as ChangelogPackageId,
+        ),
+        body: await render(markdown),
+        text: plainText(markdown),
+      })),
     ),
   };
 }

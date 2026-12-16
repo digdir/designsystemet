@@ -16,9 +16,6 @@ injectWorkspacePackages: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - "@u-elements/*"
-  # temp, can be removed monday 23 nov
-  - "@react-router/*"
-  - react-router
 packageExtensions:
   "@navikt/aksel-icons":
     peerDependencies:
@@ -32,6 +29,18 @@ syncInjectedDepsAfterScripts:
   - build:www
   - build:themebuilder
   - build:storybook
-nodeVersion: "24.22.3"
+nodeVersion: "24.23.0"
 patchedDependencies:
   '@u-elements/u-combobox': patches/@u-elements__u-combobox.patch
+permissions:
+  tsdown:
+    skills: true
+skills:
+  dirs:
+    - .claude/skills
+overrides:
+  # toml advisories (GHSA-h895-cgqg-jf52 and others): remark-mdx-frontmatter 4 (via mdx-bundler) wants toml ^3
+  toml@<5.0.1: ^5.0.1
+  # GHSA-w5hq-g745-h8pq: mdx-bundler wants uuid ^9
+  uuid@<11.1.1: ^14.0.3
+  cross-spawn@>=7.0.0 <7.1.0: ^8.0.0

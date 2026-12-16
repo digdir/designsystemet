@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
       tag:
-        description: "npm tag (for snapshot releases)"
+        description: "npm dist-tag to publish the snapshot under"
         type: choice
         default: "test"
         options:
@@ -40,18 +40,12 @@ jobs:
       - name: Install ## running install again for designsystemt bin to be registered
         run: pnpm install --frozen-lockfile
         shell: bash
-      - id: snapshot
-        name: Set Snapshot Name
-        env:
-          BRANCH: ${{ github.ref_name }}
-        run: bash ./.github/workflows/scripts/set-snapshot-name.sh
       - id: publish
         name: Create Snapshot Release
         run: bash ./.github/workflows/scripts/create-snapshot-release.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ""
-          SNAPSHOT_NAME: ${{ steps.snapshot.outputs.name }}
           TAG: ${{ github.event.inputs.tag }}
       - name: Comment published packages on PR
         if: ${{ steps.publish.outputs.packages != '' }}

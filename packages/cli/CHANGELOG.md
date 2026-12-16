@@ -1,5 +1,13 @@
 # Change Log
 
+## 1.25.0
+
+### Patch Changes
+
+- Update npm non-major dependencies ([#5680](https://github.com/digdir/designsystemet/pull/5680))
+
+- Update npm non-major dependencies ([#5713](https://github.com/digdir/designsystemet/pull/5713))
+
 ## 1.24.1
 
 ### Patch Changes

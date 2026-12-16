@@ -11,6 +11,7 @@ import { MDXComponents } from '~/_components/mdx-components/mdx-components';
 import { getFileFromContentDir } from '~/_utils/files.server';
 import { generateFromMdx } from '~/_utils/generate-from-mdx';
 import { generateMetadata, withMetaImage } from '~/_utils/metadata';
+import i18nConf from '~/i18n';
 import i18n from '~/i18next.server';
 import type { Route } from './+types/patterns';
 
@@ -21,7 +22,7 @@ export const loader = async ({
   lang: string;
   metadata: ReturnType<typeof generateMetadata>;
 }> => {
-  if (!lang) {
+  if (!lang || !i18nConf.supportedLngs.includes(lang)) {
     throw new Response('Not Found', {
       status: 404,
       statusText: 'Not Found',

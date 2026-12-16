@@ -1,5 +1,17 @@
 # figma-ui-kit
 
+## 1.25.0
+
+### Patch Changes
+
+- **Size, Typography**: The tables on the Size and Typography pages now show the correct values after the 1.24.1 changes. Components are not affected. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5675#issuecomment-7159723556). ([#5675](https://github.com/digdir/designsystemet/issues/5675)) ([#5676](https://github.com/digdir/designsystemet/pull/5676))
+
+- **Checkbox, Radio, Suggestion, Switch, File upload**: The description now uses `text-default`, and on Checkbox,  Radio and Switch it has a smaller font size to match code. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5636#issuecomment-6943232559). ([#5636](https://github.com/digdir/designsystemet/issues/5636)) ([#5664](https://github.com/digdir/designsystemet/pull/5664))
+
+- **Checkbox, Radio**: On disabled tiles, only the input is shown as disabled, not the label. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5614#issuecomment-7095824925). ([#5614](https://github.com/digdir/designsystemet/issues/5614)) ([#5664](https://github.com/digdir/designsystemet/pull/5664))
+
+- **Tooltip**: The border radius now uses `border-radius-default` instead of `border-radius-sm`, so it follows the radius you set on your components. If you have your own copy of the UI kit, see [how to fix it in Figma](https://github.com/digdir/designsystemet/issues/5707). ([#5707](https://github.com/digdir/designsystemet/issues/5707)) ([#5715](https://github.com/digdir/designsystemet/pull/5715))
+
 ## 1.24.1
 
 ### Patch Changes

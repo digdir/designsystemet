@@ -31,4 +31,8 @@
   &:not([hidden]) {
     display: grid;
   }
+
+  @media (forced-colors: active) {
+    --dsc-skiplink-color: LinkText;
+  }
 }

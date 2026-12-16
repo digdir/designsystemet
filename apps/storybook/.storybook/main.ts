@@ -98,4 +98,10 @@ export default defineMain({
   core: {
     disableTelemetry: true,
   },
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: ['Komponenter', 'Utilities', 'Experimental', 'Avviklet'],
+    },
+  ],
 });

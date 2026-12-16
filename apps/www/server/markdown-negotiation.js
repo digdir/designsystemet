@@ -237,8 +237,9 @@ function markdownPath(pathname) {
   return path.split('/').pop()?.includes('.') ? pathname : `${path}.md`;
 }
 
-function markdownLocation(location, req) {
-  const origin = `${req.protocol}://${req.get('host')}`;
+function markdownLocation(location, origin) {
+  // A Location that is not a URL is passed on as it is
+  if (!URL.canParse(location, origin)) return location;
   const target = new URL(location, origin);
   if (
     target.origin !== origin ||
@@ -310,6 +311,10 @@ export function markdownNegotiation(req, res, next) {
     return next();
   }
 
+  // A request target or Host header that is not a URL (`//[`, `host:99999`) is a malformed request
+  if (!URL.canParse(req.url, 'http://localhost')) {
+    return res.status(400).end();
+  }
   const url = new URL(req.url, 'http://localhost');
   const markdownUrl = /\.md\/?$/.test(url.pathname);
   if (markdownUrl) {
@@ -328,6 +333,14 @@ export function markdownNegotiation(req, res, next) {
   ) {
     return next();
   }
+
+  /* Parsed here, and not in res.end below: res.end is called from stream and file callbacks, where
+   * nothing catches an error, so a URL that does not parse there would stop the server. */
+  const origin = `${req.protocol}://${req.get('host')}`;
+  if (!URL.canParse(origin) || !URL.canParse(canonicalUrl, origin)) {
+    return res.status(400).end();
+  }
+  const pageUrl = new URL(canonicalUrl, origin);
 
   req.headers.accept = 'text/markdown';
   // Static-file validators describe HTML bytes, not the Markdown representation.
@@ -359,10 +372,13 @@ export function markdownNegotiation(req, res, next) {
     return true;
   };
 
-  res.end = (chunk, ...args) => {
+  const endAsMarkdown = (chunk, ...args) => {
     const location = res.getHeader('location');
     if (markdownUrl && location) {
-      res.setHeader('Location', markdownLocation(location.toString(), req));
+      res.setHeader(
+        'Location',
+        markdownLocation(location.toString(), pageUrl.origin),
+      );
     }
 
     const contentType = (res.getHeader('content-type') || '').toString();
@@ -383,10 +399,6 @@ export function markdownNegotiation(req, res, next) {
 
     if (chunks.length > 0 || req.method === 'HEAD') {
       const html = Buffer.concat(chunks).toString('utf-8');
-      const pageUrl = new URL(
-        canonicalUrl,
-        `${req.protocol}://${req.get('host')}`,
-      );
       const { cleanedHtml, title, description, lang } = extractMainContent(
         html,
         pageUrl,
@@ -431,6 +443,24 @@ export function markdownNegotiation(req, res, next) {
       return originalEnd.call(res, body, callback);
     }
     return originalEnd.call(res, callback);
+  };
+
+  res.end = (chunk, ...args) => {
+    try {
+      return endAsMarkdown(chunk, ...args);
+    } catch (error) {
+      /* An error here is outside Express' error handling and would stop the server, so the response
+       * is ended without a body instead. res.end is put back first: Express' own error response
+       * must not come through the conversion again. */
+      console.error('Error converting response to Markdown:', error);
+      res.end = originalEnd;
+      res.write = originalWrite;
+      if (!res.headersSent) {
+        res.statusCode = 500;
+        res.removeHeader('content-length');
+      }
+      return originalEnd.call(res);
+    }
   };
 
   next();

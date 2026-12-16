@@ -11,9 +11,7 @@ export default {
     postcssImport,
     postcssComposes(),
     postcssNesting,
-    cssnano({
-      preset: 'default',
-    }),
+    cssnano(),
     autoprefixer,
   ],
 };

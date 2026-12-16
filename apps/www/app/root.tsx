@@ -8,6 +8,7 @@ import {
   Scripts,
   ScrollRestoration,
   useLocation,
+  useMatches,
   useRouteLoaderData,
 } from 'react-router';
 import type { Route } from './+types/root';
@@ -140,6 +141,11 @@ function Document({ children }: DocumentProps) {
   /* Archived documentation is served from its own host, where the pages differ from the ones on designsystemet.no */
   const isArchived =
     !!useRouteLoaderData<typeof loader>('root')?.documentationVersion;
+  const path = pathname.replace(/\/+$/, '');
+  /* Every page is also served as Markdown at its URL with `.md` added */
+  const isNotFound = !!useMatches().at(-1)?.id.includes('not-found');
+  const hasMarkdown =
+    !!path && !path.split('/').pop()?.includes('.') && !isNotFound;
 
   return (
     <html
@@ -156,10 +162,13 @@ function Document({ children }: DocumentProps) {
         <Links />
         {/* Without the query string, so that for example `?redirected-from=` is not seen as a page of its own */}
         {!isArchived && (
-          <link
-            rel='canonical'
-            href={`https://designsystemet.no${pathname.replace(/\/+$/, '')}`}
-          />
+          <link rel='canonical' href={`https://designsystemet.no${path}`} />
+        )}
+        {hasMarkdown && (
+          <link rel='alternate' type='text/markdown' href={`${path}.md`} />
+        )}
+        {!isArchived && (
+          <link rel='describedby' type='text/plain' href='/llms.txt' />
         )}
         <Meta />
       </head>
