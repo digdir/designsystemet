@@ -250,4 +250,6 @@ export type Notification = {
   text: string;
   // Optional extra lines (e.g. the list of warnings).
   details?: string[];
+  /** Styled as dev-only, e.g. the timings. Leaving it out of release builds is up to the caller. */
+  devOnly?: boolean;
 };

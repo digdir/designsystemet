@@ -83,7 +83,10 @@ export function ImportLogView({
       {logs.length > 0 && (
         <div className={shared.detailsStack}>
           {logs.map((notification, index) => (
-            <Details key={index}>
+            <Details
+              key={index}
+              className={notification.devOnly ? shared.devOnly : undefined}
+            >
               <Details.Summary>{notification.text}</Details.Summary>
               <Details.Content>
                 <ul className={shared.detailList}>

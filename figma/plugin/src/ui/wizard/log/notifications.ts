@@ -43,6 +43,7 @@ export function notifications(
             kind: 'info' as const,
             text: 'Timings, for debugging',
             details: result.timings,
+            devOnly: true,
           },
         ]
       : []),

@@ -1,7 +1,3 @@
-:root {
-  color-scheme: light dark;
-}
-
 /* Only the views scroll. 100%, not 100vh: in Figma, 100vh can be shorter than the window, e.g. on a small screen. */
 html,
 body,

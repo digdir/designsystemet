@@ -45,3 +45,42 @@
     height: 100%;
   }
 }
+
+/* Things only shown in development builds, in yellow so they aren't mistaken for the plugin's own. The colors are
+ * the same in dark mode. */
+.devOnly {
+  --dev-only: #ecc238;
+  --dev-only-text: #181a1c;
+  color: var(--dev-only-text);
+  --dsc-card-color: var(--dev-only-text);
+  --dsc-details-summary-color: var(--dev-only-text);
+  --dsc-togglegroup-color: var(--dev-only-text);
+  --dsc-card-background: var(--dev-only);
+  --dsc-card-background--hover: color-mix(in srgb, var(--dev-only), black 8%);
+  --dsc-card-background--active: color-mix(in srgb, var(--dev-only), black 16%);
+  --dsc-details-background: var(--dev-only);
+  --dsc-details-summary-background: var(--dev-only);
+  --dsc-details-summary-background--hover: color-mix(in srgb, var(--dev-only), black 8%);
+  --dsc-details-summary-background--open: color-mix(in srgb, var(--dev-only), black 8%);
+  --dsc-togglegroup-background: var(--dev-only);
+
+  /* The toggle group's options are labels with a radio in them. The chosen one is dark, so it stands out. */
+  & > label:not(:has(input:checked)) {
+    --dsc-button-background--hover: color-mix(in srgb, var(--dev-only), black 8%);
+    --dsc-button-background--active: color-mix(in srgb, var(--dev-only), black 16%);
+    --dsc-button-color--hover: var(--dev-only-text);
+  }
+
+  & > label:has(input:checked) {
+    --dsc-button-background: var(--dev-only-text);
+    --dsc-button-background--hover: var(--dev-only-text);
+    --dsc-button-background--active: var(--dev-only-text);
+    --dsc-button-color: var(--dev-only);
+    --dsc-button-color--hover: var(--dev-only);
+    --dsc-button-color--active: var(--dev-only);
+  }
+
+  & :global(.ds-spinner) {
+    color: var(--dev-only-text);
+  }
+}

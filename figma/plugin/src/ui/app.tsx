@@ -6,6 +6,7 @@ import { version } from '../../package.json';
 import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
 import { AboutView } from './about/about';
+import { ChangeStyleToggle } from './components/value/change-style-toggle';
 import { HomeView } from './home/home';
 import layout from './layout.module.css';
 import { onPluginMessage, postToPlugin } from './lib/plugin-messages';
@@ -90,6 +91,7 @@ function App() {
       <div className={layout.app}>
         <header>
           <Heading>{WIZARD_TITLES[wizard.mode]}</Heading>
+          {DEV_MODE && <ChangeStyleToggle />}
         </header>
         <Wizard
           key={wizard.key}

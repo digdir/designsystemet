@@ -89,11 +89,7 @@ export function HomeView({
       </div>
 
       {maintainerUtilities.length > 0 && (
-        <UtilitySection
-          id='home-maintainer-utilities'
-          title='For maintainers'
-          description='Internal tools for the UI kit’s source file. Hidden in releases.'
-        >
+        <UtilitySection label='For maintainers'>
           {maintainerUtilities}
         </UtilitySection>
       )}
@@ -137,28 +133,19 @@ function MainCard({
   );
 }
 
+/** Without a heading, as the yellow cards say they're dev-only; `label` names the section for screen readers. */
 function UtilitySection({
-  id,
-  title,
-  description,
+  label,
   children,
 }: {
-  id: string;
-  title: string;
-  description?: string;
+  label: string;
   children: Utility[];
 }): React.JSX.Element {
   return (
-    <section className={classes.utilities} aria-labelledby={id}>
-      <Heading level={2} data-size='xs' id={id}>
-        {title}
-      </Heading>
-      {description && <Paragraph data-size='sm'>{description}</Paragraph>}
-      <div className={classes.utilityGrid}>
-        {children.map((utility) => (
-          <UtilityCard key={utility.label} {...utility} />
-        ))}
-      </div>
+    <section className={classes.utilities} aria-label={label}>
+      {children.map((utility) => (
+        <UtilityCard key={utility.label} {...utility} />
+      ))}
     </section>
   );
 }
@@ -171,7 +158,8 @@ function UtilityCard({
   busyLabel,
 }: Utility): React.JSX.Element {
   return (
-    <Card asChild className={classes.utilityCard}>
+    // Only maintainers' utilities, which are hidden in releases.
+    <Card asChild className={`${classes.utilityCard} ${shared.devOnly}`}>
       <button
         type='button'
         onClick={onClick}
@@ -179,11 +167,7 @@ function UtilityCard({
         aria-disabled={busyLabel ? true : undefined}
       >
         <span aria-hidden className={shared.cardIcon}>
-          {busyLabel ? (
-            <Spinner data-color='accent' aria-hidden data-size='md' />
-          ) : (
-            icon
-          )}
+          {busyLabel ? <Spinner aria-hidden data-size='md' /> : icon}
         </span>
         <span className={classes.utilityLabel}>{busyLabel ?? label}</span>
         {note && !busyLabel && (

@@ -3,7 +3,11 @@ import classes from './value.module.css';
 
 export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   if (!value) {
-    return <span className={classes.none}>none</span>;
+    return (
+      <span className={classes.none}>
+        <span className={classes.valueText}>none</span>
+      </span>
+    );
   }
   return (
     <span className={classes.value}>
@@ -16,7 +20,7 @@ export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
           style={{ '--swatch': value.color } as React.CSSProperties}
         />
       )}
-      {value.text}
+      <span className={classes.valueText}>{value.text}</span>
     </span>
   );
 }

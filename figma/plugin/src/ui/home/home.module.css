@@ -50,16 +50,10 @@
 }
 
 .utilities {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-4);
-  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
-}
-
-.utilityGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-size-4);
+  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
 }
 
 .utilityCard {
@@ -78,6 +72,5 @@
 
 .utilityNote {
   margin-top: calc(var(--ds-size-2) * -1);
-  color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-minus-1);
 }
