@@ -4,7 +4,7 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 
 ## How the plugin updates a file
 
-**Import** and **Migrate**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard/wizard.tsx)) that does it step by step. Each step the user takes shows where it is, e.g. "Step 2 of 3". Updating the file and Done aren't counted, and the progress while the plugin works has no step numbers. The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
+**Import** and **Migrate**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/wizard/wizard.tsx), with its state in [use-wizard.ts](./src/ui/wizard/use-wizard.ts)) that does it step by step. Each step the user takes shows where it is, e.g. "Step 2 of 3". Updating the file and Done aren't counted, and the progress while the plugin works has no step numbers. The steps depend on what's needed ([steps.ts](./src/ui/wizard/steps.ts)):
 
 1. **Choose a migration** (Migrate only): every migration as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. When only one is due, it's chosen and the step is skipped; going back from the next step shows the list. If the file lacks variables the migration requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
 2. **Add your config:** upload the config, or paste it. A line under the upload names the file and its themes.
@@ -34,7 +34,7 @@ The Color collection has a mode per color, and its colors are always the config'
 
 The preview and the log show what the import changes, and what it kept. In the development build (`pnpm watch`), the log also has how long each step took.
 
-The plugin explains this and Migrate to users in [the about view](./src/ui/views/about/about.tsx), opened with **How it works** on the start view. Keep the two in sync.
+The plugin explains this and Migrate to users in [the about view](./src/ui/about/about.tsx), opened with **How it works** on the start view. Keep the two in sync.
 
 ### Limitations
 
@@ -112,6 +112,10 @@ Other scripts, run in this folder:
   - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file.
   - [migrate](./src/plugin/migrate): updates the layers in a copy of the UI kit, see [Migrations](#migrations).
 - [src/ui](./src/ui): the plugin window, in React with Designsystemet. It's built into one HTML file, as Figma requires.
+  - [home](./src/ui/home), [about](./src/ui/about) and [wizard](./src/ui/wizard): the views. In the wizard, [use-wizard.ts](./src/ui/wizard/use-wizard.ts) has the state and what the buttons do, [wizard.tsx](./src/ui/wizard/wizard.tsx) shows the step, and each step's parts are beside it, e.g. [log](./src/ui/wizard/log).
+  - [components](./src/ui/components): parts several views use, e.g. the before/after lines.
+  - [lib](./src/ui/lib): messages to the plugin, and copying to the clipboard.
+  - Styles are CSS modules beside their component. [app.css](./src/ui/app.css) and [layout.module.css](./src/ui/layout.module.css) have what the whole window uses.
 - [src/types.ts](./src/types.ts): the messages between the UI and the plugin.
 
 ## Testing in Figma

@@ -1,0 +1,45 @@
+/* A part of the work in the preview and the log, set apart by a line and a heading with the part's icon. */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  margin-block-start: var(--ds-size-3);
+  padding-block-start: var(--ds-size-5);
+  border-block-start: 1px solid var(--ds-color-border-default);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-3);
+}
+
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-size-9);
+  height: var(--ds-size-9);
+  border-radius: 50%;
+  background: var(--ds-color-surface-tinted);
+  color: var(--ds-color-text-default);
+
+  & svg {
+    width: var(--ds-size-6);
+    height: var(--ds-size-6);
+  }
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+
+  & > * {
+    margin: 0;
+  }
+}
+
+.summary {
+  color: var(--ds-color-text-subtle);
+}

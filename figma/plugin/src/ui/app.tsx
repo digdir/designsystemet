@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 import { version } from '../../package.json';
 import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
+import { AboutView } from './about/about';
+import { HomeView } from './home/home';
 import layout from './layout.module.css';
-import { onPluginMessage, postToPlugin } from './plugin-messages';
-import { AboutView } from './views/about/about';
-import { HomeView } from './views/home/home';
-import { Wizard } from './views/wizard/wizard';
-import { isNeeded, type WizardMode } from './wizard-steps';
+import { onPluginMessage, postToPlugin } from './lib/plugin-messages';
+import { isNeeded, type WizardMode } from './wizard/steps';
+import { Wizard } from './wizard/wizard';
 
 // The wizard's title, by what it was opened for.
 const WIZARD_TITLES: Record<WizardMode, string> = {

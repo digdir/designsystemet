@@ -1,0 +1,6 @@
+/* What to check, at the top of the migrations in the log. */
+.whatToCheck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
