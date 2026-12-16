@@ -1,7 +1,100 @@
 {
   "releases": [
     {
+      "version": "1.26.0",
+      "changes": [
+        {
+          "type": "minor",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Focus**: Add helper class `ds-focus--hide` for hiding the focus ring on an element. Use it when a parent element shows the focus ring on behalf of a child, such as a chip showing focus instead of its inner input. ([#5755](https://github.com/digdir/designsystemet/pull/5755))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css",
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**clickdelegatefor**: The hovered delegate target now sets attribute `data-clickdelegatehover`. The `.:click-delegate-hover` class is deprecated since CSS modules can rename it. ([#5735](https://github.com/digdir/designsystemet/pull/5735))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Dialog**: Use native scroll prevention for modal dialogs in Chrome, Edge, and Firefox, and apply `overflow: hidden` to `body` only in Safari. This prevents page jumps when the scrollbar disappears. ([#5744](https://github.com/digdir/designsystemet/pull/5744))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**Field, Fieldset**: Better DOM performance for pages with may fields or fieldsets and for browsers supporting native `field-sizing: content`. Behavior and styling is unchanged. ([#5755](https://github.com/digdir/designsystemet/pull/5755))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Fieldset, Suggestion, Table**: Better CSS performance for large tables, fieldsets and suggestion in Chrome and Edge. The styling is unchanged. ([#5755](https://github.com/digdir/designsystemet/pull/5755))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Focus**: Better CSS performance for focus styles. Styling is unchanged. ([#5755](https://github.com/digdir/designsystemet/pull/5755))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Input**: Hover effect now renders with better performance. (thanks [@torgeirf](https://github.com/torgeirf)) ([#5735](https://github.com/digdir/designsystemet/pull/5735))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**link, skip-link, tooltip**: Adjust colors when using `forced-colors`. ([#5769](https://github.com/digdir/designsystemet/pull/5769))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**List**: Bullets and numbers now show when a CSS reset such as Tailwind Preflight sets `list-style: none`. ([#5742](https://github.com/digdir/designsystemet/pull/5742))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css"
+          ],
+          "markdown": "**Popover, Tooltip**: Arrow is no longer above the floating element. ([#5739](https://github.com/digdir/designsystemet/pull/5739))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web"
+          ],
+          "markdown": "**Tooltip**: Now inherits `data-color` from the nearest ancestor, unless a closer `data-color-scheme` resets it. ([#5760](https://github.com/digdir/designsystemet/pull/5760))"
+        },
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-web",
+            "@digdir/designsystemet-react",
+            "@digdir/designsystemet"
+          ],
+          "markdown": "Update npm non-major dependencies ([#5749](https://github.com/digdir/designsystemet/pull/5749))"
+        }
+      ]
+    },
+    {
       "version": "1.25.0",
+      "date": "2026-12-07",
       "changes": [
         {
           "type": "minor",
