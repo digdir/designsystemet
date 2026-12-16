@@ -17,7 +17,7 @@ description: Repo-wide conventions for designsystemet.no — the project name in
 
 ## Changesets
 
-- Before you write or review a changeset, read `.changeset/README.md`. It has when a pull request needs one and how to write it, also for Figma and for patterns and best practices.
+- Every user-facing change to a published package needs a changeset, and a chore in a package needs an empty one. Before you write or review a changeset, read `.changeset/README.md`. It has when a pull request needs one and how to write it, also for Figma and for patterns and best practices.
 
 ## Dependencies
 

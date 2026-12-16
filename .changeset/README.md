@@ -4,8 +4,8 @@ A changeset describes a change for the people who use designsystemet.no. Its tex
 
 ## When a pull request needs one
 
-- Every change users notice in a published package: `packages/cli`, `packages/css`, `packages/react`, `packages/types` or `packages/web`. Breaking changes are `major` and say what the user must do.
-- A chore or internal change in `packages/cli`, `packages/css`, `packages/react` or `packages/web` that doesn't affect users needs an empty changeset to pass the check: a file in `.changeset/` with only two `---` lines. Changes only to READMEs, `.mdx` files, stories (`*.stories.tsx`, `*.chromatic.tsx`) or tests (`*.test.ts`, `*.test.tsx`) don't need one.
+- Every user-facing change to a published package. Breaking changes are `major` and say what the user must do.
+- A chore or internal change in a package that doesn't affect users needs an empty changeset if the check asks for one: a file in `.changeset/` with only two `---` lines.
 - A change to the Figma plugin or the Figma UI kit, see [Figma plugin and UI kit](#figma-plugin-and-ui-kit).
 - A change to a pattern or best practice on designsystemet.no, see [Patterns and best practices](#patterns-and-best-practices).
 

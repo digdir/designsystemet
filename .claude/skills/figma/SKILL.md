@@ -34,5 +34,5 @@ The UI kit itself is a Figma file, not code. In this repo, `figma/ui-kit/` only 
 
 ## Changesets for Figma
 
-- Before you write or review a `figma-plugin` or `figma-ui-kit` changeset, read `.changeset/README.md`, including its Figma section.
+- A change to the plugin needs a `figma-plugin` changeset. A CLI or CSS change that alters variables, their values, or which variables the components use, also needs a `figma-ui-kit` changeset. Before you write or review one, read `.changeset/README.md`, including its Figma section.
 - If you have a connector for Figma, ask for a link to the Figma file, and check that a `figma-ui-kit` changeset matches what is changed there: the components, variables and values it names.
