@@ -1,6 +1,5 @@
 /*
- * A change, a line each: the old value after a minus, struck through and red, the new one after a plus, green.
- * The marks and the line through tell them apart, as red and green alone are hard to tell apart for many.
+ * The marks and the line through tell old from new, as red and green alone are hard to tell apart for many.
  * A line without `data-change`, e.g. a renamed mode, has neither.
  */
 .lines {
@@ -34,7 +33,6 @@
   border-radius: var(--ds-border-radius-sm);
 }
 
-/* A box in the line's color: red for a minus, green for a plus. */
 .mark {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,5 @@
-// The parts of the file the import reads, as plain data. It's read once before anything changes, so the import can be
-// planned from it without asking Figma again, and read again before applying, to check that nothing has changed
-// since (see fingerprint).
+// The parts of the file the import reads, as plain data. Read once to plan the import without asking Figma again, and
+// again before applying, to check that nothing has changed since (see fileFingerprint).
 
 import { fingerprint } from '../../engine/fingerprint';
 import type { Pause } from '../../engine/pause';
@@ -14,7 +13,6 @@ export type FileState = {
   fonts: FontName[];
 };
 
-/** The variables in the file. */
 export type VariableState = {
   collections: Map<string, CollectionEntry>;
   variables: Map<string, VariableEntry>;

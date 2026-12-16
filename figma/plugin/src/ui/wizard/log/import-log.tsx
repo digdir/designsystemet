@@ -37,7 +37,6 @@ const ACTION_NAMES: Record<ImportAction, string> = {
   created: 'Created',
 };
 
-// Errors and warnings first, then what the import changed, by collection and style type, then the timings.
 // CopyLogButton in the footer copies it as Markdown, with the migrations and without the timings.
 export function ImportLogView({
   notifications,
@@ -101,10 +100,7 @@ export function ImportLogView({
   );
 }
 
-/**
- * Copies the log, as Markdown for an issue; see `formatLog`. Says "Copied" for a moment, or "Could not copy" until
- * clicked again.
- */
+/** Says "Copied" for a moment, or "Could not copy" until clicked again. */
 export function CopyLogButton({
   log,
 }: {
@@ -113,7 +109,6 @@ export function CopyLogButton({
 }): React.JSX.Element {
   // Null before copying, then whether it was copied.
   const [copied, setCopied] = useState<boolean | null>(null);
-  // While copying, the button shows a spinner and ignores clicks.
   const [copying, setCopying] = useState(false);
   const copy = async () => {
     if (copying) return;
@@ -248,7 +243,6 @@ function ImportChanges({
   );
 }
 
-/** A collection's changes, closed at first. */
 function ImportChangeGroupView({
   group,
 }: {
@@ -335,10 +329,6 @@ function ImportNames({
   );
 }
 
-/**
- * Each name in a row, then its values, a line per mode or field: the old value and the new one when updated, the
- * value it got when created.
- */
 function ImportValues({
   items,
   action,

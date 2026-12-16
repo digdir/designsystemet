@@ -1,5 +1,3 @@
-// Parses a token color value into a Figma RGBA object for variable/effect values.
-
 export function parseColorValue(value: unknown): RGBA | null {
   if (typeof value !== 'string') {
     return null;

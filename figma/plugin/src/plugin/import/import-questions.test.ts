@@ -1,5 +1,5 @@
-// The questions an import asks, and what it does with the answers. Each default is what the import did before it
-// asked: keep what the user made, and remove and add modes rather than rename them.
+// The questions an import asks, and what it does with the answers. The defaults keep what the user made, and remove
+// and add modes rather than rename them.
 
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -6,7 +6,6 @@
   color: var(--ds-color-base-default);
 }
 
-/* The card that opens what changed: icon, text and an arrow in a row. */
 .card {
   display: flex;
   flex-direction: row;
@@ -38,7 +37,6 @@
   height: var(--ds-size-6);
 }
 
-/* The version saved before the changes, between the message and the card. */
 .restore {
   width: min(28rem, 100%);
   box-sizing: border-box;
@@ -49,7 +47,6 @@
   }
 }
 
-/* Next steps, under the card, as wide as it. */
 .nextSteps {
   display: flex;
   flex-direction: column;

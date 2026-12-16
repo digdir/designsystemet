@@ -1,7 +1,6 @@
 import type { ImportValue } from '../../../types';
 import classes from './value.module.css';
 
-/** A value, with a swatch when it has a color. Used by the import log and the UI kit update. */
 export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   if (!value) {
     return <span className={classes.none}>none</span>;
@@ -22,7 +21,6 @@ export function Value({ value }: { value?: ImportValue }): React.JSX.Element {
   );
 }
 
-/** A list of `ChangeLine`s, a line each. */
 export function ChangeLines({
   children,
 }: {
@@ -32,9 +30,8 @@ export function ChangeLines({
 }
 
 /**
- * One line of a change: what goes after a minus, struck through and red, what comes after a plus, green. The marks
- * and the line through tell them apart, not only the colors. Without `change`, a plain line, e.g. a renamed mode.
- * `label` is for screen readers, e.g. "Before:", when the heading above doesn't say it. Goes in `ChangeLines`.
+ * Without `change`, a plain line, e.g. a renamed mode. `label` is for screen readers, e.g. "Before:", when the
+ * heading above doesn't say it. Goes in `ChangeLines`.
  */
 export function ChangeLine({
   change,
@@ -63,7 +60,6 @@ export function ChangeLine({
   );
 }
 
-/** From and to, a line each: the old value struck through, then the new one. */
 export function ValueChange({
   from,
   to,

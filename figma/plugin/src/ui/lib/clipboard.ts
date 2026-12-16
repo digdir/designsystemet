@@ -1,7 +1,7 @@
 // Not the repo's ClipboardButton (@internal/components): it only uses the Clipboard API, which Figma blocks, has no
 // failure state, and brings react-i18next and CSS modules the plugin doesn't use.
 
-/** Copies text to the clipboard, from a hidden textarea if the Clipboard API fails. Returns whether it worked. */
+/** Falls back to a hidden textarea if the Clipboard API fails. Returns whether it worked. */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

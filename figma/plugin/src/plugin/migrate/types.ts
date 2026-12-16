@@ -27,7 +27,6 @@ export type MigrationChange = MigrationChangeSummary & {
   componentId?: string;
 };
 
-/** What a migration found and did. */
 export type MigrationLog = {
   /** The changes, each with how many layers it applies to. Added with `countChange`. */
   changes: Map<string, MigrationChange>;

@@ -96,7 +96,7 @@ export function planVariables(
     ops.push(op);
   };
 
-  // Collections and their modes. A name used twice is the last collection with it, as before plan and apply.
+  // A name used twice is the last collection with it.
   const collectionByName = new Map(
     [...state.collections.values()].map((collection) => [
       collection.name,
@@ -380,9 +380,7 @@ function planCollectionModes(
   const add = [...plan.add];
 
   // Was a mode the import made renamed? Asked for each mode the config drops while it adds others. A rename keeps
-  // the mode, so layers set to it keep it, with the new values. By default the mode is removed and the new one added.
-  // Not asked in an ordered collection, i.e. Color: the colors are the config's, and the UI kit's are only examples,
-  // so the import decides; see below.
+  // the mode, so layers set to it keep it. Not asked in Color, whose colors come from the config.
   // `chosen` when the user said the mode was renamed; the others are only renamed because Figma can't move a mode or
   // leave a collection without one.
   const renames: Array<{

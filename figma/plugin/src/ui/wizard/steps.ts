@@ -1,11 +1,10 @@
-// Which steps the wizard has, and what the file needs. Pure, so the wizard's steps can be tested without a UI.
+// Pure, so the wizard's steps can be tested without a UI.
 
 import type { MigrationInfo } from '../../types';
 
-/** What the wizard was opened for, from the start view: import the theme, or update the UI kit. */
 export type WizardMode = 'import' | 'update';
 
-/** The parts of the work. A UI kit update that needs variables from a newer config imports it too. */
+/** A UI kit update that needs variables from a newer config imports it too. */
 export type WizardScope = { import: boolean; update: boolean };
 
 export type StepId = 'updates' | 'import' | 'preview' | 'applying' | 'done';
@@ -19,15 +18,12 @@ export const STEP_TITLES: Record<StepId, string> = {
   done: 'Done',
 };
 
-/** The scope a mode starts with. Updating the UI kit adds the import when the chosen update needs it. */
+/** Updating the UI kit adds the import when the chosen update needs it. */
 export function initialScope(mode: WizardMode): WizardScope {
   return { import: mode === 'import', update: mode === 'update' };
 }
 
-/**
- * The wizard's steps, in order: choosing a UI kit update, the import when it's in scope, then preview, apply and
- * done. `choose: false` leaves out choosing, when the only update due was chosen for the user.
- */
+/** `choose: false` leaves out choosing, when the only update due was chosen for the user. */
 export function wizardSteps({
   mode,
   scope,

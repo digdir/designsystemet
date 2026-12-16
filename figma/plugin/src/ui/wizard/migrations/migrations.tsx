@@ -11,9 +11,7 @@ import { ValueChange } from '../../components/value/value';
 import { postToPlugin } from '../../lib/plugin-messages';
 import classes from './migrations.module.css';
 
-// How a UI kit update's changes are shown, in the wizard's preview and log.
-
-/** What the migrations didn't find, e.g. a page or a variable, without duplicates. */
+/** E.g. a page or a variable, without duplicates. */
 export function notFound(summaries: MigrationSummary[]): string[] {
   return [
     ...new Set(
@@ -22,7 +20,6 @@ export function notFound(summaries: MigrationSummary[]): string[] {
   ];
 }
 
-/** What the migrations didn't find, under their summaries. */
 export function NotFound({
   warnings,
 }: {
@@ -153,7 +150,6 @@ export function MigrationSummaryView({
   );
 }
 
-/** A component's changes: what changed and on how many layers, then the old value and the new one, a line each. */
 function ChangeList({
   changes,
 }: {

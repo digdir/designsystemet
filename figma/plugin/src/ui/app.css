@@ -1,13 +1,8 @@
-/* Base styles for the whole plugin UI. Each view's own styles are in its CSS module. */
-
 :root {
   color-scheme: light dark;
 }
 
-/*
- * The app fills the plugin window, and only its views scroll. 100%, not 100vh: in Figma, 100vh can be shorter
- * than the window, e.g. on a small screen, which left a gap and a second scrollbar below the app.
- */
+/* Only the views scroll. 100%, not 100vh: in Figma, 100vh can be shorter than the window, e.g. on a small screen. */
 html,
 body,
 #root {

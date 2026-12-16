@@ -10,15 +10,12 @@ import pkg from '../../../../package.json';
 import type { QuestionOption } from '../../engine/questions';
 
 /**
- * What the import stores on a variable, style or collection, as JSON under one plugin data key. More fields can be
- * added later (e.g. the CSS variable a variable is built as) without new keys. Fields are only ever added: a file
- * keeps what other plugin versions wrote, so readers check each field and writers keep fields they don't know.
+ * What the import stores on a variable, style or collection, as JSON under one plugin data key. Fields are only ever
+ * added: a file keeps what other plugin versions wrote, so readers check each field and writers keep fields they don't
+ * know.
  */
 export type ImportData = {
-  /**
-   * The version of the plugin that last wrote the item. Set on every write, so a variable or style that has it
-   * was created by the import, or taken over from an earlier import.
-   */
+  /** Set on every write, so a variable or style that has it was created or taken over by the import. */
   pluginVersion?: string;
   /**
    * On variables and styles: the name the import gave the item. An item renamed after the import, or duplicated
@@ -68,9 +65,8 @@ export function updateImportData(
 }
 
 /**
- * Whether the import created this variable or style, or took it over from an earlier import, and it still has the
- * name the import gave it. One renamed since, or a duplicate under a new name, counts as made by hand. Data written
- * before names were stored has none, and counts as the import's.
+ * Whether the import created or took over this variable or style, and it still has the name the import gave it. Data
+ * written before names were stored has none, and counts as the import's.
  */
 export function isManaged(item: NamedPluginDataItem): boolean {
   const { pluginVersion, name } = readImportData(item);
@@ -85,7 +81,6 @@ export function markManaged(item: NamedPluginDataItem): void {
   updateImportData(item, { name: item.name });
 }
 
-/** The IDs of the collection's modes the import created. */
 export function managedModeIds(collection: PluginDataItem): Set<string> {
   const { modes } = readImportData(collection);
   return new Set(
@@ -117,10 +112,9 @@ export type ModePlan = {
 };
 
 /**
- * How to make a collection's modes match the config. Only modes the import created are removed or renamed, so a
- * mode made by hand is never touched, even one called "Mode 1" in a collection made by hand with a name from the
- * config. When every existing mode would be removed, as a collection always has a mode, one is renamed to a mode
- * the config adds instead, e.g. the mode Figma gives a collection the import creates.
+ * How to make a collection's modes match the config. Only modes the import created are removed or renamed, so a mode
+ * made by hand is never touched, even one called "Mode 1". When every existing mode would be removed, one is renamed
+ * to a mode the config adds instead, as a collection always has a mode.
  */
 export function planModes(
   existing: Mode[],
@@ -206,7 +200,6 @@ export function groupOptions(
   }));
 }
 
-/** The IDs of the items in the chosen groups. */
 export function idsInGroups(
   groups: Map<string, Named[]>,
   chosen: string[],

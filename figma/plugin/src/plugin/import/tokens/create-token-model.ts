@@ -25,12 +25,10 @@ export async function createTokenModel(
   await onStep('Validating config');
   const parsedConfig = parseConfig<ConfigSchema>(configText);
 
-  // Validate the config against the public/external schema first, so configs using non-exposed
-  // fields are rejected with a user-facing error. The normalized result (shorthands expanded,
-  // public defaults applied) is then passed on to the full schema, which fills in the internal defaults.
+  // The public schema first, so configs using internal fields are rejected with a user-facing error. The full schema
+  // then fills in the internal defaults.
   const externalConfig = validateConfig(externalConfigSchema, parsedConfig);
 
-  // Populate internal defaults from the sanitized public configuration.
   const config = validateConfig<ConfigSchema>(configSchema, externalConfig);
 
   // `themes` is optional in the config, but the plugin creates everything from themes.

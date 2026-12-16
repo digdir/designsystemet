@@ -1,5 +1,3 @@
-// What the import log shows above and below its changes: errors and warnings as alerts, the rest folded.
-
 import type { Notification } from '../../../types';
 import type { Result } from '../types';
 
@@ -29,7 +27,6 @@ export const keptNotification = (kept: string[]): Notification[] =>
       ]
     : [];
 
-/** The result's error, warnings, what was kept, and the timings when they're shown. */
 export function notifications(
   result: Result,
   showTimings: boolean,

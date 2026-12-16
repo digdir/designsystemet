@@ -5,7 +5,6 @@ type Plan = {
   type: 'plan';
   /** Goes up with each request; the result has it, so the UI can drop results of older requests. */
   requestId: number;
-  /** The config to import. */
   config?: string;
   /** The UI kit updates to plan. They run oldest first, whatever the order here. */
   migrationIds?: string[];
@@ -32,7 +31,6 @@ type PlanResult = {
   status: 'success' | 'error';
   /** The plan to apply, on success. */
   planId?: string;
-  /** What went wrong, on error. */
   message?: string;
   /** For an import: why it can't run, e.g. fonts that aren't in Figma. Then it can't be applied. */
   blockers?: string[];

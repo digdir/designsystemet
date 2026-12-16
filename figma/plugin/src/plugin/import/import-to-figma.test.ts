@@ -1,6 +1,5 @@
-// These tests record what the import does today, run against a stand-in for Figma (src/test/fake-figma.ts). They're
-// the safety net while the import is split into plan and apply. Where today's behaviour is known to be wrong, the test
-// says so, and the step that fixes it changes the test.
+// These tests record what the import does, run against a stand-in for Figma (src/test/fake-figma.ts). Where its
+// behaviour is known to be wrong, the test says so.
 
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -292,8 +291,7 @@ describe('importToFigma, as it is today', () => {
       config({ primary: '#0062BA', neutral: '#24272B' }),
     );
 
-    // The first mode is Figma's default color, so it's primary, the config's first color, as in the CSS. Before,
-    // the colors kept were left first, which made neutral the default.
+    // The first mode is Figma's default color, so it's primary, the config's first color, as in the CSS.
     expect(modesOf()[FIGMA_COLLECTION.COLOR]).toMatchInlineSnapshot(`
       [
         "primary",

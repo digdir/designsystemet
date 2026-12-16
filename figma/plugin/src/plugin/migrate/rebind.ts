@@ -65,7 +65,6 @@ export type PaintProperty = 'fill' | 'stroke' | 'text';
 
 export type PaintContext = LayerContext & {
   property: PaintProperty;
-  /** The variable the paint is bound to. */
   variable: VariableRef;
 };
 
@@ -102,7 +101,6 @@ export type PreparedRebind = {
   nodes: Map<string, SceneNode>;
 };
 
-/** Rebinds the paints in the target components. In a dry run, only logs what would change. */
 export async function rebindComponents(
   targets: ComponentTarget[],
   rules: RebindRules,
@@ -330,9 +328,8 @@ function applyRebind(
 }
 
 /**
- * Finds the target components in the file, and warns about each one that isn't there. See find.ts. Pages are only
- * loaded when their components are needed: the pages found, and when a page is missing, the other pages, to find it
- * by its components.
+ * See find.ts. Pages are only loaded when their components are needed: the pages found, and when a page is missing,
+ * the other pages, to find it by its components.
  */
 export async function findComponents(
   targets: ComponentTarget[],
@@ -432,7 +429,6 @@ export async function createVariableIndex() {
     /** The file's own variables' IDs, by `refName`. */
     local: localIds,
     colorSchemes: colorSchemeModes(collections),
-    /** One of the file's own variables, by ID. */
     byId: (id: string): Variable | undefined => byId.get(id),
     find: (ref: VariableRef): Variable | undefined => local.get(refName(ref)),
     resolve: async (id: string): Promise<VariableRef | null> => {

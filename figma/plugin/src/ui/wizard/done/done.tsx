@@ -12,7 +12,6 @@ import type { Result } from '../types';
 import classes from './done.module.css';
 import { couldntRun, doneTitle } from './outcome';
 
-/** The done step: how it went, how to go back, what changed in short, and what to do next. */
 export function DoneStep({
   result,
   imported,
@@ -72,7 +71,6 @@ export function DoneStep({
   );
 }
 
-// Shown when an import or a UI kit update has finished: how to go back, and a card that opens what it changed.
 function FinishedView({
   title,
   message,
@@ -84,15 +82,13 @@ function FinishedView({
 }: {
   title: string;
   message: string;
-  /** What changed in short, on the card, e.g. `1,045 changes, 2 warnings`. */
+  /** E.g. `1,045 changes, 2 warnings`. */
   summary: string;
-  /** Whether there are warnings, which colors the summary. */
+  /** Colors the summary. */
   warning?: boolean;
-  /** Opens what changed. */
   onShowLog: () => void;
-  /** How to go back to the version saved before, above the card, so it's seen: testers missed it under the card. */
+  /** Above the card, so it's seen: testers missed it under the card. */
   restorePoint?: React.ReactNode;
-  /** Shown under the card, e.g. what to do next. */
   children?: React.ReactNode;
 }): React.JSX.Element {
   return (
@@ -132,7 +128,7 @@ function FinishedView({
   );
 }
 
-/** What changed in short, for the done step's card. Each part is named when both ran. */
+/** Each part is named when both ran. */
 function doneSummary(imported: boolean, result: Result): string {
   const parts = [
     imported && {

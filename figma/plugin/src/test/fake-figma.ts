@@ -3,7 +3,7 @@
 //
 // It's written from how Figma behaves, not from the plugin's own code, so tests that run the import against it check
 // the import, not the plugin against itself. Where Figma's behaviour hasn't been checked in Figma, the code says
-// "Unchecked". Those are listed under "To check in Figma" in the plugin wizard plan; once checked, update this file.
+// "Unchecked"; once checked in Figma, update this file.
 // Checked against Figma's docs, help center and forum on 2026-12-03; error messages are made up unless noted, so tests
 // should check that a call throws, not its message.
 
@@ -667,16 +667,13 @@ export function createFakeFigma({
     loadedFonts,
     storage,
     writes,
-    /** Sets every write count back to 0. */
     resetWrites: () => {
       writes.values = 0;
       writes.textStyles = 0;
       writes.effectStyles = 0;
     },
-    /** A variable's value with aliases followed in each collection's default mode. */
     resolveDefault,
     pages,
-    /** Adds a layer, e.g. a frame, to a page or layer. */
     addLayer: (
       parent: FakeNode,
       name: string,

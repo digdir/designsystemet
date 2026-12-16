@@ -1,7 +1,5 @@
 // Plans a rebind from the layers as read (layers.ts), without asking Figma: which paints get which variables, which
-// modes are cleared, and the rows the preview counts. Main components are planned first. Layers in instances of a
-// target component follow them, so only overrides are changed there. Layers in instances of other components are
-// changed in place, which overrides them.
+// modes are cleared, and the rows the preview counts. The order and the override rules are in rebind.ts.
 
 import { describeValue } from '../engine/describe-value';
 import { fingerprint } from '../engine/fingerprint';
@@ -84,8 +82,6 @@ const WHAT: Record<PaintProperty, string> = {
 };
 
 /**
- * Plans the changes to the layers.
- *
  * @param unavailableFonts Fonts that can't be loaded, as `family style`. Text in them is left out, with a warning.
  */
 export async function planRebind(

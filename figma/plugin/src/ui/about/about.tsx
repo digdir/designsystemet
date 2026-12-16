@@ -6,8 +6,7 @@ import classes from './about.module.css';
 const SLACK_URL = 'https://www.designsystemet.no/slack';
 const FIGMA_PRICING_URL = 'https://www.figma.com/pricing/';
 
-// Explains what the plugin's tools do to the file, in short groups that are easy to scan. Opened with How it works
-// on the start view. Keep in sync with the README.
+// Keep in sync with the README.
 export function AboutView(): React.JSX.Element {
   return (
     <div className={`${layout.view} ${classes.view}`}>
@@ -146,7 +145,6 @@ export function AboutView(): React.JSX.Element {
   );
 }
 
-// A small heading and a list, e.g. what a tool changes.
 function AboutGroup({
   title,
   ordered = false,

@@ -1,5 +1,3 @@
-// How an Apply went, for the done step and the screen-reader status.
-
 import type { Result } from '../types';
 
 /** The migrations that stopped with an error when applied, e.g. a page that was deleted. The rest were applied. */

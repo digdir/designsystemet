@@ -4,7 +4,6 @@
 import type { LayerContext, RebindRules } from './rebind';
 import type { VariableRef } from './types';
 
-/** A fill or stroke, as far as a migration needs it. */
 export type PaintSnap = {
   type: Paint['type'];
   /** The paint as read, to write back with changes. */
@@ -41,7 +40,6 @@ export type LayerSnap = {
   context: LayerContext;
   /** In an instance, so it follows the instance's main component, unless it's overridden. */
   inInstance: boolean;
-  /** For an instance: its main component's ID. */
   mainComponentId?: string | null;
   /** Not set for a layer without fills. `mixed` for different fills in different ranges. */
   fills?: PaintSnap[] | 'mixed';
@@ -191,7 +189,6 @@ export async function readLayers(
     }
   }
 
-  // What each variable a paint is bound to is called.
   const refs = new Map<string, VariableRef | null>();
   for (const layer of layers) {
     for (const paint of allPaints(layer)) {
@@ -203,7 +200,6 @@ export async function readLayers(
   return { layers, variables: { refs, local: variables.local }, nodes };
 }
 
-/** A layer's fills, strokes and text ranges, as a plan reads them. */
 export function readPaints(
   node: SceneNode,
 ): Pick<LayerSnap, 'fills' | 'strokes' | 'text'> {
@@ -213,7 +209,7 @@ export function readPaints(
   result.fills =
     node.fills === figma.mixed ? 'mixed' : node.fills.map(readPaint);
   if (node.type === 'TEXT') {
-    // Text can have different colors in different ranges. Empty text has no ranges, only its fills.
+    // Text can have different colors in different ranges.
     const empty = node.characters.length === 0;
     result.text = {
       empty,
@@ -252,7 +248,6 @@ function readPaint(paint: Paint): PaintSnap {
   };
 }
 
-/** Every paint of a layer: fills, strokes, and the fills of each text range. */
 export function allPaints(layer: LayerSnap): PaintSnap[] {
   return [
     ...(Array.isArray(layer.fills) ? layer.fills : []),
@@ -261,7 +256,6 @@ export function allPaints(layer: LayerSnap): PaintSnap[] {
   ];
 }
 
-/** A paint's color as hex, e.g. `#262626`. */
 export function toHex({ r, g, b }: RGB): string {
   return `#${[r, g, b]
     .map((channel) =>

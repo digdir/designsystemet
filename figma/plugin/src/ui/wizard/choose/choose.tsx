@@ -5,7 +5,6 @@ import { ProgressView } from '../progress/progress';
 import { formatDate, updateStatus } from '../steps';
 import classes from './choose.module.css';
 
-/** Choose a migration: what a migration is, then the migrations, or why they couldn't be listed. */
 export function ChooseStep({
   available,
   listError,
@@ -38,7 +37,6 @@ export function ChooseStep({
   );
 }
 
-/** The UI kit updates as cards, oldest first, each with its status in this file. Choosing one goes on with it. */
 function MigrationList({
   available,
   onChoose,

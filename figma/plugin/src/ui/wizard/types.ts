@@ -1,5 +1,3 @@
-// The wizard's state, shared by its hook and its steps.
-
 import type { ImportChange, MigrationSummary } from '../../types';
 import type { Progress } from './progress/progress';
 import type { StepId, WizardScope } from './steps';

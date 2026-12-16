@@ -183,10 +183,8 @@ export async function preloadAllFonts(
   fontFamilies: Iterable<string>,
   fontCache: FontCache,
 ): Promise<void> {
-  // Load every available style for each font family we will use.
-  // This covers styles already on bound text styles (e.g. "Bold" from a previous
-  // import) that Figma will try to re-apply as soon as the font-family variable
-  // value is updated.
+  // Every style, as Figma re-applies the style a bound text style has (e.g. "Bold") as soon as a font-family variable
+  // changes.
   for (const family of new Set(fontFamilies)) {
     const allStyles = fontCache.availableFonts.filter(
       (f) => f.fontName.family === family,
@@ -237,7 +235,6 @@ function normalizeFontStyle(style: string): string {
   return style.toLowerCase().replace(/\s+/g, '');
 }
 
-/** Every style Figma has of these font families. */
 export function fontsOfFamilies(
   fonts: FontName[],
   families: Iterable<string>,

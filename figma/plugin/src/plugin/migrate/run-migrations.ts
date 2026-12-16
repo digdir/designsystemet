@@ -176,7 +176,6 @@ export type RunOptions = {
   expect?: Record<string, string>;
   /** When applying: called once, right before the first change; see `MigrationContext.beforeWrite`. */
   beforeWrite?: () => Promise<void>;
-  /** Called with each migration's plan fingerprint, once it's planned. */
   onPlanned?: (id: string, fingerprint: string) => void;
   /** The variables to plan with, e.g. as an import will leave them; see `MigrationContext.variables`. */
   variables?: VariableSource;

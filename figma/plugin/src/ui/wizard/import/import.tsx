@@ -22,15 +22,13 @@ type ImportViewProps = {
   onChange: (value: string) => void;
 };
 
-// Where the config came from, when it was uploaded.
 type Source =
   | { status: 'loaded'; name: string }
   // `field` is where the message is shown, so that field links it and is marked invalid.
   | { status: 'error'; field: 'file' | 'text'; message: string }
   | null;
 
-// Upload designsystemet.config.json, or paste it in the text field. An uploaded file ends up in the same text, so
-// it can be checked and edited there before importing.
+// An uploaded file ends up in the same text, so it can be checked and edited there before importing.
 export function ImportView({
   value,
   onChange,
@@ -78,7 +76,6 @@ export function ImportView({
     input.value = '';
   };
 
-  // A pasted config goes into the textarea as usual, unless it's too large.
   const checkPasteSize = (event: ClipboardEvent<HTMLTextAreaElement>) => {
     if (event.clipboardData.getData('text').length > MAX_SIZE) {
       event.preventDefault();
@@ -160,10 +157,7 @@ export function ImportView({
   );
 }
 
-/**
- * Whether a file can be uploaded: a JSON config. The extension counts as well as the MIME type, as some systems
- * report no type (an empty string) for .json files.
- */
+/** The extension counts as well as the MIME type, as some systems report no type for .json files. */
 function isAcceptedFile(file: File): boolean {
   return (
     file.type === 'application/json' ||

@@ -1,4 +1,3 @@
-/* The migrations to choose from, as cards. */
 .list {
   display: flex;
   flex-direction: column;

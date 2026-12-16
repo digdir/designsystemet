@@ -10,7 +10,6 @@ export type Progress = {
   note?: string;
 };
 
-// Shown while the plugin works: what it's doing, and how far along it is.
 export function ProgressView({
   progress,
   title,

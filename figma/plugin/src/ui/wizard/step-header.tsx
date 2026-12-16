@@ -8,7 +8,6 @@ import type { Unfinished } from '../../types';
 import { formatDate } from './steps';
 import classes from './wizard.module.css';
 
-/** A step's heading, with where it is in the flow, then a notice that the last Apply didn't finish, and an error. */
 export function StepHeader({
   title,
   count,
@@ -41,7 +40,6 @@ export function StepHeader({
   );
 }
 
-/** Says the last Apply didn't finish, how to go back, and that going on shows only what's left. */
 function UnfinishedWarning({
   unfinished,
   onDismiss,

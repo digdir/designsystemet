@@ -1,9 +1,8 @@
-/* A step's view: the app's scrolling view, with the wizard's spacing. Used beside `layout.view`. */
+/* Used beside `layout.view`. */
 .view {
   gap: var(--ds-size-4);
 }
 
-/* The last Apply didn't finish, on the first step. */
 .unfinished {
   display: flex;
   flex-direction: column;

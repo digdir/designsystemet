@@ -73,11 +73,8 @@ function buildModeVariables(
       continue;
     }
 
-    // `primitives/globals` is a `source` set of raw primitives (border-width, opacity,
-    // shadows). These must not become their own variables (e.g. an opacity variable
-    // literally named "30") — their values are inlined into the semantic tokens that
-    // reference them. They still take part in alias resolution via
-    // getModeTokenSetLookupOrder, so consumers resolve to the correct literal.
+    // `primitives/globals` holds raw primitives (border-width, opacity, shadows) that must not become variables, e.g.
+    // an opacity variable named "30". Their values are inlined into the tokens that reference them.
     if (selected.tokenSet === 'primitives/globals') {
       continue;
     }
@@ -95,9 +92,7 @@ function buildModeVariables(
           continue;
         }
 
-        // Line-height and letter-spacing are written as static values on the text styles
-        // (Figma can't bind them per our structure) and are never bound to variables, so
-        // we don't emit them as variables. Only font-size is kept from the typography set.
+        // Line-height and letter-spacing are written as static values on the text styles, never bound to variables.
         if (token.type === 'lineHeights' || token.type === 'letterSpacing') {
           continue;
         }
@@ -251,10 +246,8 @@ function buildValueSpec(
 }
 
 function shouldResolveReferenceAsRaw(token: FlatToken, group: string): boolean {
-  // Border-radius tokens in Theme are the first definition of the scale — raw values
-  // computed from a math formula. They are the source of truth that other collections
-  // (e.g. Semantic) alias back to. Keeping them as aliases here would create a circular
-  // reference to a primitive that has no corresponding Figma variable.
+  // Theme's border-radius tokens are the raw values other collections alias back to. As aliases here they'd point
+  // to a primitive that has no Figma variable.
   return (
     group === FIGMA_COLLECTION.THEME && token.path.startsWith('border-radius.')
   );
@@ -361,10 +354,8 @@ function mapReferenceToVariableTarget(
     };
   }
 
-  // Semantic border-width / opacity tokens (e.g. border-width.default -> {border-width.1},
-  // opacity.disabled -> {opacity.30}) reference raw primitives in the source-only
-  // primitives/globals set, which we do not emit as variables. Returning null here makes
-  // buildValueSpec inline the resolved literal instead of aliasing a non-existent variable.
+  // Semantic border-width and opacity tokens reference raw primitives in primitives/globals, which aren't variables.
+  // Null makes buildValueSpec inline the resolved value instead.
   return null;
 }
 

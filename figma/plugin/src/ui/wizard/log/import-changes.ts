@@ -4,10 +4,7 @@ export type ImportAction = ImportChange['action'];
 export type ImportKind = ImportChange['kind'];
 export type ActionCounts = Record<ImportAction, number>;
 
-/**
- * The order changes are shown in, everywhere: in a group's summary, its sections and the overview's columns.
- * Deleted is last, so it's easy to find.
- */
+/** The order changes are shown in, everywhere. Deleted is last, so it's easy to find. */
 export const ACTIONS: ImportAction[] = [
   'created',
   'updated',
@@ -74,7 +71,6 @@ export type ImportChangeGroup = {
 /** The names of what was created, e.g. `surface-muted` in each color, or the paths they're all in, e.g. `brand4`. */
 export type CreatedNames = { names: string[] } | { paths: string[] };
 
-/** How many of each kind were created, updated, renamed and deleted. */
 export function countImportChanges(
   changes: ImportChange[],
 ): Map<ImportKind, ActionCounts> {

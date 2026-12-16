@@ -1,5 +1,4 @@
-// The log as Markdown, for pasting into an issue: the plugin's version, the error and warnings, what the import
-// changed by collection, and what each migration changed by page and component. Timings are left out.
+// The log as Markdown, for pasting into an issue. Timings are left out.
 
 import type {
   ImportChange,
@@ -48,7 +47,6 @@ export function formatLog({
   return sections.join('\n\n');
 }
 
-/** What the import changed, by collection, then text and effect styles, each change on a line. */
 function importSection(changes: ImportChange[]): string[] {
   if (changes.length === 0) return ['## Import', 'Nothing was changed.'];
   const groups = new Map<string, ImportChange[]>();
@@ -128,7 +126,6 @@ function formatValueChange(
 const valueText = (value: ImportValue | undefined): string =>
   value ? code(value.text) : 'none';
 
-/** Each migration: what it changed, by page and component, and what it didn't find. */
 function migrationsSection(migrations: MigrationSummary[]): string[] {
   return [
     '## Migrations',

@@ -1,4 +1,4 @@
-/* Styles used by several views, beside their own classes. Not with `composes`, which copies this file again. */
+/* Used beside the views' own classes, not with `composes`, which copies this file again. */
 
 .subtle {
   color: var(--ds-color-text-subtle);
@@ -25,7 +25,6 @@
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* The totals at the top of the import log and a migration's summary. */
 .overview {
   display: flex;
   flex-direction: column;
@@ -35,7 +34,6 @@
   background: var(--ds-color-surface-tinted);
 }
 
-/* The icon of a card that is a button. */
 .cardIcon {
   flex: none;
   display: flex;

@@ -9,7 +9,6 @@ export function fingerprint(value: unknown): string {
   return hash(canonicalJson(value));
 }
 
-/** JSON with object keys, map entries and set items in a fixed order. */
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(canonical(value));
 }

@@ -13,7 +13,6 @@ import { ImportLogView } from './import-log';
 import classes from './log.module.css';
 import { notifications } from './notifications';
 
-/** What an Apply changed, or how far it got before it stopped: the import's log, then the migrations'. */
 export function LogStep({
   result,
   imported,
@@ -60,7 +59,6 @@ export function LogStep({
   );
 }
 
-/** The UI kit updates in the log: what to check, then each update's changes. */
 function UpdatesLog({
   migrations,
 }: {

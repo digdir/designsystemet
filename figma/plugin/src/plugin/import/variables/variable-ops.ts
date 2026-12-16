@@ -76,7 +76,6 @@ export type VariableOp =
   /** An alias's `id` may be a planned one. */
   | { op: 'set-value'; variable: string; mode: string; value: VariableValue };
 
-/** A copy of the state that ops can change without changing the original. */
 /** What the log lists for an op. */
 export const changesOf = (op: VariableOp): ImportChange[] =>
   'change' in op && op.change ? [op.change].flat() : [];

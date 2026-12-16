@@ -10,7 +10,7 @@ import shared from '../components/shared.module.css';
 import layout from '../layout.module.css';
 import classes from './home.module.css';
 
-// A small card for maintainers on the start view.
+// A maintainers' card on the start view.
 type Utility = {
   label: string;
   icon: React.ReactNode;
@@ -21,7 +21,6 @@ type Utility = {
   busyLabel?: string;
 };
 
-// The start view: import the theme, or update the UI kit's components.
 export function HomeView({
   onImport,
   onUpdateKit,
@@ -32,12 +31,11 @@ export function HomeView({
 }: {
   onImport: () => void;
   onUpdateKit: () => void;
-  /** The number of migrations not applied to this file yet. */
   pendingMigrations?: number;
-  /** Stamps the UI kit's source file for migrations. The maintainers' section is only shown when it's given. */
+  /** The maintainers' section is only shown when it's given. */
   onStampUiKit?: () => void;
   stamping?: boolean;
-  /** How many pages in this file are stamped, or null if not known yet. */
+  /** Null if not known yet. */
   stampedPages?: number | null;
 }): React.JSX.Element {
   // In their own section, so it's clear they aren't for everyone.

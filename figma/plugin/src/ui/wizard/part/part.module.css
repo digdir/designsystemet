@@ -1,4 +1,3 @@
-/* A part of the work in the preview and the log, set apart by a line and a heading with the part's icon. */
 .part {
   display: flex;
   flex-direction: column;

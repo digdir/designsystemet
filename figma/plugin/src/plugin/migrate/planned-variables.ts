@@ -9,7 +9,6 @@ import { valueInDefaultModes } from '../import/variables/variable-ops';
 import { refName } from './describe';
 import type { VariableRef } from './types';
 
-/** What a UI kit update needs to know about variables to plan. */
 export type VariableSource = {
   /** The file's own variables' IDs, by `refName`. A variable the import will add has a planned ID, `new:N`. */
   local: Map<string, string>;

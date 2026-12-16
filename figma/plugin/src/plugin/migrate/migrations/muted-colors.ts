@@ -128,7 +128,6 @@ function isToggleIndicator(path: string): boolean {
   );
 }
 
-/** The variable a paint in a UI kit component should use with muted colors. */
 export function mutedColorRule(context: PaintContext): PaintTarget {
   const { component, variant, path, property, variable } = context;
   const readOnly = /read-?only/i.test(variant);

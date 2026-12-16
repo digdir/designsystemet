@@ -83,7 +83,7 @@ type Session =
       planId: string;
       ids: string[];
       decisions: Record<string, string[]>;
-      /** Each migration's plan, by ID. */
+      /** Each migration's fingerprint of the file when it was planned, by ID, to check it's unchanged on Apply. */
       fingerprints: Record<string, string>;
     };
 
@@ -362,7 +362,6 @@ async function applyMigrationsSession(
     await clearUnfinished();
     session = null;
     if (error instanceof StaleError) {
-      // Nothing was changed. The UI plans again and shows what would change now.
       postMessage('apply-result', {
         requestId,
         status: 'stale',

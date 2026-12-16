@@ -11,7 +11,6 @@ export type Question = {
   kind: string;
   title: string;
   options: QuestionOption[];
-  /** Whether more than one option can be chosen. */
   multiple: boolean;
   /** What the plan does without an answer, always the safe choice. */
   default: string[];

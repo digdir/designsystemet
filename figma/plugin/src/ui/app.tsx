@@ -12,19 +12,16 @@ import { onPluginMessage, postToPlugin } from './lib/plugin-messages';
 import { isNeeded, type WizardMode } from './wizard/steps';
 import { Wizard } from './wizard/wizard';
 
-// The wizard's title, by what it was opened for.
 const WIZARD_TITLES: Record<WizardMode, string> = {
   import: 'Import',
   update: 'Migrate',
 };
 
-// The start view, How it works, or the wizard.
 type View = 'home' | 'about';
 
 // Dev-only features: on in `pnpm watch` (development mode), off in the release build. Checks MODE, not DEV, as
 // `vite build` sets DEV to false in every mode.
 const DEV_MODE = import.meta.env.MODE === 'development';
-// The import log shows how long each step took.
 const SHOW_TIMINGS = DEV_MODE;
 // The Stamp UI kit card, for maintainers before a release; see plugin/stamps/stamps.ts.
 const FEAT_STAMP_UI_KIT = DEV_MODE;
@@ -32,17 +29,15 @@ const FEAT_STAMP_UI_KIT = DEV_MODE;
 function App() {
   const [view, setView] = useState<View>('home');
   const [configText, setConfigText] = useState('');
-  // The UI kit updates, oldest first, or null until the plugin has listed them.
+  // Oldest first, or null until the plugin has listed them.
   const [available, setAvailable] = useState<MigrationInfo[] | null>(null);
-  // Why the migrations couldn't be listed, if they couldn't.
   const [listError, setListError] = useState<string>();
-  // An Apply in this file that didn't finish, from the plugin.
   const [unfinished, setUnfinished] = useState<Unfinished | undefined>();
-  // For the spinner on the Stamp UI kit card. The plugin shows the result with figma.notify.
+  // The plugin shows the result with figma.notify.
   const [stamping, setStamping] = useState(false);
-  // Stamped pages in this file, for the Stamp UI kit card. Null until the plugin says.
+  // Null until the plugin says.
   const [stampedPages, setStampedPages] = useState<number | null>(null);
-  // The wizard, while it's open. A new key starts it over.
+  // A new key starts the wizard over.
   const [wizard, setWizard] = useState<{
     mode: WizardMode;
     key: number;
@@ -87,7 +82,7 @@ function App() {
     postToPlugin('stamp-ui-kit');
   };
 
-  // For the Migrate card. Only updates whose UI kit pages are in this file, and not applied.
+  // Only updates whose UI kit pages are in this file, and not applied.
   const pendingMigrations = available?.filter(isNeeded).length ?? 0;
 
   if (wizard) {
@@ -151,7 +146,6 @@ function App() {
           stampedPages={stampedPages}
         />
       </main>
-      {/* How it works on the left, the version on the right. */}
       <footer>
         <Button
           data-color='accent'

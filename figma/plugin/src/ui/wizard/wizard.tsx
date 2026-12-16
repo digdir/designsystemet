@@ -16,13 +16,9 @@ import { STEP_TITLES, type WizardMode } from './steps';
 import { useWizard, type WizardApi } from './use-wizard';
 import classes from './wizard.module.css';
 
-/** A step's view: the app's scrolling view, with the wizard's spacing. */
 const viewClass = `${layout.view} ${classes.view}`;
 
-/**
- * The flow as App's main area and footer: each screen, the step's buttons, and where the user is. The state is in
- * `useWizard`. Give it a new `key` to start it over.
- */
+/** The state is in `useWizard`. Give it a new `key` to start it over. */
 export function Wizard({
   mode,
   available,
@@ -35,11 +31,10 @@ export function Wizard({
   showTimings,
 }: {
   mode: WizardMode;
-  /** The UI kit updates, from the plugin, or null until it has listed them. */
+  /** Null until the plugin has listed them. */
   available: MigrationInfo[] | null;
-  /** Why the migrations couldn't be listed, if they couldn't. */
   listError?: string;
-  /** An Apply in this file that didn't finish, shown on the first step until it's dismissed or another finishes. */
+  /** Shown on the first step until it's dismissed or another Apply finishes. */
   unfinished?: Unfinished;
   onDismissUnfinished: () => void;
   config: string;
@@ -163,7 +158,6 @@ export function Wizard({
   );
 }
 
-/** The step's buttons in the footer: back on the left, the step's actions on the right. */
 function FooterButtons({
   wizard,
   onExit,

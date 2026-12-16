@@ -34,7 +34,6 @@
   }
 }
 
-/* Each change: what and on how many layers, then the old and the new value, a line each. */
 .changes {
   display: flex;
   flex-direction: column;

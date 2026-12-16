@@ -87,7 +87,6 @@ async function showNode(id: unknown): Promise<void> {
   figma.viewport.scrollAndZoomIntoView([node]);
 }
 
-/** Tells the UI the file's UI kit updates, and what the wizard shows about the file. */
 async function sendMigrationsList(): Promise<void> {
   try {
     const { local } = await createVariableIndex();

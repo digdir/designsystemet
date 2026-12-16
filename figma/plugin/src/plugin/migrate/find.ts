@@ -1,12 +1,10 @@
-// Finds a migration's components in the file, from the file's pages and the components read on them, without asking
-// Figma: reading a page's components means loading it, which is slow, so the result says which pages it needs read
-// (`needs`), and is found again once they are.
+// Finds a migration's components without asking Figma. Reading a page's components means loading it, which is slow,
+// so the result lists the pages it needs read (`needs`), and is found again once they are.
 //
-// Pages are found by stamp (see stamps.ts), or else by name. A page found neither way, e.g. one renamed in a copy made
-// before the UI kit was stamped, is looked for by its components (see `matchPagesByComponents`), or answered by the
-// user (`missing-page` questions). When several pages are found for one, e.g. a duplicated page, the user can choose
-// which are updated (`several-pages` questions). Components are found by stamp or exact name, or else without spaces
-// and case.
+// Pages are found by stamp (see stamps.ts), else by name, else by their components (`matchPagesByComponents`), e.g. a
+// page renamed in a copy made before the UI kit was stamped, else by the user (`missing-page` questions). When several
+// pages are found for one, the user can choose (`several-pages` questions). Components are found by stamp or exact
+// name, else without spaces and case.
 
 import {
   answerTo,
@@ -256,8 +254,8 @@ export function findTargets({
 }
 
 /**
- * Which of several pages found for one of the migration's pages to update, e.g. `❖ Dialog` and its copy. All by
- * default, as before there was a choice. Pages with the same name are told apart by their place in the file.
+ * Which of several pages found for one of the migration's pages to update, e.g. `❖ Dialog` and its copy. Pages with
+ * the same name are told apart by their place in the file.
  */
 function severalPagesQuestion(
   pageName: string,

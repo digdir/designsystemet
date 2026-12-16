@@ -1,6 +1,6 @@
-// Updating a file, one step at a time. The steps depend on what the wizard was opened for (see steps.ts): choose a
-// UI kit update, import the theme, preview, apply, done. Nothing changes in the file until Apply, so going back only
-// plans again. The plan's questions aren't shown: each has the safe answer chosen, and that's what's applied.
+// The steps depend on what the wizard was opened for (see steps.ts). Nothing changes in the file until Apply, so
+// going back only plans again. The plan's questions aren't shown: each has the safe answer chosen, and that's what's
+// applied.
 //
 // The plugin checks, plans and applies (see plugin/session/session.ts). Each request has an ID; only the latest one's result
 // is used.
@@ -21,10 +21,6 @@ import {
 } from './steps';
 import type { Screen, State } from './types';
 
-/**
- * The flow's state, where the user is in it, and what each step's buttons do. The Wizard component shows it; this
- * hook has no markup.
- */
 export function useWizard({
   mode,
   available,
@@ -32,10 +28,9 @@ export function useWizard({
   onExit,
 }: {
   mode: WizardMode;
-  /** The UI kit updates, from the plugin, or null until it has listed them. */
+  /** Null until the plugin has listed them. */
   available: MigrationInfo[] | null;
   config: string;
-  /** Back to the start view. */
   onExit: () => void;
 }) {
   const [state, setState] = useState<State>({
@@ -207,7 +202,6 @@ export function useWizard({
   // The step the screen belongs to: planning leads to the preview, and the log is part of done.
   const step: StepId =
     screen === 'planning' ? 'preview' : screen === 'log' ? 'done' : screen;
-  // Only the steps where the user does something are counted: not updating the file, or done.
   const counted = countedSteps(steps);
   const position = { index: counted.indexOf(step) + 1, total: counted.length };
   // From the first step after a skipped list, back leads to the list, to choose another migration.
@@ -219,7 +213,7 @@ export function useWizard({
   return {
     state,
     step,
-    /** Where the user is in the flow, e.g. `Step 2 of 3`. Not while the preview is prepared, which isn't a step. */
+    /** E.g. `Step 2 of 3`. Not while the preview is prepared, which isn't a step. */
     count:
       screen === 'planning' || position.index === 0
         ? undefined
@@ -227,7 +221,6 @@ export function useWizard({
     isFirstStep: position.index === 1,
     /** Whether going back leads to an earlier step, or out to the start view. */
     canGoBack: back !== undefined,
-    /** The chosen migration's title, for the import step. */
     chosenTitle: available?.find(({ id }) => state.updates.includes(id))?.title,
     /** The outcome, for screen readers, once it's done or has stopped. */
     status:

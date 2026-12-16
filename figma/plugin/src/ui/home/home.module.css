@@ -19,7 +19,6 @@
   gap: var(--ds-size-4);
 }
 
-/* A card that is a button. */
 .card {
   display: flex;
   flex-direction: column;

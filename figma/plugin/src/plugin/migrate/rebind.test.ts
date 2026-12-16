@@ -58,14 +58,12 @@ type FakeNode = {
   parent?: FakeNode | { type: string };
   explicitVariableModes: Record<string, string>;
   overrides?: Array<{ id: string; overriddenFields: string[] }>;
-  /** For an instance, its main component. */
   getMainComponentAsync: () => Promise<FakeNode | null>;
   /** Shared plugin data, e.g. a stamp, by key. */
   shared?: Record<string, string>;
   getSharedPluginData: (namespace: string, key: string) => string;
 };
 
-/** A fake `getSharedPluginData` that reads `shared`. */
 function getSharedPluginData(
   this: { shared?: Record<string, string> },
   _namespace: string,

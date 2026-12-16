@@ -9,9 +9,8 @@ export const postToPlugin = (
 };
 
 /**
- * Calls `handler` with each message from the plugin code (`figma.ui.postMessage`), and returns a function that
- * stops listening. Use it for every listener in the UI: the messages come from `window.top` with Figma's origin,
- * so checking `event.source` against `window.parent` drops them.
+ * Returns a function that stops listening. Use it for every listener in the UI: the messages come from `window.top`
+ * with Figma's origin, so checking `event.source` against `window.parent` drops them.
  */
 export const onPluginMessage = (handler: (msg: FigmaMessages) => void) => {
   const listener = (event: MessageEvent) => {

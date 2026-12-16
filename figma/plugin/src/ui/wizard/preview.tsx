@@ -12,7 +12,6 @@ import { WizardPart } from './part/part';
 import type { WizardMode } from './steps';
 import type { Plan } from './types';
 
-/** The preview: what to check first, then what the import and the migrations will change. Nothing has changed yet. */
 export function PreviewStep({
   mode,
   imported,
@@ -65,10 +64,7 @@ export function PreviewStep({
   );
 }
 
-/**
- * What to check first in the preview, before its details: what the import deletes, and migrations that can't run.
- * The totals are in the parts below: the import's under its heading, each migration's on its card.
- */
+/** What the import deletes, and migrations that can't run. The totals are in the parts below. */
 function CheckFirst({
   imported,
   plan,

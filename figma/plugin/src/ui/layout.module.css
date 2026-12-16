@@ -1,4 +1,4 @@
-/* The app's frame: a header, the view, and a footer. Only the view scrolls. */
+/* Only the view scrolls. */
 .app {
   --view-padding-inline: var(--ds-size-6);
   --view-padding: var(--ds-size-5) var(--view-padding-inline);
@@ -27,7 +27,6 @@
   }
 }
 
-/* The version, on the right of the start view's footer. */
 .version {
   margin: 0;
   color: var(--ds-color-text-subtle);
@@ -61,10 +60,7 @@
   gap: var(--ds-size-2);
 }
 
-/*
- * A view in the app's main area, which scrolls. Views add their own class beside it, not with `composes`: composing
- * from another file copies that file into the bundle again.
- */
+/* Views add their own class beside it, not with `composes`, which copies this file into the bundle again. */
 .view {
   display: flex;
   flex-direction: column;
@@ -74,7 +70,6 @@
   overflow-y: auto;
 }
 
-/* A view with a status in its middle, e.g. while the plugin works, or when it's done. */
 .statusView {
   display: flex;
   flex-direction: column;

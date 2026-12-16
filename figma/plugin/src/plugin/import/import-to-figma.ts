@@ -15,7 +15,6 @@ import { createVariableApply } from './variables/variable-sync';
 /** The number of times `planImportInFile` and `applyImport` call `onStep`, so callers can show the steps. */
 export const PLAN_STEPS = 1;
 export const APPLY_STEPS = 4;
-/** The number of times `importToFigma` calls `onStep`. */
 export const IMPORT_STEPS = PLAN_STEPS + APPLY_STEPS;
 
 // For steps that make many synchronous Figma API calls, which block Figma until they finish.
@@ -60,13 +59,8 @@ export async function applyImport(
   // only when a mode moves, as it loads every page.
   const layerModes = await readLayerModes(plan.variables.moved, pause);
 
-  // Fonts must be loaded before the variables are written. If text styles from a previous
-  // import are already bound to font-family variables, Figma will immediately try to
-  // apply the new font family with whatever style the text style currently has —
-  // which may include styles like "Bold" that are not in our token structure.
-  // Loading all variants of every font family we will use, and of those the file
-  // uses now, prevents this. When those variables keep their values, nothing is
-  // applied, and the text styles load the fonts they need themselves.
+  // Figma applies a new font-family variable value to the text styles bound to it straight away, with the font style
+  // they have now (e.g. "Bold"). So every style of the families used now and after the import is loaded first.
   const preloadStarted = Date.now();
   if (plan.preloadFamilies.length > 0) {
     await preloadAllFonts(plan.preloadFamilies, fontCache);
@@ -82,7 +76,6 @@ export async function applyImport(
   const variables = createVariableApply(plan.variables);
   await logVariableChangesOf(
     plan.file.variables,
-    // Writes every variable's value in every mode in one go.
     () =>
       variables.run(log, pause, () =>
         onStep('Importing variables', MAY_FREEZE_NOTE),

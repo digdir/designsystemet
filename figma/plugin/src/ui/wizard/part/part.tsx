@@ -3,17 +3,12 @@ import { PaletteIcon, RocketIcon } from '@navikt/aksel-icons';
 import { useId } from 'react';
 import classes from './part.module.css';
 
-/** The parts of the work, as on the start view: the same name and icon, so each part is easy to find. */
+/** The same name and icon as on the start view, so each part is easy to find. */
 const PARTS = {
   import: { title: 'Import', icon: <PaletteIcon /> },
   update: { title: 'Migrations', icon: <RocketIcon /> },
 } as const;
 
-/**
- * One part of the work in the preview and the log: the import, or the migrations. A line above, and a heading with
- * the part's icon, set the parts apart, as each can be long. The import's total is under its heading; each migration
- * has its own on its card.
- */
 export function WizardPart({
   kind,
   summary,

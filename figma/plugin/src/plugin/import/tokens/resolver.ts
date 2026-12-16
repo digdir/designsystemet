@@ -18,15 +18,9 @@ function getTokenLookup(model: TokenModel): Map<string, FlatToken> {
   return lookup;
 }
 
-// The order token sets are searched in when resolving a `{reference}`: the first set
-// that defines the path wins. Every set is included, so this is a priority order, not
-// a filter.
-//
-// Variables get one value per mode, so they never depend on this order beyond a mode's
-// own sets (see collection-specs). Text and effect styles are not mode-aware, though:
-// a style holds one font family and one shadow colour. Anything they resolve that
-// differs per theme or scheme (`themes/<name>`, the colour-scheme sets) is taken from
-// the first theme in the light scheme, whose sets are placed before the rest here.
+// The order token sets are searched in when resolving a `{reference}`: the first set that defines the path wins.
+// Variables only depend on a mode's own sets (see collection-specs). Text and effect styles aren't mode-aware, so
+// what differs per theme or scheme is taken from the first theme in the light scheme, whose sets come first here.
 export function getTokenSetLookupOrder(model: TokenModel): string[] {
   const order = new Set<string>();
   const semanticMode = model.themes.find(
