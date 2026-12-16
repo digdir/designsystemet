@@ -8,7 +8,6 @@ set -euo pipefail
 # Documentation that users link to or copy, so they need to know when it changes
 DOCS_PATHS=(
   apps/www/app/content/patterns
-  apps/www/app/content/best-practices
 )
 
 # Changesets added or changed in this PR that bump @web/www

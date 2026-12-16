@@ -11,11 +11,11 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 
 ## Pages
 
-- In fundamentals, intro, best practices and patterns, a page is only shown in the sidebar when its frontmatter has a `category`. Fundamentals, intro and best practices also need `published: true`. Without them the page is hidden, with no error.
+- In fundamentals, intro and patterns, a page is only shown in the sidebar when its frontmatter has a `category`. Fundamentals and intro also need `published: true`. Without them the page is hidden, with no error.
 - Component pages don't use these fields. A component's group in the sidebar is the `category` in its `metadata.json`, and without one it is listed under Components.
 - When you edit a page, set the frontmatter `date:` to today. Blog posts keep their date.
 - `order` sorts the page within its category, `sidebar_title` gives a shorter name in the sidebar, and `search_terms` is a comma-separated list of extra words for the search.
-- When you move or rename a page, add a redirect from the old address in `apps/www/app/_utils/redirects.server.ts`, and update the links to it in both languages.
+- When you move or rename a page, add a redirect from the old address in `apps/www/app/_utils/redirects.ts`, and update the links to it in both languages.
 
 ## Blog posts
 
@@ -33,8 +33,8 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 
 ## Changesets
 
-- A change under `content/patterns` or `content/best-practices` needs a changeset for `@web/www`; CI fails without one. Users link to and copy these pages, so write what changed for them.
-- Start with the page's English title in bold, after `Pattern:` for a pattern or `Best practice:` for a best practice, with the period inside the bold: `**Pattern: Date and time.** Clarified when to show the time zone.` The text after it follows the changeset rules in the `designsystemet` skill, except the component prefix.
+- A change under `content/patterns` needs a changeset for `@web/www`; CI fails without one. Users link to and copy these pages, so write what changed for them.
+- Start with the page's English title in bold, after `Pattern:`, with the period inside the bold: `**Pattern: Date and time.** Clarified when to show the time zone.` The text after it follows the changeset rules in the `designsystemet` skill, except the component prefix.
 - For a change users don't need to know about, like a typo, the `skip-docs-changeset` label on the pull request passes the check instead.
 
 ## Going live

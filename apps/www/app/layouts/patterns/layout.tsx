@@ -33,6 +33,7 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     [key: string]: {
       title: string;
       url: string;
+      description: string;
       partners: string;
       order: number;
     }[];
@@ -41,12 +42,14 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
   if (lang === 'no') {
     cats['Grunnleggende mønstre'] = [];
     cats['Spør brukerne om...'] = [];
+    cats['Språk og innhold'] = [];
     cats['Kommende mønstre'] = [];
   }
 
   if (lang === 'en') {
     cats['Basic patterns'] = [];
     cats['Ask users for...'] = [];
+    cats['Language and content'] = [];
     cats['Upcoming patterns'] = [];
   }
 
@@ -71,6 +74,7 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     cats[frontmatter.category].push({
       title: frontmatter.sidebar_title || title,
       url,
+      description: frontmatter.description || '',
       partners: frontmatter.partners || '',
       order: frontmatter.order || 10,
     });

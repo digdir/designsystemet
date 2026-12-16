@@ -1,18 +1,23 @@
 import { join } from 'node:path';
+import { Heading } from '@digdir/designsystemet-react';
 import { HexagonGridIcon } from '@navikt/aksel-icons';
-import cl from 'clsx';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRouteLoaderData } from 'react-router';
 import {
   Banner,
   BannerHeading,
   BannerIngress,
 } from '~/_components/banner/banner';
+import { Grid } from '~/_components/grid/grid';
 import { MDXComponents } from '~/_components/mdx-components/mdx-components';
+import { TeaserCard } from '~/_components/teaser-card/teaser-card';
 import { getFileFromContentDir } from '~/_utils/files.server';
 import { generateFromMdx } from '~/_utils/generate-from-mdx';
 import { generateMetadata, withMetaImage } from '~/_utils/metadata';
 import i18nConf from '~/i18n';
 import i18n from '~/i18next.server';
+import type { Route as LayoutRoute } from '../../layouts/patterns/+types/layout';
 import type { Route } from './+types/patterns';
 
 export const loader = async ({
@@ -60,6 +65,10 @@ export default function Patterns({
   loaderData: { index },
 }: Route.ComponentProps) {
   const { t } = useTranslation();
+  const { cats } = useRouteLoaderData(
+    'layouts/patterns/layout',
+  ) as LayoutRoute.ComponentProps['loaderData'];
+
   return (
     <>
       <Banner
@@ -70,7 +79,24 @@ export default function Patterns({
         <BannerHeading level={1}>{t('patterns.title')}</BannerHeading>
         <BannerIngress>{t('patterns.description')}</BannerIngress>
       </Banner>
-      <div className={cl('u-rich-text')}>
+      {Object.entries(cats).map(([category, items]) =>
+        items.length ? (
+          <Fragment key={category}>
+            <Heading data-size='md'>{category}</Heading>
+            <Grid style={{ marginBottom: 'var(--ds-size-15)' }}>
+              {items.map((item) => (
+                <TeaserCard
+                  key={item.url}
+                  title={item.title}
+                  href={item.url}
+                  description={item.description}
+                />
+              ))}
+            </Grid>
+          </Fragment>
+        ) : null,
+      )}
+      <div className='u-rich-text'>
         <MDXComponents code={index.code} />
       </div>
     </>

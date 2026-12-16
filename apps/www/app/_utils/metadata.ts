@@ -20,7 +20,7 @@ export const getMetaImagePath = (pathname: string) => {
   const path = pathname.replace(/\/+$/, '');
   if (
     /^\/(no|en)\/blog\//.test(path) ||
-    !/^\/(no|en)\/(intro|fundamentals|components|patterns|best-practices|blog)(\/|$)/.test(
+    !/^\/(no|en)\/(intro|fundamentals|components|patterns|blog)(\/|$)/.test(
       path,
     )
   )
