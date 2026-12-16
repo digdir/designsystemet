@@ -80,7 +80,7 @@ function CheckFirst({
 
   return (
     <Alert data-color='warning'>
-      <span className={shared.alertTitle}>Before you apply</span>
+      <span className={shared.alertTitle}>Heads up</span>
       {deleted.length > 0 && (
         <ul className={shared.detailList}>
           {deleted.map((line) => (
