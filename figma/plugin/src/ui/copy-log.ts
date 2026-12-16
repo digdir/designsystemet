@@ -85,14 +85,23 @@ const KIND_NAMES: Record<ImportChange['kind'], string> = {
   'effect-style': 'effect style',
 };
 
-/** One change, under its collection's heading, e.g. "Updated variable `color/accent/1`: Light `#0062BA` → `#0A71C0`". */
+/**
+ * One change, under its collection's heading, e.g. "Updated variable `color/accent/1`: Light `#0062BA` → `#0A71C0`".
+ * With more than one value, e.g. a new color's mode, each value is on a line of its own, in a list under it.
+ */
 export function formatImportChange(change: ImportChange): string {
   const { action, kind, name } = change;
   const verb = action[0].toUpperCase() + action.slice(1);
   // A new color's values, or a renamed one's, are listed with the mode; a variable's or style's, with it.
-  const values = change.values?.length
-    ? `: ${change.values.map((value) => formatValueChange(value, action === 'updated')).join('; ')}`
-    : '';
+  const lines = (change.values ?? []).map((value) =>
+    formatValueChange(value, action === 'updated'),
+  );
+  const values =
+    lines.length === 0
+      ? ''
+      : lines.length === 1
+        ? `: ${lines[0]}`
+        : lines.map((line) => `\n  - ${line}`).join('');
   if (kind === 'mode' && action === 'renamed') {
     return `Renamed mode ${code(name)} → ${code(change.to ?? '')}${values}`;
   }

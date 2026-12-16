@@ -46,8 +46,21 @@ describe('formatImportChange', () => {
         ],
       }),
     ).toBe(
-      'Updated text style `heading/md`: Font size `18` → `20`; Font `Inter Medium` → none',
+      [
+        'Updated text style `heading/md`',
+        '  - Font size `18` → `20`',
+        '  - Font `Inter Medium` → none',
+      ].join('\n'),
     );
+    expect(
+      formatImportChange(
+        variable('updated', 'Color', 'color/accent/1', {
+          values: [
+            { field: 'Dark', from: { text: '#000' }, to: { text: '#111' } },
+          ],
+        }),
+      ),
+    ).toBe('Updated variable `color/accent/1`: Dark `#000` → `#111`');
     expect(
       formatImportChange(
         variable('created', 'Color', 'color/accent/1', {
@@ -58,7 +71,11 @@ describe('formatImportChange', () => {
         }),
       ),
     ).toBe(
-      'Created variable `color/accent/1`: Light `#F1F5FA`; Dark `#1E2B3C`',
+      [
+        'Created variable `color/accent/1`',
+        '  - Light `#F1F5FA`',
+        '  - Dark `#1E2B3C`',
+      ].join('\n'),
     );
   });
 });
