@@ -116,4 +116,4 @@ You can scope a title by adding the area you are working on in parentheses. This
 ##### Examples:
 
 - Fix a bug: `fix(Button): correct padding when only icon`.
-- Adding documentation: `docs(Table): added paragraph about table header and using interderminate checkboxes`.
+- Adding documentation: `docs(Table): added paragraph about table header and using indeterminate checkboxes`.
