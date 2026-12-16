@@ -60,6 +60,7 @@ export function createVariableApply(plan: VariablePlan): VariableApply {
       variables.set(variable.id, variable);
     }
     log.warnings.push(...plan.warnings);
+    log.kept.push(...plan.kept);
 
     // Counts for the progress label shown while the import pauses.
     const variableCount = plan.ops.filter(

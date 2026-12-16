@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pkg from '../../../package.json';
 import {
   isManaged,
-  keptWarning,
+  keptNote,
   managedModeIds,
   markManaged,
   planModes,
@@ -241,15 +241,13 @@ describe('plugin data', () => {
   });
 });
 
-describe('keptWarning', () => {
+describe('keptNote', () => {
   it('lists the kept items', () => {
-    expect(
-      keptWarning({ one: 'mode', many: 'modes' }, ['custom'], 'Theme'),
-    ).toBe(
+    expect(keptNote({ one: 'mode', many: 'modes' }, ['custom'], 'Theme')).toBe(
       "Kept 1 mode in Theme that isn't in the config and wasn't created by this plugin: custom",
     );
     expect(
-      keptWarning({ one: 'text style', many: 'text styles' }, [
+      keptNote({ one: 'text style', many: 'text styles' }, [
         'typography/a',
         'typography/b',
       ]),

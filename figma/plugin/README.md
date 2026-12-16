@@ -4,9 +4,9 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 
 ## How the plugin updates a file
 
-**Import** and **Migrate**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that does it step by step. Each step shows where it is, e.g. "Step 2 of 4". The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
+**Import** and **Migrate**, the two cards on the start view, open a wizard ([wizard.tsx](./src/ui/views/wizard.tsx)) that does it step by step. Each step the user takes shows where it is, e.g. "Step 2 of 3". Updating the file and Done aren't counted, and the progress while the plugin works has no step numbers. The steps depend on what's needed ([wizard-steps.ts](./src/ui/wizard-steps.ts)):
 
-1. **Choose a migration** (Migrate only): every migration as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. If the file lacks variables the migration requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
+1. **Choose a migration** (Migrate only): every migration as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. When only one is due, it's chosen and the step is skipped; going back from the next step shows the list. If the file lacks variables the migration requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
 2. **Add your config:** upload the config, or paste it. A line under the upload names the file and its themes.
 3. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
 4. **Updating the file:** saves a version of the file, then makes the changes.

@@ -9,12 +9,15 @@ import { describeValue } from './describe-value';
 export type ImportLog = {
   changes: ImportChange[];
   warnings: string[];
+  /** What the user made that the import kept, though it isn't in the config. Information, not warnings. */
+  kept: string[];
   timings: string[];
 };
 
 export const createImportLog = (): ImportLog => ({
   changes: [],
   warnings: [],
+  kept: [],
   timings: [],
 });
 

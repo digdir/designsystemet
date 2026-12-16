@@ -374,7 +374,8 @@ describe('importToFigma, as it is today', () => {
     );
 
     expect(modesOf()[FIGMA_COLLECTION.THEME]).toEqual(['Mode 1', 'test']);
-    expect(log.warnings).toMatchInlineSnapshot(`
+    expect(log.warnings).toEqual([]);
+    expect(log.kept).toMatchInlineSnapshot(`
       [
         "Kept 1 mode in Theme that isn't in the config and wasn't created by this plugin: Mode 1",
       ]
@@ -391,7 +392,8 @@ describe('importToFigma, as it is today', () => {
 
     expect(modesOf()[FIGMA_COLLECTION.SIZE]).toContain('mine');
     expect(mine.removed).toBe(false);
-    expect(log.warnings).toMatchInlineSnapshot(`
+    expect(log.warnings).toEqual([]);
+    expect(log.kept).toMatchInlineSnapshot(`
       [
         "Kept 1 mode in Size that isn't in the config and wasn't created by this plugin: mine",
         "Kept 1 variable in Color that isn't in the config and wasn't created by this plugin: my/own",

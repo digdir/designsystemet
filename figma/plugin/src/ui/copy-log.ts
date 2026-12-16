@@ -13,6 +13,8 @@ export type LogContent = {
   /** The plugin's version, as issues are about a version. */
   version: string;
   notifications: Notification[];
+  /** What the import kept of the user's own, though it isn't in the config. */
+  kept?: string[];
   /** Whether an import ran, so its section is there also when it changed nothing. */
   imported: boolean;
   changes: ImportChange[];
@@ -22,6 +24,7 @@ export type LogContent = {
 export function formatLog({
   version,
   notifications,
+  kept = [],
   imported,
   changes,
   migrations,
@@ -39,6 +42,7 @@ export function formatLog({
       details.length > 0 ? details : [text],
     );
   if (warnings.length > 0) sections.push('## Warnings', list(warnings));
+  if (kept.length > 0) sections.push('## Kept', list(kept));
   if (imported) sections.push(...importSection(changes));
   if (migrations.length > 0) sections.push(...migrationsSection(migrations));
   return sections.join('\n\n');

@@ -8,7 +8,7 @@ export type Progress = {
   note?: string;
 };
 
-// Shown during the import: which step is running, and how far along the import is.
+// Shown while the plugin works: what it's doing, and how far along it is.
 export function ImportingView({
   progress,
   title = 'Importing to Figma',
@@ -32,11 +32,10 @@ export function ImportingView({
             data-color='accent'
             max={progress.total}
             value={progress.step}
-            aria-label={`Step ${progress.step} of ${progress.total}`}
+            aria-label={title}
           />
-          <Paragraph>
-            Step {progress.step} of {progress.total}: {progress.label}
-          </Paragraph>
+          {/* Not "Step 2 of 10": these aren't steps the user takes, and the wizard counts those. */}
+          <Paragraph>{progress.label}</Paragraph>
           {progress.note && (
             <Paragraph data-color='warning'>{progress.note}</Paragraph>
           )}

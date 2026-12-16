@@ -38,6 +38,8 @@ type PlanResult = {
   blockers?: string[];
   /** For an import: what will be skipped, e.g. tokens that couldn't be resolved. */
   warnings?: string[];
+  /** For an import: what the user made that it keeps, though it isn't in the config. Information, not warnings. */
+  kept?: string[];
   /** For an import: what it will change, as its log will list it. */
   changes?: ImportChange[];
   /** For an import: what the user can decide. Planned with each one's default until answered in `decisions`. */
@@ -64,6 +66,8 @@ type ApplyResult = {
   changes?: ImportChange[];
   /** For an import: what was skipped or could not be applied (unresolved aliases, rejected scopes, ...). */
   warnings?: string[];
+  /** For an import: what the user made that it kept, though it isn't in the config. */
+  kept?: string[];
   /** For an import: how long each step, and some parts of steps, took. For debugging slow imports. */
   timings?: string[];
   /** For migrations: what each changed. */

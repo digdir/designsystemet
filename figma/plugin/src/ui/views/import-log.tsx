@@ -12,6 +12,7 @@ import { copyText } from '../clipboard';
 import {
   ACTIONS,
   type ActionCounts,
+  type CreatedNames,
   countImportChanges,
   groupImportChanges,
   type ImportAction,
@@ -245,7 +246,10 @@ function ImportChangeGroupView({
     >
       <Details.Summary>
         {group.title}
-        <span className='text-subtle'> · {countsText(group.counts)}</span>
+        <span className='text-subtle'>
+          {' '}
+          · {countsText(group.counts, group.created)}
+        </span>
       </Details.Summary>
       <Details.Content className='import-group'>
         {opened &&
@@ -356,9 +360,16 @@ function ImportValues({
 }
 
 /** E.g. "180 created, 4 updated, 8 deleted", in the order of ACTIONS, like the group's sections. */
-function countsText(counts: ActionCounts): string {
+/** E.g. "8 created (surface-muted), 2 updated", or "26 created in color/brand4". */
+function countsText(counts: ActionCounts, created?: CreatedNames): string {
   return ACTIONS.filter((action) => counts[action] > 0)
-    .map((action) => `${number(counts[action])} ${action}`)
+    .map((action) => {
+      const count = `${number(counts[action])} ${action}`;
+      if (action !== 'created' || !created) return count;
+      return 'names' in created
+        ? `${count} (${created.names.join(', ')})`
+        : `${count} in ${created.paths.join(', ')}`;
+    })
     .join(', ');
 }
 

@@ -138,6 +138,22 @@ describe('formatLog', () => {
     expect(log(false)).not.toContain('## Import');
   });
 
+  it('lists what the import kept after the warnings, and leaves it out when nothing was', () => {
+    const log = (kept: string[]) =>
+      formatLog({
+        version: '2.0.0',
+        notifications: [],
+        kept,
+        imported: true,
+        changes: [],
+        migrations: [],
+      });
+    expect(log(['Kept variable `my/color`'])).toContain(
+      '## Kept\n\n- Kept variable `my/color`\n\n## Import',
+    );
+    expect(log([])).not.toContain('## Kept');
+  });
+
   it('writes each migration’s changes by page and component, what it didn’t find, and why one couldn’t run', () => {
     const log = formatLog({
       version: '2.0.0',

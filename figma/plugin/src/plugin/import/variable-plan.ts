@@ -17,7 +17,7 @@ import {
   byGroup,
   groupOptions,
   idsInGroups,
-  keptWarning,
+  keptNote,
   planModes,
   splitLeftovers,
 } from './ownership';
@@ -39,6 +39,8 @@ export type VariablePlan = {
   /** The variables as the import will leave them. */
   after: VariableState;
   warnings: string[];
+  /** What the user made that's kept, though it isn't in the config; see `keptNote`. */
+  kept: string[];
   /** The ID of each variable the import manages, by `${collection}::${name}`. Planned IDs for new ones. */
   lookup: Map<string, string>;
   /**
@@ -82,6 +84,7 @@ export function planVariables(
   const state = cloneVariableState(before);
   const ops: VariableOp[] = [];
   const warnings: string[] = [];
+  const keptNotes: string[] = [];
   const questions: Question[] = [];
   const moved: MovedMode[] = [];
   const ask = (question: Question): string[] => {
@@ -121,6 +124,7 @@ export function planVariables(
     planCollectionModes(state, id, spec.modeNames, {
       emit,
       warnings,
+      kept: keptNotes,
       newId,
       ask,
       moved: ORDERED_COLLECTIONS.includes(spec.name) ? moved : undefined,
@@ -195,8 +199,8 @@ export function planVariables(
     }
     const kept = leftovers.keep.filter((variable) => !chosen.has(variable.id));
     if (kept.length > 0) {
-      warnings.push(
-        keptWarning(
+      keptNotes.push(
+        keptNote(
           { one: 'variable', many: 'variables' },
           kept.map((variable) => variable.name),
           spec.name,
@@ -321,6 +325,7 @@ export function planVariables(
     variablesStart,
     after: state,
     warnings,
+    kept: keptNotes,
     lookup,
     unwritten,
     unchangedValues,
@@ -340,12 +345,14 @@ function planCollectionModes(
   {
     emit,
     warnings,
+    kept,
     newId,
     ask,
     moved,
   }: {
     emit: (op: VariableOp) => void;
     warnings: string[];
+    kept: string[];
     newId: () => string;
     ask: (question: Question) => string[];
     /** For a collection whose first mode must be the config's first: where to list the modes moved. */
@@ -614,8 +621,8 @@ function planCollectionModes(
   }
 
   if (keep.length > 0) {
-    warnings.push(
-      keptWarning(
+    kept.push(
+      keptNote(
         { one: 'mode', many: 'modes' },
         keep.map((mode) => mode.name),
         name,
@@ -647,5 +654,6 @@ export async function previewVariableChanges(
     log.changes.push(...changesOf(op).map((change) => ({ ...change })));
   }
   log.warnings.push(...plan.warnings);
+  log.kept.push(...plan.kept);
   await logVariableChanges(before, plan.after, plan.unwritten, log, pause);
 }

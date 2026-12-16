@@ -6,6 +6,7 @@ import {
   groupImportChanges,
   previewChanges,
   shortenNames,
+  whatWasCreated,
 } from './import-changes';
 
 const variable = (
@@ -240,5 +241,53 @@ describe('previewChanges', () => {
         { action: 'moved', kind: 'mode', collection: 'Color', name: 'neutral' },
       ]),
     ).toEqual([created]);
+  });
+});
+
+describe('whatWasCreated', () => {
+  it('names a few created by their full names', () => {
+    expect(
+      whatWasCreated([
+        variable('created', 'Size', 'gap'),
+        variable('created', 'Size', 'size/sm'),
+        variable('updated', 'Size', 'size/md'),
+      ]),
+    ).toEqual({ names: ['gap', 'size/sm'] });
+  });
+
+  it('names a last name that repeats, e.g. one variable added to every color', () => {
+    const colors = ['accent', 'neutral', 'brand1', 'brand2', 'brand3'];
+    expect(
+      whatWasCreated(
+        colors.map((color) =>
+          variable('created', 'Color', `${color}/surface-muted`),
+        ),
+      ),
+    ).toEqual({ names: ['surface-muted'] });
+  });
+
+  it('names the path when a new color creates many', () => {
+    expect(
+      whatWasCreated(
+        ['1', '2', '3', '4', '5', '6'].map((step) =>
+          variable('created', 'Theme', `color/brand4/${step}`),
+        ),
+      ),
+    ).toEqual({ paths: ['color/brand4'] });
+  });
+
+  it('names nothing when it isn’t short, or nothing was created', () => {
+    expect(
+      whatWasCreated(
+        ['a', 'b', 'c', 'd', 'e'].flatMap((path) =>
+          ['1', '2', '3', '4', '5'].map((step) =>
+            variable('created', 'Theme', `${path}/${step}`),
+          ),
+        ),
+      ),
+    ).toBeUndefined();
+    expect(
+      whatWasCreated([variable('deleted', 'Theme', 'color/x')]),
+    ).toBeUndefined();
   });
 });

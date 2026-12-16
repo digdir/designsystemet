@@ -66,8 +66,13 @@ export type ImportChangeGroup = {
   id: string;
   title: string;
   counts: ActionCounts;
+  /** Which were created, for the group's summary when it's short to say; see `whatWasCreated`. */
+  created?: CreatedNames;
   sections: Array<{ action: ImportAction; rows: ImportChangeRow[] }>;
 };
+
+/** The names of what was created, e.g. `surface-muted` in each color, or the paths they're all in, e.g. `brand4`. */
+export type CreatedNames = { names: string[] } | { paths: string[] };
 
 /** How many of each kind were created, updated, renamed and deleted. */
 export function countImportChanges(
@@ -125,11 +130,41 @@ export function groupImportChanges(
       id,
       title: group.title,
       counts: group.counts,
+      created: whatWasCreated(group.changes),
       sections: ACTIONS.map((action) => ({
         action,
         rows: toRows(group.changes.filter((c) => c.action === action)),
       })).filter((section) => section.rows.length > 0),
     }));
+}
+
+/** How many names or paths a group's summary lists for what was created. More than this, and it only counts them. */
+const MAX_CREATED = 4;
+
+/**
+ * Which were created, in a few words, so a closed group says more than "8 created": the full names when there are
+ * few, else the last names when they repeat, e.g. `surface-muted` in each of 8 colors, else the paths they're in,
+ * e.g. `color/brand4` for a new color. Nothing when none of these is short.
+ */
+export function whatWasCreated(
+  changes: ImportChange[],
+): CreatedNames | undefined {
+  const created = changes.filter((c) => c.action === 'created');
+  if (created.length === 0) return undefined;
+  const unique = (values: string[]) => [...new Set(values)];
+  const short = (values: string[]) =>
+    values.length > 0 && values.length <= MAX_CREATED;
+
+  const names = unique(created.map((c) => c.name));
+  if (short(names)) return { names };
+  const leaves = unique(created.map((c) => c.name.split('/').at(-1) ?? ''));
+  if (short(leaves)) return { names: leaves };
+  // Only when every name has a path, so none is left out.
+  const paths = created.map((c) => c.name.slice(0, c.name.lastIndexOf('/')));
+  if (paths.every(Boolean) && short(unique(paths))) {
+    return { paths: unique(paths) };
+  }
+  return undefined;
 }
 
 function toRows(changes: ImportChange[]): ImportChangeRow[] {

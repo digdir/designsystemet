@@ -17,7 +17,7 @@ import {
   PaletteIcon,
   RocketIcon,
 } from '@navikt/aksel-icons';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { version } from '../../../package.json';
 import type {
   ImportChange,
@@ -30,8 +30,10 @@ import { formatLog } from '../copy-log';
 import { deletedSummary, previewChanges } from '../import-changes';
 import { onPluginMessage, postToPlugin } from '../plugin-messages';
 import {
+  countedSteps,
   formatDate,
   initialScope,
+  isNeeded,
   previousStep,
   STEP_TITLES,
   type StepId,
@@ -57,6 +59,8 @@ type Screen = StepId | 'planning' | 'log';
 type Plan = {
   planId: string;
   warnings: string[];
+  /** What the user made that the import keeps; see `keptNotification`. */
+  kept: string[];
   /** What the preview lists; see `previewChanges`. */
   changes: ImportChange[];
   migrations: MigrationSummary[];
@@ -67,6 +71,7 @@ type Result = {
   message: string;
   changes: ImportChange[];
   warnings: string[];
+  kept: string[];
   timings: string[];
   migrations: MigrationSummary[];
   savedVersion?: string;
@@ -84,6 +89,8 @@ type State = {
   error?: string;
   /** Shown with the preview, e.g. that the file changed since the last one. */
   notice?: string;
+  /** The only migration due was chosen for the user, so the list was skipped. Going back shows it. */
+  autoChosen?: boolean;
 };
 
 /**
@@ -180,18 +187,31 @@ export function useWizard({
   };
 
   // An update's card: on to the import if it needs a newer config, or straight to the preview.
-  const choose = (migration: MigrationInfo) => {
+  const choose = (migration: MigrationInfo, autoChosen = false) => {
     const chosen = {
       scope: { import: migration.needsImport, update: true },
       updates: [migration.id],
     };
     if (migration.needsImport) {
-      update({ ...chosen, screen: 'import', error: undefined });
+      update({ ...chosen, autoChosen, screen: 'import', error: undefined });
     } else {
-      update(chosen);
+      update({ ...chosen, autoChosen });
       plan(undefined, 'updates', chosen);
     }
   };
+
+  // With one migration due there's nothing to choose, so it's chosen and the list is skipped. Only when the list first
+  // loads: it's listed again after an Apply.
+  const listed = useRef(false);
+  const chooseOnly = useRef(choose);
+  chooseOnly.current = choose;
+  // Before paint, so the list doesn't flash when it's already loaded.
+  useLayoutEffect(() => {
+    if (mode !== 'update' || !available || listed.current) return;
+    listed.current = true;
+    const due = available.filter(isNeeded);
+    if (due.length === 1) chooseOnly.current(due[0], true);
+  }, [mode, available]);
 
   // The listener below is set up once, so it plans again through a ref, with the scope and config as they are now.
   const latest = useRef(plan);
@@ -226,6 +246,7 @@ export function useWizard({
               plan: {
                 planId: msg.planId,
                 warnings: msg.warnings ?? [],
+                kept: msg.kept ?? [],
                 changes: previewChanges(msg.changes ?? []),
                 migrations: msg.migrations ?? [],
               },
@@ -246,6 +267,7 @@ export function useWizard({
               message: msg.message,
               changes: msg.changes ?? [],
               warnings: msg.warnings ?? [],
+              kept: msg.kept ?? [],
               timings: msg.timings ?? [],
               migrations: msg.migrations ?? [],
               savedVersion: msg.savedVersion,
@@ -259,18 +281,31 @@ export function useWizard({
   );
 
   const { screen, scope, result } = state;
-  const steps = wizardSteps({ mode, scope });
+  const chosenTitle = available?.find(({ id }) =>
+    state.updates.includes(id),
+  )?.title;
+  // The list is a step unless it was skipped, or the user is back on it because the chosen migration couldn't be checked.
+  const steps = wizardSteps({
+    mode,
+    scope,
+    choose: !state.autoChosen || screen === 'updates',
+  });
   // The step the screen belongs to: planning leads to the preview, and the log is part of done.
   const step: StepId =
     screen === 'planning' ? 'preview' : screen === 'log' ? 'done' : screen;
-  const position = { index: steps.indexOf(step) + 1, total: steps.length };
+  // Only the steps where the user does something are counted: not updating the file, or done.
+  const counted = countedSteps(steps);
+  const position = { index: counted.indexOf(step) + 1, total: counted.length };
   // Where the user is in the flow, in the footer, so it stays in view when the step scrolls. Not while the preview
   // is prepared, which isn't a step.
   const count =
-    screen === 'planning'
+    screen === 'planning' || position.index === 0
       ? undefined
       : `Step ${position.index} of ${position.total}`;
-  const back = previousStep(steps, step);
+  // From the first step after a skipped list, back leads to the list, to choose another migration.
+  const back =
+    previousStep(steps, step) ??
+    (state.autoChosen && step !== 'updates' ? 'updates' : undefined);
   // The UI kit updates that stopped with an error when applied, e.g. a page that was deleted. The rest were applied.
   const couldntRun = (result?.migrations ?? []).flatMap(({ title, error }) =>
     error ? [title] : [],
@@ -288,7 +323,13 @@ export function useWizard({
         data-color='accent'
         variant='tertiary'
         onClick={() =>
-          back ? update({ screen: back, error: undefined }) : onExit()
+          back
+            ? update({
+                screen: back,
+                error: undefined,
+                ...(back === 'updates' && { autoChosen: false }),
+              })
+            : onExit()
         }
       >
         {back ? 'Go back' : 'Back to start'}
@@ -360,6 +401,7 @@ export function useWizard({
                     formatLog({
                       version,
                       notifications: notifications(result, false),
+                      kept: result.kept,
                       imported: scope.import,
                       changes: result.changes,
                       migrations: result.migrations,
@@ -392,7 +434,7 @@ export function useWizard({
     <>
       <Heading level={2} data-size='sm'>
         {/* The footer's count is hidden from screen readers, so the heading says it. */}
-        <span className='ds-sr-only'>{count}: </span>
+        {count && <span className='ds-sr-only'>{count}: </span>}
         {STEP_TITLES[step]}
       </Heading>
       {position.index === 1 && unfinished && (
@@ -413,8 +455,9 @@ export function useWizard({
             {header}
             {mode === 'update' && (
               <Paragraph>
-                This migration uses variables from a newer config. Import your
-                config first. It’s applied together with the migration.
+                {chosenTitle ? `“${chosenTitle}”` : 'This migration'} uses
+                variables from a newer config. Add your config, and it’s
+                imported together with the migration.
               </Paragraph>
             )}
             <ImportView value={config} onChange={onConfigChange} />
@@ -472,9 +515,18 @@ export function useWizard({
                 kind='import'
                 summary={importTotal(state.plan.changes)}
               >
+                {mode === 'update' && (
+                  <Paragraph data-size='sm'>
+                    Part of the migration: it uses variables from your config,
+                    so your config is imported first. Both are applied together.
+                  </Paragraph>
+                )}
                 <ImportLogView
                   title={null}
-                  notifications={warningNotifications(state.plan.warnings)}
+                  notifications={[
+                    ...warningNotifications(state.plan.warnings),
+                    ...keptNotification(state.plan.kept),
+                  ]}
                   changes={state.plan.changes}
                 />
               </WizardPart>
@@ -509,6 +561,20 @@ export function useWizard({
             summary={doneSummary(scope.import, result)}
             warning={result.warnings.length > 0 || couldntRun.length > 0}
             onShowLog={() => update({ screen: 'log' })}
+            restorePoint={
+              result.savedVersion && (
+                <Alert data-color='info' className='finished-restore'>
+                  <span className='alert-title'>
+                    Saved before the changes as “{result.savedVersion}”
+                  </span>
+                  <Paragraph data-size='sm'>
+                    To go back, restore it under File → Show version history.
+                    {!scope.import &&
+                      ' Undo in Figma also takes back the whole migration.'}
+                  </Paragraph>
+                </Alert>
+              )
+            }
           >
             <section className='finished-section'>
               <Heading level={3} data-size='xs'>
@@ -526,19 +592,6 @@ export function useWizard({
                 </li>
               </ul>
             </section>
-            {result.savedVersion && (
-              <section className='finished-section'>
-                <Heading level={3} data-size='xs'>
-                  Going back
-                </Heading>
-                <Paragraph data-size='sm'>
-                  The file as it was before is saved as “{result.savedVersion}
-                  ”. Restore it under File → Show version history.
-                  {!scope.import &&
-                    ' Undo in Figma also takes back the whole migration.'}
-                </Paragraph>
-              </section>
-            )}
           </FinishedView>
         ) : (
           <span />
@@ -823,13 +876,29 @@ const warningNotifications = (warnings: string[]): Notification[] =>
       ]
     : [];
 
-/** The result's error, warnings, and the timings when they're shown. */
+/**
+ * What the import kept of the user's own, though it isn't in the config. Information, not a warning, as keeping
+ * them is what it should do; shown folded under the changes.
+ */
+const keptNotification = (kept: string[]): Notification[] =>
+  kept.length > 0
+    ? [
+        {
+          kind: 'info',
+          text: `Kept, as you made them (${kept.length})`,
+          details: kept,
+        },
+      ]
+    : [];
+
+/** The result's error, warnings, what was kept, and the timings when they're shown. */
 function notifications(result: Result, showTimings: boolean): Notification[] {
   return [
     ...(result.failed
       ? [{ kind: 'error' as const, text: result.message }]
       : []),
     ...warningNotifications(result.warnings),
+    ...keptNotification(result.kept),
     ...(showTimings && result.timings.length > 0
       ? [
           {

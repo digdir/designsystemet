@@ -10,7 +10,7 @@ import {
   byGroup,
   groupOptions,
   idsInGroups,
-  keptWarning,
+  keptNote,
   markManaged,
   splitLeftovers,
 } from './ownership';
@@ -34,6 +34,8 @@ export type EffectStylePlan = {
   /** Styles the import made that aren't in the config any more, and the user's own they chose to remove. */
   remove: Array<{ id: string; name: string }>;
   warnings: string[];
+  /** The user's own styles that are kept, though they aren't in the config; see `keptNote`. */
+  kept: string[];
   /** Whether to remove the user's own styles that aren't in the config. By default they're kept. */
   questions: Question[];
   styles: PlannedEffectStyle[];
@@ -53,6 +55,7 @@ export function planEffectStyles(
   const existing = [...file.effectStyles.values()];
   const desiredNames = new Set(desired.map((token) => token.figmaName));
   const warnings: string[] = [];
+  const keptNotes: string[] = [];
 
   // Only styles the import created, under the name it gave them, are deleted; see ownership.ts. One renamed or
   // duplicated by hand counts as the user's and is kept. The import's own styles count wherever they are (e.g. if
@@ -83,8 +86,8 @@ export function planEffectStyles(
   }
   const kept = leftovers.keep.filter((style) => !chosen.has(style.id));
   if (kept.length > 0) {
-    warnings.push(
-      keptWarning(
+    keptNotes.push(
+      keptNote(
         { one: 'effect style', many: 'effect styles' },
         kept.map((style) => style.name),
       ),
@@ -127,6 +130,7 @@ export function planEffectStyles(
       ...leftovers.keep.filter((style) => chosen.has(style.id)),
     ].map(({ id, name }) => ({ id, name })),
     warnings,
+    kept: keptNotes,
     styles,
     questions,
   };
@@ -138,6 +142,7 @@ export function previewEffectStyles(
   log: ImportLog,
 ): void {
   log.warnings.push(...plan.warnings);
+  log.kept.push(...plan.kept);
   for (const { name } of plan.remove) {
     log.changes.push({ action: 'deleted', kind: 'effect-style', name });
   }
@@ -162,6 +167,7 @@ export async function applyEffectStyles(
     (await figma.getLocalEffectStylesAsync()).map((style) => [style.id, style]),
   );
   log.warnings.push(...plan.warnings);
+  log.kept.push(...plan.kept);
 
   for (const { id, name } of plan.remove) {
     styles.get(id)?.remove();

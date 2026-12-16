@@ -206,7 +206,8 @@ textarea {
 }
 
 .home-main-card-status {
-  color: var(--ds-color-text-subtle);
+  align-self: flex-start;
+  margin-block-start: var(--ds-size-1);
 }
 
 .home-card-icon {
@@ -334,7 +335,7 @@ textarea {
 
 /* A fixed height, so a long config scrolls the textarea, not the view. */
 .import-field textarea {
-  height: 300px;
+  height: 240px;
   font-size: 16px;
 }
 
@@ -352,6 +353,17 @@ textarea {
   height: var(--ds-size-14);
   width: var(--ds-size-14);
   color: var(--ds-color-base-default);
+}
+
+/* The version saved before the changes, between the message and the card. */
+.finished-restore {
+  width: min(28rem, 100%);
+  box-sizing: border-box;
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
 }
 
 .status-view button.finished-log-card {

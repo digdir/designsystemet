@@ -216,8 +216,11 @@ export function idsInGroups(
   );
 }
 
-/** A warning listing kept items, e.g. "Kept 2 variables in Theme that aren't in the config …: a, b". */
-export function keptWarning(
+/**
+ * A note listing kept items, e.g. "Kept 2 variables in Theme that aren't in the config …: a, b". Not a warning:
+ * keeping what the user made is what the import should do, so the log lists them as information.
+ */
+export function keptNote(
   kind: { one: string; many: string },
   names: string[],
   place?: string,

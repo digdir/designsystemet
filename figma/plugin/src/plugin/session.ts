@@ -158,6 +158,7 @@ export async function handlePlan(msg: PlanMessage): Promise<void> {
         planId,
         blockers: plan.blockers,
         warnings: preview.warnings,
+        kept: preview.kept,
         changes: preview.changes,
         questions: plan.questions,
         migrations: migrations?.summaries,
@@ -280,6 +281,7 @@ async function applyImportSession(
       message: '',
       changes: log.changes,
       warnings: log.warnings,
+      kept: log.kept,
       timings: progress.finish(log.timings),
       savedVersion,
       migrations: current.migrations?.summaries,
@@ -297,6 +299,7 @@ async function applyImportSession(
       }`,
       changes: log.changes,
       warnings: log.warnings,
+      kept: log.kept,
       timings: progress.finish(log.timings),
       savedVersion,
     });

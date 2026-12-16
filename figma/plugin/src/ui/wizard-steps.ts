@@ -26,22 +26,29 @@ export function initialScope(mode: WizardMode): WizardScope {
 
 /**
  * The wizard's steps, in order: choosing a UI kit update, the import when it's in scope, then preview, apply and
- * done.
+ * done. `choose: false` leaves out choosing, when the only update due was chosen for the user.
  */
 export function wizardSteps({
   mode,
   scope,
+  choose = true,
 }: {
   mode: WizardMode;
   scope: WizardScope;
+  choose?: boolean;
 }): StepId[] {
   return [
-    mode === 'update' && 'updates',
+    mode === 'update' && choose && 'updates',
     scope.import && 'import',
     'preview',
     'applying',
     'done',
   ].filter((step): step is StepId => step !== false);
+}
+
+/** The steps the user does something in, for "Step 2 of 3". Updating the file and done aren't counted. */
+export function countedSteps(steps: StepId[]): StepId[] {
+  return steps.filter((step) => step !== 'applying' && step !== 'done');
 }
 
 /** The step before this one that the user can go back to, if any. Applying and done can't be gone back from. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MigrationInfo } from '../types';
 import {
+  countedSteps,
   initialScope,
   previousStep,
   updateStatus,
@@ -44,6 +45,29 @@ describe('wizardSteps', () => {
         scope: { import: true, update: true },
       }),
     ).toEqual(['updates', 'import', 'preview', 'applying', 'done']);
+  });
+
+  it('leaves out choosing when the only migration due was chosen for the user', () => {
+    expect(
+      wizardSteps({
+        mode: 'update',
+        scope: { import: true, update: true },
+        choose: false,
+      }),
+    ).toEqual(['import', 'preview', 'applying', 'done']);
+  });
+});
+
+describe('countedSteps', () => {
+  it('counts only the steps the user takes, not updating the file or done', () => {
+    expect(
+      countedSteps(
+        wizardSteps({
+          mode: 'update',
+          scope: { import: true, update: true },
+        }),
+      ),
+    ).toEqual(['updates', 'import', 'preview']);
   });
 });
 

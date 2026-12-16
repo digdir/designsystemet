@@ -5,13 +5,14 @@ import {
   TasklistIcon,
 } from '@navikt/aksel-icons';
 
-// Shown when an import or a UI kit update has finished, with a card that opens what it changed.
+// Shown when an import or a UI kit update has finished: how to go back, and a card that opens what it changed.
 export function FinishedView({
   title,
   message,
   summary,
   warning = false,
   onShowLog,
+  restorePoint,
   children,
 }: {
   title: string;
@@ -22,7 +23,9 @@ export function FinishedView({
   warning?: boolean;
   /** Opens what changed. */
   onShowLog: () => void;
-  /** Shown under the card, e.g. how to go back. */
+  /** How to go back to the version saved before, above the card, so it's seen: testers missed it under the card. */
+  restorePoint?: React.ReactNode;
+  /** Shown under the card, e.g. what to do next. */
   children?: React.ReactNode;
 }): React.JSX.Element {
   return (
@@ -36,6 +39,7 @@ export function FinishedView({
         {title}
       </Heading>
       <Paragraph>{message}</Paragraph>
+      {restorePoint}
       <Card asChild className='row-card finished-log-card'>
         <button type='button' onClick={onShowLog}>
           <span aria-hidden className='home-card-icon'>

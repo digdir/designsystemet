@@ -3,6 +3,7 @@ import {
   Heading,
   Paragraph,
   Spinner,
+  Tag,
 } from '@digdir/designsystemet-react';
 import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
 
@@ -80,7 +81,7 @@ export function HomeView({
           description='Brings the UI kit’s components in this file up to date with a new release.'
           status={
             pendingMigrations > 0
-              ? `${pendingMigrations} ${pendingMigrations === 1 ? 'migration' : 'migrations'} not applied`
+              ? `${pendingMigrations} ${pendingMigrations === 1 ? 'migration' : 'migrations'} to apply`
               : undefined
           }
         />
@@ -110,7 +111,7 @@ function MainCard({
   icon: React.ReactNode;
   onClick: () => void;
   description: string;
-  /** E.g. how many updates aren't applied. */
+  /** E.g. how many migrations are due, as a tag so it stands out. */
   status?: string;
 }): React.JSX.Element {
   return (
@@ -125,9 +126,13 @@ function MainCard({
           </Heading>
           <Paragraph>{description}</Paragraph>
           {status && (
-            <Paragraph data-size='sm' className='home-main-card-status'>
+            <Tag
+              data-color='accent'
+              data-size='sm'
+              className='home-main-card-status'
+            >
               {status}
-            </Paragraph>
+            </Tag>
           )}
         </span>
       </button>

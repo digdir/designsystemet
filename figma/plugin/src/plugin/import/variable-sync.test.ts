@@ -143,7 +143,8 @@ describe('modes', () => {
     expect(managedModeIds(madeByHand)).toEqual(
       new Set(madeByHand.modes.slice(1).map((mode) => mode.modeId)),
     );
-    expect(log.warnings).toEqual([
+    expect(log.warnings).toEqual([]);
+    expect(log.kept).toEqual([
       "Kept 1 mode in Theme that isn't in the config and wasn't created by this plugin: Mode 1",
     ]);
   });
