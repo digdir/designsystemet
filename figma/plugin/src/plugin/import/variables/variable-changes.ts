@@ -1,9 +1,9 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
-import type { ImportValueChange } from '../../types';
-import { describeValue } from './describe-value';
-import type { VariableEntry, VariableState } from './file-state';
-import type { ImportLog } from './log';
-import type { Pause } from './pause';
+import type { ImportValueChange } from '../../../types';
+import { describeValue } from '../../engine/describe-value';
+import type { Pause } from '../../engine/pause';
+import type { VariableEntry, VariableState } from '../file/file-state';
+import type { ImportLog } from '../log';
 
 // The log lists the variables designers can pick, with the values they end up with. Most variables the import makes
 // only connect modes, e.g. a Color variable points to the theme's color, which points to its Light and Dark values.

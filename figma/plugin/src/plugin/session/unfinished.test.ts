@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeFigma, type FakeFigma } from '../test/fake-figma';
+import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
 import { clearUnfinished, markApplying, readUnfinished } from './unfinished';
 
 let fake: FakeFigma;

@@ -5,39 +5,39 @@
 // Requests carry an ID that goes up with each one. The UI only uses the result of its latest request, and the
 // plugin only keeps the plan of its latest `plan` request.
 
-import { postMessage } from '../common';
-import type { FigmaMessages, MigrationSummary } from '../types';
-import type { Decisions } from './engine/questions';
-import { StaleError } from './engine/stale';
-import { createTokenModel } from './import/create-token-model';
-import { fileFingerprint, readFileState } from './import/file-state';
-import type { ImportPlan } from './import/import-plan';
-import { previewImport } from './import/import-plan';
+import type { FigmaMessages, MigrationSummary } from '../../types';
+import { createPause } from '../engine/pause';
+import type { OnStep } from '../engine/progress';
+import type { Decisions } from '../engine/questions';
+import { StaleError } from '../engine/stale';
+import { fileFingerprint, readFileState } from '../import/file/file-state';
+import type { ImportPlan } from '../import/import-plan';
+import { previewImport } from '../import/import-plan';
 import {
   APPLY_STEPS,
   applyImport,
   MAY_FREEZE_NOTE,
-  type OnStep,
   PLAN_STEPS,
   planImportInFile,
-} from './import/import-to-figma';
-import { createImportLog } from './import/log';
-import { createPause } from './import/pause';
-import type { TokenModel } from './import/types';
-import { plannedVariables } from './migrate/planned-variables';
+} from '../import/import-to-figma';
+import { createImportLog } from '../import/log';
+import { createTokenModel } from '../import/tokens/create-token-model';
+import type { TokenModel } from '../import/tokens/types';
+import { plannedVariables } from '../migrate/planned-variables';
 import {
   applyPreparedRebind,
   createVariableIndex,
   isPreparedCurrent,
   type PreparedRebind,
   variablesBound,
-} from './migrate/rebind';
+} from '../migrate/rebind';
 import {
   recordSummaries,
   runMigrations,
   saveVersionBeforeMigrations,
   startRecording,
-} from './migrate/run-migrations';
+} from '../migrate/run-migrations';
+import { postMessage } from '../post-message';
 import { savedVersionText, saveVersion } from './save-version';
 import { clearUnfinished, markApplying } from './unfinished';
 

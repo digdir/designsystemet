@@ -1,10 +1,10 @@
-import { postMessage } from '../common';
 import type { FigmaMessages } from '../types';
 import { createVariableIndex } from './migrate/rebind';
 import { listMigrations } from './migrate/run-migrations';
-import { handleApply, handlePlan } from './session';
+import { postMessage } from './post-message';
+import { handleApply, handlePlan } from './session/session';
+import { clearUnfinished, readUnfinished } from './session/unfinished';
 import { countStampedPages, stampUiKit } from './stamps/stamps';
-import { clearUnfinished, readUnfinished } from './unfinished';
 
 if (figma.editorType === 'figma') {
   figma.showUI(__html__, {

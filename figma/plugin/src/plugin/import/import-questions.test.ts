@@ -4,13 +4,13 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
+import type { Pause } from '../engine/pause';
 import type { Decisions } from '../engine/questions';
-import { createTokenModel } from './create-token-model';
-import { readFileState } from './file-state';
+import { readFileState } from './file/file-state';
 import { planImport, previewImport } from './import-plan';
 import { applyImport, importToFigma } from './import-to-figma';
 import { createImportLog } from './log';
-import type { Pause } from './pause';
+import { createTokenModel } from './tokens/create-token-model';
 
 const noPause: Pause = async () => {};
 const noStep = async () => {};

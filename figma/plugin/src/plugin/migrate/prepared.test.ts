@@ -2,7 +2,7 @@
 // import has created them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { VariableEntry, VariableState } from '../import/file-state';
+import type { VariableEntry, VariableState } from '../import/file/file-state';
 import { plannedVariables } from './planned-variables';
 import {
   applyPreparedRebind,

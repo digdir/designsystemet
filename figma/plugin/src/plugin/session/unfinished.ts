@@ -5,7 +5,7 @@
 // marker cleared in the file and bring the warning back after an Apply that finished. It's keyed by an ID kept in the
 // file's plugin data. If that ID is lost, e.g. by Undo, the warning isn't shown: it's never shown by mistake.
 
-import type { Unfinished } from '../types';
+import type { Unfinished } from '../../types';
 
 const FILE_ID = 'fileId';
 const key = (fileId: string) => `unfinished:${fileId}`;

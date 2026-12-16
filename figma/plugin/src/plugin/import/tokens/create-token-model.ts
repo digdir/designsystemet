@@ -9,7 +9,7 @@ import {
   type TokenSets,
   validateConfig,
 } from '@digdir/designsystemet/internal';
-import type { OnStep } from './import-to-figma';
+import type { OnStep } from '../../engine/progress';
 import { buildTokenModel } from './token-model';
 import type { TokenModel } from './types';
 

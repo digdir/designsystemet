@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import pkg from '../../package.json';
+import pkg from '../../../package.json';
 import { saveVersion, versionDescription } from './save-version';
 
 describe('saveVersion', () => {

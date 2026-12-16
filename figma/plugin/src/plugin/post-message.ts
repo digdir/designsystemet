@@ -1,4 +1,4 @@
-import type { FigmaMessages } from './types';
+import type { FigmaMessages } from '../types';
 
 // Record mapping each message type to its payload (the message without its `type` discriminant).
 type FigmaMessagePayloads = {

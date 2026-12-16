@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { describeValue } from './describe-value';
-import type { VariableState } from './file-state';
-import { createImportLog } from './log';
-import type { Pause } from './pause';
+import { describeValue } from '../../engine/describe-value';
+import type { Pause } from '../../engine/pause';
+import type { VariableState } from '../file/file-state';
+import { createImportLog } from '../log';
 import {
   logVariableChanges,
   logVariableChangesOf,

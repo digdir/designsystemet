@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
-import type { ValueSpec } from '../types';
-import type { CollectionSpec, VariableSpec } from './collection-specs';
-import { readVariables } from './file-state';
-import { createImportLog, type ImportLog } from './log';
+import { createFakeFigma, type FakeFigma } from '../../../test/fake-figma';
+import type { Pause } from '../../engine/pause';
+import { readVariables } from '../file/file-state';
 import {
   isManaged,
   managedModeIds,
   markManaged,
   setManagedModeIds,
-} from './ownership';
-import type { Pause } from './pause';
+} from '../file/ownership';
+import { createImportLog, type ImportLog } from '../log';
+import type { CollectionSpec, VariableSpec } from '../tokens/collection-specs';
+import type { ValueSpec } from '../tokens/types';
 import { planVariables } from './variable-plan';
 import { createVariableApply } from './variable-sync';
 

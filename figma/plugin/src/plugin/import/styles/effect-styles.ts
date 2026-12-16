@@ -2,10 +2,12 @@
 // scheme-dependent values (the shadow colour) are written for the first theme in the light scheme; see
 // getTokenSetLookupOrder.
 
-import { answerTo, type Decisions, type Question } from '../engine/questions';
-import { parseColorValue } from './color';
-import type { FileState } from './file-state';
-import { changedValues, type ImportLog } from './log';
+import {
+  answerTo,
+  type Decisions,
+  type Question,
+} from '../../engine/questions';
+import type { FileState } from '../file/file-state';
 import {
   byGroup,
   groupOptions,
@@ -13,10 +15,12 @@ import {
   keptNote,
   markManaged,
   splitLeftovers,
-} from './ownership';
-import { resolveCompositeValue } from './resolver';
-import type { TokenModel } from './types';
-import { parseNumber, sameValue, toFloat32 } from './utils';
+} from '../file/ownership';
+import { changedValues, type ImportLog } from '../log';
+import { parseColorValue } from '../tokens/color';
+import { resolveCompositeValue } from '../tokens/resolver';
+import type { TokenModel } from '../tokens/types';
+import { parseNumber, sameValue, toFloat32 } from '../tokens/utils';
 
 export type PlannedEffectStyle = {
   /** The style's ID, or a planned one for a new style. */

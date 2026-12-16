@@ -2,9 +2,9 @@
 // planned from it without asking Figma again, and read again before applying, to check that nothing has changed
 // since (see fingerprint).
 
-import { fingerprint } from '../engine/fingerprint';
+import { fingerprint } from '../../engine/fingerprint';
+import type { Pause } from '../../engine/pause';
 import { isManaged, managedModeIds } from './ownership';
-import type { Pause } from './pause';
 
 export type FileState = {
   variables: VariableState;

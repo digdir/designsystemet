@@ -6,8 +6,8 @@
 // marked when the import updates them; the rest are kept and reported, as they can't be shown to be the
 // plugin's.
 
-import pkg from '../../../package.json';
-import type { QuestionOption } from '../engine/questions';
+import pkg from '../../../../package.json';
+import type { QuestionOption } from '../../engine/questions';
 
 /**
  * What the import stores on a variable, style or collection, as JSON under one plugin data key. More fields can be

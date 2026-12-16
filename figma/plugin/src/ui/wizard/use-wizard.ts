@@ -2,7 +2,7 @@
 // UI kit update, import the theme, preview, apply, done. Nothing changes in the file until Apply, so going back only
 // plans again. The plan's questions aren't shown: each has the safe answer chosen, and that's what's applied.
 //
-// The plugin checks, plans and applies (see plugin/session.ts). Each request has an ID; only the latest one's result
+// The plugin checks, plans and applies (see plugin/session/session.ts). Each request has an ID; only the latest one's result
 // is used.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';

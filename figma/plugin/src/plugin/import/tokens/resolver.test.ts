@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createImportLog } from '../log';
 import { buildCollectionSpecs } from './collection-specs';
 import { createTokenModel } from './create-token-model';
-import { createImportLog } from './log';
 import { evaluateMath, getTokenSetLookupOrder } from './resolver';
 
 describe('evaluateMath', () => {

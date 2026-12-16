@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { colorsCaption } from '../../ui/wizard/migrations/migrations';
-import type { CollectionEntry, VariableState } from '../import/file-state';
+import type { CollectionEntry, VariableState } from '../import/file/file-state';
 import { colorSchemeModes, plannedVariables } from './planned-variables';
 
 const collection = (

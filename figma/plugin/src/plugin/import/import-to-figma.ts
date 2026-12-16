@@ -1,18 +1,16 @@
+import { createPause, type Pause } from '../engine/pause';
+import type { OnStep } from '../engine/progress';
 import type { Decisions } from '../engine/questions';
-import { applyEffectStyles } from './effect-styles';
-import { readFileState, readVariables } from './file-state';
-import { createFontCache, preloadAllFonts } from './fonts';
+import { readFileState, readVariables } from './file/file-state';
 import { type ImportPlan, planImport } from './import-plan';
 import { applyLayerModes, readLayerModes } from './layer-modes';
 import { createImportLog, type ImportLog } from './log';
-import { createPause, type Pause } from './pause';
-import { applyTextStyles } from './text-styles';
-import type { TokenModel } from './types';
-import { logVariableChangesOf } from './variable-changes';
-import { createVariableApply } from './variable-sync';
-
-/** Called before each step of the import. Resolves once the UI has had time to show the step. */
-export type OnStep = (label: string, note?: string) => Promise<void>;
+import { applyEffectStyles } from './styles/effect-styles';
+import { createFontCache, preloadAllFonts } from './styles/fonts';
+import { applyTextStyles } from './styles/text-styles';
+import type { TokenModel } from './tokens/types';
+import { logVariableChangesOf } from './variables/variable-changes';
+import { createVariableApply } from './variables/variable-sync';
 
 /** The number of times `planImportInFile` and `applyImport` call `onStep`, so callers can show the steps. */
 export const PLAN_STEPS = 1;

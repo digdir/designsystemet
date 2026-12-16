@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
-import { createTokenModel } from './create-token-model';
-import { importToFigma } from './import-to-figma';
-import { createImportLog } from './log';
-import { markManaged } from './ownership';
+import { createFakeFigma, type FakeFigma } from '../../../test/fake-figma';
+import { markManaged } from '../file/ownership';
+import { importToFigma } from '../import-to-figma';
+import { createImportLog } from '../log';
+import { createTokenModel } from '../tokens/create-token-model';
 
 const CONFIG = JSON.stringify({
   themes: { t: { colors: { accent: '#0062ba', neutral: '#24272b' } } },

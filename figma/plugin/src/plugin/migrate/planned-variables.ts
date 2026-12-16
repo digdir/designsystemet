@@ -3,9 +3,9 @@
 // aren't the file's own, e.g. from a library, come from Figma as usual.
 
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
-import { describeValue } from '../import/describe-value';
-import type { VariableState } from '../import/file-state';
-import { valueInDefaultModes } from '../import/variable-ops';
+import { describeValue } from '../engine/describe-value';
+import type { VariableState } from '../import/file/file-state';
+import { valueInDefaultModes } from '../import/variables/variable-ops';
 import { refName } from './describe';
 import type { VariableRef } from './types';
 

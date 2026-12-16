@@ -3,8 +3,8 @@
 // target component follow them, so only overrides are changed there. Layers in instances of other components are
 // changed in place, which overrides them.
 
+import { describeValue } from '../engine/describe-value';
 import { fingerprint } from '../engine/fingerprint';
-import { describeValue } from '../import/describe-value';
 import { describeVariable, refName } from './describe';
 import type { LayerSnap, PaintSnap, VariableData } from './layers';
 import { sourceLayerId } from './layers';

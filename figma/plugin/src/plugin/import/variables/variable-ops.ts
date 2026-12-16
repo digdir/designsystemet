@@ -2,14 +2,14 @@
 // them, simulateVariableOp works out what each one does to the file, and createVariableApply (variable-sync.ts) makes
 // the calls. IDs are Figma's, or a plan's made-up ones for things it creates; see engine/refs.ts.
 
-import type { ImportChange } from '../../types';
+import type { ImportChange } from '../../../types';
 import type {
   CollectionEntry,
   VariableEntry,
   VariableState,
-} from './file-state';
+} from '../file/file-state';
+import { toFloat32 } from '../tokens/utils';
 import { normalizeScopes } from './scopes';
-import { toFloat32 } from './utils';
 
 export type VariableOp =
   /** Figma gives a new collection one mode, `mode`. The import marks it as its own. */

@@ -4,10 +4,10 @@
 
 import pkg from '../../../package.json';
 import type { MigrationInfo, MigrationSummary } from '../../types';
+import { createPause, type Pause } from '../engine/pause';
 import type { Decisions } from '../engine/questions';
 import { StaleError } from '../engine/stale';
-import { createPause, type Pause } from '../import/pause';
-import { saveVersion } from '../save-version';
+import { saveVersion } from '../session/save-version';
 import { mutedColors } from './migrations/muted-colors';
 import type { VariableSource } from './planned-variables';
 import {

@@ -5,10 +5,10 @@
 // That includes the instance's own fill and stroke, e.g. the _Header instance in Dialog. Layers in instances of
 // other components, e.g. text from Typography in Dialog, are changed in place, which overrides them.
 
+import { describeValue } from '../engine/describe-value';
 import { fingerprint } from '../engine/fingerprint';
 import type { Decisions } from '../engine/questions';
 import { StaleError } from '../engine/stale';
-import { describeValue } from '../import/describe-value';
 import { componentName, pageStamp } from '../stamps/stamps';
 import { describeVariable, refName } from './describe';
 import {

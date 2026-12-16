@@ -4,8 +4,8 @@
 // A migration first runs as a preview, which lists what it would do without changing anything, then for real.
 
 import type { MigrationChangeSummary } from '../../types';
+import type { Pause } from '../engine/pause';
 import type { Decisions, Question } from '../engine/questions';
-import type { Pause } from '../import/pause';
 import type { VariableSource } from './planned-variables';
 import type { PreparedRebind } from './rebind';
 

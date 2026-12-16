@@ -1,35 +1,35 @@
 // An import, planned from the file as read and the config's token model, without changing anything. The plan can be
 // previewed as the log the import will have, and applied by importToFigma.
 
+import type { Pause } from '../engine/pause';
 import type { Decisions, Question } from '../engine/questions';
 import { createRefs } from '../engine/refs';
-import { buildCollectionSpecs } from './collection-specs';
+import type { FileState } from './file/file-state';
+import { createImportLog, type ImportLog } from './log';
 import {
   type EffectStylePlan,
   planEffectStyles,
   previewEffectStyles,
-} from './effect-styles';
-import type { FileState } from './file-state';
+} from './styles/effect-styles';
 import {
   collectFontFamilies,
   collectFontFamiliesInFile,
   missingFontsMessage,
   willChangeFontVariables,
-} from './fonts';
-import { createImportLog, type ImportLog } from './log';
-import type { Pause } from './pause';
-import { getTokenSetLookupOrder } from './resolver';
+} from './styles/fonts';
 import {
   planTextStyles,
   previewTextStyles,
   type TextStylePlan,
-} from './text-styles';
-import type { TokenModel } from './types';
+} from './styles/text-styles';
+import { buildCollectionSpecs } from './tokens/collection-specs';
+import { getTokenSetLookupOrder } from './tokens/resolver';
+import type { TokenModel } from './tokens/types';
 import {
   planVariables,
   previewVariableChanges,
   type VariablePlan,
-} from './variable-plan';
+} from './variables/variable-plan';
 
 export type ImportPlan = {
   /** The file as it was read for the plan. */

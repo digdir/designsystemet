@@ -3,16 +3,15 @@
 // planned, so `after` is the file as the import will leave it, and the preview can be the import's log.
 
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
+import type { Pause } from '../../engine/pause';
 import {
   answerTo,
   type Decisions,
   type Question,
   SKIP,
-} from '../engine/questions';
-import { createRefs, isPlanned } from '../engine/refs';
-import type { CollectionSpec } from './collection-specs';
-import type { VariableState } from './file-state';
-import type { ImportLog } from './log';
+} from '../../engine/questions';
+import { createRefs, isPlanned } from '../../engine/refs';
+import type { VariableState } from '../file/file-state';
 import {
   byGroup,
   groupOptions,
@@ -20,9 +19,10 @@ import {
   keptNote,
   planModes,
   splitLeftovers,
-} from './ownership';
-import type { Pause } from './pause';
-import { sameValue } from './utils';
+} from '../file/ownership';
+import type { ImportLog } from '../log';
+import type { CollectionSpec } from '../tokens/collection-specs';
+import { sameValue } from '../tokens/utils';
 import { logVariableChanges } from './variable-changes';
 import {
   changesOf,

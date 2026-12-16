@@ -1,5 +1,5 @@
 import type { ImportChange, ImportValueChange } from '../../types';
-import { describeValue } from './describe-value';
+import { describeValue } from '../engine/describe-value';
 
 // The import log has three channels: `changes` for what was done (created, renamed, deleted, ...),
 // `warnings` for what was skipped or could not be applied, and `timings` for how long parts of the

@@ -1,7 +1,7 @@
 // A restore point: a named version in the file's version history, saved before the plugin changes the file.
 // Unlike Undo, the user can restore it at any time, from File → Show version history.
 
-import pkg from '../../package.json';
+import pkg from '../../../package.json';
 
 /** What's about to change, for a version's description, e.g. `{ themes: ['digdir'], migrations: ['Muted colors'] }`. */
 export type VersionDetails = { themes?: string[]; migrations?: string[] };

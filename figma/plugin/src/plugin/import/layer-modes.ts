@@ -5,10 +5,10 @@
 // Files that use this file as a library can't be changed from here: there, layers set to a moved color switch to
 // the first color until they're set again.
 
+import type { Pause } from '../engine/pause';
 import { sourceLayerId } from '../migrate/layers';
 import type { ImportLog } from './log';
-import type { Pause } from './pause';
-import type { MovedMode } from './variable-plan';
+import type { MovedMode } from './variables/variable-plan';
 
 /** A layer, or page, set to a mode that moves. */
 export type LayerMode = {

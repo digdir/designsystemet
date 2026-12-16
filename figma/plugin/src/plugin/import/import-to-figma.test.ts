@@ -5,14 +5,14 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
-import { createTokenModel } from './create-token-model';
+import { isManaged, managedModeIds, markManaged } from './file/ownership';
 import {
   applyImport,
   importToFigma,
   planImportInFile,
 } from './import-to-figma';
 import { createImportLog, type ImportLog } from './log';
-import { isManaged, managedModeIds, markManaged } from './ownership';
+import { createTokenModel } from './tokens/create-token-model';
 
 type Colors = Record<string, string>;
 

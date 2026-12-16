@@ -3,15 +3,13 @@
 // getTokenSetLookupOrder.
 
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
-import { answerTo, type Decisions, type Question } from '../engine/questions';
-import type { FileState, TextStyleFields } from './file-state';
+import type { Pause } from '../../engine/pause';
 import {
-  ensureFontLoaded,
-  type FontCache,
-  findFontName,
-  fontsOfFamilies,
-} from './fonts';
-import { changedValues, type ImportLog } from './log';
+  answerTo,
+  type Decisions,
+  type Question,
+} from '../../engine/questions';
+import type { FileState, TextStyleFields } from '../file/file-state';
 import {
   byGroup,
   groupOptions,
@@ -19,13 +17,24 @@ import {
   keptNote,
   markManaged,
   splitLeftovers,
-} from './ownership';
-import type { Pause } from './pause';
-import { resolveCompositeValue } from './resolver';
-import type { TokenModel } from './types';
-import { parseNumber, pathToFigmaName, sameValue, toFloat32 } from './utils';
-import { valueInDefaultModes } from './variable-ops';
-import type { VariablePlan } from './variable-plan';
+} from '../file/ownership';
+import { changedValues, type ImportLog } from '../log';
+import { resolveCompositeValue } from '../tokens/resolver';
+import type { TokenModel } from '../tokens/types';
+import {
+  parseNumber,
+  pathToFigmaName,
+  sameValue,
+  toFloat32,
+} from '../tokens/utils';
+import { valueInDefaultModes } from '../variables/variable-ops';
+import type { VariablePlan } from '../variables/variable-plan';
+import {
+  ensureFontLoaded,
+  type FontCache,
+  findFontName,
+  fontsOfFamilies,
+} from './fonts';
 
 type TextStyleField = keyof TextStyleFields;
 

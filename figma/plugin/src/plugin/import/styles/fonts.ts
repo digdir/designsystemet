@@ -1,8 +1,8 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
-import type { CollectionSpec, VariableSpec } from './collection-specs';
-import type { FileState, VariableState } from './file-state';
-import { sameValue } from './utils';
-import { isAlias } from './variable-ops';
+import type { FileState, VariableState } from '../file/file-state';
+import type { CollectionSpec, VariableSpec } from '../tokens/collection-specs';
+import { sameValue } from '../tokens/utils';
+import { isAlias } from '../variables/variable-ops';
 
 export type FontCache = {
   availableFonts: Font[];

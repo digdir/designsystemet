@@ -4,10 +4,9 @@ import {
   figmaCodeSyntax,
   figmaVariableScopes,
 } from '@digdir/designsystemet/internal';
-import type { ValueSpec } from '../types';
-import type { ImportLog } from './log';
+import type { ImportLog } from '../log';
 import { resolveValue } from './resolver';
-import type { FlatToken, TokenModel } from './types';
+import type { FlatToken, TokenModel, ValueSpec } from './types';
 import { inferVariableName, pathToFigmaName } from './utils';
 import {
   convertRawVariableValue,

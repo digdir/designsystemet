@@ -1,10 +1,10 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
-import { createTokenModel } from './create-token-model';
+import { createFakeFigma, type FakeFigma } from '../../../test/fake-figma';
+import type { Pause } from '../../engine/pause';
+import { importToFigma } from '../import-to-figma';
+import { createTokenModel } from '../tokens/create-token-model';
 import { fileFingerprint, readFileState } from './file-state';
-import { importToFigma } from './import-to-figma';
-import type { Pause } from './pause';
 
 const noPause: Pause = async () => {};
 

@@ -2,9 +2,13 @@
 // they mark, e.g. a new variable is marked as the import's right after it's created, so if Figma stops the import part
 // way, a later import still knows what's its own and can remove or replace it (see ownership.ts).
 
-import type { ImportLog } from './log';
-import { managedModeIds, markManaged, setManagedModeIds } from './ownership';
-import type { Pause } from './pause';
+import type { Pause } from '../../engine/pause';
+import {
+  managedModeIds,
+  markManaged,
+  setManagedModeIds,
+} from '../file/ownership';
+import type { ImportLog } from '../log';
 import { changesOf, isAlias, type VariableOp } from './variable-ops';
 import type { VariablePlan } from './variable-plan';
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeFigma, type FakeFigma } from '../test/fake-figma';
-import type { FigmaMessages } from '../types';
+import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
+import type { FigmaMessages } from '../../types';
 import { handleApply, handlePlan } from './session';
 
 const config = (fontFamily?: string) =>

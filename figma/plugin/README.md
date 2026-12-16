@@ -12,18 +12,18 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 4. **Updating the file:** saves a version of the file, then makes the changes.
 5. **Done:** a card with what changed, which opens the full list.
 
-The plugin plans first and applies later ([session.ts](./src/plugin/session.ts)). A plan reads the file into plain data, and works out the changes without writing anything, so the preview is the plan's log. Applying writes what was planned. If the file has changed since, nothing is applied, and the flow plans again and shows the new preview. A plan can have questions ([engine/questions.ts](./src/plugin/engine/questions.ts)), e.g. whether to remove a mode the user made, each with the safe answer as its default. The wizard doesn't show them, as testers found a step of questions overwhelming, so the defaults are what's applied. Showing them again is a change to the UI only: the answers are sent with the plan, and kept by the question's ID when the plan is made again.
+The plugin plans first and applies later ([session.ts](./src/plugin/session/session.ts)). A plan reads the file into plain data, and works out the changes without writing anything, so the preview is the plan's log. Applying writes what was planned. If the file has changed since, nothing is applied, and the flow plans again and shows the new preview. A plan can have questions ([engine/questions.ts](./src/plugin/engine/questions.ts)), e.g. whether to remove a mode the user made, each with the safe answer as its default. The wizard doesn't show them, as testers found a step of questions overwhelming, so the defaults are what's applied. Showing them again is a change to the UI only: the answers are sent with the plan, and kept by the question's ID when the plan is made again.
 
-If an Apply doesn't finish, e.g. because Figma was closed while it stopped responding, the wizard's first step says so the next time, with the version to restore ([unfinished.ts](./src/plugin/unfinished.ts)). The marker is kept in the plugin's storage on the device, keyed by an ID in the file's plugin data, as Undo would bring back a marker cleared in the file. An Apply that stops with an error clears it, as the error is shown then.
+If an Apply doesn't finish, e.g. because Figma was closed while it stopped responding, the wizard's first step says so the next time, with the version to restore ([unfinished.ts](./src/plugin/session/unfinished.ts)). The marker is kept in the plugin's storage on the device, keyed by an ID in the file's plugin data, as Undo would bring back a marker cleared in the file. An Apply that stops with an error clears it, as the error is shown then.
 
 ## What an import does
 
 An import makes the file match the config:
 
-- Saves a version of the file to its version history before applying, named "Before import", or "Before import and migration" with a migration, so the user can restore the file as it was. The description has the plugin's version, the themes and the migrations, a line each (see [save-version.ts](./src/plugin/save-version.ts)).
+- Saves a version of the file to its version history before applying, named "Before import", or "Before import and migration" with a migration, so the user can restore the file as it was. The description has the plugin's version, the themes and the migrations, a line each (see [save-version.ts](./src/plugin/session/save-version.ts)).
 - Creates the collections, modes, variables, text styles and effect styles in the config, and updates the ones that already exist, matched by name.
 - Only writes what has changed, so importing the same config again changes nothing.
-- Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/ownership.ts)).
+- Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/file/ownership.ts)).
 - Keeps modes, variables and styles the user made that aren't in the config, and lists them in the log. Removing them is a question the wizard doesn't show; see above.
 - Leaves other collections and styles alone.
 
@@ -109,8 +109,14 @@ Other scripts, run in this folder:
 ### Code
 
 - [src/plugin](./src/plugin): runs in Figma and reads and writes the file. [code.ts](./src/plugin/code.ts) handles the messages from the UI.
-  - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file.
+  - [session](./src/plugin/session): plans and applies, saves a version first, and notes an Apply that didn't finish.
+  - [engine](./src/plugin/engine): what import and migrate share, e.g. the plan's questions, the file's fingerprint, and pausing so Figma can repaint.
+  - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file. [import-plan.ts](./src/plugin/import/import-plan.ts) plans it and [import-to-figma.ts](./src/plugin/import/import-to-figma.ts) applies it, with:
+    - [tokens](./src/plugin/import/tokens): the config as a token model, without Figma.
+    - [file](./src/plugin/import/file): the file's variables and styles as plain data, and which ones the import made.
+    - [variables](./src/plugin/import/variables) and [styles](./src/plugin/import/styles): planning and writing variables, and text and effect styles.
   - [migrate](./src/plugin/migrate): updates the layers in a copy of the UI kit, see [Migrations](#migrations).
+  - [stamps](./src/plugin/stamps): marks the UI kit's pages, so migrations find them.
 - [src/ui](./src/ui): the plugin window, in React with Designsystemet. It's built into one HTML file, as Figma requires.
   - [home](./src/ui/home), [about](./src/ui/about) and [wizard](./src/ui/wizard): the views. In the wizard, [use-wizard.ts](./src/ui/wizard/use-wizard.ts) has the state and what the buttons do, [wizard.tsx](./src/ui/wizard/wizard.tsx) shows the step, and each step's parts are beside it, e.g. [log](./src/ui/wizard/log).
   - [components](./src/ui/components): parts several views use, e.g. the before/after lines.

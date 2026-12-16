@@ -4,16 +4,16 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
-import { buildCollectionSpecs } from './collection-specs';
-import { createTokenModel } from './create-token-model';
-import { readFileState, readVariables } from './file-state';
+import type { Pause } from '../engine/pause';
+import { readFileState, readVariables } from './file/file-state';
+import { markManaged } from './file/ownership';
 import { planImport, previewImport } from './import-plan';
 import { importToFigma } from './import-to-figma';
 import { createImportLog, type ImportLog } from './log';
-import { markManaged } from './ownership';
-import type { Pause } from './pause';
-import { getTokenSetLookupOrder } from './resolver';
-import { planVariables } from './variable-plan';
+import { buildCollectionSpecs } from './tokens/collection-specs';
+import { createTokenModel } from './tokens/create-token-model';
+import { getTokenSetLookupOrder } from './tokens/resolver';
+import { planVariables } from './variables/variable-plan';
 
 const noPause: Pause = async () => {};
 

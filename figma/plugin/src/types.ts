@@ -141,7 +141,7 @@ type MigrationsList = {
   error?: string;
 };
 
-/** An Apply that started in a file and didn't finish; see plugin/unfinished.ts. */
+/** An Apply that started in a file and didn't finish; see plugin/session/unfinished.ts. */
 export type Unfinished = {
   /** When it started, as an ISO date. */
   startedAt: string;
