@@ -111,7 +111,7 @@ When a pull request needs a changeset, and how to write it, is described in [.ch
 
 ### Commit Messages
 
-Pull request titles follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification, since a pull request is squash-merged with its title as the commit message. A check requires at most 100 characters, a lowercase start of the subject and no period at the end.
+Pull request titles follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification, since a pull request is usually squash-merged with its title as the commit message. A check requires at most 100 characters, a lowercase start of the subject and no period at the end.
 
 Commit messages don't decide versions or what goes in the changelog. Changesets do, see [Changesets](#changesets).
 
