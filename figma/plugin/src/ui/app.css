@@ -335,10 +335,26 @@ textarea {
   }
 }
 
-/* A fixed height, so a long config scrolls the textarea, not the view. */
-.import-field textarea {
-  height: 240px;
-  font-size: 16px;
+/*
+ * The textarea takes the height left in the view, so a long config scrolls the textarea, not the view, and lines
+ * added above it, e.g. the summary after an upload, shrink it instead of adding a scrollbar. Below its min-height,
+ * the view scrolls.
+ */
+.import-view {
+  flex: 1 1 0;
+}
+
+.import-field {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+
+  & textarea {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 160px;
+    font-size: 16px;
+  }
 }
 
 /* Importing and finished */
