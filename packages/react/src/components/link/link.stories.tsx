@@ -34,7 +34,7 @@ export const InText = meta.story({
     <>
       <Paragraph>
         Vi bruker komponenter fra{' '}
-        <Link href={designsystemetLink} {...args}>
+        <Link {...args} href={designsystemetLink}>
           designsystemet.no
         </Link>
         .
@@ -45,7 +45,7 @@ export const InText = meta.story({
 
 export const WithIcon = meta.story({
   render: (args) => (
-    <Link href='mailto:designsystem@digdir.no' {...args}>
+    <Link {...args} href='mailto:designsystem@digdir.no'>
       <EnvelopeClosedIcon aria-hidden height={'1.5rem'} width={'1.5rem'} />
       <span>Kontakt oss</span>
     </Link>
@@ -54,7 +54,7 @@ export const WithIcon = meta.story({
 
 export const WithIconRight = meta.story({
   render: (args) => (
-    <Link href='mailto:designsystem@digdir.no' {...args}>
+    <Link {...args} href='mailto:designsystem@digdir.no'>
       <span>Kontakt oss</span>
       <EnvelopeClosedIcon aria-hidden height={'1.5rem'} width={'1.5rem'} />
     </Link>
@@ -63,7 +63,7 @@ export const WithIconRight = meta.story({
 
 export const WithMultipleIcons = meta.story({
   render: (args) => (
-    <Link href={designsystemetLink} {...args}>
+    <Link {...args} href={designsystemetLink}>
       <ComponentIcon aria-hidden height={'1.5rem'} width={'1.5rem'} />
       <span>Komponenter og</span>
       <BookIcon aria-hidden height={'1.5rem'} width={'1.5rem'} />
@@ -75,7 +75,7 @@ export const WithMultipleIcons = meta.story({
 
 export const WithOnlyIcon = meta.story({
   render: (args) => (
-    <Link href={designsystemetLink} {...args}>
+    <Link {...args} href={designsystemetLink}>
       <ComponentIcon
         title='Designsystemet'
         height={'1.5rem'}
@@ -88,7 +88,7 @@ export const WithOnlyIcon = meta.story({
 export const LongLink = meta.story({
   render: (args) => (
     <Paragraph>
-      <Link href={designsystemetLink} {...args}>
+      <Link {...args} href={designsystemetLink}>
         Dette er en lenke som brekker over flere linjer
       </Link>
     </Paragraph>

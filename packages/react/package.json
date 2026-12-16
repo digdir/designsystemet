@@ -55,9 +55,9 @@
   "devDependencies": {
     "@digdir/designsystemet-css": "workspace:^",
     "@navikt/aksel-icons": "^8.24.0",
-    "@storybook/addon-docs": "10.6.10",
-    "@storybook/addon-vitest": "10.6.10",
-    "@storybook/react-vite": "10.6.10",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/addon-vitest": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
@@ -66,7 +66,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-dropzone": "20.2.1",
-    "storybook": "10.6.10",
+    "storybook": "11.0.5",
     "tsdown": "0.23.7",
     "typescript": "6.0.3"
   }

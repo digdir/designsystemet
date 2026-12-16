@@ -61,12 +61,6 @@ export default definePreview({
         date: /Date$/,
       },
     },
-    options: {
-      storySort: {
-        method: 'alphabetical',
-        order: ['Komponenter', 'Utilities', 'Experimental', 'Avviklet'],
-      },
-    },
     viewport: {
       options: viewports,
     },
