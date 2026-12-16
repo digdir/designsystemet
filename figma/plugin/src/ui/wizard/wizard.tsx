@@ -196,7 +196,12 @@ function FooterButtons({
         <>
           {goBack}
           <div className={layout.footerActions}>
-            <Button data-color='accent' onClick={wizard.apply}>
+            {/* No plan when checking the file again failed: the error is shown, and there's nothing to apply. */}
+            <Button
+              data-color='accent'
+              disabled={!wizard.state.plan}
+              onClick={wizard.apply}
+            >
               Apply changes
             </Button>
           </div>

@@ -84,7 +84,14 @@ export function useWizard({
     from: Screen = state.screen,
     chosen: Pick<State, 'scope' | 'updates'> = state,
   ) => {
-    update({ screen: 'planning', progress: null, error: undefined, notice });
+    // The last plan is dropped, so a plan that fails can't leave the old one to apply.
+    update({
+      screen: 'planning',
+      plan: null,
+      progress: null,
+      error: undefined,
+      notice,
+    });
     send(
       'plan',
       {
@@ -230,12 +237,17 @@ export function useWizard({
           : `${title}.`
         : '',
     choose,
+    // Back on the list, nothing is chosen, so the steps are counted as before a migration was chosen.
     goBack: () =>
       back
         ? update({
             screen: back,
             error: undefined,
-            ...(back === 'updates' && { autoChosen: false }),
+            ...(back === 'updates' && {
+              autoChosen: false,
+              scope: initialScope(mode),
+              updates: [],
+            }),
           })
         : onExit(),
     /** From the import step: plans, or says to add a config first. */

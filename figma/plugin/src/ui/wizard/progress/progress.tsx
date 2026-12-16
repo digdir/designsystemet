@@ -14,17 +14,20 @@ export type Progress = {
 export function ProgressView({
   progress,
   title,
+  level = 2,
   hint,
 }: {
   progress: Progress | null;
   title: string;
+  /** 3 inside a step, under the step's own heading. */
+  level?: 2 | 3;
   /** Shown under the progress, e.g. to keep the window open, unless the step has a note. */
   hint?: string;
 }): React.JSX.Element {
   return (
     <div className={layout.statusView} role='status'>
       <Spinner data-color='accent' aria-hidden data-size='lg' />
-      <Heading level={2} data-size='sm'>
+      <Heading level={level} data-size='sm'>
         {title}
       </Heading>
       {progress ? (

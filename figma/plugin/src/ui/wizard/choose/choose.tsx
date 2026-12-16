@@ -28,7 +28,7 @@ export function ChooseStep({
           Couldn’t list the migrations: {listError}
         </Alert>
       ) : !available ? (
-        <ProgressView title='Loading migrations' progress={null} />
+        <ProgressView title='Loading migrations' level={3} progress={null} />
       ) : available.length > 0 ? (
         <MigrationList available={available} onChoose={onChoose} />
       ) : (

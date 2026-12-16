@@ -120,6 +120,10 @@ export function CopyLogButton({
     setCopying(true);
     try {
       setCopied(await copyText(log()));
+    } catch (error) {
+      // E.g. the log couldn't be made. Says so, instead of doing nothing.
+      console.error('Could not copy the log', error);
+      setCopied(false);
     } finally {
       setCopying(false);
     }

@@ -52,7 +52,7 @@ function UnfinishedWarning({
   const started = formatDate(unfinished.startedAt, true);
   return (
     <Alert data-color='warning' className={classes.unfinished}>
-      <Heading level={2} data-size='xs'>
+      <Heading level={3} data-size='xs'>
         The last update didn’t finish
       </Heading>
       <Paragraph data-size='sm'>
