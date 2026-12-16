@@ -371,26 +371,6 @@ textarea {
   }
 }
 
-/* The preview in short, before its details. */
-.preview-summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-3);
-}
-
-.preview-totals {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.preview-total-name {
-  font-weight: var(--ds-font-weight-semibold);
-}
-
 /* Next steps and how to go back, under the done step's card, as wide as it. */
 .finished-section {
   display: flex;
@@ -752,10 +732,4 @@ footer.wizard-footer {
     margin: 0;
     white-space: nowrap;
   }
-}
-
-.wizard-questions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-3);
 }

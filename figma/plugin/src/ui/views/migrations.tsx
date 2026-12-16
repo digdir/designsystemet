@@ -67,6 +67,8 @@ export function MigrationSummaryView({
 }): React.JSX.Element {
   const { title, description, pages, total, error } = summary;
   const components = pages.reduce((n, page) => n + page.components.length, 0);
+  // Listed under the components, in `NotFound`.
+  const missing = notFound([summary]).length;
 
   return (
     <section className='migration-summary'>
@@ -79,13 +81,16 @@ export function MigrationSummaryView({
           <Alert data-color='danger'>{error}</Alert>
         ) : total === 0 ? (
           <Paragraph>
-            {done ? 'Nothing was changed.' : 'Nothing to change.'} The
-            components in this file are already up to date.
+            {done ? 'Nothing was changed.' : 'Nothing to change.'}{' '}
+            {missing > 0
+              ? `The components found are already up to date. ${number(missing)} not found.`
+              : 'The components in this file are already up to date.'}
           </Paragraph>
         ) : (
           <Paragraph className='migration-total'>
             {done ? 'Made' : 'Will make'} {plural(total, 'change')} to{' '}
             {plural(components, 'component')} on {plural(pages.length, 'page')}
+            {missing > 0 && `, ${number(missing)} not found`}
           </Paragraph>
         )}
       </div>

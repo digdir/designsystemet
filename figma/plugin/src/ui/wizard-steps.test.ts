@@ -27,7 +27,6 @@ describe('wizardSteps', () => {
       wizardSteps({
         mode: 'import',
         scope: initialScope('import'),
-        hasQuestions: false,
       }),
     ).toEqual(['import', 'preview', 'applying', 'done']);
   });
@@ -37,14 +36,12 @@ describe('wizardSteps', () => {
       wizardSteps({
         mode: 'update',
         scope: initialScope('update'),
-        hasQuestions: true,
       }),
-    ).toEqual(['updates', 'decisions', 'preview', 'applying', 'done']);
+    ).toEqual(['updates', 'preview', 'applying', 'done']);
     expect(
       wizardSteps({
         mode: 'update',
         scope: { import: true, update: true },
-        hasQuestions: false,
       }),
     ).toEqual(['updates', 'import', 'preview', 'applying', 'done']);
   });
@@ -55,7 +52,6 @@ describe('previousStep', () => {
     const steps = wizardSteps({
       mode: 'update',
       scope: { import: true, update: true },
-      hasQuestions: false,
     });
     expect(previousStep(steps, 'preview')).toBe('import');
     expect(previousStep(steps, 'import')).toBe('updates');

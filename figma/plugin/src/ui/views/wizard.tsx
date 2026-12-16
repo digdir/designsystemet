@@ -1,6 +1,6 @@
 // Updating a file, one step at a time. The steps depend on what the wizard was opened for (see wizard-steps.ts):
-// choose a UI kit update, import the theme, answer the plan's questions, preview, apply, done. Nothing changes in the
-// file until Apply, so going back only plans again.
+// choose a UI kit update, import the theme, preview, apply, done. Nothing changes in the file until Apply, so going
+// back only plans again. The plan's questions aren't shown: each has the safe answer chosen, and that's what's applied.
 //
 // The plugin checks, plans and applies (see plugin/session.ts). Each request has an ID; only the latest one's result
 // is used.
@@ -9,11 +9,8 @@ import {
   Alert,
   Button,
   Card,
-  Checkbox,
-  Fieldset,
   Heading,
   Paragraph,
-  Radio,
 } from '@digdir/designsystemet-react';
 import {
   CheckmarkCircleFillIcon,
@@ -21,11 +18,6 @@ import {
   RocketIcon,
 } from '@navikt/aksel-icons';
 import { useEffect, useId, useRef, useState } from 'react';
-import {
-  type Decisions,
-  type Question,
-  SKIP,
-} from '../../plugin/engine/questions';
 import type {
   ImportChange,
   MigrationInfo,
@@ -65,7 +57,6 @@ type Plan = {
   warnings: string[];
   /** What the preview lists; see `previewChanges`. */
   changes: ImportChange[];
-  questions: Question[];
   migrations: MigrationSummary[];
 };
 
@@ -84,8 +75,6 @@ type State = {
   scope: WizardScope;
   /** The chosen UI kit update's ID, in a list so the plan can take several. */
   updates: string[];
-  /** The answers given so far, by question ID. Unanswered questions have their default. */
-  decisions: Decisions;
   plan: Plan | null;
   progress: Progress | null;
   result: Result | null;
@@ -93,18 +82,6 @@ type State = {
   error?: string;
   /** Shown with the preview, e.g. that the file changed since the last one. */
   notice?: string;
-};
-
-// The names of the kinds of questions, as headings on the decisions step, in the order they're shown.
-const QUESTION_KINDS: Record<string, string> = {
-  'mode-renamed': 'Modes the config doesn’t have',
-  'extra-mode': 'Your own modes',
-  'type-conflict': 'Variables with another type',
-  'extra-variables': 'Your own variables',
-  'extra-styles': 'Your own styles',
-  'missing-page': 'UI kit pages not found',
-  'several-pages': 'UI kit pages found more than once',
-  'missing-component': 'UI kit components not found',
 };
 
 /**
@@ -146,7 +123,6 @@ export function useWizard({
     screen: mode === 'import' ? 'import' : 'updates',
     scope: initialScope(mode),
     updates: [],
-    decisions: {},
     plan: null,
     progress: null,
     result: null,
@@ -161,8 +137,6 @@ export function useWizard({
     next?: StepId;
     /** The screen a plan was made from, to go back to with the error if it fails. */
     from?: Screen;
-    /** For a plan: the IDs of the questions the user has seen, so new ones are asked before the preview. */
-    asked?: string[];
   } | null>(null);
   const nextId = useRef(Date.now());
   const send = (
@@ -187,8 +161,6 @@ export function useWizard({
 
   // `chosen` is for an update chosen in this render, before the state has it.
   const plan = (
-    decisions: Decisions,
-    next: StepId,
     notice?: string,
     from: Screen = state.screen,
     chosen: Pick<State, 'scope' | 'updates'> = state,
@@ -199,14 +171,10 @@ export function useWizard({
       {
         ...(chosen.scope.import && { config }),
         migrationIds: chosen.scope.update ? migrationIds(chosen.updates) : [],
-        decisions,
       },
-      next,
+      'preview',
       from,
     );
-    if (request.current) {
-      request.current.asked = (state.plan?.questions ?? []).map(({ id }) => id);
-    }
   };
 
   // An update's card: on to the import if it needs a newer config, or straight to the preview.
@@ -219,16 +187,14 @@ export function useWizard({
       update({ ...chosen, screen: 'import', error: undefined });
     } else {
       update(chosen);
-      plan(state.decisions, 'decisions', undefined, 'updates', chosen);
+      plan(undefined, 'updates', chosen);
     }
   };
 
-  // The listener below is set up once, so it plans again through a ref, with the scope, config and answers as they
-  // are now.
-  const latest = useRef({ plan, decisions: state.decisions });
-  latest.current = { plan, decisions: state.decisions };
-  const planAgain = (notice: string) =>
-    latest.current.plan(latest.current.decisions, 'preview', notice, 'preview');
+  // The listener below is set up once, so it plans again through a ref, with the scope and config as they are now.
+  const latest = useRef(plan);
+  latest.current = plan;
+  const planAgain = (notice: string) => latest.current(notice, 'preview');
 
   useEffect(
     () =>
@@ -254,34 +220,14 @@ export function useWizard({
           } else if ((msg.blockers ?? []).length > 0) {
             update({ screen: back, error: (msg.blockers ?? []).join(' ') });
           } else {
-            const migrations = msg.migrations ?? [];
-            const questions = [
-              ...(msg.questions ?? []),
-              ...migrations.flatMap((summary) => summary.questions ?? []),
-            ];
-            // Questions the user hasn't seen are asked before the preview, e.g. ones an answer raised about the
-            // components on a page the user chose.
-            const fresh = questions.some(
-              ({ id }) => !current.asked?.includes(id),
-            );
-            const raised = fresh && current.from === 'decisions';
             update({
-              ...(raised && {
-                notice:
-                  'Your answers raised new questions. Check them, and continue.',
-              }),
               plan: {
                 planId: msg.planId,
                 warnings: msg.warnings ?? [],
                 changes: previewChanges(msg.changes ?? []),
-                questions,
-                migrations,
+                migrations: msg.migrations ?? [],
               },
-              // Going forward, questions are asked first; answering them leads to the preview.
-              screen:
-                (current.next === 'decisions' && questions.length > 0) || fresh
-                  ? 'decisions'
-                  : 'preview',
+              screen: 'preview',
             });
           }
         } else if (msg.type === 'apply-result') {
@@ -310,13 +256,8 @@ export function useWizard({
     [],
   );
 
-  const { screen, scope, decisions, result } = state;
-  const questions = state.plan?.questions ?? [];
-  const steps = wizardSteps({
-    mode,
-    scope,
-    hasQuestions: questions.length > 0,
-  });
+  const { screen, scope, result } = state;
+  const steps = wizardSteps({ mode, scope });
   // The step the screen belongs to: planning leads to the preview, and the log is part of done.
   const step: StepId =
     screen === 'planning' ? 'preview' : screen === 'log' ? 'done' : screen;
@@ -364,7 +305,7 @@ export function useWizard({
                     update({ error: 'Upload or paste your config first.' });
                     return;
                   }
-                  plan(decisions, 'decisions');
+                  plan();
                 }}
               >
                 Continue
@@ -374,20 +315,6 @@ export function useWizard({
         );
       case 'updates':
         return goBack;
-      case 'decisions':
-        return (
-          <>
-            {goBack}
-            <div className='footer-actions'>
-              <Button
-                data-color='accent'
-                onClick={() => plan(decisions, 'preview')}
-              >
-                Continue
-              </Button>
-            </div>
-          </>
-        );
       case 'preview':
         return (
           <>
@@ -435,8 +362,6 @@ export function useWizard({
                     data-color='accent'
                     onClick={() =>
                       plan(
-                        decisions,
-                        'preview',
                         'Checked again from the file as it is now, so this shows only what’s left to change.',
                       )
                     }
@@ -524,40 +449,6 @@ export function useWizard({
             hint='Keep this window open until it’s done.'
           />
         );
-      case 'decisions':
-        return (
-          <div className='wizard-view'>
-            {header}
-            <Paragraph>
-              Nothing is changed until you apply. Each question already has the
-              safe answer chosen.
-            </Paragraph>
-            {state.notice && <Alert data-color='warning'>{state.notice}</Alert>}
-            {Object.keys(QUESTION_KINDS)
-              .filter((kind) => questions.some((q) => q.kind === kind))
-              .map((kind) => (
-                <section key={kind} className='wizard-questions'>
-                  <Heading level={3} data-size='xs'>
-                    {QUESTION_KINDS[kind]}
-                  </Heading>
-                  {questions
-                    .filter((question) => question.kind === kind)
-                    .map((question) => (
-                      <QuestionView
-                        key={question.id}
-                        question={question}
-                        answer={decisions[question.id] ?? question.default}
-                        onAnswer={(answer) =>
-                          update({
-                            decisions: { ...decisions, [question.id]: answer },
-                          })
-                        }
-                      />
-                    ))}
-                </section>
-              ))}
-          </div>
-        );
       case 'preview':
         return (
           <div className='wizard-view'>
@@ -565,7 +456,7 @@ export function useWizard({
             <Paragraph>Nothing has changed yet.</Paragraph>
             {state.notice && <Alert data-color='warning'>{state.notice}</Alert>}
             {state.plan && (
-              <PreviewSummary imported={scope.import} plan={state.plan} />
+              <CheckFirst imported={scope.import} plan={state.plan} />
             )}
             {scope.import && state.plan && (
               <WizardPart
@@ -580,10 +471,7 @@ export function useWizard({
               </WizardPart>
             )}
             {state.plan && state.plan.migrations.length > 0 && (
-              <WizardPart
-                kind='update'
-                summary={updatesTotal(state.plan.migrations)}
-              >
+              <WizardPart kind='update'>
                 {state.plan.migrations.map((summary) => (
                   <MigrationSummaryView
                     key={summary.id}
@@ -679,10 +567,7 @@ export function useWizard({
               )
             )}
             {result.migrations.length > 0 && (
-              <WizardPart
-                kind='update'
-                summary={resultSummary(result.migrations)}
-              >
+              <WizardPart kind='update'>
                 <UpdatesLog migrations={result.migrations} />
               </WizardPart>
             )}
@@ -743,70 +628,45 @@ function MigrationList({
 }
 
 /**
- * The preview in short, before its details: how much changes in each part, then what to check first, i.e. what's
- * deleted, what can't run, and what wasn't found.
+ * What to check first in the preview, before its details: what the import deletes, and migrations that can't run.
+ * The totals are in the parts below: the import's under its heading, each migration's on its card.
  */
-function PreviewSummary({
+function CheckFirst({
   imported,
   plan,
 }: {
   imported: boolean;
   plan: Plan;
-}): React.JSX.Element {
-  const { changes, migrations } = plan;
-  const totals = [
-    imported && { name: PARTS.import.title, text: importTotal(changes) },
-    migrations.length > 0 && {
-      name: PARTS.update.title,
-      text: updatesTotal(migrations),
-    },
-  ].filter((total) => total !== false);
-  const deleted = imported ? deletedSummary(changes) : [];
-  const cantRun = migrations.flatMap(({ title, error }) =>
+}): React.JSX.Element | null {
+  const deleted = imported ? deletedSummary(plan.changes) : [];
+  const cantRun = plan.migrations.flatMap(({ title, error }) =>
     error ? [`${title}: ${error}`] : [],
   );
-  const missing = notFound(migrations).length;
+  if (deleted.length === 0 && cantRun.length === 0) return null;
 
   return (
-    <section className='preview-summary' aria-label='Summary'>
-      <ul className='preview-totals'>
-        {totals.map(({ name, text }) => (
-          <li key={name}>
-            <span className='preview-total-name'>{name}:</span> {text}
-          </li>
-        ))}
-      </ul>
-      {(deleted.length > 0 || cantRun.length > 0 || missing > 0) && (
-        <Alert data-color='warning'>
-          <span className='alert-title'>Check these first</span>
-          {deleted.length > 0 && (
-            <>
-              <Paragraph data-size='sm'>
-                Deleted. Layers that use them lose them.
-              </Paragraph>
-              <ul className='detail-list'>
-                {deleted.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          {(cantRun.length > 0 || missing > 0) && (
-            <ul className='detail-list'>
-              {cantRun.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-              {missing > 0 && (
-                <li>
-                  UI kit: {missing} not found, listed under the components
-                  below.
-                </li>
-              )}
-            </ul>
-          )}
-        </Alert>
+    <Alert data-color='warning'>
+      <span className='alert-title'>Check these first</span>
+      {deleted.length > 0 && (
+        <>
+          <Paragraph data-size='sm'>
+            Deleted. Layers that use them lose them.
+          </Paragraph>
+          <ul className='detail-list'>
+            {deleted.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </>
       )}
-    </section>
+      {cantRun.length > 0 && (
+        <ul className='detail-list'>
+          {cantRun.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </Alert>
   );
 }
 
@@ -822,15 +682,10 @@ const importTotal = (changes: ImportChange[]): string =>
     ? 'Nothing to change'
     : `${changes.length.toLocaleString('en')} ${changes.length === 1 ? 'change' : 'changes'}`;
 
-/** What the UI kit updates will change in short, e.g. `977 changes to 57 components on 25 pages`. */
-const updatesTotal = (migrations: MigrationSummary[]): string =>
-  migrations.some((summary) => !summary.error && summary.total > 0)
-    ? resultSummary(migrations)
-    : 'Nothing to change';
-
 /**
- * One part of the work in the preview and the log: the import, or the UI kit updates. A line above, and a heading with
- * the part's icon and total, set the parts apart, as each can be long.
+ * One part of the work in the preview and the log: the import, or the migrations. A line above, and a heading with
+ * the part's icon, set the parts apart, as each can be long. The import's total is under its heading; each migration
+ * has its own on its card.
  */
 function WizardPart({
   kind,
@@ -838,7 +693,7 @@ function WizardPart({
   children,
 }: {
   kind: keyof typeof PARTS;
-  summary: string;
+  summary?: string;
   children: React.ReactNode;
 }): React.JSX.Element {
   const headingId = useId();
@@ -853,9 +708,11 @@ function WizardPart({
           <Heading id={headingId} level={3} data-size='xs'>
             {title}
           </Heading>
-          <Paragraph data-size='sm' className='wizard-part-summary'>
-            {summary}
-          </Paragraph>
+          {summary && (
+            <Paragraph data-size='sm' className='wizard-part-summary'>
+              {summary}
+            </Paragraph>
+          )}
         </div>
       </div>
       {children}
@@ -943,63 +800,6 @@ function UnfinishedWarning({
         Don’t show again
       </Button>
     </Alert>
-  );
-}
-
-/**
- * One question: radio buttons for one answer, or checkboxes for several. A "skip" option isn't shown as a
- * checkbox; ticking nothing skips.
- */
-function QuestionView({
-  question,
-  answer,
-  onAnswer,
-}: {
-  question: Question;
-  answer: string[];
-  onAnswer: (answer: string[]) => void;
-}): React.JSX.Element {
-  if (!question.multiple) {
-    return (
-      <Fieldset>
-        <Fieldset.Legend data-size='sm'>{question.title}</Fieldset.Legend>
-        {question.options.map((option) => (
-          <Radio
-            key={option.value}
-            data-size='sm'
-            name={question.id}
-            label={option.label}
-            value={option.value}
-            checked={answer[0] === option.value}
-            onChange={() => onAnswer([option.value])}
-          />
-        ))}
-      </Fieldset>
-    );
-  }
-  const canSkip = question.options.some((option) => option.value === SKIP);
-  const chosen = answer.filter((value) => value !== SKIP);
-  return (
-    <Fieldset>
-      <Fieldset.Legend data-size='sm'>{question.title}</Fieldset.Legend>
-      {question.options
-        .filter((option) => option.value !== SKIP)
-        .map((option) => (
-          <Checkbox
-            key={option.value}
-            data-size='sm'
-            label={option.label}
-            value={option.value}
-            checked={chosen.includes(option.value)}
-            onChange={(event) => {
-              const next = event.target.checked
-                ? [...chosen, option.value]
-                : chosen.filter((value) => value !== option.value);
-              onAnswer(next.length === 0 && canSkip ? [SKIP] : next);
-            }}
-          />
-        ))}
-    </Fieldset>
   );
 }
 

@@ -194,7 +194,7 @@ export function findTargets({
       result.missingPages.push(pageName);
       result.questions.push(pageQuestion(pageName, true));
       warn(
-        `No “${pageName}” page in this file (symbols in front of page names are ignored), so ${pageComponents(forPage)} updated. If you renamed the page, go back to Decisions and choose it.`,
+        `No “${pageName}” page in this file (symbols in front of page names are ignored), so ${pageComponents(forPage)} updated. If you renamed it, give it its old name back, and run the migration again.`,
       );
       continue;
     }

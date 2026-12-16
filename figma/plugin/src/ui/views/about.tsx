@@ -24,10 +24,6 @@ export function AboutView(): React.JSX.Element {
             newer config, you add it next.
           </List.Item>
           <List.Item>
-            Answer any questions, e.g. whether to keep a mode you made. Each
-            already has the safe answer chosen.
-          </List.Item>
-          <List.Item>
             Check the preview. Nothing changes until you click Apply changes.
           </List.Item>
           <List.Item>
@@ -69,9 +65,9 @@ export function AboutView(): React.JSX.Element {
         <AboutGroup title='What it keeps'>
           <List.Item>
             Variables, modes and styles you’ve added yourself, and ones you’ve
-            renamed or duplicated after an import. You’re asked about the ones
-            that aren’t in your config, and they’re kept unless you choose to
-            remove them.
+            renamed or duplicated after an import, also when they aren’t in your
+            config. The log lists those, so you can remove the ones you don’t
+            need.
           </List.Item>
           <List.Item>Other collections and styles.</List.Item>
           <List.Item>
@@ -90,7 +86,7 @@ export function AboutView(): React.JSX.Element {
           </List.Item>
           <List.Item>
             Older versions of the plugin didn’t keep track of what they added.
-            What they left behind is kept, and you’re asked about it.
+            What they left behind is kept, and listed in the log.
           </List.Item>
           <List.Item>
             Each theme, color scheme and size becomes a mode. How many modes you
@@ -116,8 +112,8 @@ export function AboutView(): React.JSX.Element {
             them.
           </List.Item>
           <List.Item>
-            Pages you’ve renamed are found by their components. If one isn’t
-            found, you’re asked which page it is.
+            Pages you’ve renamed are found by their components. What isn’t found
+            is skipped, and listed in the preview.
           </List.Item>
         </AboutGroup>
         <AboutGroup title='What it keeps'>

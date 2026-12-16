@@ -829,7 +829,7 @@ describe('rebindComponents', () => {
 
     expect(log.warnings).toEqual([
       'No “Modal” component on the “Dialog” page, so it wasn’t updated.',
-      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed the page, go back to Decisions and choose it.',
+      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed it, give it its old name back, and run the migration again.',
     ]);
   });
 });

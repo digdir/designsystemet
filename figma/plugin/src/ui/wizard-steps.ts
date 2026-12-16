@@ -8,19 +8,12 @@ export type WizardMode = 'import' | 'update';
 /** The parts of the work. A UI kit update that needs variables from a newer config imports it too. */
 export type WizardScope = { import: boolean; update: boolean };
 
-export type StepId =
-  | 'updates'
-  | 'import'
-  | 'decisions'
-  | 'preview'
-  | 'applying'
-  | 'done';
+export type StepId = 'updates' | 'import' | 'preview' | 'applying' | 'done';
 
 /** Each step's heading, also the name the step indicator gives it. */
 export const STEP_TITLES: Record<StepId, string> = {
   updates: 'Choose a migration',
   import: 'Add your config',
-  decisions: 'Decisions',
   preview: 'Preview',
   applying: 'Updating the file',
   done: 'Done',
@@ -32,23 +25,19 @@ export function initialScope(mode: WizardMode): WizardScope {
 }
 
 /**
- * The wizard's steps, in order: choosing a UI kit update, the import when it's in scope, the decisions when the plan asks
- * any, then preview, apply and done. Decisions are counted once a plan has questions, so the total can grow by one
- * after the preview is made.
+ * The wizard's steps, in order: choosing a UI kit update, the import when it's in scope, then preview, apply and
+ * done.
  */
 export function wizardSteps({
   mode,
   scope,
-  hasQuestions,
 }: {
   mode: WizardMode;
   scope: WizardScope;
-  hasQuestions: boolean;
 }): StepId[] {
   return [
     mode === 'update' && 'updates',
     scope.import && 'import',
-    hasQuestions && 'decisions',
     'preview',
     'applying',
     'done',

@@ -8,12 +8,11 @@ Imports a Designsystemet config, e.g. from [the theme builder](https://theme.des
 
 1. **Choose a migration** (Migrate only): every migration as a card, oldest first, with whether and when it was applied to this file. Choosing one goes on with it. If the file lacks variables the migration requires, e.g. ones a newer config adds, the import step comes next, and both are applied together.
 2. **Add your config:** upload the config, or paste it. A line under the upload names the file and its themes.
-3. **Decisions:** questions the plan has, e.g. whether to keep a mode the user made, or which page is a UI kit page that wasn't found. Each has the safe answer chosen. Only counted as a step once a plan has questions.
-4. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
-5. **Updating the file:** saves a version of the file, then makes the changes.
-6. **Done:** a card with what changed, which opens the full list.
+3. **Preview:** everything that will change, with **Apply changes**. Nothing has changed yet.
+4. **Updating the file:** saves a version of the file, then makes the changes.
+5. **Done:** a card with what changed, which opens the full list.
 
-The plugin plans first and applies later ([session.ts](./src/plugin/session.ts)). A plan reads the file into plain data, and works out the changes without writing anything, so the preview is the plan's log. Applying writes what was planned. If the file has changed since, nothing is applied, and the flow plans again and shows the new preview. The questions are in [engine/questions.ts](./src/plugin/engine/questions.ts): an answer is kept by the question's ID when the plan is made again.
+The plugin plans first and applies later ([session.ts](./src/plugin/session.ts)). A plan reads the file into plain data, and works out the changes without writing anything, so the preview is the plan's log. Applying writes what was planned. If the file has changed since, nothing is applied, and the flow plans again and shows the new preview. A plan can have questions ([engine/questions.ts](./src/plugin/engine/questions.ts)), e.g. whether to remove a mode the user made, each with the safe answer as its default. The wizard doesn't show them, as testers found a step of questions overwhelming, so the defaults are what's applied. Showing them again is a change to the UI only: the answers are sent with the plan, and kept by the question's ID when the plan is made again.
 
 If an Apply doesn't finish, e.g. because Figma was closed while it stopped responding, the wizard's first step says so the next time, with the version to restore ([unfinished.ts](./src/plugin/unfinished.ts)). The marker is kept in the plugin's storage on the device, keyed by an ID in the file's plugin data, as Undo would bring back a marker cleared in the file. An Apply that stops with an error clears it, as the error is shown then.
 
@@ -25,7 +24,7 @@ An import makes the file match the config:
 - Creates the collections, modes, variables, text styles and effect styles in the config, and updates the ones that already exist, matched by name.
 - Only writes what has changed, so importing the same config again changes nothing.
 - Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/ownership.ts)).
-- Asks about modes, variables and styles the user made that aren't in the config, and keeps them unless the user chooses to remove them.
+- Keeps modes, variables and styles the user made that aren't in the config, and lists them in the log. Removing them is a question the wizard doesn't show; see above.
 - Leaves other collections and styles alone.
 
 The Color collection has a mode per color, and its colors are always the config's: the UI kit's colors are examples. So every mode there counts as the import's, also the UI kit's and ones made by hand. The config's first color is the first mode, as layers without a Color mode get the first one, as in the CSS. Otherwise a file could end up with neutral as its default color. The other colors keep their place, and new ones are added at the end. Figma can't move a mode, so:
@@ -53,7 +52,7 @@ What a migration leaves alone, which the plugin and the changeset tell users:
 
 - Components and layers the user made outside the UI kit's components, even if they use the same variables.
 - Colors the user overrode on instances of the UI kit's components, in their own designs.
-- UI kit components that are renamed or moved to another page, in a copy made before the UI kit was stamped. They aren't found, and the summary says so. Renamed pages are found by the components on them. The user is asked about the pages and components that weren't found; see [Pages the user chooses](#pages-the-user-chooses).
+- UI kit components that are renamed or moved to another page, in a copy made before the UI kit was stamped. They aren't found, and the summary says so. Renamed pages are found by the components on them. Renaming a component back and running the migration again updates it.
 
 Layers the user added inside a UI kit component are changed, as the rules apply to every layer in it.
 
@@ -70,13 +69,13 @@ People may rename pages and components in their copy of the UI kit. A migration 
 
 1. The page stamped with the migration's page name, e.g. `Dialog`.
 2. The page with that name. Only letters and numbers are compared, without case, so `❖  Dialog`, `🛑 Dialog` and `dialog` are the same page, and so are `Avatar stack` and `AvatarStack`.
-3. The page with the most of that page's components, if it has at least half of them and at least two, and one that no other page in the migration lists. `_Header` is on both the Dialog and Card pages, so it can't find a page on its own. A page with one component, e.g. Divider, isn't found this way, as the user may have a component of their own with that name; they can choose the page instead. This loads the pages not found by 1 or 2, so it's only done when a page is missing.
+3. The page with the most of that page's components, if it has at least half of them and at least two, and one that no other page in the migration lists. `_Header` is on both the Dialog and Card pages, so it can't find a page on its own. A page with one component, e.g. Divider, isn't found this way, as the user may have a component of their own with that name. This loads the pages not found by 1 or 2, so it's only done when a page is missing.
 
 On a page, a component is found by its stamp, or else by its name. If no component has the exact name, one that only differs in spaces and case is used, e.g. `Avatar Stack` for `Avatar stack`. Symbols count, as `_Header` and `Header` are different components. When a page has another name than the migration's, the summary says so, e.g. "Dialog (page ‘Modal’)".
 
 ### Pages the user chooses
 
-When one of the migration's pages isn't found, the Decisions step asks which page it is, with the file's pages that have components on them. Skipping it is the default. On a page the user chose, the migration's components are found as on any page, and the user is asked about each one that isn't, with the page's components to choose from. When several pages are found for one, e.g. a duplicate kept as a backup, all of them are updated by default, and the user can choose which, or skip it. A skipped page is recorded as skipped, like one that wasn't found. The answers are sent with the plan, and aren't stored in the file.
+The wizard doesn't show these questions at the moment, so pages and components that aren't found are skipped, and all pages found for one are updated. When one of the migration's pages isn't found, the plan asks which page it is, with the file's pages that have components on them. Skipping it is the default. On a page the user chose, the migration's components are found as on any page, and the user is asked about each one that isn't, with the page's components to choose from. When several pages are found for one, e.g. a duplicate kept as a backup, all of them are updated by default, and the user can choose which, or skip it. A skipped page is recorded as skipped, like one that wasn't found. The answers are sent with the plan, and aren't stored in the file.
 
 Stamps are shared plugin data on the pages and components of the UI kit's source file ([stamps.ts](./src/plugin/stamps/stamps.ts)). They're copied with a duplicated file, so copies made after stamping are found even if both pages and components are renamed. A stamp only counts on the page or component it was made for, by its ID: duplicating a file keeps the IDs, but a page or component duplicated within a file gets a new one, so people's own copies aren't taken for the UI kit's. Before a release of the UI kit, stamp the source file: run the development build (`pnpm watch`) in the source file, and choose **Stamp UI kit** under **For maintainers** on the start page. It stamps the pages and components that don't have a stamp yet, and keeps existing stamps, so they stay the same when a page or component is renamed later. A migration lists its components by their stamps.
 
