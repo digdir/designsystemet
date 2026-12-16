@@ -1,9 +1,4 @@
-import type {
-  ImportChange,
-  ImportValue,
-  ImportValueChange,
-  Notification,
-} from '../types';
+import type { ImportChange, ImportValueChange } from '../types';
 
 export type ImportAction = ImportChange['action'];
 export type ImportKind = ImportChange['kind'];
@@ -73,69 +68,6 @@ export type ImportChangeGroup = {
   counts: ActionCounts;
   sections: Array<{ action: ImportAction; rows: ImportChangeRow[] }>;
 };
-
-/** One line of text per change, for copying into a bug report. */
-export function formatImportChange(change: ImportChange): string {
-  const { action, kind, collection, name } = change;
-  const verb = action[0].toUpperCase() + action.slice(1);
-  switch (kind) {
-    case 'collection':
-      return `${verb} collection ${name}`;
-    case 'mode': {
-      // A new color's values, or a renamed one's, are listed with the mode.
-      const values = change.values?.length
-        ? `: ${change.values.map((value) => formatValueChange(value, false)).join('; ')}`
-        : '';
-      return action === 'renamed'
-        ? `Renamed mode ${name} -> ${change.to} in ${collection}${values}`
-        : action === 'moved'
-          ? `Moved mode ${name} in ${collection}, to put the config's first color first`
-          : `${verb} mode ${name} ${action === 'deleted' ? 'from' : 'in'} ${collection}${values}`;
-    }
-    default: {
-      const full =
-        kind === 'variable' ? `${collection}/${name}` : `${name}`.trim();
-      const details = change.values?.length
-        ? `: ${change.values.map((value) => formatValueChange(value, action === 'updated')).join('; ')}`
-        : '';
-      return `${verb} ${KIND_NAMES[kind].one} ${full}${details}`;
-    }
-  }
-}
-
-/**
- * The whole log as text, for a bug report: the error and warnings, each with its lines, then one line per change.
- * Timings and other info are left out.
- */
-export function formatImportLog(
-  notifications: Notification[],
-  changes: ImportChange[],
-): string {
-  return [
-    ...notifications
-      .filter(({ kind }) => kind !== 'info')
-      .map(({ text, details = [] }) =>
-        [text, ...details.map((line) => `- ${line}`)].join('\n'),
-      ),
-    [
-      'Changes:',
-      ...(changes.length > 0 ? changes.map(formatImportChange) : ['none']),
-    ].join('\n'),
-  ].join('\n\n');
-}
-
-/** E.g. "accent · Light #0062BA -> #0A71C0", or "accent · Light #0062BA" for a new variable. */
-function formatValueChange(
-  { field, from, to }: ImportValueChange,
-  updated: boolean,
-): string {
-  return updated
-    ? `${field} ${valueText(from)} -> ${valueText(to)}`
-    : `${field} ${valueText(to)}`;
-}
-
-const valueText = (value: ImportValue | undefined): string =>
-  value?.text ?? 'none';
 
 /** How many of each kind were created, updated, renamed and deleted. */
 export function countImportChanges(

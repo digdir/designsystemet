@@ -18,6 +18,7 @@ import {
   RocketIcon,
 } from '@navikt/aksel-icons';
 import { useEffect, useId, useRef, useState } from 'react';
+import { version } from '../../../package.json';
 import type {
   ImportChange,
   MigrationInfo,
@@ -25,6 +26,7 @@ import type {
   Notification,
   Unfinished,
 } from '../../types';
+import { formatLog } from '../copy-log';
 import { deletedSummary, previewChanges } from '../import-changes';
 import { onPluginMessage, postToPlugin } from '../plugin-messages';
 import {
@@ -354,8 +356,15 @@ export function useWizard({
             {result && (
               <div className='footer-actions'>
                 <CopyLogButton
-                  notifications={notifications(result, showTimings)}
-                  changes={result.changes}
+                  log={() =>
+                    formatLog({
+                      version,
+                      notifications: notifications(result, false),
+                      imported: scope.import,
+                      changes: result.changes,
+                      migrations: result.migrations,
+                    })
+                  }
                 />
                 {result.failed && (
                   <Button

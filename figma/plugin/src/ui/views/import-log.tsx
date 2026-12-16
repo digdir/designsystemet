@@ -13,7 +13,6 @@ import {
   ACTIONS,
   type ActionCounts,
   countImportChanges,
-  formatImportLog,
   groupImportChanges,
   type ImportAction,
   type ImportChangeGroup,
@@ -31,7 +30,7 @@ const ACTION_NAMES: Record<ImportAction, string> = {
 };
 
 // Errors and warnings first, then what the import changed, by collection and style type, then the timings.
-// CopyLogButton in the footer copies it as text, without the timings.
+// CopyLogButton in the footer copies it as Markdown, with the migrations and without the timings.
 export function ImportLogView({
   notifications,
   changes,
@@ -91,15 +90,14 @@ export function ImportLogView({
 }
 
 /**
- * Copies the log as text, e.g. for a bug report. Says "Copied" for a moment, or "Could not copy" until clicked
- * again.
+ * Copies the log, as Markdown for an issue; see `formatLog`. Says "Copied" for a moment, or "Could not copy" until
+ * clicked again.
  */
 export function CopyLogButton({
-  notifications,
-  changes,
+  log,
 }: {
-  notifications: Notification[];
-  changes: ImportChange[];
+  /** Made when clicked, as a long log takes a moment. */
+  log: () => string;
 }): React.JSX.Element {
   // Null before copying, then whether it was copied.
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -109,7 +107,7 @@ export function CopyLogButton({
     if (copying) return;
     setCopying(true);
     try {
-      setCopied(await copyText(formatImportLog(notifications, changes)));
+      setCopied(await copyText(log()));
     } finally {
       setCopying(false);
     }

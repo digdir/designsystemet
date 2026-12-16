@@ -3,8 +3,6 @@ import type { ImportChange } from '../types';
 import {
   countImportChanges,
   deletedSummary,
-  formatImportChange,
-  formatImportLog,
   groupImportChanges,
   previewChanges,
   shortenNames,
@@ -173,91 +171,6 @@ describe('countImportChanges', () => {
       renamed: 0,
       moved: 0,
     });
-  });
-});
-
-describe('formatImportChange', () => {
-  it('writes a change as one line, with its collection', () => {
-    expect(
-      formatImportChange(variable('created', 'Theme', 'color/forbruker/17')),
-    ).toBe('Created variable Theme/color/forbruker/17');
-    expect(formatImportChange(variable('deleted', 'Size', 'gap'))).toBe(
-      'Deleted variable Size/gap',
-    );
-    expect(
-      formatImportChange({
-        action: 'renamed',
-        kind: 'mode',
-        collection: 'Color',
-        name: 'Mode 1',
-        to: 'light',
-      }),
-    ).toBe('Renamed mode Mode 1 -> light in Color');
-    expect(
-      formatImportChange({
-        action: 'updated',
-        kind: 'text-style',
-        name: 'heading/md',
-        values: [
-          { field: 'Font size', from: { text: '18' }, to: { text: '20' } },
-          { field: 'Font', from: { text: 'Inter Medium' } },
-        ],
-      }),
-    ).toBe(
-      'Updated text style heading/md: Font size 18 -> 20; Font Inter Medium -> none',
-    );
-    expect(
-      formatImportChange(
-        variable('created', 'Color', 'color/accent/1', {
-          values: [
-            {
-              field: 'Light',
-              to: { text: '#F1F5FA', color: 'rgb(241 245 250 / 1)' },
-            },
-            {
-              field: 'Dark',
-              to: { text: '#1E2B3C', color: 'rgb(30 43 60 / 1)' },
-            },
-          ],
-        }),
-      ),
-    ).toBe(
-      'Created variable Color/color/accent/1: Light #F1F5FA; Dark #1E2B3C',
-    );
-  });
-});
-
-describe('formatImportLog', () => {
-  it('writes the warnings with their lines, then one line per change, without the timings', () => {
-    expect(
-      formatImportLog(
-        [
-          {
-            kind: 'warning',
-            text: '1 warning:',
-            details: ['Missing alias target Color/x for Semantic/y'],
-          },
-          {
-            kind: 'info',
-            text: 'Timings, for debugging',
-            details: ['a: 1 ms'],
-          },
-        ],
-        [variable('deleted', 'Size', 'gap')],
-      ),
-    ).toBe(
-      [
-        '1 warning:',
-        '- Missing alias target Color/x for Semantic/y',
-        '',
-        'Changes:',
-        'Deleted variable Size/gap',
-      ].join('\n'),
-    );
-  });
-
-  it('says so when nothing changed', () => {
-    expect(formatImportLog([], [])).toBe('Changes:\nnone');
   });
 });
 
