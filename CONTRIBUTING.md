@@ -99,13 +99,7 @@ When creating a pull request for designsystemet.no, there are a few things to ke
 
 We use [Changesets](https://github.com/changesets/changesets) to manage versions and changelogs, following [Semantic Versioning 2.0](https://semver.org/). The text of a changeset is what users read in the changelog, on designsystemet.no and in the GitHub release.
 
-Most pull requests that change a package need one. To add a changeset, run the following command in the root of the repository:
-
-```bash
-pnpm changeset
-```
-
-When a pull request needs a changeset, and how to write it, is described in [.changeset/README.md](./.changeset/README.md).
+Most pull requests that change a package need one. When a pull request needs a changeset, and how to add and write it, is described in [.changeset/README.md](./.changeset/README.md).
 
 ## Styleguides
 

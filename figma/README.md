@@ -13,17 +13,7 @@ Their changelogs, [ui-kit/CHANGELOG.md](./ui-kit/CHANGELOG.md) and [plugin/CHANG
 
 ## Documenting changes
 
-Add a changeset for `figma-ui-kit` or `figma-plugin` for changes to the UI kit or the plugin, the same way as for the code packages.
-
-Run `pnpm changeset`, select the package, and leave the summary empty. Then write the changes in the file it creates in `.changeset/`, as the prompt only takes a single line. How to write them is described in [.changeset/README.md](../.changeset/README.md#figma-plugin-and-ui-kit).
-
-```md
----
-"figma-ui-kit": patch
----
-
-**Component**: What changed.
-```
+Add a changeset for `figma-ui-kit` or `figma-plugin` for changes to the UI kit or the plugin, the same way as for the code packages. How to add and write one is described in [.changeset/README.md](../.changeset/README.md#figma-plugin-and-ui-kit).
 
 When the next release is made, changesets adds the changes to the package's changelog under the new version, and the changelog page on the website is updated with it.
 
