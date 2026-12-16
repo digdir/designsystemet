@@ -710,16 +710,11 @@ function CheckFirst({
     <Alert data-color='warning'>
       <span className='alert-title'>Check these first</span>
       {deleted.length > 0 && (
-        <>
-          <Paragraph data-size='sm'>
-            Deleted. Layers that use them lose them.
-          </Paragraph>
-          <ul className='detail-list'>
-            {deleted.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </>
+        <ul className='detail-list'>
+          {deleted.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       )}
       {cantRun.length > 0 && (
         <ul className='detail-list'>

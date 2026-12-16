@@ -74,18 +74,22 @@ export function ImportLogView({
         </Alert>
       ))}
       <ImportChanges changes={changes} failed={failed} />
-      {logs.map((notification, index) => (
-        <Details key={index}>
-          <Details.Summary>{notification.text}</Details.Summary>
-          <Details.Content>
-            <ul className='detail-list'>
-              {notification.details?.map((line, lineIndex) => (
-                <li key={lineIndex}>{line}</li>
-              ))}
-            </ul>
-          </Details.Content>
-        </Details>
-      ))}
+      {logs.length > 0 && (
+        <div className='details-stack'>
+          {logs.map((notification, index) => (
+            <Details key={index}>
+              <Details.Summary>{notification.text}</Details.Summary>
+              <Details.Content>
+                <ul className='detail-list'>
+                  {notification.details?.map((line, lineIndex) => (
+                    <li key={lineIndex}>{line}</li>
+                  ))}
+                </ul>
+              </Details.Content>
+            </Details>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -221,9 +225,11 @@ function ImportChanges({
       <Heading level={3} data-size='2xs' className='group-list-heading'>
         Changes by collection
       </Heading>
-      {groups.map((group) => (
-        <ImportChangeGroupView key={group.id} group={group} />
-      ))}
+      <div className='details-stack'>
+        {groups.map((group) => (
+          <ImportChangeGroupView key={group.id} group={group} />
+        ))}
+      </div>
     </>
   );
 }

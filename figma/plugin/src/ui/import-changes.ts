@@ -254,8 +254,8 @@ export function shortenNames(names: string[]): string[] {
 const MAX_NAMES = 5;
 
 /**
- * What the import deletes, one line per collection and kind, for "Check these first" in the preview: modes and
- * collections by name, variables and styles by count. E.g. `Modes in Color: brand1, brand2, brand3`.
+ * What the import deletes, a sentence per collection and kind, for "Check these first" in the preview: modes and
+ * collections by name, variables and styles by count. E.g. `Color modes “brand1”, “brand2” and “brand3” will be removed.`
  */
 export function deletedSummary(changes: ImportChange[]): string[] {
   const groups = new Map<
@@ -276,14 +276,31 @@ export function deletedSummary(changes: ImportChange[]): string[] {
   return [...groups.values()]
     .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind))
     .map(({ kind, collection, names }) => {
-      const where =
-        collection && kind !== 'collection' ? ` in ${collection}` : '';
+      // The collection before the kind, e.g. "Color modes", as the user sees it in Figma.
+      const what = [
+        collection && kind !== 'collection' && collection,
+        kindName(kind, names.length),
+      ]
+        .filter(Boolean)
+        .join(' ');
       if (kind === 'mode' || kind === 'collection') {
-        const listed = names.slice(0, MAX_NAMES).join(', ');
-        const more = names.length - MAX_NAMES;
-        const what = kindName(kind, names.length);
-        return `${what[0].toUpperCase()}${what.slice(1)}${where}: ${listed}${more > 0 ? ` and ${more} more` : ''}`;
+        return `${capitalize(what)} ${listNames(names)} will be removed.`;
       }
-      return `${names.length.toLocaleString('en')} ${kindName(kind, names.length)}${where}`;
+      return `${names.length.toLocaleString('en')} ${what} will be removed.`;
     });
 }
+
+/**
+ * E.g. “a”, “b” and “c”, or “a”, “b”, “c”, “d”, “e” and 2 more for a long list. Quoted, as a name can be ordinary
+ * words, e.g. Figma's “Mode 1”.
+ */
+function listNames(names: string[]): string {
+  const more = names.length - MAX_NAMES;
+  const listed = names.slice(0, MAX_NAMES).map((name) => `“${name}”`);
+  if (more > 0) return `${listed.join(', ')} and ${more} more`;
+  if (listed.length === 1) return listed[0];
+  return `${listed.slice(0, -1).join(', ')} and ${listed.at(-1)}`;
+}
+
+const capitalize = (text: string): string =>
+  text[0].toUpperCase() + text.slice(1);

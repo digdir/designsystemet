@@ -405,6 +405,12 @@ textarea {
   gap: var(--ds-size-3);
 }
 
+/* Details one after another, with no gap, so they read as one list. */
+.details-stack {
+  display: flex;
+  flex-direction: column;
+}
+
 .import-overview {
   gap: var(--ds-size-3);
 

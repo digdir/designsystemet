@@ -104,41 +104,45 @@ export function MigrationSummaryView({
           </Paragraph>
         </>
       )}
-      {pages.map((page) => (
-        <Details key={page.name}>
-          <Details.Summary>
-            {page.name}{' '}
-            <span className='text-subtle'>
-              {plural(page.components.length, 'component')}
-            </span>
-          </Details.Summary>
-          <Details.Content className='migration-page'>
-            {page.components.map((component) => (
-              <section key={component.name} className='migration-component'>
-                <Heading level={6} data-size='2xs'>
-                  {/* Goes to the component in Figma: its page, selected and zoomed to */}
-                  {component.id ? (
-                    <Link asChild data-color='accent'>
-                      <button
-                        type='button'
-                        title='Go to the component in Figma'
-                        onClick={() =>
-                          postToPlugin('show-node', { id: component.id })
-                        }
-                      >
-                        {component.name}
-                      </button>
-                    </Link>
-                  ) : (
-                    component.name
-                  )}
-                </Heading>
-                <ChangeList changes={component.changes} />
-              </section>
-            ))}
-          </Details.Content>
-        </Details>
-      ))}
+      {pages.length > 0 && (
+        <div className='details-stack'>
+          {pages.map((page) => (
+            <Details key={page.name}>
+              <Details.Summary>
+                {page.name}{' '}
+                <span className='text-subtle'>
+                  {plural(page.components.length, 'component')}
+                </span>
+              </Details.Summary>
+              <Details.Content className='migration-page'>
+                {page.components.map((component) => (
+                  <section key={component.name} className='migration-component'>
+                    <Heading level={6} data-size='2xs'>
+                      {/* Goes to the component in Figma: its page, selected and zoomed to */}
+                      {component.id ? (
+                        <Link asChild data-color='accent'>
+                          <button
+                            type='button'
+                            title='Go to the component in Figma'
+                            onClick={() =>
+                              postToPlugin('show-node', { id: component.id })
+                            }
+                          >
+                            {component.name}
+                          </button>
+                        </Link>
+                      ) : (
+                        component.name
+                      )}
+                    </Heading>
+                    <ChangeList changes={component.changes} />
+                  </section>
+                ))}
+              </Details.Content>
+            </Details>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -184,7 +184,7 @@ describe('deletedSummary', () => {
     collection?: string,
   ): ImportChange => ({ action: 'deleted', kind, name, collection });
 
-  it('lists deleted modes by name and counts variables and styles, per collection', () => {
+  it('names deleted modes and counts variables and styles, a sentence per collection', () => {
     expect(
       deletedSummary([
         deleted('variable', 'color/old/a', 'Semantic'),
@@ -201,10 +201,10 @@ describe('deletedSummary', () => {
         deleted('mode', 'altinn', 'Theme'),
       ]),
     ).toEqual([
-      'Modes in Color: brand1, brand2',
-      'Mode in Theme: altinn',
-      '2 variables in Semantic',
-      '1 text style',
+      'Color modes “brand1” and “brand2” will be removed.',
+      'Theme mode “altinn” will be removed.',
+      '2 Semantic variables will be removed.',
+      '1 text style will be removed.',
     ]);
   });
 
@@ -215,7 +215,9 @@ describe('deletedSummary', () => {
           deleted('mode', name, 'Theme'),
         ),
       ),
-    ).toEqual(['Modes in Theme: a, b, c, d, e and 2 more']);
+    ).toEqual([
+      'Theme modes “a”, “b”, “c”, “d”, “e” and 2 more will be removed.',
+    ]);
   });
 
   it('is empty when nothing is deleted', () => {
