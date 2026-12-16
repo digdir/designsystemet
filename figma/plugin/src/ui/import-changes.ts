@@ -254,7 +254,7 @@ export function shortenNames(names: string[]): string[] {
 const MAX_NAMES = 5;
 
 /**
- * What the import deletes, a sentence per collection and kind, for "Check these first" in the preview: modes and
+ * What the import deletes, a sentence per collection and kind, for "Before you apply" in the preview: modes and
  * collections by name, variables and styles by count. E.g. `Color modes “brand1”, “brand2” and “brand3” will be removed.`
  */
 export function deletedSummary(changes: ImportChange[]): string[] {

@@ -708,7 +708,7 @@ function CheckFirst({
 
   return (
     <Alert data-color='warning'>
-      <span className='alert-title'>Check these first</span>
+      <span className='alert-title'>Before you apply</span>
       {deleted.length > 0 && (
         <ul className='detail-list'>
           {deleted.map((line) => (
