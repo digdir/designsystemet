@@ -27,7 +27,7 @@
     "gray-matter": "^4.0.3",
     "hast-util-to-jsx-runtime": "2.3.7",
     "htmlfy": "1.1.0",
-    "i18next": "26.7.2",
+    "i18next": "27.2.12",
     "isbot": "5.2.5",
     "mdast-util-to-string": "4.0.0",
     "mdx-bundler": "10.1.1",
