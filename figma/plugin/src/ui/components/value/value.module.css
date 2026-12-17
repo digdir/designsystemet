@@ -1,6 +1,6 @@
 /*
- * The marks and the line through tell old from new, as red and green alone are hard to tell apart for many.
- * A line without `data-change`, e.g. a renamed mode, has neither.
+ * A changed line is tinted red or green. The marks and the line through tell old from new, as red and green alone
+ * are hard to tell apart for many. A line without `data-change`, e.g. a renamed mode, has none of them.
  */
 .lines {
   display: flex;
@@ -19,28 +19,25 @@
   min-width: 0;
   overflow-wrap: anywhere;
 
+  &[data-change] {
+    padding: var(--ds-size-1) var(--ds-size-2);
+    border-radius: var(--ds-border-radius-md);
+    background: var(--ds-color-surface-tinted);
+    color: var(--ds-color-text-default);
+  }
+
   &[data-change='before'] :is(.text, .value) {
     text-decoration: line-through;
   }
 }
 
-/* The plus and minus, and the color swatches, are the same size, so they line up. */
-.mark,
-.swatch {
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  border-radius: var(--ds-border-radius-sm);
-}
-
+/* As wide as a character, so the lines' text lines up. */
 .mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ds-color-surface-tinted);
-  color: var(--ds-color-text-default);
+  flex: none;
+  width: 1ch;
   font-weight: var(--ds-font-weight-semibold);
   line-height: 1;
+  text-align: center;
 }
 
 .text {
@@ -62,80 +59,13 @@
 
 /* Checkerboard under the color, so transparency shows. */
 .swatch {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--ds-border-radius-sm);
   outline: 1px solid var(--ds-color-border-default);
   outline-offset: -1px;
   background:
     linear-gradient(var(--swatch), var(--swatch)),
     repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
-}
-
-/* TEST ONLY: the other change line styles, picked with ChangeStyleToggle. Remove once one is chosen. */
-
-/* The whole line tinted, as before (`line`), or only as wide as its content (`line-fit`). */
-:global(:root:is([data-change-style='line'], [data-change-style='line-fit'])) {
-  & .line[data-change] {
-    padding: var(--ds-size-1) var(--ds-size-2);
-    border-radius: var(--ds-border-radius-md);
-    background: var(--ds-color-surface-tinted);
-    color: var(--ds-color-text-default);
-  }
-
-  & .mark {
-    width: 1ch;
-    background: none;
-  }
-}
-
-:global(:root[data-change-style='line-fit']) .line[data-change] {
-  align-self: flex-start;
-}
-
-/* The mark in the value's tint, after (`value`) or before (`value-start`) the text. The swatch isn't tinted. */
-:global(:root:is([data-change-style='value'], [data-change-style='value-start'])) {
-  & .line[data-change] {
-    & .mark {
-      display: none;
-    }
-
-    & .valueText,
-    & .text:not(:has(.value)) {
-      padding: 0 var(--ds-size-1);
-      border-radius: var(--ds-border-radius-sm);
-      background: var(--ds-color-surface-tinted);
-      color: var(--ds-color-text-default);
-    }
-
-    & .none .valueText {
-      color: inherit;
-    }
-  }
-}
-
-/* Inline-block, so the line through on the old value doesn't strike the mark. Hidden from screen readers. */
-:global(:root[data-change-style='value']) .line[data-change] :is(.valueText, .text:not(:has(.value)))::after,
-:global(:root[data-change-style='value-start']) .line[data-change] :is(.valueText, .text:not(:has(.value)))::before {
-  display: inline-block;
-  font-weight: var(--ds-font-weight-semibold);
-}
-
-:global(:root[data-change-style='value']) .line[data-change] :is(.valueText, .text:not(:has(.value)))::after {
-  margin-inline-start: var(--ds-size-2);
-}
-
-:global(:root[data-change-style='value-start']) .line[data-change] :is(.valueText, .text:not(:has(.value)))::before {
-  margin-inline-end: var(--ds-size-2);
-}
-
-:global(:root[data-change-style='value']) .line[data-change='before'] :is(.valueText, .text:not(:has(.value)))::after,
-:global(:root[data-change-style='value-start']) .line[data-change='before'] :is(.valueText, .text:not(:has(.value)))::before {
-  content: '−';
-  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback for browsers without alt text for content */
-  content: '−' / '';
-}
-
-:global(:root[data-change-style='value']) .line[data-change='after'] :is(.valueText, .text:not(:has(.value)))::after,
-:global(:root[data-change-style='value-start']) .line[data-change='after'] :is(.valueText, .text:not(:has(.value)))::before {
-  content: '+';
-  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback for browsers without alt text for content */
-  content: '+' / '';
 }
