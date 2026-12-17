@@ -31,21 +31,44 @@ fi
   echo "🚀 Released in [${TAG}](${RELEASE_URL})."
 } > release-comment.md
 
-for pr in $prs; do
-  # In a variable, so a failed call fails the job
+# Returns non-zero on a failed call, with gh's error in gh-error.txt.
+# Explicit returns, since `set -e` is off inside `if !`.
+release_pr() {
+  local pr=$1 existing
   existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" --paginate \
-    --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id")
+    --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" 2>> gh-error.txt) || return 1
   if [ -n "$existing" ]; then
     echo "#${pr} already has the comment for ${TAG}."
-    continue
+    return 0
   fi
   # Label first: it's safe to repeat, so a re-run finishes both
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/labels" \
-    -f "labels[]=${LABEL}" > /dev/null
+    -f "labels[]=${LABEL}" > /dev/null 2>> gh-error.txt || return 1
   # GitHub asks for a second between writes
   sleep 1
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" \
-    -F body=@release-comment.md > /dev/null
+    -F body=@release-comment.md > /dev/null 2>> gh-error.txt || return 1
   echo "Labeled and commented on #${pr}."
   sleep 1
+}
+
+# One failed pull request doesn't stop the rest. A missing or locked one is skipped,
+# any other failure fails the job at the end.
+failed=()
+for pr in $prs; do
+  : > gh-error.txt
+  if ! release_pr "$pr"; then
+    error=$(tail -n 1 gh-error.txt)
+    if grep -qE '\(HTTP 404\)|locked' gh-error.txt; then
+      echo "::warning::Skipped #${pr}: ${error}"
+    else
+      echo "::error::Could not label or comment on #${pr}: ${error}"
+      failed+=("#${pr}")
+    fi
+  fi
 done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "::error::Not labeled or commented on: ${failed[*]}. Re-run this job once fixed."
+  exit 1
+fi
