@@ -159,6 +159,7 @@ jobs:
   comment-released-prs:
     name: Label and comment on released pull requests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write

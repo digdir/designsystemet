@@ -11,8 +11,15 @@ MARKER="<!-- release-comment:${TAG} -->"
 RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
 LABEL="released"
 
-prs=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
-  | grep -oE "https://github\.com/${GITHUB_REPOSITORY}/pull/[0-9]+" \
+# On its own, so a release that can't be read fails the job
+notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+
+# Only the links the changelog adds after each change, like ([#5703](…)) or
+# ([#5680](…), [#5713](…)), and not links to other pull requests in a change's text
+pr_link="\[#[0-9]+\]\(https://github\.com/${GITHUB_REPOSITORY}/(pull|issues)/[0-9]+\)"
+prs=$(printf '%s\n' "$notes" \
+  | grep -oE "\((${pr_link}(, )?)+\)" \
+  | grep -oE '/pull/[0-9]+' \
   | grep -oE '[0-9]+$' \
   | sort -un || true)
 
@@ -27,19 +34,21 @@ fi
 } > release-comment.md
 
 for pr in $prs; do
-  # --paginate runs the filter on each page, so look for any page that has the marker
-  if gh api "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" --paginate \
-    --jq "any(.[]; .body | contains(\"${MARKER}\"))" | grep -q true; then
+  # In a variable, so a failing call stops the job instead of reading as "no comment"
+  existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" --paginate \
+    --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id")
+  if [ -n "$existing" ]; then
     echo "#${pr} already has the comment for ${TAG}."
     continue
   fi
-  # The REST API, since `gh pr edit` uses GraphQL, which can fail with the workflow token.
   # Labeling again is harmless, so the label goes on first: a re-run then finishes both.
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/labels" \
     -f "labels[]=${LABEL}" > /dev/null
   # GitHub asks for at least a second between writes, or a big release hits its
   # per-minute limit on writes
   sleep 1
-  gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file release-comment.md
+  gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" \
+    -F body=@release-comment.md > /dev/null
+  echo "Labeled and commented on #${pr}."
   sleep 1
 done
