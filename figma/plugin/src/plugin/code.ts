@@ -18,7 +18,7 @@ if (figma.editorType === 'figma') {
 figma.ui.onmessage = async (msg: FigmaMessages) => {
   if (msg.type === 'open-external') {
     // Only open web pages, so the UI can't be used to open other kinds of URLs.
-    if (msg.url.startsWith('https://')) {
+    if (typeof msg.url === 'string' && msg.url.startsWith('https://')) {
       figma.openExternal(msg.url);
     }
     return;

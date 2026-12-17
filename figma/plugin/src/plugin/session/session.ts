@@ -27,7 +27,6 @@ import { plannedVariables } from '../migrate/planned-variables';
 import {
   applyPreparedRebind,
   createVariableIndex,
-  isPreparedCurrent,
   type PreparedRebind,
   variablesBound,
 } from '../migrate/rebind';
@@ -73,10 +72,7 @@ type Session =
       /** The file as read for the plan. */
       fingerprint: string;
       /** UI kit updates planned with the import, against the variables it will leave, to apply after it. */
-      migrations?: {
-        summaries: MigrationSummary[];
-        prepared: PreparedRebind[];
-      };
+      migrations?: PlannedMigrations;
     }
   | {
       kind: 'migrations';
@@ -87,8 +83,44 @@ type Session =
       fingerprints: Record<string, string>;
     };
 
+type PlannedMigrations = {
+  ids: string[];
+  summaries: MigrationSummary[];
+  /** The planned rebinds, with the ID of the migration that planned each. */
+  prepared: Array<{ id: string; rebind: PreparedRebind }>;
+  /** Each migration's plan fingerprint, by ID, to check on Apply that the plan is unchanged. */
+  fingerprints: Record<string, string>;
+};
+
 let session: Session | null = null;
 let latestPlanRequest = 0;
+
+/** Plans UI kit updates against the variables an import will leave, so they can use the ones it adds. */
+async function planMigrationsWithImport(
+  ids: string[],
+  decisions: Decisions,
+  plan: ImportPlan,
+  onDetail?: (detail: string) => void,
+): Promise<PlannedMigrations> {
+  const prepared: PlannedMigrations['prepared'] = [];
+  const fingerprints: Record<string, string> = {};
+  const summaries = await runMigrations(ids, true, onDetail, {
+    decisions,
+    variables: plannedVariables(
+      plan.variables.after,
+      await createVariableIndex(),
+    ),
+    onPrepared: (id, rebind) => prepared.push({ id, rebind }),
+    onPlanned: (id, fingerprint) => {
+      fingerprints[id] = fingerprint;
+    },
+  });
+  return { ids, summaries, prepared, fingerprints };
+}
+
+/** Whether two plans of the same updates would make the same changes. */
+const sameMigrationPlans = (a: PlannedMigrations, b: PlannedMigrations) =>
+  a.ids.every((id) => a.fingerprints[id] === b.fingerprints[id]);
 
 export async function handlePlan(msg: PlanMessage): Promise<void> {
   const { requestId } = msg;
@@ -122,19 +154,10 @@ export async function handlePlan(msg: PlanMessage): Promise<void> {
       const migrationIds = Array.isArray(msg.migrationIds)
         ? msg.migrationIds
         : [];
-      let migrations: Extract<Session, { kind: 'import' }>['migrations'];
-      if (migrationIds.length > 0 && plan.blockers.length === 0) {
-        const prepared: PreparedRebind[] = [];
-        const summaries = await runMigrations(migrationIds, true, undefined, {
-          decisions,
-          variables: plannedVariables(
-            plan.variables.after,
-            await createVariableIndex(),
-          ),
-          onPrepared: (_id, rebind) => prepared.push(rebind),
-        });
-        migrations = { summaries, prepared };
-      }
+      const migrations =
+        migrationIds.length > 0 && plan.blockers.length === 0
+          ? await planMigrationsWithImport(migrationIds, decisions, plan)
+          : undefined;
       const next: Session = {
         kind: 'import',
         planId,
@@ -230,15 +253,43 @@ async function applyImportSession(
   const pause = createPause(progress.onDetail);
   const log = createImportLog();
   log.warnings.push(...current.model.warnings);
+  // A plan with blockers can't be applied. Checked before the version is saved, as nothing will change.
+  if (current.plan.blockers.length > 0) {
+    session = null;
+    postMessage('apply-result', {
+      requestId,
+      status: 'error',
+      message: current.plan.blockers.join('\n'),
+      warnings: log.warnings,
+    });
+    return;
+  }
   let savedVersion: string | undefined;
+  // The updates, planned again right before applying, and applied as planned then.
+  let migrations: PlannedMigrations | undefined;
+  // Once the updates are being applied, and which one, so the log can say where they stopped.
+  let applyingMigrations = false;
+  let applying: string | undefined;
   try {
     // A restore point, saved once the file is known not to have changed since the plan, before it changes.
     await progress.onStep('Saving a version of the file');
     const file = await readFileState(() => pause());
+    const unchanged = fileFingerprint(file) === current.fingerprint;
+    // The updates' layers aren't in the file's fingerprint: they're planned again, as when applied alone, so layers
+    // added or changed since the preview are found. The variables are unchanged, so the import's plan still holds.
+    if (unchanged && current.migrations) {
+      migrations = await planMigrationsWithImport(
+        current.migrations.ids,
+        current.decisions,
+        current.plan,
+        progress.onDetail,
+      );
+    }
     if (
-      fileFingerprint(file) !== current.fingerprint ||
+      !unchanged ||
       (current.migrations &&
-        !current.migrations.prepared.every(isPreparedCurrent))
+        migrations &&
+        !sameMigrationPlans(current.migrations, migrations))
     ) {
       // Nothing is changed. The UI plans again and shows what would change now; until then there's nothing to
       // apply, so a plan the user hasn't seen can't be applied.
@@ -251,12 +302,12 @@ async function applyImportSession(
       });
       return;
     }
-    const migrations = current.migrations?.summaries
+    const titles = migrations?.summaries
       .filter((summary) => !summary.error)
       .map((summary) => summary.title);
     savedVersion = await saveVersion(
-      migrations?.length ? 'Before import and migration' : 'Before import',
-      { themes: themesOf(current.config), migrations },
+      titles?.length ? 'Before import and migration' : 'Before import',
+      { themes: themesOf(current.config), migrations: titles },
     );
     await markApplying(savedVersion);
 
@@ -266,14 +317,19 @@ async function applyImportSession(
       progress.onStep,
       pause,
     );
-    if (current.migrations) {
+    if (migrations) {
       await progress.onStep(
         'Updating the UI kit’s components',
         MAY_FREEZE_NOTE,
       );
-      await applyPlannedMigrations(current.migrations, variableId);
+      applyingMigrations = true;
+      await applyPlannedMigrations(migrations, variableId, (id) => {
+        applying = id;
+      });
     }
     session = null;
+    // Before the result, as the UI then asks for the migrations, which reads the marker.
+    await clearUnfinished();
     postMessage('apply-result', {
       requestId,
       status: 'success',
@@ -284,9 +340,8 @@ async function applyImportSession(
       kept: log.kept,
       timings: progress.finish(log.timings),
       savedVersion,
-      migrations: current.migrations?.summaries,
+      migrations: migrations?.summaries,
     });
-    await clearUnfinished();
   } catch (error) {
     session = null;
     // The user sees the error, with the version to restore, so it isn't shown again next time.
@@ -302,6 +357,11 @@ async function applyImportSession(
       kept: log.kept,
       timings: progress.finish(log.timings),
       savedVersion,
+      // Once the import is applied, the log says which update stopped, and that the ones after it didn't run.
+      migrations:
+        applyingMigrations && migrations
+          ? failedSummaries(migrations, applying, errorMessage(error))
+          : undefined,
     });
     console.error('Error importing config:', error);
   }
@@ -312,21 +372,50 @@ async function applyImportSession(
  * planned ID in the updates' plans; `variableId` gives the one Figma gave it.
  */
 async function applyPlannedMigrations(
-  migrations: NonNullable<Extract<Session, { kind: 'import' }>['migrations']>,
+  migrations: PlannedMigrations,
   variableId: (planned: string) => string,
+  /** Called with each update's ID before it's applied. */
+  onMigration: (id: string) => void,
 ): Promise<void> {
   startRecording();
-  for (const prepared of migrations.prepared) {
+  for (const { id, rebind } of migrations.prepared) {
+    onMigration(id);
     const variables = new Map<string, Variable>();
-    for (const id of variablesBound(prepared)) {
+    for (const planned of variablesBound(rebind)) {
       const variable = await figma.variables.getVariableByIdAsync(
-        variableId(id),
+        variableId(planned),
       );
-      if (variable) variables.set(id, variable);
+      if (variable) variables.set(planned, variable);
     }
-    await applyPreparedRebind(prepared, (id) => variables.get(id));
+    await applyPreparedRebind(rebind, (planned) => variables.get(planned));
   }
   recordSummaries(migrations.summaries);
+}
+
+/**
+ * The summaries of updates whose applying stopped with `message` at `stopped`: that one gets the message, the ones
+ * after it say they didn't run. Ones applied before it, and ones that couldn't run anyway, are as they were.
+ */
+function failedSummaries(
+  migrations: PlannedMigrations,
+  stopped: string | undefined,
+  message: string,
+): MigrationSummary[] {
+  const at = Math.max(
+    0,
+    migrations.summaries.findIndex(({ id }) => id === stopped),
+  );
+  return migrations.summaries.map((summary, index) =>
+    summary.error || index < at
+      ? summary
+      : {
+          ...summary,
+          error:
+            index === at
+              ? message
+              : 'Not applied, as an update before it stopped.',
+        },
+  );
 }
 
 async function applyMigrationsSession(
@@ -349,6 +438,8 @@ async function applyMigrationsSession(
       },
     });
     session = null;
+    // Before the result, as the UI then asks for the migrations, which reads the marker.
+    await clearUnfinished();
     postMessage('apply-result', {
       requestId,
       status: 'success',
@@ -356,7 +447,6 @@ async function applyMigrationsSession(
       savedVersion,
       message: '',
     });
-    await clearUnfinished();
   } catch (error) {
     // A stale plan changed nothing; any other error is shown, with the version to restore.
     await clearUnfinished();

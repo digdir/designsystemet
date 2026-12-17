@@ -22,12 +22,10 @@ import {
   type LayerSnap,
   type PaintSnap,
   readLayers,
-  readPaints as readPaintsOf,
   sourceLayerId,
 } from './layers';
 import {
   type PaintEdit,
-  paintState,
   planRebind,
   REMOVED,
   type RebindPlan,
@@ -240,20 +238,6 @@ export function variablesBound({ plan }: PreparedRebind): string[] {
       ),
     ),
   ];
-}
-
-/**
- * Whether every layer a planned rebind changes still has the paints it had when planned, so the plan can be applied
- * as it is.
- */
-export function isPreparedCurrent({ plan, nodes }: PreparedRebind): boolean {
-  return plan.ops.every((op) => {
-    if (op.kind === 'clear-mode') return true;
-    const node = nodes.get(op.nodeId);
-    if (!node || node.removed) return false;
-    const property = op.kind === 'rebind-paints' ? op.property : 'fill';
-    return paintState(readPaintsOf(node), property) === op.expect;
-  });
 }
 
 /**
@@ -495,7 +479,8 @@ function countChange(
 ): void {
   const page = layer.pageLabel ?? layer.page;
   const { component, componentId } = layer;
-  const key = [page, component, what, from, to].join('|');
+  // By component ID too, so two copies of a page, e.g. a kept backup, are listed apart.
+  const key = [page, component, componentId, what, from, to].join('|');
   const change = log.changes.get(key) ?? {
     page,
     component,

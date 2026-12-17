@@ -200,7 +200,7 @@ export async function readLayers(
   return { layers, variables: { refs, local: variables.local }, nodes };
 }
 
-export function readPaints(
+function readPaints(
   node: SceneNode,
 ): Pick<LayerSnap, 'fills' | 'strokes' | 'text'> {
   const result: Pick<LayerSnap, 'fills' | 'strokes' | 'text'> = {};

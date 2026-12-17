@@ -312,7 +312,9 @@ export function summarize(
       pageEntry = { name: page, components: [] };
       pages.push(pageEntry);
     }
-    let entry = pageEntry.components.find((c) => c.name === component);
+    let entry = pageEntry.components.find(
+      (c) => c.name === component && c.id === componentId,
+    );
     if (!entry) {
       entry = {
         name: component,

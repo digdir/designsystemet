@@ -6,7 +6,6 @@ import type { VariableEntry, VariableState } from '../import/file/file-state';
 import { plannedVariables } from './planned-variables';
 import {
   applyPreparedRebind,
-  isPreparedCurrent,
   type PreparedRebind,
   type RebindRules,
   rebindComponents,
@@ -77,7 +76,7 @@ function stubDialog() {
       }),
     },
   });
-  return { border };
+  return { border, dialog };
 }
 
 /** The variables as an import will leave them: neutral, and border-muted, which it adds. */
@@ -189,7 +188,6 @@ describe('a rebind planned with an import', () => {
     const { prepared } = await prepare();
     const created = { id: 'VariableID:9:9' } as Variable;
 
-    expect(isPreparedCurrent(prepared)).toBe(true);
     await applyPreparedRebind(prepared, (id) =>
       id === 'new:7' ? created : undefined,
     );
@@ -197,12 +195,29 @@ describe('a rebind planned with an import', () => {
     expect(border.strokes).toEqual([bound('VariableID:9:9')]);
   });
 
-  it('isn’t current when a layer it changes has changed since', async () => {
+  // Applied with an import, the update is planned again, and compared by fingerprint with the one previewed.
+  it('plans differently when a layer it would change has changed since', async () => {
     const { border } = stubDialog();
-    const { prepared } = await prepare();
+    const { log: previewed } = await prepare();
 
     border.strokes = [];
 
-    expect(isPreparedCurrent(prepared)).toBe(false);
+    expect((await prepare()).log.fingerprint).not.toBe(previewed.fingerprint);
+  });
+
+  it('plans differently when a layer using the old variable has been added since', async () => {
+    const { border, dialog } = stubDialog();
+    const { log: previewed } = await prepare();
+
+    dialog.children.push({ ...border, id: '2:3', name: 'Border 2' });
+
+    expect((await prepare()).log.fingerprint).not.toBe(previewed.fingerprint);
+  });
+
+  it('plans the same when nothing has changed', async () => {
+    stubDialog();
+    const { log: previewed } = await prepare();
+
+    expect((await prepare()).log.fingerprint).toBe(previewed.fingerprint);
   });
 });

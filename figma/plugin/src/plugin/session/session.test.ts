@@ -80,6 +80,14 @@ describe('the import session', () => {
     expect(last('plan-result')?.blockers).toEqual([
       expect.stringContaining('Font not available in Figma: Comic Sans'),
     ]);
+
+    await handleApply({ type: 'apply', requestId: 2, planId: '1' });
+
+    expect(last('apply-result')).toMatchObject({
+      status: 'error',
+      message: expect.stringContaining('Font not available in Figma'),
+    });
+    expect(fake.collections).toEqual([]);
     expect(saveVersionHistoryAsync).not.toHaveBeenCalled();
   });
 
@@ -172,9 +180,17 @@ describe('an Apply in progress', () => {
       return create(name);
     };
 
+    // The UI asks for the migrations, and with them the marker, as soon as it has the result.
+    const markersAtResult: number[] = [];
+    figma.ui.postMessage = (msg: FigmaMessages) => {
+      if (msg.type === 'apply-result') markersAtResult.push(fake.storage.size);
+      sent.push(msg);
+    };
+
     await handleApply({ type: 'apply', requestId: 1001, planId: '1000' });
 
     expect(last('apply-result')?.status).toBe('success');
+    expect(markersAtResult).toEqual([0]);
     expect(marked[0]).toEqual({
       startedAt: expect.any(String),
       savedVersion: 'Before import',

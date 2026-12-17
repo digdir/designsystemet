@@ -45,6 +45,31 @@ describe('summarize', () => {
     });
   });
 
+  it('lists a component on two copies of a page apart, each with its own ID', () => {
+    const log: MigrationLog = { changes: new Map(), warnings: [] };
+    for (const componentId of ['1:1', '2:1']) {
+      log.changes.set(`Dialog|Dialog|${componentId}|Fill`, {
+        page: 'Dialog',
+        component: 'Dialog',
+        componentId,
+        what: 'Fill',
+        from: 'a',
+        to: 'b',
+        count: 1,
+      });
+    }
+
+    expect(
+      summarize(log).pages[0].components.map(({ id, changes }) => ({
+        id,
+        count: changes[0].count,
+      })),
+    ).toEqual([
+      { id: '1:1', count: 1 },
+      { id: '2:1', count: 1 },
+    ]);
+  });
+
   it('groups the changes by page and component, sorts the pages by name and totals them', () => {
     const log: MigrationLog = { changes: new Map(), warnings: [] };
     const add = (
