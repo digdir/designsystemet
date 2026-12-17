@@ -13,7 +13,9 @@ notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .bod
 
 # Only the link group at the end of a line, like ([#5680](…), [`cc33a61`](…))
 link="\[(#[0-9]+|\`[0-9a-f]+\`)\]\(https://github\.com/${GITHUB_REPOSITORY}/(pull|issues|commit)/[0-9a-f]+\)"
+# Notes saved on github.com end lines with \r\n
 prs=$(printf '%s\n' "$notes" \
+  | tr -d '\r' \
   | grep -oE "\((${link}(, )?)+\)$" \
   | grep -oE '/pull/[0-9]+' \
   | grep -oE '[0-9]+$' \
