@@ -11,10 +11,10 @@ LABEL="released"
 # Own line, so a failed read fails the job
 notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
 
-# Only the links after each change, like ([#5680](…), [#5713](…))
-pr_link="\[#[0-9]+\]\(https://github\.com/${GITHUB_REPOSITORY}/(pull|issues)/[0-9]+\)"
+# Only the link group at the end of a line, like ([#5680](…), [`cc33a61`](…))
+link="\[(#[0-9]+|\`[0-9a-f]+\`)\]\(https://github\.com/${GITHUB_REPOSITORY}/(pull|issues|commit)/[0-9a-f]+\)"
 prs=$(printf '%s\n' "$notes" \
-  | grep -oE "\((${pr_link}(, )?)+\)" \
+  | grep -oE "\((${link}(, )?)+\)$" \
   | grep -oE '/pull/[0-9]+' \
   | grep -oE '[0-9]+$' \
   | sort -un || true)
