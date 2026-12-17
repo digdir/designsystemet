@@ -82,7 +82,7 @@ export default function Patterns({
       {Object.entries(cats).map(([category, items]) =>
         items.length ? (
           <Fragment key={category}>
-            {category.trim() && <Heading data-size='md'>{category}</Heading>}
+            <Heading data-size='md'>{category}</Heading>
             <Grid style={{ marginBottom: 'var(--ds-size-15)' }}>
               {items.map((item) => (
                 <TeaserCard
@@ -90,7 +90,6 @@ export default function Patterns({
                   title={item.title}
                   href={item.url}
                   description={item.description}
-                  level={category.trim() ? 3 : 2}
                 />
               ))}
             </Grid>

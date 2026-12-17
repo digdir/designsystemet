@@ -12,7 +12,7 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 ## Pages
 
 - In fundamentals and intro, a page is only shown in the sidebar when its frontmatter has a `category` and `published: true`. Without them the page is hidden, with no error.
-- Patterns are listed alphabetically, without categories. Only patterns that aren't finished have a `category`: `Kommende mønstre` in Norwegian and `Upcoming patterns` in English.
+- In patterns, a page without a `category` is listed first, under `Mønstre` in Norwegian and `Patterns` in English. General advice has the `category` `God praksis` in Norwegian and `Best practices` in English, and patterns that aren't finished have `Kommende mønstre` and `Upcoming patterns`. Each group is sorted alphabetically.
 - Component pages don't use these fields. A component's group in the sidebar is the `category` in its `metadata.json`, and without one it is listed under Components.
 - When you edit a page, set the frontmatter `date:` to today. Blog posts keep their date.
 - `order` sorts the page within its category (not in patterns), `sidebar_title` gives a shorter name in the sidebar, and `search_terms` is a comma-separated list of extra words for the search.

@@ -28,6 +28,9 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
   /* Filter out files that are not .mdx */
   const mdxFiles = files.filter((file) => file.relativePath.endsWith('.mdx'));
 
+  /* Pages without a category are listed as patterns */
+  const defaultCategory = lang === 'no' ? 'Mønstre' : 'Patterns';
+
   /* Get titles and URLs for all files */
   const cats: {
     [key: string]: {
@@ -37,8 +40,9 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
       partners: string;
     }[];
   } = {
-    /* Pages without a category are listed first, without a heading */
-    ' ': [],
+    /* Sets the order of the groups, with upcoming patterns last */
+    [defaultCategory]: [],
+    [lang === 'no' ? 'God praksis' : 'Best practices']: [],
   };
 
   /* Map over files with mdx parser to get title */
@@ -51,7 +55,7 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     const title = frontmatter.title || file.relativePath.replace('.mdx', '');
     const url = `/${lang}/patterns/${file.relativePath.replace('.mdx', '')}`;
 
-    const category = frontmatter.category || ' ';
+    const category = frontmatter.category || defaultCategory;
 
     if (!cats[category]) {
       cats[category] = [];
