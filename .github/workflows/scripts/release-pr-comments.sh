@@ -59,7 +59,8 @@ for pr in $prs; do
   : > gh-error.txt
   if ! release_pr "$pr"; then
     error=$(tail -n 1 gh-error.txt)
-    if grep -qE '\(HTTP 404\)|locked' gh-error.txt; then
+    error=${error:-no error message from gh}
+    if grep -qE '\(HTTP 404\)|is locked' gh-error.txt; then
       echo "::warning::Skipped #${pr}: ${error}"
     else
       echo "::error::Could not label or comment on #${pr}: ${error}"
