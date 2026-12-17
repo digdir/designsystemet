@@ -209,6 +209,11 @@ export default {
     title: 'Patterns and best practices',
     description:
       'Patterns are guidelines and recommendations for solving interactions and recurring user tasks. Shared patterns make it easier for users who have done something in one place to recognize and understand how to do it elsewhere.',
+    collaboration: {
+      text: 'How we collaborate on patterns',
+      url: '/en/intro/collaboration#3-cross-agency-pattern-collaboration',
+    },
+    suggest: 'Suggest a new pattern (GitHub)',
   },
   fundamentals: {
     title: 'Getting started',

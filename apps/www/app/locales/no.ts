@@ -207,6 +207,11 @@ export default {
     title: 'Mønstre og god praksis',
     description:
       'Mønstre er retningslinjer og anbefalinger for hvordan interaksjon og gjentagende brukeroppgaver skal løses. Felles mønstre gjør det lettere for brukere som har gjort noe ett sted, å kjenne igjen og forstå hvordan det skal gjøres et annet sted.',
+    collaboration: {
+      text: 'Slik samarbeider vi om mønstre',
+      url: '/no/intro/collaboration#3-tverretatlig-mønster-samarbeid',
+    },
+    suggest: 'Foreslå nytt mønster (GitHub)',
   },
   fundamentals: {
     title: 'Kom i gang',
