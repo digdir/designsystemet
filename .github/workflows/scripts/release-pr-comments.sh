@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Labels each pull request in a release as released, and comments on it with a link to
-# the GitHub release.
-# The `released` label must exist in the repository.
-# The pull requests are read from the links in the release notes.
+# Labels and comments on each pull request in a release.
 # Required env: GH_TOKEN, GITHUB_REPOSITORY, TAG
 set -euo pipefail
 
-# The version in the marker, so a re-run skips the pull requests it already commented on
+# With the version, so a re-run skips pull requests it already commented on
 MARKER="<!-- release-comment:${TAG} -->"
 RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
 LABEL="released"
 
-# On its own, so a release that can't be read fails the job
+# Own line, so a failed read fails the job
 notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
 
-# Only the links the changelog adds after each change, like ([#5703](…)) or
-# ([#5680](…), [#5713](…)), and not links to other pull requests in a change's text
+# Only the links after each change, like ([#5680](…), [#5713](…))
 pr_link="\[#[0-9]+\]\(https://github\.com/${GITHUB_REPOSITORY}/(pull|issues)/[0-9]+\)"
 prs=$(printf '%s\n' "$notes" \
   | grep -oE "\((${pr_link}(, )?)+\)" \
@@ -24,7 +20,7 @@ prs=$(printf '%s\n' "$notes" \
   | sort -un || true)
 
 if [ -z "$prs" ]; then
-  echo "No pull requests linked in the notes of $TAG."
+  echo "::warning::No pull requests linked in the notes of ${TAG}. If the notes are missing, add them and re-run this job."
   exit 0
 fi
 
@@ -34,18 +30,17 @@ fi
 } > release-comment.md
 
 for pr in $prs; do
-  # In a variable, so a failing call stops the job instead of reading as "no comment"
+  # In a variable, so a failed call fails the job
   existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" --paginate \
     --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id")
   if [ -n "$existing" ]; then
     echo "#${pr} already has the comment for ${TAG}."
     continue
   fi
-  # Labeling again is harmless, so the label goes on first: a re-run then finishes both.
+  # Label first: it's safe to repeat, so a re-run finishes both
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/labels" \
     -f "labels[]=${LABEL}" > /dev/null
-  # GitHub asks for at least a second between writes, or a big release hits its
-  # per-minute limit on writes
+  # GitHub asks for a second between writes
   sleep 1
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/comments" \
     -F body=@release-comment.md > /dev/null
