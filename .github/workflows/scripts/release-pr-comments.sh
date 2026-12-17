@@ -37,5 +37,9 @@ for pr in $prs; do
   # Labeling again is harmless, so the label goes on first: a re-run then finishes both.
   gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${pr}/labels" \
     -f "labels[]=${LABEL}" > /dev/null
+  # GitHub asks for at least a second between writes, or a big release hits its
+  # per-minute limit on writes
+  sleep 1
   gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body-file release-comment.md
+  sleep 1
 done
