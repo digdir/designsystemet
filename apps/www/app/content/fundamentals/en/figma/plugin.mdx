@@ -2,7 +2,7 @@
 title: Designsystemet Figma plugin
 sidebar_title: Figma plugin
 description: Import your theme from the Theme Builder into Figma with the Designsystemet plugin
-date: 2026-12-16
+date: 2026-12-17
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -37,10 +37,18 @@ Get the plugin from [Figma Community (figma.com)](https://www.figma.com/communit
 - **Uses your colours.** The colours in your configuration file replace the UI kit's example colours. Your first colour comes first, as layers without a Color mode get it.
 - **Keeps what you've made.** The plugin keeps track of what it creates, and only deletes what it created itself. Variables and styles you've added, or renamed or duplicated from the import, are kept, also the ones that aren't in the configuration file. The log lists those, so you can remove the ones you don't need.
 - **Only changes what has changed.** Importing an updated configuration file only writes what's different, so importing again is quick, and an unchanged configuration file changes nothing.
-- **Shows you first.** You see what will change before anything does. Nothing changes until you click **Apply changes**.
+- **Shows you first.** You see what will change before anything does. What to check first, such as what will be deleted, is at the top under **Heads up**. Nothing changes until you click **Apply changes**.
 - **Saves a version first.** Before an import changes anything, the plugin saves the file to its version history as "Before import". If the result isn't what you wanted, you can restore that version from **File → Show version history** in Figma.
 - **Matches your code.** Each variable shows the name of the CSS variable it matches in code, so developers see the right names in Dev Mode. Variables are also only suggested where they belong, such as colour variables for fills.
-- **Tells you what happened.** After the import, the import log counts what was created, updated and deleted, and lists it by collection, with deletions first. It lists the variables you can pick in Figma, not the hidden ones that only connect the modes. For each variable that was updated, it shows the value it had and the value it got in each mode, e.g. in Light and Dark, with a swatch for colors. Colors are listed by color, e.g. `color/accent`. It also lists anything that couldn't be imported.
+- **Tells you what changes.** The preview, and the log after the import, count what's created, updated and deleted, and list it by collection, with deletions first. They list the variables you can pick in Figma, not the hidden ones that only connect the modes. For each variable that's updated, they show the old and the new value in each mode, e.g. in Light and Dark, with a swatch for colours. Colours are listed by colour, e.g. `color/accent`. The log also lists anything that couldn't be imported.
+
+## Import your theme
+
+1. Open the plugin and choose **Import**.
+2. Click **Upload file** and choose the configuration file from the [Theme Builder](https://theme.designsystemet.no), or paste it under **Paste or edit the config**. Click **Continue**.
+3. Check what will change, and click **Apply changes**.
+
+When it's done, the plugin names the version it saved. **See what has changed** opens the log, and **Copy log** there copies it as Markdown, for example to paste into an issue if something went wrong. If the file is a library, publish it, so the files that use it get the changes.
 
 ## Update your copy of the UI kit
 
@@ -67,7 +75,7 @@ If you use the UI kit as a library, without a copy of your own, you don't need t
 
 ## Good to know
 
-- **How it works**, at the bottom left of the plugin's start page, sums up what Import and Migrate do, and where to get help. The plugin's version is at the bottom right.
+- **How it works?**, at the bottom left of the plugin's start page, sums up what Import and Migrate do, and where to get help. The plugin's version is at the bottom right.
 - Each theme, colour scheme and size is a mode in Figma, and how many modes a collection can have depends on your Figma plan. Check that yours allows enough for your configuration file.
 - The fonts in your theme must be available in Figma. If one isn't, the plugin stops before changing anything.
 - Text styles and effect styles can't have modes in Figma, so they get the values of the first theme, in the light colour scheme.

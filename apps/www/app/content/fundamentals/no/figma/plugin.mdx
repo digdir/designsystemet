@@ -2,7 +2,7 @@
 title: Figma-pluginen til Designsystemet
 sidebar_title: Figma-plugin
 description: Importer temaet ditt fra Temabyggeren til Figma med Designsystemet-pluginen.
-date: 2026-12-16
+date: 2026-12-17
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
@@ -37,10 +37,18 @@ Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/
 - **Bruker fargene dine.** Fargene i config-filen erstatter eksempelfargene i UI-kitet. Den første fargen din kommer først, siden lag uten en Color mode får den.
 - **Beholder det du har laget selv.** Pluginen holder rede på hva den lager, og sletter bare det den har laget selv. Variabler og stiler du har lagt til, eller gitt nytt navn eller duplisert fra importen, blir beholdt, også de som ikke er i config-filen. Loggen viser dem, så du kan fjerne dem du ikke trenger.
 - **Endrer bare det som er endret.** Når du importerer en oppdatert config-fil, skrives bare det som er annerledes. Det går derfor raskt å importere på nytt, og en uendret config-fil endrer ingenting.
-- **Viser deg det først.** Du ser hva som blir endret før noe skjer. Ingenting blir endret før du klikker **Apply changes**.
+- **Viser deg det først.** Du ser hva som blir endret før noe skjer. Det du bør sjekke først, som hva som blir slettet, står øverst under **Heads up**. Ingenting blir endret før du klikker **Apply changes**.
 - **Lagrer en versjon først.** Før en import endrer noe, lagrer pluginen filen i versjonshistorikken som «Before import». Hvis resultatet ikke ble som du ville, kan du gjenopprette den versjonen fra **File → Show version history** i Figma.
 - **Stemmer med koden.** Hver variabel viser navnet på CSS-variabelen den tilsvarer i koden, så utviklere ser riktige navn i Dev Mode. Variablene blir også bare foreslått der de hører hjemme, for eksempel fargevariabler for fyll.
-- **Forteller deg hva som skjedde.** Etter importen teller importloggen opp hva som ble laget, oppdatert og slettet, og viser det per collection, med det som ble slettet først. Den viser variablene du kan velge i Figma, ikke de skjulte som bare kobler sammen modes. For hver variabel som ble oppdatert, viser den verdien den hadde og verdien den fikk i hver mode, for eksempel i Light og Dark, med en fargeprøve for farger. Farger vises per farge, for eksempel `color/accent`. Den viser også det som ikke kunne importeres.
+- **Forteller deg hva som blir endret.** Forhåndsvisningen, og loggen etter importen, teller opp hva som blir laget, oppdatert og slettet, og viser det per collection, med det som blir slettet først. De viser variablene du kan velge i Figma, ikke de skjulte som bare kobler sammen modes. For hver variabel som blir oppdatert, viser de den gamle og den nye verdien i hver mode, for eksempel i Light og Dark, med en fargeprøve for farger. Farger vises per farge, for eksempel `color/accent`. Loggen viser også det som ikke kunne importeres.
+
+## Importer temaet ditt
+
+1. Åpne pluginen og velg **Import**.
+2. Klikk **Upload file** og velg config-filen fra [Temabyggeren](https://theme.designsystemet.no), eller lim den inn under **Paste or edit the config**. Klikk **Continue**.
+3. Sjekk hva som blir endret, og klikk **Apply changes**.
+
+Når den er ferdig, forteller pluginen hva versjonen den lagret heter. **See what has changed** åpner loggen, og **Copy log** der kopierer den som Markdown, for eksempel for å lime den inn i en issue hvis noe gikk galt. Hvis filen er et bibliotek, publiserer du den, slik at filene som bruker den, får endringene.
 
 ## Oppdater kopien din av UI-kitet
 
@@ -67,7 +75,7 @@ Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette.
 
 ## Greit å vite
 
-- **How it works**, nederst til venstre på startsiden i pluginen, oppsummerer hva Import og Migrate gjør, og hvor du kan få hjelp. Versjonen av pluginen står nederst til høyre.
+- **How it works?**, nederst til venstre på startsiden i pluginen, oppsummerer hva Import og Migrate gjør, og hvor du kan få hjelp. Versjonen av pluginen står nederst til høyre.
 - Hvert tema, hver fargemodus og hver størrelse blir en mode i Figma, og hvor mange modes en collection kan ha, avhenger av Figma-abonnementet ditt. Sjekk at abonnementet ditt har nok modes for config-filen din.
 - Fontene i temaet ditt må være tilgjengelige i Figma. Hvis én ikke er det, stopper pluginen før den endrer noe.
 - Tekststiler og effektstiler kan ikke ha modes i Figma, så de får verdiene til det første temaet, i lys fargemodus.
