@@ -1,7 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.26.1",
+      "changes": [
+        {
+          "type": "patch",
+          "packages": [
+            "@digdir/designsystemet-css",
+            "@digdir/designsystemet-web",
+            "@digdir/designsystemet-react",
+            "@digdir/designsystemet"
+          ],
+          "markdown": "Update npm non-major dependencies ([#5791](https://github.com/digdir/designsystemet/pull/5791))"
+        }
+      ]
+    },
+    {
       "version": "1.26.0",
+      "date": "2026-12-17",
       "changes": [
         {
           "type": "minor",
