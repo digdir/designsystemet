@@ -1,6 +1,6 @@
 {
   "name": "@digdir/designsystemet-css",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "description": "CSS for Designsystemet",
   "author": "Designsystemet team",
   "repository": {
@@ -57,10 +57,10 @@
   "devDependencies": {
     "autoprefixer": "10.7.1",
     "cssnano": "10.1.1",
-    "postcss": "8.5.34",
+    "postcss": "8.5.35",
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
     "postcss-nesting": "14.0.3",
-    "rimraf": "6.1.4"
+    "rimraf": "6.1.5"
   }
 }

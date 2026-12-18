@@ -21,13 +21,7 @@ const getFileNameWithoutExtension = (path: string) => {
 };
 
 type SystemColorVariables =
-  | 'Canvas'
-  | 'ButtonFace'
-  | 'ButtonBorder'
-  | 'CanvasText'
-  | 'GrayText'
-  | 'Highlight'
-  | 'HighlightText';
+  'Canvas' | 'ButtonFace' | 'ButtonBorder' | 'CanvasText' | 'GrayText' | 'Highlight' | 'HighlightText';
 
 const forcedColorsLayer = 'ds.theme.forced-colors';
 

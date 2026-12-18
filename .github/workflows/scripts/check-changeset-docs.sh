@@ -11,7 +11,7 @@ DOCS_PATHS=(
 )
 
 # Changesets added or changed in this PR that bump @web/www
-docs_changesets=$(git diff -z --name-only --diff-filter=AM "origin/$BASE_REF"...HEAD -- '.changeset/*.md' \
+docs_changesets=$(git diff -z --name-only --diff-filter=AM "origin/$BASE_REF"...HEAD -- '.changeset/*.md' ':(exclude).changeset/README.md' \
   | xargs -0 -r grep -l -E "^[\"']?@web/www[\"']?:" || true)
 if [ -n "$docs_changesets" ]; then
   echo "has-changeset=true" >> "$GITHUB_OUTPUT"

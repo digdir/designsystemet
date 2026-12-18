@@ -1,5 +1,29 @@
 # Change Log
 
+## 1.26.0
+
+### Minor Changes
+
+- **Focus**: Add helper class `ds-focus--hide` for hiding the focus ring on an element. Use it when a parent element shows the focus ring on behalf of a child, such as a chip showing focus instead of its inner input. ([#5755](https://github.com/digdir/designsystemet/pull/5755))
+
+### Patch Changes
+
+- **List**: Bullets and numbers now show when a CSS reset such as Tailwind Preflight sets `list-style: none`. ([#5742](https://github.com/digdir/designsystemet/pull/5742))
+
+- **Dialog**: Use native scroll prevention for modal dialogs in Chrome, Edge, and Firefox, and apply `overflow: hidden` to `body` only in Safari. This prevents page jumps when the scrollbar disappears. ([#5744](https://github.com/digdir/designsystemet/pull/5744))
+
+- **clickdelegatefor**: The hovered delegate target now sets attribute `data-clickdelegatehover`. The `.:click-delegate-hover` class is deprecated since CSS modules can rename it. ([#5735](https://github.com/digdir/designsystemet/pull/5735))
+
+- **Popover, Tooltip**: Arrow is no longer above the floating element. ([#5739](https://github.com/digdir/designsystemet/pull/5739))
+
+- **Focus**: Better CSS performance for focus styles. Styling is unchanged. ([#5755](https://github.com/digdir/designsystemet/pull/5755))
+
+- **Fieldset, Suggestion, Table**: Better CSS performance for large tables, fieldsets and suggestion in Chrome and Edge. The styling is unchanged. ([#5755](https://github.com/digdir/designsystemet/pull/5755))
+
+- **Input**: Hover effect now renders with better performance. (thanks [@torgeirf](https://github.com/torgeirf)) ([#5735](https://github.com/digdir/designsystemet/pull/5735))
+
+- **link, skip-link, tooltip**: Adjust colors when using `forced-colors`. ([#5769](https://github.com/digdir/designsystemet/pull/5769))
+
 ## 1.25.0
 
 ### Patch Changes

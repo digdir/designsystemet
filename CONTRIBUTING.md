@@ -1,4 +1,4 @@
-# Contributing to Designsystemet
+# Contributing to designsystemet.no
 
 First off, thanks for taking the time to contribute! ❤️
 
@@ -32,7 +32,7 @@ If you have any questions you can contact us at <designsystem@digdir.no> or in o
 ### Getting involved with development
 
 It's fantastic that you want to join in and help with our development efforts!
-We have established two contribution levels to suit task size: the first level for smaller tasks and the second for larger ones. The main difference is how closely you’ll collaborate with the team behind Designsystemet.
+We have established two contribution levels to suit task size: the first level for smaller tasks and the second for larger ones. The main difference is how closely you’ll collaborate with the team behind designsystemet.no.
 
 Unsure which level to choose? Send us an email at <designsystem@digdir.no> and we will get back to you as soon as we can!
 You can also join our [Slack](https://designsystemet.no/slack) and ask questions there.
@@ -44,7 +44,7 @@ Before you start coding also take a look at [how to get started with development
 #### Addressing minor bugs
 
 Spotted a bug you would like to help fix? Easy! Just fork this repository and submit a [pull request](#pull-requests).
-A person from Designsystemet will follow up from there.
+Someone from the designsystemet.no team will follow up from there.
 
 Do the same for smaller feature requests. We cannot guarantee that the new feature will be implemented, but we will try our best to make it happen!
 
@@ -54,12 +54,12 @@ Your team needs a new component or a new feature that doesn't exist?
 Great news! We have created a process to handle just this use case!
 
 1. Submit a [feature request](https://github.com/digdir/designsystemet/issues/new/choose) detailing your requirements, and indicate your interest in contributing to the development.
-2. The team will review the feature request and assess its compatibility with Designsystemet.
-3. If the feature fits within the scope of Designsystemet we will follow you up from there.
+2. The team will review the feature request and assess its compatibility with designsystemet.no.
+3. If the feature fits within the scope of designsystemet.no we will follow you up from there.
 
 ##### New components
 
-Developing a new components for Designsystemet requires a lot research and work, in addition to deep understand of accessibility and Designsystemets inner workings to provide all of its features (theming, cli, tokens etc.). This is a process that requires a lot of time and if you are interested in contributing this way we encourage you to become part of the team during this time. We will invite you to participate in our daily check-ins throughout the development process to ensure that the component adheres to our coding standards and seamlessly integrates with our design system.
+Developing a new components for designsystemet.no requires a lot research and work, in addition to deep understand of accessibility and designsystemet.no's inner workings to provide all of its features (theming, cli, tokens etc.). This is a process that requires a lot of time and if you are interested in contributing this way we encourage you to become part of the team during this time. We will invite you to participate in our daily check-ins throughout the development process to ensure that the component adheres to our coding standards and seamlessly integrates with our design system.
 
 ### Using AI
 
@@ -86,53 +86,34 @@ Depending on what you want to work on, start `apps` by running script according 
 
 ### Pull requests
 
-When creating a pull request for Designsystemet, there are a few things to keep in mind:
+When creating a pull request for designsystemet.no, there are a few things to keep in mind:
 
 - When you create your pull request for the first time make sure to mark it as a [draft](https://github.blog/2019-02-14-introducing-draft-pull-requests/). This is mainly to prevent unnecessary notifications for reviewers during the development process. If you forget then no problem!
 - We utilize automated code checks to verify that pull requests align with our established standards. These checks must be successful for the pull request to be merged into the main branch. You don't need to worry about this during development.
   - The pull request title must adhere to the [Conventional Commits](#commit-messages) standard.
   - We run linting and formatting checks on all the code.
-- When you are done with development you can mark the pull request as ready for review by clicking on the button at the bottom. A person from Designsystemet will then review your code and comment if there are things that need to be changed. Once the pull request is approved it will be merged into the main branch.
+- When you are done with development you can mark the pull request as ready for review by clicking on the button at the bottom. Someone from the designsystemet.no team will then review your code and comment if there are things that need to be changed. Once the pull request is approved it will be merged into the main branch.
 - Make sure the PR is pointing to the `main` branch.
 
 ### Changesets
 
-We use [Changesets](https://github.com/changesets/changesets) to manage versioning and changelogs.
+We use [Changesets](https://github.com/changesets/changesets) to manage versions and changelogs, following [Semantic Versioning 2.0](https://semver.org/). The text of a changeset is what users read in the changelog, on designsystemet.no and in the GitHub release.
 
-Changes in `/packages/*`, will flag a need for adding a changeset to document changes.
-So will changes to patterns and best practices on designsystemet.no (`apps/www/app/content/patterns`). Select `@web/www` when writing a changeset for these, or add the `skip-docs-changeset` label to the pull request if users don't need to know about the change, like a fixed typo.
-We recommend you look at previous releases and what wording has been used there to describe changes.
-At a minimum, a prefix for which part or component the changes apply to.
-
-To add a changeset, run the following command in the root of the repository:
-
-```bash
-pnpm changeset
-```
-
-You can read more here: https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md
+Most pull requests that change a package need one. When a pull request needs a changeset, and how to add and write it, is described in [.changeset/README.md](./.changeset/README.md).
 
 ## Styleguides
 
 ### Commit Messages
 
-This project uses Changesets with the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-specification in order to generate changelogs.
+Pull request titles follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification, since a pull request is usually squash-merged with its title as the commit message. A check requires at most 100 characters, a lowercase start of the subject and no period at the end.
 
-The [Semantic Versioning 2.0](https://semver.org/) specification is used for versioning.
-
-To include commits in the changelog, please ensure that you include the following keywords:
-
-- Start the commit with `fix:` to trigger a patch (0.0.x) version.
-- Start the commit with `feat:` to trigger a minor (0.x.0) version.
+Commit messages don't decide versions or what goes in the changelog. Changesets do, see [Changesets](#changesets).
 
 #### Scope
 
-To make commit messages and the changelog more specific and readable, you have the option to scope your commits by adding a keyword in parentheses that indicates the area or aspect you are working on. This practice helps provide clearer context and organization to the commit history.
+You can scope a title by adding the area you are working on in parentheses. This helps give the commit history clearer context.
 
 ##### Examples:
 
 - Fix a bug: `fix(Button): correct padding when only icon`.
-- Adding documentation: `docs(Table): added paragraph about table header and using interderminate checkboxes`.
-
-![te](https://i.imgur.com/Uw0qA1O.png)
+- Adding documentation: `docs(Table): added paragraph about table header and using indeterminate checkboxes`.

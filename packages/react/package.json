@@ -1,7 +1,7 @@
 {
   "name": "@digdir/designsystemet-react",
   "type": "module",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "description": "React components for Designsystemet",
   "author": "Designsystemet team",
   "repository": {
@@ -49,7 +49,7 @@
     "@floating-ui/dom": "^1.8.0",
     "@floating-ui/react": "0.26.23",
     "@radix-ui/react-slot": "^1.5.3",
-    "@tanstack/react-virtual": "^3.14.32",
+    "@tanstack/react-virtual": "^3.15.0",
     "clsx": "^2.1.1"
   },
   "devDependencies": {
@@ -60,12 +60,12 @@
     "@storybook/react-vite": "11.0.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.14",
-    "@types/react": "19.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-dropzone": "20.2.1",
+    "react-dropzone": "20.2.3",
     "storybook": "11.0.5",
     "tsdown": "0.23.10",
     "typescript": "6.0.3"

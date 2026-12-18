@@ -35,10 +35,7 @@ type OpenExternal = {
 };
 
 export type FigmaMessages =
-  | ImportConfig
-  | ImportProgress
-  | ImportResult
-  | OpenExternal;
+  ImportConfig | ImportProgress | ImportResult | OpenExternal;
 
 export type Notification = {
   kind: 'error' | 'warning' | 'info';
