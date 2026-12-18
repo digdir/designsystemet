@@ -119,7 +119,11 @@ export function MigrationSummaryView({
               </Details.Summary>
               <Details.Content className={classes.page}>
                 {page.components.map((component) => (
-                  <section key={component.name} className={classes.component}>
+                  <section
+                    // Two copies of a page have components with the same name.
+                    key={component.id ?? component.name}
+                    className={classes.component}
+                  >
                     <Heading level={6} data-size='2xs'>
                       {/* Goes to the component in Figma: its page, selected and zoomed to */}
                       {component.id ? (

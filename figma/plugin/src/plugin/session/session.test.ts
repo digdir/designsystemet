@@ -3,6 +3,22 @@ import { createFakeFigma, type FakeFigma } from '../../test/fake-figma';
 import type { FigmaMessages } from '../../types';
 import { handleApply, handlePlan } from './session';
 
+// A UI kit update whose components change while the import runs: applying it finds the change.
+const changedDuringImport = vi.hoisted(() => ({ on: false }));
+vi.mock('../migrate/rebind', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../migrate/rebind')>();
+  const { StaleError } = await import('../engine/stale');
+  return {
+    ...actual,
+    applyPreparedRebind: async (
+      ...args: Parameters<typeof actual.applyPreparedRebind>
+    ) => {
+      if (changedDuringImport.on) throw new StaleError();
+      return actual.applyPreparedRebind(...args);
+    },
+  };
+});
+
 const config = (fontFamily?: string) =>
   JSON.stringify({
     themes: {
@@ -29,6 +45,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  changedDuringImport.on = false;
 });
 
 // The session keeps the latest request ID across tests, so each test uses higher IDs than the ones before.
@@ -166,6 +183,31 @@ describe('an import and a UI kit update together', () => {
       /doesn't have Color\/surface-muted/,
     );
   });
+});
+
+describe('an import and a UI kit update, when the components change while the import runs', () => {
+  it('applies the import, and says the update wasn’t applied, without recording it', async () => {
+    await handlePlan({
+      type: 'plan',
+      requestId: 30,
+      config: config(),
+      migrationIds: ['muted-colors'],
+    });
+    changedDuringImport.on = true;
+
+    await handleApply({ type: 'apply', requestId: 31, planId: '30' });
+
+    const result = last('apply-result');
+    expect(result?.status).toBe('success');
+    expect(result?.changes?.length).toBeGreaterThan(0);
+    expect(result?.migrations?.[0].error).toMatch(
+      /changed while the import ran/,
+    );
+    const record = JSON.parse(
+      fake.api.root.getPluginData('migrations') || '{}',
+    );
+    expect(record['muted-colors']).toBeUndefined();
+  }, 20000);
 });
 
 // After the others, as its request IDs are higher than theirs; see `last`.

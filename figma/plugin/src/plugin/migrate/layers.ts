@@ -200,7 +200,8 @@ export async function readLayers(
   return { layers, variables: { refs, local: variables.local }, nodes };
 }
 
-function readPaints(
+/** A layer's fills, strokes and text colors as they are now. */
+export function readPaints(
   node: SceneNode,
 ): Pick<LayerSnap, 'fills' | 'strokes' | 'text'> {
   const result: Pick<LayerSnap, 'fills' | 'strokes' | 'text'> = {};

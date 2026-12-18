@@ -282,6 +282,66 @@ describe('importToFigma', () => {
     expectAllMarked();
   });
 
+  it('moves every color at Figma’s mode limit, as it never has more modes than it ends with', async () => {
+    useFakeFigma({ modeLimit: 7 });
+    await runImport(config(COLORS));
+
+    const log = await runImport(
+      config({ primary: '#0D7A5F', accent: '#0062BA', neutral: '#24272B' }),
+    );
+
+    expect(modesOf()[FIGMA_COLLECTION.COLOR]).toEqual([
+      'primary',
+      'accent',
+      'neutral',
+      'info',
+      'success',
+      'warning',
+      'danger',
+    ]);
+    expect(log.warnings).toEqual([]);
+  });
+
+  it('keeps the values of the user’s own variables in the colors it moves', async () => {
+    await runImport(config(COLORS));
+    const color = collectionNamed(FIGMA_COLLECTION.COLOR);
+    const modeId = (name: string) =>
+      color.modes.find((mode) => mode.name === name)?.modeId ?? '';
+    const mine = fake.api.variables.createVariable('my/own', color, 'FLOAT');
+    const alias = fake.api.variables.createVariable('my/alias', color, 'FLOAT');
+    for (const [index, mode] of color.modes.entries()) {
+      mine.setValueForMode(mode.modeId, index + 1);
+    }
+    alias.setValueForMode(
+      modeId('neutral'),
+      fake.api.variables.createVariableAlias(mine),
+    );
+
+    const log = await runImport(
+      config({ primary: '#0D7A5F', accent: '#0062BA', neutral: '#24272B' }),
+    );
+
+    // primary is new, so it has the first mode's value, as Figma gives it.
+    expect(
+      Object.fromEntries(
+        color.modes.map((mode) => [mode.name, mine.valuesByMode[mode.modeId]]),
+      ),
+    ).toEqual({
+      primary: 1,
+      accent: 1,
+      neutral: 2,
+      info: 3,
+      success: 4,
+      warning: 5,
+      danger: 6,
+    });
+    expect(alias.valuesByMode[modeId('neutral')]).toEqual({
+      type: 'VARIABLE_ALIAS',
+      id: mine.id,
+    });
+    expect(log.warnings).toEqual([]);
+  });
+
   it('makes the config’s first color the first mode when the theme’s colors are removed', async () => {
     await runImport(
       config({ accent: '#0062BA', brand1: '#0D7A5F', neutral: '#24272B' }),

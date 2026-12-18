@@ -323,9 +323,24 @@ async function applyImportSession(
         MAY_FREEZE_NOTE,
       );
       applyingMigrations = true;
-      await applyPlannedMigrations(migrations, variableId, (id) => {
-        applying = id;
-      });
+      const stopped = await applyPlannedMigrations(
+        migrations,
+        variableId,
+        (id) => {
+          applying = id;
+        },
+      );
+      if (stopped) {
+        migrations = {
+          ...migrations,
+          summaries: failedSummaries(
+            migrations,
+            stopped,
+            CHANGED_DURING_IMPORT,
+          ),
+        };
+      }
+      recordSummaries(migrations.summaries);
     }
     session = null;
     // Before the result, as the UI then asks for the migrations, which reads the marker.
@@ -369,14 +384,15 @@ async function applyImportSession(
 
 /**
  * Applies UI kit updates planned with an import, once the import is applied. A variable the import added has a
- * planned ID in the updates' plans; `variableId` gives the one Figma gave it.
+ * planned ID in the updates' plans; `variableId` gives the one Figma gave it. Returns the ID of the update that
+ * stopped, as its layers changed while the import ran, if one did.
  */
 async function applyPlannedMigrations(
   migrations: PlannedMigrations,
   variableId: (planned: string) => string,
   /** Called with each update's ID before it's applied. */
   onMigration: (id: string) => void,
-): Promise<void> {
+): Promise<string | undefined> {
   startRecording();
   for (const { id, rebind } of migrations.prepared) {
     onMigration(id);
@@ -387,10 +403,20 @@ async function applyPlannedMigrations(
       );
       if (variable) variables.set(planned, variable);
     }
-    await applyPreparedRebind(rebind, (planned) => variables.get(planned));
+    try {
+      await applyPreparedRebind(rebind, (planned) => variables.get(planned));
+    } catch (error) {
+      // Its layers changed while the import ran. It changed nothing, and the import is done, so it's run again alone.
+      if (error instanceof StaleError) return id;
+      throw error;
+    }
   }
-  recordSummaries(migrations.summaries);
+  return undefined;
 }
+
+/** Why an update planned with an import wasn't applied, when its layers changed while the import ran. */
+const CHANGED_DURING_IMPORT =
+  'Not applied, as its components changed while the import ran. Nothing in them was changed. Run it again from Migrate.';
 
 /**
  * The summaries of updates whose applying stopped with `message` at `stopped`: that one gets the message, the ones

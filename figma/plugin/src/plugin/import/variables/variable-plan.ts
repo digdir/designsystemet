@@ -27,6 +27,7 @@ import { logVariableChanges } from './variable-changes';
 import {
   changesOf,
   cloneVariableState,
+  isAlias,
   scopesDiffer,
   simulateVariableOp,
   type VariableOp,
@@ -305,6 +306,30 @@ export function planVariables(
         }
         setValue(id, modeId, { type: 'VARIABLE_ALIAS', id: target });
       }
+    }
+  }
+
+  // A moved mode is added again, so Figma gives it the default mode's values. The config's variables got theirs above;
+  // the user's own, kept ones get the values they had in the mode before.
+  const managedIds = new Set(lookup.values());
+  for (const { collectionId, from, to } of moved) {
+    for (const variable of state.variables.values()) {
+      if (variable.collectionId !== collectionId || managedIds.has(variable.id))
+        continue;
+      const value = before.variables.get(variable.id)?.valuesByMode[from];
+      if (value === undefined || sameValue(variable.valuesByMode[to], value))
+        continue;
+      // An alias to a variable the import removes, or one from a library, can't be written again.
+      if (isAlias(value) && !state.variables.has(value.id)) {
+        const modeName = state.collections
+          .get(collectionId)
+          ?.modes.find((mode) => mode.modeId === to)?.name;
+        warnings.push(
+          `Your variable ${state.collections.get(collectionId)?.name}/${variable.name} has the default mode’s value in “${modeName}”, as the variable it pointed to there can’t be linked again.`,
+        );
+        continue;
+      }
+      emit({ op: 'set-value', variable: variable.id, mode: to, value });
     }
   }
 
@@ -590,13 +615,16 @@ function planCollectionModes(
         name: modeName,
       },
     });
-  }
-  if (removeLast) {
-    emit({
-      op: 'remove-mode',
-      collection: collectionId,
-      mode: removeLast.modeId,
-    });
+    // Removed once the first mode is added, which is new, so the collection never has more modes than it ends with,
+    // e.g. at Figma's mode limit, or two with one name.
+    if (removeLast) {
+      emit({
+        op: 'remove-mode',
+        collection: collectionId,
+        mode: removeLast.modeId,
+      });
+      removeLast = undefined;
+    }
   }
 
   // The user's own modes they chose to remove, once the config's are added, as a collection always has a mode.

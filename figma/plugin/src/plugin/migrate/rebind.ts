@@ -22,10 +22,12 @@ import {
   type LayerSnap,
   type PaintSnap,
   readLayers,
+  readPaints,
   sourceLayerId,
 } from './layers';
 import {
   type PaintEdit,
+  paintState,
   planRebind,
   REMOVED,
   type RebindPlan,
@@ -272,6 +274,23 @@ function applyRebind(
       ];
     });
   };
+
+  // The paints are written as they were read, so a layer changed since, e.g. while an import ran, would lose the
+  // change. Checked for every layer before any is written, so nothing changes.
+  for (const op of plan.ops) {
+    if (op.kind === 'clear-mode') continue;
+    const node = nodes.get(op.nodeId);
+    if (
+      !node ||
+      node.removed ||
+      paintState(
+        readPaints(node),
+        op.kind === 'rebind-paints' ? op.property : 'fill',
+      ) !== op.expect
+    ) {
+      throw new StaleError();
+    }
+  }
 
   for (const op of plan.ops) {
     const node = nodes.get(op.nodeId);

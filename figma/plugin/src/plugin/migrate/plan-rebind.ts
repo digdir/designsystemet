@@ -401,8 +401,15 @@ export function paintState(
   layer: Pick<LayerSnap, 'fills' | 'strokes' | 'text'>,
   property: 'fill' | 'stroke',
 ): string {
+  // A bound paint's color is its variable's, which an import may change before the plan is applied. The binding is
+  // what counts, so the color is left out.
   const raw = (paints: PaintSnap[]) =>
-    paints.map((paint) => paint.raw ?? paint);
+    paints.map((paint) => {
+      const read = paint.raw ?? paint;
+      if (!paint.variableId || !('color' in read)) return read;
+      const { color: _, ...rest } = read;
+      return rest;
+    });
   if (property === 'stroke') return fingerprint(raw(layer.strokes ?? []));
   return fingerprint({
     fills: Array.isArray(layer.fills)

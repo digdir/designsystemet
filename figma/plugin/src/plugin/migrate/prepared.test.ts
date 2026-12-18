@@ -2,6 +2,7 @@
 // import has created them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StaleError } from '../engine/stale';
 import type { VariableEntry, VariableState } from '../import/file/file-state';
 import { plannedVariables } from './planned-variables';
 import {
@@ -190,6 +191,36 @@ describe('a rebind planned with an import', () => {
 
     await applyPreparedRebind(prepared, (id) =>
       id === 'new:7' ? created : undefined,
+    );
+
+    expect(border.strokes).toEqual([bound('VariableID:9:9')]);
+  });
+
+  // The import runs between planning and applying, and the user can change layers meanwhile.
+  it('changes nothing when a layer it would change has changed since it was planned', async () => {
+    const { border } = stubDialog();
+    const { prepared } = await prepare();
+    const changed = [{ ...bound('n-border'), opacity: 0.5 }];
+    border.strokes = changed;
+
+    await expect(
+      applyPreparedRebind(
+        prepared,
+        () => ({ id: 'VariableID:9:9' }) as Variable,
+      ),
+    ).rejects.toThrow(StaleError);
+
+    expect(border.strokes).toBe(changed);
+  });
+
+  it('applies when only the color of a bound paint has changed, as the import changed its variable', async () => {
+    const { border } = stubDialog();
+    const { prepared } = await prepare();
+    border.strokes = [{ ...bound('n-border'), color: { r: 1, g: 1, b: 1 } }];
+
+    await applyPreparedRebind(
+      prepared,
+      () => ({ id: 'VariableID:9:9' }) as Variable,
     );
 
     expect(border.strokes).toEqual([bound('VariableID:9:9')]);
