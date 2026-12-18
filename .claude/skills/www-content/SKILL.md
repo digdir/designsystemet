@@ -34,7 +34,7 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 
 ## Changesets
 
-- A change under `content/patterns` or `content/best-practices` needs a changeset for `@web/www`. Before you write or review one, read `.changeset/README.md`, including its section on patterns and best practices.
+- A change under `content/patterns` needs a changeset for `@web/www`. Before you write or review one, read `.changeset/README.md`, including its section on patterns and best practices.
 
 ## Going live
 
