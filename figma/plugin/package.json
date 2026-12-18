@@ -32,13 +32,13 @@
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.143.0",
-    "@types/node": "24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "typescript": "6.0.3",
-    "vite": "8.4.2",
+    "vite": "8.4.3",
     "vite-plugin-singlefile": "^2.3.4"
   }
 }
