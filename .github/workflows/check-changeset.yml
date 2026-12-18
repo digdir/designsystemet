@@ -6,11 +6,14 @@ on:
       - "packages/cli/**"
       - "packages/css/**"
       - "packages/react/**"
+      - "packages/types/**"
       - "packages/web/**"
       - "!packages/**/README.md"
       - "!packages/**/*.stories.tsx"
       - "!packages/**/*.chromatic.tsx"
+      - "!packages/**/*.test.ts"
       - "!packages/**/*.test.tsx"
+      - "!packages/**/vitest.setup.ts"
       - "!packages/**/*.mdx"
 
 permissions:

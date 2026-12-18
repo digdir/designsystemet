@@ -4,9 +4,6 @@ We currently use [changesets](https://github.com/changesets/changesets) and [Cha
 
 ## Publishing a new package version
 
-_**Make sure there are no changesets for `private: true` or ignored packages/apps, as this will break changesets publish.**_
-Otherwise you will get an `Error: Validation Failed: {"resource":"PullRequest","code":"custom","message":"No commits between main and changeset-release/main"}` error in the GitHub action.
-
 1. Once a changeset is in `main`, the [Release workflow](https://github.com/digdir/designsystemet/actions/workflows/release.yml) picks up the changesets (inside `.changeset/`) and opens a PR with bumped versions and changelogs.
 
    The PR also adds the new version to [`changelog.json`](changelog.json), where each change is listed once with the packages it affects. The GitHub release and the changelog page on www (`/en/changelog`) are built from it, so edit the version there:
