@@ -1,0 +1,5 @@
+.progress {
+  width: min(400px, 100%);
+  height: var(--ds-size-6);
+  accent-color: var(--ds-color-base-default);
+}

@@ -1,0 +1,36 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  width: 100%;
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.status {
+  color: var(--ds-color-text-muted);
+}
+
+.applied {
+  composes: status;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-size-1);
+  color: var(--ds-color-text-default);
+
+  & svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--ds-color-base-default);
+  }
+}

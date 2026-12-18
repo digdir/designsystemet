@@ -1,0 +1,76 @@
+.view {
+  gap: var(--ds-size-7);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & p {
+    max-width: 32rem;
+    color: var(--ds-color-text-muted);
+  }
+}
+
+.mainCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.mainCard {
+  composes: card;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--ds-size-4);
+}
+
+.mainCardText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.status {
+  align-self: flex-start;
+  margin-block-start: var(--ds-size-1);
+}
+
+.utilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-size-4);
+  margin-top: calc(var(--ds-size-8) - var(--ds-size-7));
+}
+
+.utilityCard {
+  composes: card;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-size-3);
+  min-height: 9rem;
+  text-align: center;
+}
+
+.utilityLabel {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.utilityNote {
+  margin-top: calc(var(--ds-size-2) * -1);
+  font-size: var(--ds-font-size-minus-1);
+}

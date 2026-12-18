@@ -1,0 +1,15 @@
+/* Used beside `layout.view`. */
+.view {
+  gap: var(--ds-size-4);
+}
+
+.unfinished {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-size-2);
+
+  & > * {
+    margin-block: 0;
+  }
+}

@@ -1,0 +1,71 @@
+/*
+ * A changed line is tinted red or green. The marks and the line through tell old from new, as red and green alone
+ * are hard to tell apart for many. A line without `data-change`, e.g. a renamed mode, has none of them.
+ */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &[data-change] {
+    padding: var(--ds-size-1) var(--ds-size-2);
+    border-radius: var(--ds-border-radius-md);
+    background: var(--ds-color-surface-tinted);
+    color: var(--ds-color-text-default);
+  }
+
+  &[data-change='before'] :is(.text, .value) {
+    text-decoration: line-through;
+  }
+}
+
+/* As wide as a character, so the lines' text lines up. */
+.mark {
+  flex: none;
+  width: 1ch;
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: 1;
+  text-align: center;
+}
+
+.text {
+  min-width: 0;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  composes: value;
+  color: var(--ds-color-text-subtle);
+}
+
+/* Checkerboard under the color, so transparency shows. */
+.swatch {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--ds-border-radius-sm);
+  outline: 1px solid var(--ds-color-border-default);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--swatch), var(--swatch)),
+    repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
+}

@@ -1,19 +1,14 @@
-import { postMessage } from '../common';
 import type { FigmaMessages } from '../types';
-import { createTokenModel } from './import/create-token-model';
-import {
-  IMPORT_STEPS,
-  importToFigma,
-  type OnStep,
-} from './import/import-to-figma';
-import { createImportLog } from './import/log';
-
-/** Steps reported to the UI: validating, creating tokens, preparing the import, then the Figma import's own steps. */
-const TOTAL_STEPS = 3 + IMPORT_STEPS;
+import { createVariableIndex } from './migrate/rebind';
+import { listMigrations } from './migrate/run-migrations';
+import { postMessage } from './post-message';
+import { handleApply, handlePlan } from './session/session';
+import { clearUnfinished, readUnfinished } from './session/unfinished';
+import { countStampedPages, stampUiKit } from './stamps/stamps';
 
 if (figma.editorType === 'figma') {
   figma.showUI(__html__, {
-    width: 700,
+    width: 750,
     height: 700,
     title: 'Designsystemet',
     themeColors: true,
@@ -23,93 +18,88 @@ if (figma.editorType === 'figma') {
 figma.ui.onmessage = async (msg: FigmaMessages) => {
   if (msg.type === 'open-external') {
     // Only open web pages, so the UI can't be used to open other kinds of URLs.
-    if (msg.url.startsWith('https://')) {
+    if (typeof msg.url === 'string' && msg.url.startsWith('https://')) {
       figma.openExternal(msg.url);
     }
     return;
   }
 
-  if (msg.type !== 'import-config') {
+  if (msg.type === 'stamp-ui-kit') {
+    try {
+      const { pages, components, kept } = await stampUiKit();
+      const count = (n: number, word: string) =>
+        `${n} ${word}${n === 1 ? '' : 's'}`;
+      figma.notify(
+        `Stamped ${count(pages, 'page')} and ${count(components, 'component')}. ${kept} already had a stamp and kept it.`,
+      );
+    } catch (error) {
+      figma.notify(
+        `Could not stamp the UI kit: ${error instanceof Error ? error.message : String(error)}`,
+        { error: true },
+      );
+      console.error('Error stamping the UI kit:', error);
+    }
+    postMessage('stamp-status', { stampedPages: countStampedPages() });
     return;
   }
 
-  let step = 0;
-  let label = '';
-  let note: string | undefined;
-  const reportProgress = () =>
-    postMessage('import-progress', { step, total: TOTAL_STEPS, label, note });
+  if (msg.type === 'get-stamp-status') {
+    postMessage('stamp-status', { stampedPages: countStampedPages() });
+    return;
+  }
 
-  const log = createImportLog();
+  if (msg.type === 'show-node') {
+    await showNode(msg.id);
+    return;
+  }
 
-  // How long each step takes, sent with the result and logged to the console. Measured from after the
-  // wait below, so it's the step's own work (including its pauses).
-  const stepTimings: Array<{ step: string; ms: number }> = [];
-  let timedStep = '';
-  let stepStarted = 0;
-  const endTiming = () => {
-    if (timedStep) {
-      stepTimings.push({ step: timedStep, ms: Date.now() - stepStarted });
-      timedStep = '';
-    }
-  };
-  // Ends the last step's timing, and returns the steps' timings, their total, and the details the import logged.
-  const finishTimings = (): string[] => {
-    endTiming();
-    const total = stepTimings.reduce((sum, timing) => sum + timing.ms, 0);
-    const timings = [
-      ...stepTimings.map((timing) => `${timing.step}: ${timing.ms} ms`),
-      `Total: ${total} ms`,
-      ...log.timings,
-    ];
-    console.log(['Import timings:', ...timings].join('\n  '));
-    return timings;
-  };
+  if (msg.type === 'dismiss-unfinished') {
+    await clearUnfinished();
+    return;
+  }
 
-  const onStep: OnStep = async (stepLabel, stepNote) => {
-    endTiming();
-    step += 1;
-    label = stepLabel;
-    note = stepNote;
-    reportProgress();
-    // Most steps run synchronous Figma API calls that block Figma until they finish. Wait a moment
-    // so the UI receives and renders the step (and its note) before that happens.
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    timedStep = stepLabel;
-    stepStarted = Date.now();
-  };
-  const onDetail = (detail: string) => {
-    label = detail;
-    reportProgress();
-  };
+  if (msg.type === 'list-migrations') {
+    await sendMigrationsList();
+    return;
+  }
 
-  try {
-    const tokenModel = await createTokenModel(msg.config, onStep, onDetail);
-    // Warnings from building the model (unresolved aliases etc.) are reported with the import's own warnings.
-    log.warnings.push(...tokenModel.warnings);
+  if (msg.type === 'plan') {
+    await handlePlan(msg);
+    return;
+  }
 
-    await importToFigma(tokenModel, log, onStep, onDetail);
-    // Always give feedback, so an import that changed nothing still has a log to show.
-    if (log.info.length === 0) {
-      log.info.push('No changes');
-    }
-
-    postMessage('import-result', {
-      status: 'success',
-      message:
-        'You can now close this window. Check your variables and styles in Figma to make sure they were updated correctly.',
-      info: log.info,
-      warnings: log.warnings,
-      timings: finishTimings(),
-    });
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    postMessage('import-result', {
-      status: 'error',
-      message: `${label ? `${label} failed: ` : ''}${errorMessage}`,
-      info: log.info,
-      warnings: log.warnings,
-      timings: finishTimings(),
-    });
-    console.error('Error importing config:', error);
+  if (msg.type === 'apply') {
+    await handleApply(msg);
   }
 };
+
+/** Goes to the node's page, selects it and zooms to it, or says it's gone, e.g. deleted since the preview. */
+async function showNode(id: unknown): Promise<void> {
+  const node = typeof id === 'string' ? await figma.getNodeByIdAsync(id) : null;
+  let page: BaseNode | null = node;
+  while (page && page.type !== 'PAGE') page = page.parent;
+  if (!node || !page || node.type === 'DOCUMENT' || node.type === 'PAGE') {
+    figma.notify('Couldn’t find it in this file. It may have been deleted.');
+    return;
+  }
+  await figma.setCurrentPageAsync(page as PageNode);
+  figma.currentPage.selection = [node];
+  figma.viewport.scrollAndZoomIntoView([node]);
+}
+
+async function sendMigrationsList(): Promise<void> {
+  try {
+    const { local } = await createVariableIndex();
+    postMessage('migrations-list', {
+      migrations: listMigrations(local),
+      unfinished: await readUnfinished(),
+    });
+  } catch (error) {
+    // The UI waits for the list, so it gets one, with the error.
+    console.error('Error listing the migrations:', error);
+    postMessage('migrations-list', {
+      migrations: [],
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
