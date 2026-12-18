@@ -68,16 +68,6 @@ export default [
           }),
         ]),
       ]),
-      ...prefix('/best-practices', [
-        layout('./layouts/best-practices/layout.tsx', [
-          route('/', 'routes/best-practices/best-practices.tsx', {
-            id: 'best-practices-index',
-          }),
-          route('/*', 'routes/best-practices/page.tsx', {
-            id: 'best-practices-page',
-          }),
-        ]),
-      ]),
       layout('./layouts/components/layout.tsx', [
         route('/components', 'routes/components/components.tsx', {
           id: 'components',

@@ -28,27 +28,22 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
   /* Filter out files that are not .mdx */
   const mdxFiles = files.filter((file) => file.relativePath.endsWith('.mdx'));
 
+  /* Pages without a category are listed as patterns */
+  const defaultCategory = lang === 'no' ? 'Mønstre' : 'Patterns';
+
   /* Get titles and URLs for all files */
   const cats: {
     [key: string]: {
       title: string;
       url: string;
+      description: string;
       partners: string;
-      order: number;
     }[];
-  } = {};
-
-  if (lang === 'no') {
-    cats['Grunnleggende mønstre'] = [];
-    cats['Spør brukerne om...'] = [];
-    cats['Kommende mønstre'] = [];
-  }
-
-  if (lang === 'en') {
-    cats['Basic patterns'] = [];
-    cats['Ask users for...'] = [];
-    cats['Upcoming patterns'] = [];
-  }
+  } = {
+    /* Sets the order of the groups, with upcoming patterns last */
+    [defaultCategory]: [],
+    [lang === 'no' ? 'God praksis' : 'Best practices']: [],
+  };
 
   /* Map over files with mdx parser to get title */
   for (const file of mdxFiles) {
@@ -60,26 +55,22 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     const title = frontmatter.title || file.relativePath.replace('.mdx', '');
     const url = `/${lang}/patterns/${file.relativePath.replace('.mdx', '')}`;
 
-    if (!frontmatter.category) {
-      continue;
+    const category = frontmatter.category || defaultCategory;
+
+    if (!cats[category]) {
+      cats[category] = [];
     }
 
-    if (!cats[frontmatter.category]) {
-      cats[frontmatter.category] = [];
-    }
-
-    cats[frontmatter.category].push({
+    cats[category].push({
       title: frontmatter.sidebar_title || title,
       url,
+      description: frontmatter.description || '',
       partners: frontmatter.partners || '',
-      order: frontmatter.order || 10,
     });
   }
 
   for (const cat in cats) {
-    cats[cat].sort((a, b) => {
-      return a.order - b.order;
-    });
+    cats[cat].sort((a, b) => a.title.localeCompare(b.title, lang));
   }
 
   return { lang, cats };

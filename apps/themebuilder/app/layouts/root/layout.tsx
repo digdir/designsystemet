@@ -29,10 +29,6 @@ const menu = (lang: string) => [
   },
   { name: key('navigation.components'), href: `${site}/${lang}/components` },
   { name: key('navigation.patterns'), href: `${site}/${lang}/patterns` },
-  {
-    name: key('navigation.best-practices'),
-    href: `${site}/${lang}/best-practices`,
-  },
   { name: key('navigation.blog'), href: `${site}/${lang}/blog` },
   { name: key('navigation.theme-builder'), href: `/${lang}` },
 ];

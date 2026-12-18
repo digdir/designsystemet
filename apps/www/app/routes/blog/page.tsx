@@ -115,13 +115,15 @@ export default function Blog({
           <span className={classes.date}>{formatDate(date, lang)}</span>
         </div>
       </div>
-      <Image
-        className={classes.featuredImage}
-        src={imageSrc}
-        alt={imageAlt}
-        caption={imageCaption}
-        boxShadow={false}
-      />
+      {imageSrc && (
+        <Image
+          className={classes.featuredImage}
+          src={imageSrc}
+          alt={imageAlt}
+          caption={imageCaption}
+          boxShadow={false}
+        />
+      )}
 
       <MDXComponents code={code} />
       <img

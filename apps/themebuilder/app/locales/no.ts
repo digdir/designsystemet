@@ -7,7 +7,6 @@ export default {
   navigation: {
     intro: 'Intro',
     fundamentals: 'Kom i gang',
-    'best-practices': 'God praksis',
     patterns: 'Mønstre',
     blog: 'Blogg',
     components: 'Komponenter',

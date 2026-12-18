@@ -149,7 +149,6 @@ export default {
   navigation: {
     intro: 'Intro',
     fundamentals: 'Get Started',
-    'best-practices': 'Best Practices',
     patterns: 'Patterns',
     blog: 'Blog',
     components: 'Components',
@@ -207,13 +206,14 @@ export default {
     accessibility: 'Accessibility',
   },
   patterns: {
-    meta: {
-      title: 'Patterns',
-      description: 'Design patterns for reusable interface solutions',
-    },
-    title: 'Patterns',
+    title: 'Patterns and best practices',
     description:
-      'Patterns are guidelines and recommendations for solving interactions and recurring user tasks. When the same patterns are used across services, they help create recognition and familiarity in the user experience.',
+      'Patterns are guidelines and recommendations for solving interactions and recurring user tasks. Shared patterns make it easier for users who have done something in one place to recognize and understand how to do it elsewhere.',
+    collaboration: {
+      text: 'How we collaborate on patterns',
+      url: '/en/intro/collaboration#3-cross-agency-pattern-collaboration',
+    },
+    suggest: 'Suggest a new pattern (GitHub)',
   },
   fundamentals: {
     title: 'Getting started',
@@ -224,13 +224,6 @@ export default {
     title: 'Introduction',
     description:
       'Designsystemet solves shared challenges in developing digital services through reuse, collaboration, and accessibility support.',
-  },
-  'best-practices': {
-    title: 'Best practices',
-    description:
-      'Here we share best practices with each other. Advice and guidance that can help create better services are gathered here.',
-    back: 'Back',
-    'breadcrumbs-label': 'You are here:',
   },
   mdx: {
     error: {
@@ -315,7 +308,6 @@ export default {
       component: 'Component',
       blog: 'Blog',
       fundamentals: 'Get started',
-      'best-practices': 'Best practices',
       patterns: 'Patterns',
     },
     suggestions: {

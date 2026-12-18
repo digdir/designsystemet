@@ -1,0 +1,6 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-3) var(--ds-size-6);
+  margin-block: var(--ds-size-3) var(--page-spacing-top);
+}

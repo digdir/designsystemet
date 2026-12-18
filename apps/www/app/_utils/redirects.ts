@@ -76,7 +76,7 @@ const redirects: Redirect[] = [
   },
   {
     from: '/god-praksis',
-    to: '/no/best-practices',
+    to: '/no/patterns',
     expires: '2027-12-01',
   },
   {
@@ -334,5 +334,125 @@ const redirects: Redirect[] = [
     from: '/en/fundamentals/code/other-frameworks',
     to: '/en/fundamentals/code/setup',
     expires: '2027-12-01',
+  },
+  {
+    from: '/no/best-practices',
+    to: '/no/patterns',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/content-work/questions',
+    to: '/no/patterns/questions',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/content-work/terms',
+    to: '/no/patterns/terms',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/content-work/microtexts',
+    to: '/no/patterns/microtexts',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/content-work/writing-advice',
+    to: '/no/patterns/writing-advice',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/content-work/skim-reading',
+    to: '/no/patterns/writing-advice',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/accessibility/disabled-states',
+    to: '/no/patterns/disabled-states',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/accessibility/contrast',
+    to: '/no/blog/contrast',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/accessibility/understanding-vision-impairment',
+    to: '/no/blog/understanding-vision-impairment',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/user-insight/researchops',
+    to: '/no/blog/researchops',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/user-insight/shared-insight-library',
+    to: '/no/blog/shared-insight-library',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/no/best-practices/user-insight/user-groups-that-are-digitally-vulnerable',
+    to: '/no/blog/user-groups-that-are-digitally-vulnerable',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices',
+    to: '/en/patterns',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/content-work/questions',
+    to: '/en/patterns/questions',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/content-work/terms',
+    to: '/en/patterns/terms',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/content-work/microtexts',
+    to: '/en/patterns/microtexts',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/content-work/writing-advice',
+    to: '/en/patterns/writing-advice',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/content-work/skim-reading',
+    to: '/en/patterns/writing-advice',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/accessibility/disabled-states',
+    to: '/en/patterns/disabled-states',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/accessibility/contrast',
+    to: '/en/blog/contrast',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/accessibility/understanding-vision-impairment',
+    to: '/en/blog/understanding-vision-impairment',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/user-insight/researchops',
+    to: '/en/blog/researchops',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/user-insight/shared-insight-library',
+    to: '/en/blog/shared-insight-library',
+    expires: '2028-01-01',
+  },
+  {
+    from: '/en/best-practices/user-insight/user-groups-that-are-digitally-vulnerable',
+    to: '/en/blog/user-groups-that-are-digitally-vulnerable',
+    expires: '2028-01-01',
   },
 ];
