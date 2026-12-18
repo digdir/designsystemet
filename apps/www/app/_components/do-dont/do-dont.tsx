@@ -68,7 +68,7 @@ export const DoDont = ({
           <LiveError className='ds-alert' />
         </div>
       </LiveProvider>
-      <div className={classes.footer}>{children}</div>
+      {children && <div className={classes.footer}>{children}</div>}
     </div>
   );
 };
