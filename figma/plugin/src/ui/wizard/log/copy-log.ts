@@ -7,6 +7,11 @@ import type {
   MigrationSummary,
   Notification,
 } from '../../../types';
+import {
+  NOT_FOUND_INTRO,
+  notFoundList,
+  PAGE_SYMBOLS_NOTE,
+} from '../migrations/not-found';
 
 export type LogContent = {
   /** The plugin's version, as issues are about a version. */
@@ -89,12 +94,12 @@ const KIND_NAMES: Record<ImportChange['kind'], string> = {
 
 /**
  * One change, under its collection's heading, e.g. "Updated variable `color/accent/1`: Light `#0062BA` → `#0A71C0`".
- * With more than one value, e.g. a new color's mode, each value is on a line of its own, in a list under it.
+ * With more than one value, e.g. a new variable's value in each mode, each value is on a line of its own, in a list
+ * under it.
  */
 export function formatImportChange(change: ImportChange): string {
   const { action, kind, name } = change;
   const verb = action[0].toUpperCase() + action.slice(1);
-  // A new color's values, or a renamed one's, are listed with the mode; a variable's or style's, with it.
   const lines = (change.values ?? []).map((value) =>
     formatValueChange(value, action === 'updated'),
   );
@@ -130,7 +135,7 @@ function migrationsSection(migrations: MigrationSummary[]): string[] {
   return [
     '## Migrations',
     ...migrations.flatMap((summary) => {
-      const { title, pages, total, warnings, error } = summary;
+      const { title, pages, total, error } = summary;
       if (error) return [`### ${title}`, `Couldn’t run: ${error}`];
       const components = pages.reduce(
         (n, page) => n + page.components.length,
@@ -155,9 +160,21 @@ function migrationsSection(migrations: MigrationSummary[]): string[] {
             )
             .join('\n'),
         ]),
-        ...(warnings.length > 0 ? ['#### Not found', list(warnings)] : []),
+        ...notFoundSection(summary),
       ];
     }),
+  ];
+}
+
+/** As the preview shows it: the reason once, then a line per page; see `notFoundList`. */
+function notFoundSection(summary: MigrationSummary): string[] {
+  const { lines, pages } = notFoundList([summary]);
+  if (lines.length === 0) return [];
+  return [
+    '#### Not found',
+    NOT_FOUND_INTRO,
+    list(lines),
+    ...(pages ? [PAGE_SYMBOLS_NOTE] : []),
   ];
 }
 

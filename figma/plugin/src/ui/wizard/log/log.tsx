@@ -1,11 +1,7 @@
 import { Alert, Heading } from '@digdir/designsystemet-react';
 import type { MigrationSummary } from '../../../types';
 import shared from '../../components/shared.module.css';
-import {
-  MigrationSummaryView,
-  NotFound,
-  notFound,
-} from '../migrations/migrations';
+import { MigrationSummaryView, NotFound } from '../migrations/migrations';
 import { WizardPart } from '../part/part';
 import type { Result } from '../types';
 import { importSummary } from './import-changes';
@@ -87,7 +83,7 @@ function UpdatesLog({
       {migrations.map((summary) => (
         <MigrationSummaryView key={summary.id} summary={summary} done />
       ))}
-      <NotFound warnings={notFound(migrations)} />
+      <NotFound summaries={migrations} />
     </>
   );
 }

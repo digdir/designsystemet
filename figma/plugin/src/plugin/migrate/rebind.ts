@@ -360,8 +360,8 @@ export async function findComponents(
     result = findTargets(input);
   }
 
-  const warn = createWarn(log);
-  for (const warning of result.warnings) warn(warning);
+  if (result.notFound.pages.length > 0 || result.notFound.components.length > 0)
+    log.notFound = result.notFound;
   if (result.missingPages.length > 0) log.missingPages = result.missingPages;
   log.questions = result.questions;
   return {
@@ -524,6 +524,5 @@ export {
   looseComponentName,
   matchPagesByComponents,
   normalizePageName,
-  pageComponents,
 } from './find';
 export { describeVariable, refName, sourceLayerId };

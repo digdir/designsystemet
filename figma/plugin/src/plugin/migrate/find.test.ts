@@ -89,7 +89,7 @@ describe('findTargets', () => {
     });
 
     expect(result.missingPages).toEqual([]);
-    expect(result.warnings).toEqual([]);
+    expect(result.notFound).toEqual({ pages: [], components: [] });
     expect(result.roots).toContainEqual({
       target: { page: 'Tooltip', name: 'Tooltip' },
       componentId: 'c2',
@@ -113,13 +113,14 @@ describe('findTargets', () => {
         ],
       }),
     ]);
-    expect(without.result.warnings).toEqual([
-      'No “Modal” component on the “Dialog” page, so it wasn’t updated.',
-    ]);
+    expect(without.result.notFound).toEqual({
+      pages: [],
+      components: [{ page: 'Dialog', names: ['Modal'] }],
+    });
     expect(withAnswer.result.roots).toEqual([
       { target: { page: 'Dialog', name: 'Modal' }, componentId: 'c1' },
     ]);
-    expect(withAnswer.result.warnings).toEqual([]);
+    expect(withAnswer.result.notFound).toEqual({ pages: [], components: [] });
   });
 });
 
@@ -207,7 +208,7 @@ describe('several pages for one of the migration’s pages', () => {
         default: ['a', 'c'],
       },
     ]);
-    expect(result.warnings).toEqual([]);
+    expect(result.notFound).toEqual({ pages: [], components: [] });
   });
 
   it('updates only the pages the user chose', () => {
@@ -225,7 +226,7 @@ describe('several pages for one of the migration’s pages', () => {
     });
 
     expect(result.roots).toEqual([]);
-    expect(result.warnings).toEqual([]);
+    expect(result.notFound).toEqual({ pages: [], components: [] });
     expect(result.missingPages).toEqual(['Dialog']);
     expect(result.questions.map((q) => q.id)).toEqual(['several-pages:Dialog']);
   });

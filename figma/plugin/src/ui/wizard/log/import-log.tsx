@@ -216,8 +216,9 @@ function ImportChanges({
           <Paragraph data-size='sm'>
             Variables are shown with the value they end up with in each mode.
             Colors are listed under Color, by color, and not again under
-            Semantic. Variables hidden from Figma’s pickers, which only connect
-            the modes, aren’t listed.
+            Semantic. A new color is only listed by its name, as it has the same
+            variables as the other colors. Variables hidden from Figma’s
+            pickers, which only connect the modes, aren’t listed.
           </Paragraph>
         )}
         {deleted && (

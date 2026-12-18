@@ -10,34 +10,26 @@ import shared from '../../components/shared.module.css';
 import { ValueChange } from '../../components/value/value';
 import { postToPlugin } from '../../lib/plugin-messages';
 import classes from './migrations.module.css';
+import { NOT_FOUND_INTRO, notFoundList, PAGE_SYMBOLS_NOTE } from './not-found';
 
-/** E.g. a page or a variable, without duplicates. */
-export function notFound(summaries: MigrationSummary[]): string[] {
-  return [
-    ...new Set(
-      summaries.flatMap(({ warnings, error }) => (error ? [] : warnings)),
-    ),
-  ];
-}
-
+/** What the migrations didn't find, under one reason, a line per page; see `notFoundList`. */
 export function NotFound({
-  warnings,
+  summaries,
 }: {
-  warnings: string[];
+  summaries: MigrationSummary[];
 }): React.JSX.Element | null {
-  if (warnings.length === 0) return null;
+  const { lines, pages } = notFoundList(summaries);
+  if (lines.length === 0) return null;
   return (
     <Alert data-color='info' className={classes.notFound}>
-      <span className={shared.alertTitle}>
-        {warnings.length === 1
-          ? 'Not found:'
-          : `Not found (${warnings.length}):`}
-      </span>
-      <ul className={shared.detailList}>
-        {warnings.map((warning) => (
-          <li key={warning}>{warning}</li>
+      <span className={shared.alertTitle}>Not found</span>
+      <Paragraph data-size='sm'>{NOT_FOUND_INTRO}</Paragraph>
+      <ul className={classes.notFoundList}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
         ))}
       </ul>
+      {pages && <Paragraph data-size='sm'>{PAGE_SYMBOLS_NOTE}</Paragraph>}
     </Alert>
   );
 }
@@ -67,7 +59,7 @@ export function MigrationSummaryView({
   const { title, description, pages, total, error } = summary;
   const components = pages.reduce((n, page) => n + page.components.length, 0);
   // Listed under the components, in `NotFound`.
-  const missing = notFound([summary]).length;
+  const missing = notFoundList([summary]).count;
 
   return (
     <section className={classes.summary}>
@@ -191,7 +183,7 @@ export function resultSummary(summaries: MigrationSummary[]): string {
   const total = done.reduce((n, summary) => n + summary.total, 0);
   const pages = done.flatMap((summary) => summary.pages);
   const components = pages.reduce((n, page) => n + page.components.length, 0);
-  const missing = notFound(summaries).length;
+  const missing = notFoundList(summaries).count;
   const failed = summaries.length - done.length;
   return [
     total === 0

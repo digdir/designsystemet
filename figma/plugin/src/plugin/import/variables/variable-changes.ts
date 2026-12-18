@@ -49,13 +49,13 @@ export async function logVariableChanges(
     colors,
     unwritten,
   );
-  // The mode lines already logged for colors, so their variables aren't listed again: a deleted color's values went
-  // with it, and a new color's values are listed with its mode, e.g. "Created mode accent".
+  // The mode lines already logged for colors, so their variables aren't listed: a deleted color's values went with it,
+  // and a new color is only its mode, e.g. "Created mode accent", as its variables are the same in every color.
   const colorModes = log.changes.filter(
     (change) =>
       change.kind === 'mode' && change.collection === FIGMA_COLLECTION.COLOR,
   );
-  // Colors deleted, or renamed: a renamed color's values are listed with its new name.
+  // Colors deleted, or renamed: a renamed color is listed by its new name.
   const deletedColors = new Set(
     colorModes
       .filter(
@@ -63,12 +63,12 @@ export async function logVariableChanges(
       )
       .map((change) => change.name),
   );
-  const newColorModes = new Map(
+  const newColors = new Set(
     colorModes.flatMap((change) =>
       change.action === 'renamed'
-        ? [[change.to ?? '', change] as const]
+        ? [change.to ?? '']
         : change.action === 'created'
-          ? [[change.name, change] as const]
+          ? [change.name]
           : [],
     ),
   );
@@ -91,18 +91,12 @@ export async function logVariableChanges(
   )?.modes[0]?.name;
   for (const [key, variable] of loggedAfter) {
     const old = loggedBefore.get(key);
-    const mode =
-      !old && variable.color && !colorsBefore.has(variable.color)
-        ? newColorModes.get(variable.color)
-        : undefined;
-    if (mode) {
-      mode.values = [
-        ...(mode.values ?? []),
-        ...[...variable.values.values()].map(({ label, value }) => ({
-          field: `${variable.leaf} · ${label}`,
-          to: describeValue(value),
-        })),
-      ];
+    if (
+      !old &&
+      variable.color &&
+      !colorsBefore.has(variable.color) &&
+      newColors.has(variable.color)
+    ) {
       continue;
     }
     const values = old

@@ -68,4 +68,19 @@
 
 .notFound {
   margin-block-start: var(--ds-size-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+/* A line per page, with room between them, as a line can name many components. */
+.notFoundList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  padding-inline-start: var(--ds-size-5);
 }

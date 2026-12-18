@@ -3,11 +3,7 @@ import shared from '../components/shared.module.css';
 import { deletedSummary, importTotal } from './log/import-changes';
 import { ImportLogView } from './log/import-log';
 import { keptNotification, warningNotifications } from './log/notifications';
-import {
-  MigrationSummaryView,
-  NotFound,
-  notFound,
-} from './migrations/migrations';
+import { MigrationSummaryView, NotFound } from './migrations/migrations';
 import { WizardPart } from './part/part';
 import type { WizardMode } from './steps';
 import type { Plan } from './types';
@@ -57,7 +53,7 @@ export function PreviewStep({
               done={false}
             />
           ))}
-          <NotFound warnings={notFound(plan.migrations)} />
+          <NotFound summaries={plan.migrations} />
         </WizardPart>
       )}
     </>

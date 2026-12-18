@@ -199,6 +199,20 @@ export type MigrationChangeSummary = {
   count: number;
 };
 
+/** A migration's pages and components that aren't in the file, so weren't updated. Pages the user left out aren't. */
+export type NotFound = {
+  /** The migration's pages, by the names it gives them. */
+  pages: string[];
+  /** Components that aren't on their page, by page. */
+  components: Array<{
+    /** The page as it's named in the file, e.g. `Modal`. Several pages found for one are joined with "or". */
+    page: string;
+    /** The page as the migration names it, when it differs, e.g. `Dialog`. */
+    as?: string;
+    names: string[];
+  }>;
+};
+
 export type MigrationSummary = {
   id: string;
   title: string;
@@ -220,8 +234,9 @@ export type MigrationSummary = {
    * Empty or missing if the file has no such collection, or from an older plugin.
    */
   colorSchemes?: string[];
-  /** What was skipped, e.g. components that aren't in the file. */
+  /** What was skipped, e.g. a variable that isn't in the file. Pages and components not found are in `notFound`. */
   warnings: string[];
+  notFound?: NotFound;
   /** Why the migration can't run, e.g. variables it needs are missing. Nothing is changed. */
   error?: string;
   /** What the user can decide, e.g. which page a missing page is. Planned with each one's default until answered. */

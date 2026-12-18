@@ -6,6 +6,7 @@
 // pages are found for one, the user can choose (`several-pages` questions). Components are found by stamp or exact
 // name, else without spaces and case.
 
+import type { NotFound } from '../../types';
 import {
   answerTo,
   type Decisions,
@@ -50,7 +51,7 @@ export type FindResult = {
   /** Pages whose components must be read before the rest of the result means anything, by key. */
   needs: string[];
   roots: FoundRoot[];
-  warnings: string[];
+  notFound: NotFound;
   /** The migration's pages that won't be updated: not found, or left out by the user. */
   missingPages: string[];
   questions: Question[];
@@ -65,12 +66,9 @@ export function findTargets({
   const result: FindResult = {
     needs: [],
     roots: [],
-    warnings: [],
+    notFound: { pages: [], components: [] },
     missingPages: [],
     questions: [],
-  };
-  const warn = (warning: string) => {
-    if (!result.warnings.includes(warning)) result.warnings.push(warning);
   };
   const pageNames = [...new Set(targets.map((target) => target.page))];
   const byKey = new Map(pages.map((page) => [page.key, page]));
@@ -191,15 +189,18 @@ export function findTargets({
     if (!pagesFound) {
       result.missingPages.push(pageName);
       result.questions.push(pageQuestion(pageName, true));
-      warn(
-        `No “${pageName}” page in this file (symbols in front of page names are ignored), so ${pageComponents(forPage)} updated. If you renamed it, give it its old name back, and run the migration again.`,
-      );
+      result.notFound.pages.push(pageName);
       continue;
     }
     // A page with another name, e.g. found by its stamp or components, is named as the user named it.
-    const where = pagesFound.some(({ label }) => label)
-      ? `on the ${pagesFound.map(({ key }) => `“${pageTitle(byKey.get(key)?.name ?? '')}”`).join(' or ')} page (used as the “${pageName}” page)`
+    const renamed = pagesFound.some(({ label }) => label);
+    const titles = pagesFound.map(({ key }) =>
+      pageTitle(byKey.get(key)?.name ?? ''),
+    );
+    const where = renamed
+      ? `on the ${titles.map((title) => `“${title}”`).join(' or ')} page (used as the “${pageName}” page)`
       : `on the “${pageName}” page`;
+    const missing: string[] = [];
     const available = pagesFound.flatMap(({ key, label }) =>
       onPage(key).map((component) => ({ component, label })),
     );
@@ -245,8 +246,15 @@ export function findTargets({
       }
       if (matches.length === 0) {
         result.questions.push(question);
-        warn(`No “${name}” component ${where}, so it wasn’t updated.`);
+        missing.push(name);
       }
+    }
+    if (missing.length > 0) {
+      result.notFound.components.push({
+        page: renamed ? titles.join(' or ') : pageName,
+        ...(renamed && { as: pageName }),
+        names: missing,
+      });
     }
   }
 
@@ -366,35 +374,6 @@ export function matchPagesByComponents(
     if (indexes.length > 0) matches.set(pageName, indexes);
   }
   return matches;
-}
-
-/**
- * The components of a missing page, for a warning, e.g. `its components “Avatar” and “Badge” weren't`. Internal
- * helpers (names starting with `.` or `_`, which Figma doesn't publish) are counted, not named, as users don't
- * know them.
- */
-export function pageComponents(targets: ComponentTarget[]): string {
-  const names = targets.map((target) => `${target.name.trim()}`);
-  const internal = names.filter((name) => /^[._]/.test(name)).length;
-  const named = names
-    .filter((name) => !/^[._]/.test(name))
-    .map((name) => `“${name}”`);
-  const verb = names.length === 1 ? 'wasn’t' : 'weren’t';
-  if (named.length === 0) {
-    return `its ${internal === 1 ? 'internal component' : `${internal} internal components`} ${verb}`;
-  }
-  const parts =
-    internal > 0
-      ? [
-          ...named,
-          internal === 1 ? 'an internal one' : `${internal} internal ones`,
-        ]
-      : named;
-  const list =
-    parts.length === 1
-      ? parts[0]
-      : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-  return `its ${names.length === 1 ? 'component' : 'components'} ${list} ${verb}`;
 }
 
 /**

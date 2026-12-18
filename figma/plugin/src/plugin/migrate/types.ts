@@ -3,7 +3,7 @@
 //
 // A migration first runs as a preview, which lists what it would do without changing anything, then for real.
 
-import type { MigrationChangeSummary } from '../../types';
+import type { MigrationChangeSummary, NotFound } from '../../types';
 import type { Pause } from '../engine/pause';
 import type { Decisions, Question } from '../engine/questions';
 import type { VariableSource } from './planned-variables';
@@ -30,8 +30,10 @@ export type MigrationChange = MigrationChangeSummary & {
 export type MigrationLog = {
   /** The changes, each with how many layers it applies to. Added with `countChange`. */
   changes: Map<string, MigrationChange>;
-  /** What was skipped or could not be done, e.g. a component that isn't in the file. */
+  /** What was skipped or could not be done, e.g. a variable that isn't in the file. */
   warnings: string[];
+  /** The pages and components that aren't in the file. */
+  notFound?: NotFound;
   /** The migration's pages that weren't found in the file, by stamp, name or components. */
   missingPages?: string[];
   /** What the user can answer, e.g. which page a missing page is. Unanswered, each has its default. */

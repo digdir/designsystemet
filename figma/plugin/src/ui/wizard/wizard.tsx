@@ -90,7 +90,6 @@ export function Wizard({
           <ProgressView
             title='Preparing the preview'
             progress={state.progress}
-            hint='Nothing in the file changes yet.'
           />
         );
       case 'preview':

@@ -209,7 +209,7 @@ describe('runMigrations', () => {
 
     expect(summary.error).toBeUndefined();
     // The file has none of the UI kit's pages.
-    expect(summary.warnings.length).toBeGreaterThan(0);
+    expect(summary.notFound?.pages.length).toBeGreaterThan(0);
     expect(commitUndo).toHaveBeenCalledTimes(2);
     expect(listMigrations()[0].appliedAt).toEqual(expect.any(String));
   });

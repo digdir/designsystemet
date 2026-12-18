@@ -255,6 +255,7 @@ async function runMigration(
     ...summarize(log),
     colorSchemes: variables.colorSchemes,
     warnings: log.warnings,
+    ...(log.notFound && { notFound: log.notFound }),
     questions: log.questions ?? [],
     pagesLeftOut: log.missingPages ?? [],
     error,

@@ -5,7 +5,6 @@ import {
   looseComponentName,
   matchPagesByComponents,
   normalizePageName,
-  pageComponents,
   type RebindRules,
   rebindComponents,
   sourceLayerId,
@@ -812,7 +811,7 @@ describe('rebindComponents', () => {
     expect(log.changes.size).toBeGreaterThan(0);
   });
 
-  it('warns about components and pages that aren’t in the file', async () => {
+  it('lists the components and pages that aren’t in the file', async () => {
     setup();
     const log = newLog();
 
@@ -825,29 +824,11 @@ describe('rebindComponents', () => {
       { dryRun: true, log, pause: noPause },
     );
 
-    expect(log.warnings).toEqual([
-      'No “Modal” component on the “Dialog” page, so it wasn’t updated.',
-      'No “Tooltip” page in this file (symbols in front of page names are ignored), so its component “Tooltip” wasn’t updated. If you renamed it, give it its old name back, and run the migration again.',
-    ]);
-  });
-});
-
-describe('pageComponents', () => {
-  const on = (...names: string[]) =>
-    names.map((name) => ({ page: 'Icons', name }));
-
-  it('names the components, and counts the internal ones', () => {
-    expect(pageComponents(on('Avatar'))).toBe('its component “Avatar” wasn’t');
-    expect(pageComponents(on('Avatar', 'Badge', 'Chip'))).toBe(
-      'its components “Avatar”, “Badge” and “Chip” weren’t',
-    );
-    expect(pageComponents(on('Avatar', '.table-avatar'))).toBe(
-      'its components “Avatar” and an internal one weren’t',
-    );
-    expect(
-      pageComponents(on('.INTERNAL ICONS', '.Scalable checkmark/medium')),
-    ).toBe('its 2 internal components weren’t');
-    expect(pageComponents(on('_Header'))).toBe('its internal component wasn’t');
+    expect(log.warnings).toEqual([]);
+    expect(log.notFound).toEqual({
+      pages: ['Tooltip'],
+      components: [{ page: 'Dialog', names: ['Modal'] }],
+    });
   });
 });
 

@@ -230,12 +230,20 @@ describe('import questions', () => {
     const { plan, log } = await importWith(next);
 
     expect(plan.questions).toEqual([]);
-    // Listed once, though the plan was previewed before it was applied.
-    const fields = log.changes
-      .find((change) => change.kind === 'mode' && change.name === 'secondary')
-      ?.values?.map(({ field }) => field);
-    expect(fields?.length).toBeGreaterThan(0);
-    expect(new Set(fields).size).toBe(fields?.length);
+    // A new color is only its mode: its variables are the same in every color.
+    expect(
+      log.changes.filter(
+        (change) =>
+          change.name === 'secondary' || change.name.includes('/secondary/'),
+      ),
+    ).toEqual([
+      {
+        action: 'created',
+        kind: 'mode',
+        collection: FIGMA_COLLECTION.COLOR,
+        name: 'secondary',
+      },
+    ]);
     expect(color.modes[0]).toEqual({ modeId: accent.modeId, name: 'primary' });
     expect(color.modes.map(({ name }) => name)).not.toContain('brand1');
     // The rename only keeps the first color first, so it's logged as the colors are to the user.
