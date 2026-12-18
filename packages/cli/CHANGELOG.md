@@ -1,5 +1,11 @@
 # Change Log
 
+## 1.26.1
+
+### Patch Changes
+
+- Update npm non-major dependencies. ([#5791](https://github.com/digdir/designsystemet/pull/5791))
+
 ## 1.26.0
 
 ### Patch Changes
