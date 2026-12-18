@@ -131,9 +131,7 @@ export type SuggestionMultipleProps = SuggestionBaseProps &
 export type SuggestionProps = SuggestionSingleProps | SuggestionMultipleProps;
 
 type SuggestionSelected =
-  | string
-  | SuggestionItem
-  | Array<string | SuggestionItem>;
+  string | SuggestionItem | Array<string | SuggestionItem>;
 
 const text = (el: Element): string => el.textContent?.trim() || '';
 const sanitizeItems = (values: SuggestionSelected = []): SuggestionItem[] =>

@@ -14,12 +14,7 @@ import { NotificationsView } from './views/notifications';
 
 // One view is shown at a time, each replacing the main area.
 type View =
-  | 'home'
-  | 'import'
-  | 'about'
-  | 'importing'
-  | 'finished'
-  | 'notifications';
+  'home' | 'import' | 'about' | 'importing' | 'finished' | 'notifications';
 
 type UiState = {
   view: View;
