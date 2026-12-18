@@ -39,7 +39,12 @@ export {
   type ExternalConfigSchemaInput,
   externalConfigSchema,
 } from './schemas/schema.ts';
-export { colorNameSchema, isHexColor, themeNameSchema } from './schemas/schema-color.ts';
+export {
+  colorNameSchema,
+  isHexColor,
+  themeNameSchema,
+} from './schemas/schema-color.ts';
+export { stripUnknownConfigKeys } from './schemas/strip-unknown-keys.ts';
 export { getThemeColorSchemes } from './tokens/create/generators/primitives/color-scheme.ts';
 export { createSystemTokens, createTokens, getTokenSetDimensions } from './tokens/create.ts';
 export { formatThemeCSS } from './tokens/format.ts';
