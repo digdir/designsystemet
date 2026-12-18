@@ -85,7 +85,7 @@ jobs:
         run: bash ./.github/workflows/scripts/get-acr-creds.sh
 
       - name: deploy (no mi; use registry creds)
-        uses: azure/container-apps-deploy-action@8dff69dac3367c32ceb2690d8f13adbeab462703 # v2.x
+        uses: azure/container-apps-deploy-action@8dff69dac3367c32ceb2690d8f13adbeab462703 # v2
         with:
           resourceGroup: ${{ env.RESOURCE_GROUP }}
           containerAppEnvironment: ${{ env.CONTAINERAPPS_ENV }}
