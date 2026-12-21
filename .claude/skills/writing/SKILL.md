@@ -42,6 +42,10 @@ Behold disse på engelsk: token, design tokens, props, story, popover, changeset
 
 Skriv disse på norsk: mørk modus, lys modus, skjermleser, komponentbibliotek.
 
+### Virksomheter
+
+Skriv Uu-tilsynet, slik tilsynet skriver det selv: stor U og bindestrek. Bare domenet og e-postadressen har liten u, uten bindestrek: uutilsynet.no.
+
 ## Teksttyper
 
 Finn ut hvilken teksttype siden er, og følg reglene for den.
@@ -87,17 +91,17 @@ Fanen er for utviklere. Hold den kort og nær koden, og ikke forklar grunnleggen
 - `## Dette må du sjekke selv`: ett punkt per krav, skrevet som «Hvis …, skal …», med et eksempel og lenker til WCAG-kriteriet. Skill punktene med `---`.
 - `## Annen relevant informasjon` for det som ellers er nyttig å vite.
 
-Hvert punkt slutter med en linje som lenker til kriteriet både hos Uutilsynet og W3C. Lenken på sidens eget språk står først, og den andre lenken sier hvilket språk den er på:
+Hvert punkt slutter med en linje som lenker til kriteriet både hos Uu-tilsynet og W3C. Lenken på sidens eget språk står først, og den andre lenken sier hvilket språk den er på:
 
 ```mdx
-WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+WCAG: [1.3.1 Informasjon og relasjoner (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
 ```
 
 ```mdx
-WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uutilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uu-tilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
 ```
 
-- Bruk kriteriets offisielle navn på sidens språk: det norske hos Uutilsynet, det engelske hos W3C.
+- Bruk kriteriets offisielle navn på sidens språk: det norske hos Uu-tilsynet, det engelske hos W3C.
 - Lenk til WCAG 2.2-versjonen hos W3C (`/WAI/WCAG22/Understanding/`).
 - Prikken mellom lenkene har `aria-hidden="true"`, så skjermlesere ikke leser den opp.
 
