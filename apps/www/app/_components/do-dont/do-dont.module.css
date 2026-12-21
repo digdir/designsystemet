@@ -29,6 +29,7 @@
     background-color: var(--ds-color-surface-tinted);
     color: var(--ds-color-text-default);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ds-size-2);
     p {
@@ -42,10 +43,7 @@
     }
   }
   .footer {
-    background-color: var(--ds-color-neutral-surface-default);
-    border-top: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
-    padding: var(--ds-size-4) var(--ds-size-6);
-    color: var(--ds-color-neutral-text-subtle);
+    width: 100%;
     contain: inline-size; /*maybe/maybe not do this (footer text does not contribute to card-width but is constrained by content above and maybe a min-width)*/
     > p {
       margin: 0 0 var(--ds-size-2);
