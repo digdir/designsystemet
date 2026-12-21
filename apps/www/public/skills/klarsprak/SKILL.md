@@ -1,6 +1,6 @@
 ---
 name: klarsprak
-description: Klarspråk – det viktigste først, aktiv form, kort og konkret, tone, bokmål og nynorsk, tegnsetting, mikrotekst, anglisismer og KI-markører. Bruk når du skriver, redigerer eller språkvasker norsk tekst, som nettsider, dokumentasjon, artikler og tekst i digitale tjenester.
+description: Klarspråk etter Språkrådets skriveråd – mottakeren, orden i teksten, klare setninger, ord og tone, bokmål og nynorsk, tegnsetting og tall, mikrotekst, anglisismer og KI-markører. Bruk når du skriver, redigerer eller språkvasker norsk tekst, som nettsider, dokumentasjon, artikler og tekst i digitale tjenester.
 ---
 
 # Klarspråk
@@ -18,39 +18,54 @@ Denne skillen har reglene for klart språk på norsk. De gjelder for alle som sk
 
 Klart språk gjør teksten lettere å forstå for alle. For offentlige organer er det også et krav: språkloven sier at de skal bruke klart og korrekt språk som er tilpasset mottakerne. Skillen følger Språkrådet:
 
-- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Reglene i denne skillen bygger på dem.
-- Rettskrivingen følger [ordbøkene.no](https://ordbokene.no/) for bokmål og nynorsk. Der ordbøkene tillater flere former, velger du etter reglene under «Bokmål» og «Nynorsk».
+- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Delen «Klarspråk» under følger de generelle skriverådene deres.
+- Rettskrivingen følger [ordbøkene.no](https://ordbokene.no/), og tegnsetting og tall følger [Språkrådets skriveregler](https://sprakradet.no/sprakhjelp/Skriveregler/).
 - Det denne skillen ikke sier noe om, avgjør du etter Språkrådets råd.
+
+Der Språkrådet og ordbøkene tillater flere former, velger ikke denne skillen for deg. Bruk det virksomheten din har valgt. Har den ikke valgt, velger du selv og holder deg til valget gjennom hele teksten.
 
 ## Klarspråk
 
-### Det viktigste først
+### Hvem skriver du for?
 
-Start med det leseren trenger å vite eller gjøre. Bakgrunn og begrunnelse kommer etterpå.
-
-### Snakk til leseren
-
-- Skriv «du» til leseren og «vi» om virksomheten.
+- Tenk på hvem som skal lese teksten, og hva de vet fra før. Har teksten flere lesere, skriver du for den viktigste.
+- Snakk direkte til leseren. Skriv «du» til leseren og «vi» om virksomheten. Skriver du til en virksomhet eller en gruppe, kan «dere» passe bedre.
 - Ikke bruk «man».
 
-### Aktiv form og verb
+### Hvorfor skriver du?
 
-- Skriv aktivt, så det er tydelig hvem som gjør hva: «Du får svar innen tre uker», ikke «Svar vil bli gitt innen tre uker».
-- Unngå substantivsjuke. Se etter ord på -ing og -else med «av» etter: «foreta en behandling av søknaden» → «behandle søknaden».
-- Sett verbet tidlig i setningen.
+- Gjør det tydelig hvorfor leseren skal lese teksten, og hva leseren skal gjøre.
+- Skriv kort. Ta bort det leseren ikke trenger.
 
-### Kort og konkret
+### Lag orden i teksten
 
-- Ett poeng per setning, helst under 15 ord.
-- 3–4 setninger per avsnitt, ett tema per avsnitt.
-- Vanlige ord fremfor fagspråk, moteord og gammeldagse ord («i henhold til», «per dags dato»).
-- Kutt fyllord: «i bunn og grunn», «i stor grad», «på mange måter».
-
-### Struktur
-
+- Start med det leseren trenger å vite eller gjøre. Bakgrunn og begrunnelse kommer etterpå.
+- Gi hvert avsnitt ett hovedpoeng. 3–4 setninger per avsnitt er nok.
 - Overskrifter sier hva delen handler om, gjerne som en hel setning. Den som bare leser overskriftene, skal forstå det viktigste.
 - Bare første ord og egennavn har stor forbokstav i overskrifter. Det gjelder også på engelsk.
-- Ikke bruk fet, kursiv eller store bokstaver for å fremheve ord i løpende tekst.
+
+### Lag klare setninger
+
+- Si én ting om gangen. Hold setningene korte, helst under 15 ord.
+- Skriv aktivt, så det er tydelig hvem som gjør hva: «Du får svar innen tre uker», ikke «Svar vil bli gitt innen tre uker».
+- Unngå substantivsyke. Se etter ord på -ing og -else med «av» etter: «foreta en behandling av søknaden» → «behandle søknaden».
+- Vær forsiktig med «ved» foran et substantiv: «ved innsending av skjemaet» → «når du sender inn skjemaet».
+- Sett verbet tidlig i setningen.
+- Skriv ut det leseren trenger å vite. Ikke la viktig informasjon være underforstått.
+
+### Velg riktige ord
+
+- Bruk vanlige, konkrete ord fremfor fagspråk, moteord og gammeldagse ord («i henhold til», «per dags dato»).
+- Forklar et faguttrykk første gang du bruker det.
+- Kutt fyllord og unødvendige presiseringer: «i bunn og grunn», «i stor grad», «på mange måter».
+
+### Tenk over stil, tone og korrektur
+
+- Skriv som en kollega som forklarer, ikke som en pressemelding.
+- Ikke selg. Si hva noe gjør og hvorfor.
+- Ingen superlativer. Spar på utropstegnene.
+- Er teksten stiv og formell, løs den opp.
+- Les korrektur. Ikke stol bare på stavekontrollen.
 
 ### Avsnitt først, lister når du ramser opp
 
@@ -58,18 +73,13 @@ Teksten skal for det meste være avsnitt. Lister gjør teksten lett å skumlese,
 
 - Bruk en punktliste når du ramser opp tre eller flere likeverdige ting.
 - Bruk en nummerert liste når rekkefølgen betyr noe, for eksempel steg i en oppskrift.
-- Maks én setning per punkt.
 - Forklaringer, begrunnelser og resonnementer skal være avsnitt. «Fordi», «derfor» og «men» skal binde setningene sammen, ikke deles opp i punkter.
 - Ikke lag lister med ett eller to punkter. Skriv det som en setning.
-- Ikke lag lister i lister.
-- Ikke gjør hvert avsnitt om til en liste med fet tekst først i hvert punkt.
+- Gi alle punktene samme form, for eksempel bare hele setninger eller bare substantiver.
+- Hold punktene korte, helst én setning.
+- Unngå lister i lister. Trenger du to nivåer, må strukturen være tydelig.
 
-## Tone
-
-- Skriv som en kollega som forklarer, ikke som en pressemelding.
-- Ikke selg. Si hva noe gjør og hvorfor.
-- Ingen superlativer og ingen utropstegn.
-- Er teksten stiv og formell, løs den opp.
+Fortsetter punktene innledningen, får de liten forbokstav og ingen tegn til slutt, og innledningen får ikke kolon. Er punktene hele setninger, får de stor forbokstav og punktum.
 
 ## Bokmål, nynorsk og engelsk
 
@@ -79,18 +89,9 @@ Teksten skal for det meste være avsnitt. Lister gjør teksten lett å skumlese,
 - Ikke bland bokmål og nynorsk i samme tekst.
 - Skal du skrive en ny tekst og ingen har sagt hvilken målform den skal ha, spør.
 
-### Bokmål
+### Valgfrie former
 
-Bruk moderat, konservativt bokmål:
-
-- «frem», ikke «fram» (fremheve, fremover)
-- -en i hunkjønnsord: «gruppen», «løsningen», ikke «gruppa», «løsninga»
-- Velg én form og hold deg til den gjennom hele teksten.
-
-### Nynorsk
-
-- Følg gjeldende rettskriving, og vær konsekvent gjennom hele teksten, for eksempel enten «vi» eller «me».
-- Bruk de samme reglene for klarspråk som på bokmål.
+Både bokmål og nynorsk har ord som kan skrives på flere måter, for eksempel «fram» og «frem» og «boka» og «boken» på bokmål, og «vi» og «me» på nynorsk. Velg etter reglene under «Grunnlaget», og ikke bland formene i samme tekst.
 
 ### Engelsk
 
@@ -114,13 +115,16 @@ Eiendomsordet kommer etter substantivet på norsk:
 - Bruk bindestrek mellom forkortelser eller engelske ord og norske ord: PDF-fil, Excel-arket, e-post.
 - Behold engelske fagtermer som har festet seg i fagmiljøet, og bruk norsk der det finnes gode, kjente ord.
 
-## Tegnsetting
+## Tegnsetting og tall
 
-- Tankestrek er kort tankestrek med mellomrom på begge sider ( – ). Ikke bruk lang tankestrek (—). Bruk den sparsomt, og varier med kolon, parentes eller en ny setning.
+- Bruk tankestrek med mellomrom på begge sider ved innskudd: «Pakken – som kom i går – var skadet.» Bruk den sparsomt, og varier med kolon, parentes eller en ny setning.
+- Bruk tankestrek uten mellomrom i tidsrom og intervaller: «2015–2016», «kl. 9–16», «mandag–fredag». Ikke skriv «fra kl. 9–16», men «fra kl. 9 til 16» eller «kl. 9–16».
+- Bruk kort tankestrek (–), ikke lang (—). Ikke bruk bindestrek (-) der det skal være tankestrek.
 - Anførselstegn er «» på norsk og “ ” på engelsk.
-- Tall: mellomrom som tusenskille («1 000») og før prosent («20 %»).
-- Bruk semikolon sjelden.
-- Kolon i hver overskrift og hvert kulepunkt er et KI-tegn.
+- Del store tall i grupper på tre siffer med mellomrom: «2 500 000». Tall med fire siffer kan også skrives i ett: «2500».
+- Sett mellomrom mellom tallet og tegnet eller den forkortede enheten: «20 %», «10 kr», «§ 10».
+- Semikolon er en mellomting mellom punktum og komma. Det kan binde sammen to hovedsetninger som hører nær sammen, og skille ledd i lange oppramsinger. Ikke bruk det foran oppramsinger, sitater og punktlister. Ofte er punktum klarere.
+- Ikke bruk fet, kursiv eller store bokstaver for å fremheve ord i løpende tekst. Kursiv kan du bruke til titler på bøker og rapporter, og til ord du omtaler som ord.
 
 ## Mikrotekst
 
@@ -180,7 +184,7 @@ På engelsk: «delve into», «leverage», «seamless», «robust», «crucial»
 - Ikke gjenta et poeng med andre ord.
 - Ikke tving frem balanse («begge har sine fordeler») når ett alternativ er bedre.
 - Ikke forklar det målgruppen allerede vet.
-- Varier formen på kulepunktene. Helt lik form i alle er et KI-tegn.
+- Kolon i hver overskrift og hvert kulepunkt er et KI-tegn.
 - Lister overalt, og fet tekst først i hvert punkt, er et KI-tegn. Skriv om til avsnitt.
 
 ## Anglisismer
@@ -260,10 +264,12 @@ Lagre
 ## Kilder
 
 - [Språkrådet om klarspråk](https://sprakradet.no/klarsprak/)
+- [Generelle skriveråd hos Språkrådet](https://sprakradet.no/klarsprak/om-skriving/generelle-skriverad-bokmal/)
+- [Skriveråd for ulike teksttyper hos Språkrådet](https://sprakradet.no/klarsprak/om-skriving/skriverad-for-ulike-teksttypar/)
+- [Skriveregler hos Språkrådet](https://sprakradet.no/sprakhjelp/Skriveregler/), blant annet om [tegn](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tegn/), [mellomrom](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/mellomrom/), [tall, tid og dato](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/) og [punktlister](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/punktlister/)
 - [Språkrådet om KI-språkets fallgruver](https://sprakradet.no/aktuelt/ki-sprakets-fallgruver/)
 - [Ordbøkene.no](https://ordbokene.no/)
 - [KS om klart språk i digitale selvbetjeningsløsninger](https://www.ks.no/fagomrader/digitalisering/digital-kompetanse/klart-sprak-i-digitale-selvbetjeningslosninger/)
-- [Tegnsetting på korrekturavdelingen.no](https://korrekturavdelingen.no/tegnsetting/)
 - [Skriveråd på designsystemet.no](https://designsystemet.no/no/patterns/writing-advice)
 - [Tegnsetting i mikrotekster på designsystemet.no](https://designsystemet.no/no/patterns/microtexts)
 - [Vanlige begreper på designsystemet.no](https://designsystemet.no/no/patterns/terms)
