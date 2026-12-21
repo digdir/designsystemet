@@ -43,7 +43,6 @@ import { Link as RRLink, useLoaderData } from 'react-router';
 import { ColorInfoTable } from '~/_components/color-info-table/color-info-table';
 import { Contributors } from '~/_components/contributors/contributors';
 import { Image } from '~/_components/image/image';
-import { OrganisationLogos } from '~/_components/organisation-logos/organisation-logos';
 import { ResponsiveIframe } from '~/_components/responsive-iframe/responsive-iframe';
 import { getStoryHtml, type RenderedStory } from '~/_utils/story-html';
 import { CssVariables } from '../css-variables/css-variables';
@@ -116,7 +115,6 @@ export const defaultComponents = {
   ul: (props: ListUnorderedProps) => <ListUnordered {...props} />,
   hr: (props: JSX.IntrinsicElements['hr']) => <Divider {...props} />,
   Image,
-  OrganisationLogos,
   ResponsiveIframe,
   Contributors,
   ColorInfoTable,
