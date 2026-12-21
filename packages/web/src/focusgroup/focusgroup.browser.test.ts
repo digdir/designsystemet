@@ -1889,7 +1889,7 @@ describe('basic tab behavior', () => {
     expect(getById('before')).toHaveFocus();
   });
 
-  // Test to capture Firefox behavior in overflowing containers
+  // Firefox makes overflowing scroll containers tabbable, so Shift+Tab must not get stuck on the group element
   test('Tab and Shift+Tab exit focusgroup that is an overflowing scroll container', async () => {
     document.body.innerHTML = `<div id="before" tabindex="0">Before focusgroup</div>
         <div id="focusgroup1" focusgroup="toolbar nomemory" style="display: flex; width: 100px; overflow-x: auto">
