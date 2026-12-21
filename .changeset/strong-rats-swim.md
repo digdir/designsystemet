@@ -6,8 +6,4 @@
 
 **Pagination**: Hides buttons and links with `inert` or `hidden` instead of `aria-hidden`, `role="none"` and placeholder `aria-label` values. `usePagination()` is deprecated in favor of the `pagination()` helper.
 
-- `pagination()` returns `prev` and `next` as `{ value, inert }` instead of numbers that were `0` when missing, and each page as `{ 'aria-current', inert, value }` instead of `{ current, key, page }`. Import it from `@digdir/designsystemet-web/pagination` or `@digdir/designsystemet-react`, as `/ds-pagination` no longer exports it.
-- Hide previous and next on the first and last page with `inert`. In HTML, use an empty `<li>` or an `inert` button for an ellipsis, and `hidden` to hide a step.
-- `aria-current` is now `"page"` instead of `"true"`. Update tests and CSS selectors that match `"true"`.
-- The new `--dsc-pagination-ellipsis-size` sets the width of the ellipsis. A custom `--dsc-pagination-icon-url` must now point left, towards previous.
-- Remove `data-variant="tertiary"` (`variant="tertiary"` in React) from the current page, or it isn't highlighted.
+See the [Pagination docs](https://designsystemet.no/en/components/docs/pagination/code) for the new markup and what `pagination()` returns. The current page now has `aria-current="page"` instead of `"true"`, and is only highlighted without `data-variant="tertiary"`. A custom `--dsc-pagination-icon-url` must now point left.
