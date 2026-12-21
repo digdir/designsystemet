@@ -88,31 +88,19 @@ Fanen er for utviklere. Hold den kort og nær koden, og ikke forklar grunnleggen
 
 **Tilgjengelighet**
 
-- `## Dette må du sjekke selv`: ett punkt per krav. Skill punktene med `<Divider/>`.
-- `## Annen relevant informasjon` for det som ellers er nyttig å vite.
+- `## Dette må du sjekke selv`: det leseren må sjekke selv for at komponenten skal bli tilgjengelig. Skill punktene med `<Divider/>`.
+- Andre overskrifter bare når komponenten trenger dem, for eksempel `## Test med tastatur`, `## Designsystemet ivaretar`, `## Annen relevant informasjon` eller `## Kjente mangler`.
 
-Hvert punkt har tre deler:
+Tabellen er et godt eksempel: `apps/www/app/content/components/table/no/accessibility.mdx`.
 
-1. Kravet i fet skrift, som én setning. Bruk «skal» når WCAG krever det: «Klikkbar avatar skal ha et tilgjengelig navn.» Bruk «bør» når det er noe vi anbefaler, men som WCAG ikke krever: «Tabellen bør ha et tilgjengelig navn.»
-2. En forklaring på hvordan du oppfyller kravet, og et eksempel der det passer.
-3. En linje som lenker til WCAG-kriteriet både hos Uu-tilsynet og W3C, i `<span data-size="sm">`.
+Hvert punkt starter med en kort setning i fet skrift. Skriv «skal» bare når WCAG krever det. Er det noe vi anbefaler, skriv «bør» eller en oppfordring: «Tabellen bør ha et tilgjengelig navn.», «Unngå komplekse tabeller.» Så kommer forklaringen, og til slutt en linje i `<span data-size="sm">` som lenker til WCAG-kriteriet både hos Uu-tilsynet og W3C. Lenken på sidens eget språk står først, og den andre lenken sier hvilket språk den er på:
 
 ```mdx
-**Klikkbar avatar skal ha et tilgjengelig navn.**
-
-Tilgjengelig navn kan legges til med `aria-label`, for eksempel «Profil for Ola Nordmann».
-
-<span data-size="sm">
-WCAG: [4.1.2 Navn, rolle, verdi (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, role, value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
-</span>
-
-<Divider/>
+WCAG: [1.3.1 Informasjon og relasjoner (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
 ```
 
-I WCAG-linjen står lenken på sidens eget språk først, og den andre lenken sier hvilket språk den er på. På engelsk blir linjen:
-
 ```mdx
-WCAG: [4.1.2 Name, role, value (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) <span aria-hidden="true">·</span> [4.1.2 Name, role, value (Uu-tilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267)
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uu-tilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
 ```
 
 - Bruk kriteriets offisielle navn på sidens språk: det norske hos Uu-tilsynet, det engelske hos W3C.
