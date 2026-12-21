@@ -160,67 +160,6 @@
       <br>
       <br>
 
-      <!-- Repro: Firefox makes an overflowing .ds-toggle-group (overflow-x: auto) a tab stop,
-           and Shift+Tab from the first item was redirected back by the focusgroup polyfill -->
-      <button
-        class="ds-button"
-        type="button"
-        command="show-modal"
-        commandfor="toggle-group-drawer"
-      >
-        Open drawer with toggle group (Shift+Tab trap in Firefox)
-      </button>
-      <dialog
-        id="toggle-group-drawer"
-        class="ds-dialog"
-        data-placement="right"
-        closedby="any"
-        style="--dsc-dialog-placement-inline-max-width: 20rem;"
-      >
-        <h2 class="ds-heading">Toggle group in drawer</h2>
-        <p>
-          In Firefox: Tab to "After", then press Shift+Tab repeatedly. Focus
-          should move through the group to "Before".
-        </p>
-        <label class="ds-field" style="display: flex; gap: 0.5em;">
-          <input
-            class="ds-input"
-            type="checkbox"
-            role="switch"
-            id="toggle-group-drawer-overflow"
-            checked
-          >
-          Make toggle group overflow
-        </label>
-        <br>
-        <button class="ds-button" data-variant="secondary" type="button">
-          Before
-        </button>
-        <br>
-        <br>
-        <fieldset
-          id="toggle-group-drawer-group"
-          class="ds-toggle-group"
-          focusgroup="radiogroup"
-          aria-label="Visning"
-        >
-          <label class="ds-button">
-            <input type="radio" name="drawer-view" value="day" checked>
-            Dagvisning
-          </label>
-          <label class="ds-button">
-            <input type="radio" name="drawer-view" value="week">
-            Ukesvisning
-          </label>
-        </fieldset>
-        <br>
-        <button class="ds-button" data-variant="secondary" type="button">
-          After
-        </button>
-      </dialog>
-      <br>
-      <br>
-
       <ds-breadcrumbs class="ds-breadcrumbs">
         <a href="#none" aria-label="Tilbake til Nivå 3" class="ds-link">
           Nivå 3
