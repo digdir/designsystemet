@@ -20,9 +20,7 @@ Er nivåene uenige, går det mest spesifikke foran: denne skillen før Digdirs r
 
 ## Arbeidsflyt
 
-1. Les hele teksten. Finn ut om siden er på bokmål, nynorsk eller engelsk, og hvilken teksttype den er.
-2. Rett språk, form og struktur etter de tre nivåene.
-3. Ikke endre hva en komponent gjør, kode eller anbefalinger. Spør først.
+Følg arbeidsflyten i klarspråkskillen. Finn i tillegg ut hvilken teksttype siden er, og følg reglene for den under «Teksttyper». Faglig innhold, som du ikke endrer uten å spørre, er her også kode og hva en komponent gjør.
 
 ## Du, vi og brukerne
 
@@ -34,15 +32,12 @@ Er nivåene uenige, går det mest spesifikke foran: denne skillen før Digdirs r
 ## Målform og språk
 
 - Sidene under `no/` er på bokmål eller nynorsk. 25 % av komponentdokumentasjonen på de norske sidene skal være på nynorsk.
-- Hver side beholder målformen sin.
-- Den engelske siden har det samme innholdet som den norske.
 - Vi har ikke bestemt om vi bruker britisk eller amerikansk stavemåte. Følg den siden allerede bruker, og ikke bland på samme side.
 
 ## Navn og begreper
 
 ### Navn
 
-- Prosjektet heter designsystemet.no i løpende tekst, ikke Designsystemet. Det gjelder ikke `author:` i frontmatter, som styrer avatarene.
 - Digdir skrives Digdir, ikke DigDir eller DIGDIR.
 - Produktnavn vi bruker ofte: GitHub, Figma, React, Storybook, npm.
 
@@ -93,9 +88,9 @@ Hver komponent har en ingress og tre faner: Oversikt (`overview.mdx`), Kode (`co
 
 1. Et eksempel øverst, med koden vist: `<Story story="Preview" defaultOpen />`.
 2. `## Bruk`: hva du bør vite når du bruker komponenten i HTML.
-3. `## CSS-variabler og data-attributter`, som starter med denne setningen: «Størrelser styres med [`data-size`](/no/fundamentals/code/sizes) og farger med [`data-color`](/no/fundamentals/code/colors). Komponenten vil arve nærmeste forelder med disse satt.» Tabellene lages fra koden, så ikke skriv dem selv.
+3. `## CSS-variabler og data-attributter`, som starter med denne setningen: «Størrelser styres med [`data-size`](/no/fundamentals/code/sizes) og farger med [`data-color`](/no/fundamentals/code/colors). Komponenten vil arve nærmeste forelder med disse satt.»
 4. `## Eksempel`: én `###` per eksempel, med det du bør vite om koden.
-5. `## React`: React-spesifikke eksempler og logikk, med `<Story story="…" language="react" />`. Propstabellen lages fra koden.
+5. `## React`: React-spesifikke eksempler og logikk, med `<Story story="…" language="react" />`.
 
 Fanen er for utviklere. Hold den kort og nær koden, og ikke forklar grunnleggende React eller HTML.
 
