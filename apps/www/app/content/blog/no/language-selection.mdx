@@ -1,0 +1,176 @@
+---
+title: Hvordan laget vi mønsteret for språkvalg
+description: Hva skal til for å lage et språkvalg som brukeren finner og forstår?
+date: 2026-12-01
+author: Digdir, Brønnøysundregistrene ++
+categories: [in-depth]
+imageSrc: /img/blog/language-selection-icon/language-icon.webp
+imageAlt: Språkikonet, et kinesisk tegn og bokstaven A.
+search_terms: ikon, språkvalg, språk, oversettelse, ikonografi, språkvelger, innsikt, undersøkelse, arbeidsgruppe
+---
+
+## Slik kom vi fram til anbefalingene for språkvalg
+Offentlige digitale tjenester skal være tilgjengelige for alle innbyggere, uansett hvilket språk de behersker. Likevel har norske nettsteder og apper løst språkvalg på vidt forskjellige måter: Noen bruker flagg, andre bruker globuser, noen skjuler språk bak hamburgermenyer, og enkelte gjetter brukerens språk basert på IP-adresse.
+
+For å skape en mer helhetlig og forutsigbar praksis ble det etablert en tverretatlig arbeidsgruppe med deltakere fra blant annet Digdir, Nav, Skatteetaten, Brønnøysundregistrene og NRK. Målet var å etablere et felles mønster i Designsystemet basert på et solid kunnskapsgrunnlag – ikke personlige preferanser eller vaner.
+
+Resultatet av dette arbeidet er [mønsteret for språkvalg](/no/patterns/language-choice). I denne artikkelen går vi i dybden på vurderingene, dilemmaene og innsikten som ligger til grunn for anbefalingene.
+
+## Språkvalg er mer enn en språkvelger
+Når vi diskuterer språkvalg, ender samtalen fort opp i detaljer om ikoner og plassering av en nedtrekksmeny i headeren. Men i praksis er språkvalg et komplekst designproblem med mange ulike scenarioer:
+
+- Alt innhold er oversatt: Brukeren kan forvente fullverdig navigasjon og innhold på alle tilbudte språk.
+- Kun utvalgt innhold er oversatt: Nettstedet har noen sentrale sider på engelsk, men resten på norsk. Hva skjer når brukeren klikker seg videre?
+- Målform og fremmedspråk: Tjenesten tilbys på bokmål og nynorsk etter krav i språklova, og i tillegg kanskje samisk og engelsk.
+- Særskilt målgruppeinnhold: For eksempel akutt informasjon til ukrainske flyktninger, der innholdet kun er skrevet for én bestemt gruppe og ikke finnes som en generell side på norsk.
+- Utforming og valg av ledetekst: Hvem er det som faktisk trenger å finne språkvalgene, og hvordan identifiserer de det?
+
+Disse scenarioene stiller helt ulike krav til hvordan vi presenterer og avgrenser språket for brukeren.
+
+## Vi undersøkte hvordan språkvalg faktisk løses
+Arbeidsgruppen startet med en bred kartlegging av eksisterende praksis i norske og internasjonale løsninger:
+
+- Arbeidsgruppens egne løsninger: Vi startet med å kartlegge hva virksomhetene i arbeidsgruppen gjør, for å finne ut hva gruppen måtte diskutere i det videre arbeidet. Blant annet så vi at
+    - ikonbruken varierte: språkikon, globusikon, flagg og varianter uten ikon
+    - språkvelgeren ble navngitt ulikt: noen brukte navnet på det valgte språket, andre «Språk» eller «Language»
+    - plasseringen varierte litt: de fleste hadde språkvalget i headeren eller hovedmenyen, men noen hadde det også i footeren
+    - det fantes særtilfeller med delvis oversatt innhold, eller egne områder i tjenesten som var laget for et annet språk.
+- Bruk av ikoner i offentlige nettsteder: Vi så stor variasjon. Altinn og Nav har brukt globus sammen med «Språk/Language», Skatteetaten har brukt flagg sammen med målformnavn, mens Politiet har brukt direktelenker som «English site» i menyen eller globus på enkeltsider.
+- Ledetekst og ikoner i apper i Norge: Populære apper som Vipps bruker ofte ren tekst («Språk: Norsk bokmål»), mens apper som Entur og Reddit bruker språkikonet (文A). BankID, Ruter og Vy bruker ulike varianter av globus.
+- Store internasjonale tjenester: Wikipedia landet etter egne brukertester på språkikonet (文A) plassert ved artikkelen. YouTube bruker 文A for visningsspråk og globus for lokasjon og land, mens Google i dag veksler mellom globus, språkikonet (文A) og ren tekst på tvers sine løsninger.
+- Presentasjon av språkene: Vi så ulike plasseringer og ulike måter å vise at språkene hadde ulik dekning av oversettelse.
+- Ikonbiblioteker: Både Aksel, Material 3, Font Awesome og Lucide har symbolene «Language» (文A) og «Globe». Felles for bibliotekene er at 文A primært tagges med språk, tekst og oversettelse, mens globus tagges bredt med verden, nettverk, internett, geografi og lokasjon.
+
+## Hvilket ikon bør bety språk
+Et av de mest diskuterte spørsmålene i arbeidsgruppen var valg av ikon. Hvilket symbol gir best støtte til en tekstlig ledetekst, og fungerer best dersom det unntaksvis må stå alene?
+
+### Kandidatene
+Vi vurderte to hovedkandidater:
+- Språkikonet (文A): Sammensatt av det kinesiske tegnet 文 (knyttet til tekst og litteratur) og bokstaven A fra det latinske alfabetet.
+- Globusikonet: En sirkel med stiliserte lengde- og breddegrader.
+
+Tidlig i prosessen valgte vi å utelukke:
+- Jordklode med landmasser (kart): Kart gir sterke geografiske assosiasjoner og fungerte svært dårlig i tester for språkbytte.
+- Flagg: Flagg representerer nasjonalstater og geografiske områder, ikke språk (mer om dette lenger ned).
+- Komplekse varianter av språkikonet: Varianter med snakkebobler, tannhjul eller oversettelsespiler tilfører unødig visuell støy.
+
+### Kriteriene
+Vi definerte åtte kriterier for å vurdere kandidatene:
+
+1. Semantisk samsvar: Hvor direkte henger symbolet sammen med konseptet «språk»?
+2. Brukerforventning: Hva forventer brukerne at skal skje når ikonet aktiveres?
+3. Tvetydighet: Hvor mange andre, konkurrerende betydninger har ikonet?
+4. Sameksistens med nærliggende konsepter: Kan ikonet fungere i samme grensesnitt som valg for land eller region, oversettelse eller internasjonale tjenester?
+5. Visuell egnethet: Hvor lesbart og gjenkjennbart er ikonet i små størrelser?
+6. Språklig og kulturell robusthet: Er ikonet uavhengig av ett bestemt land eller en enkelt kultur?
+7. Samspill med ledetekst: Hvor godt forsterker ikonet en tekst som «Language»?
+8. Egnethet uten ledetekst: Hvordan fungerer ikonet på trange flater der tekst unntaksvis mangler?
+
+I tillegg til kriteriene diskuterte vi hvor utbredt ikonene er, men vi brukte ikke utbredelse som et eget kriterium. Det som er vanlig, er ikke nødvendigvis det som fungerer best, og vi ville unngå å legge for mye vekt på etablert bruk. Utbredelse fikk likevel litt vekt der det var en naturlig del av et av kriteriene.
+
+### Metodiske begrensninger
+Det er viktig å være åpen om begrensningene i kunnskapsgrunnlaget: Det finnes lite publisert, uavhengig og kvalitativ brukertesting av disse ikonene i en realistisk, ikke-ledende kontekst. Observasjoner viser bare hva designere har valgt historisk (ofte av vane), ikke hva som fungerer best for innbyggeren.
+
+Assosiasjonstester (både Wikimedias kjente test og en mindre test utført av NRK via Testflow) gir nyttige signaler om hva folk tenker når de konfronteres direkte med symbolene, men de måler ikke spontan atferd i en faktisk oppgaveløsning. Beslutningen vår bygger derfor på en helhetlig vurdering av semantikk, risiko for misforståelser og ikonenes alternative bruksområder.
+
+### Vurderingene
+Vurderingen ble gjort på en skala fra 1 (dårlig) til 3 (god):
+
+| Kriterium | Språkikon (文A) | Globusikon |
+| --- | :---: | :---: |
+| Semantisk samsvar | God (3) | Middels (2) |
+| Brukerforventning | Middels (2) | God (3) |
+| Tvetydighet | God (3) (få andre betydninger) | Dårlig (1) (mange konkurrerende betydninger) |
+| Sameksistens med andre valg | Middels (2) | Middels (2) |
+| Visuell egnethet | Middels (2) (flere detaljer) | God (3) (enkel geometri) |
+| Språklig og kulturell robusthet | God (3) | God (3) |
+| Samspill med ledetekst | God (3) | Middels (2) |
+| Egnethet uten ledetekst | God (3) | Middels (2) |
+| Totalscore | 21 poeng | 18 poeng |
+
+Selv da vi testet ulike modeller med høyere vekting av de tre øverste kriteriene, endte både arbeidsgruppen og uavhengige gjennomganger på samme konklusjon.
+
+#### Hvorfor språkikonet
+Hovedårsaken til at vi landet på språkikonet (文A), er lav tvetydighet og høyt semantisk samsvar.
+
+Globusikonet er i dag brukt til alt fra internett-tilkobling, VPN og nettverksinnstillinger til landvalg, internasjonale avdelinger og «community». Det er avhengig av en tydelig tekst for å bety språk.
+
+Språkikonet (文A) er derimot nesten utelukkende brukt til språk og tekstlige relasjoner. Selv om formen har flere detaljer enn en enkel sirkel, viser Wikimedias undersøkelser og våre tester at det gir færre feilaktige assosiasjoner til andre domener.
+
+#### Nærliggende konsepter: språk og oversettelse
+En bekymring i arbeidsgruppen var om 文A oppfattes for sterkt som maskinell oversettelse (likhet med Google Translate-logoen).
+
+Selv om oversettelse og språkvalg er to ulike funksjoner, ligger de semantisk svært nær hverandre: Begge handler om å få presentert innhold på et språk du forstår. Hvis en tjeneste tilbyr både et overordnet språkbytte og automatisk maskinoversettelse på enkeltsider, bør oversettelsesfunksjonen differensieres tydelig med tekst eller et eget oversettelsessymbol. Men for det generelle valget av språk gir 文A en presis kobling til skrift og språk.
+
+Observasjonene våre viser også at ikonet oftere brukes for språkvalg og språk enn for oversettelse.
+
+#### Hvorfor bruker vi ikoner i det hele tatt, ofte sammen med tekst
+Undersøkelser (for eksempel [Icon Usability hos Nielsen Norman Group](https://www.nngroup.com/articles/icon-usability/)) viser at universelt forståelige ikoner nesten ikke eksisterer. Hovedregelen i mønsteret er derfor at ikoner aldri skal stå alene. Ikonet fungerer som et visuelt anker som hjelper brukere å skanne grensesnittet raskt, mens den medfølgende teksten fjerner enhver tvil om funksjonen.
+
+Vi vet også at enkelte grupper med ulike funksjonsnedsettelser har stor nytte av symbolikk og ikoner for å identifisere funksjoner, områder og annet innhold i en nettside.
+
+Vi fraråder derfor ikke bruk av ikon, men anbefaler heller varsomhet ved bruk av kun ikon uten ledetekst.
+
+## Språkvalget må kunne finnes før brukeren forstår språket
+En klassisk felle er å skrive ledeteksten til språkvelgeren på sidens standardspråk (for eksempel «Språk»). En bruker som kun snakker polsk eller engelsk, forstår ikke hva «Språk» betyr.
+
+I mønsteret anbefaler vi derfor:
+- Bruk «Language»: Ved å bruke det engelske ordet «Language» kjenner langt flere igjen funksjonen.
+- Kun målformer? Bruk «Målform»: Dersom nettstedet utelukkende tilbyr veksling mellom bokmål og nynorsk (uten fremmedspråk), er «Målform» en presis og lovmessig forankret ledetekst.
+- Bruk språkenes egne navn (autonymer/endonymer): I selve menyen skal hvert språk skrives på sitt eget språk: «English», «Bokmål (norsk)», «Davvisámegiella», «Polski». Unngå å oversette listen til norsk.
+
+## Språk og geografi er forskjellige ting
+En tydelig føring i mønsteret er: Ikke bruk flagg for å representere språk.
+
+Flagg representerer stater og geografiske territorier, ikke språk:
+
+- Det norske flagget representerer Norge, men i Norge har vi bokmål, nynorsk, kvensk og flere samiske språk.
+- Det britiske flagget representerer Storbritannia, mens engelsk snakkes som offisielt språk i over 60 land.
+- Å bruke et flagg for språk tvinger fram uheldige politiske og identitetsmessige koblinger.
+
+Flagg hører utelukkende hjemme der brukeren skal velge en geografisk region, tollområde eller nasjonalitet – aldri for innholdsspråk.
+
+Globusikonet er heller ikke spesielt godt egnet til å representere språk. Det passer bedre når brukeren skal velge land eller region.
+
+## Ett språkvalg passer ikke alle nettsteder
+Offentlig sektor har store variasjoner i digital modenhet og oversettelsesressurser. Mønsteret gir derfor råd for ulike nivåer av språktilbud. Det tar likevel ikke for seg alle mulige spesialtilfeller, for da ville mønsteret blitt altfor omfattende. Vi har derfor begrenset oss til noen generelle tilfeller:
+
+- Når ikke alt er oversatt ennå: Ikke vent med å tilby et språk til 100 % av nettstedet er klart. Start med kjerneinformasjonen, men merk i språkvelgeren at dekningen er delvis.
+- Uoversatt innhold skal aldri skjules: Dersom en bruker navigerer inn på en side som mangler oversettelse, vis siden på standardspråket, men forklar tydelig øverst på siden, på språket brukeren har valgt, at siden foreløpig bare finnes på norsk. Menyer og annen navigasjon skal fortsatt være på språket brukeren har valgt.
+- Lokal språkvelger ved avgrenset innhold: Hvis kun én bestemt tjeneste eller søknad er oversatt, og det ikke er planlagt å oversette mer, skal ikke språkvalget legges globalt i headeren. Plasser det heller lokalt ved innholdet som er oversatt.
+
+Mønsteret kan ikke ta høyde for alle komplekse tilfeller, men vi forsøker å lande på noe som gjør det mulig å utlede en retning for sin kontekst.
+
+## La brukeren velge
+Tjenester forsøker ofte å være «smarte» ved å gjette hvilket språk brukeren ønsker. Mønsteret advarer mot å stole blindt på slike signaler:
+
+- Lokasjon og IP-adresse egner seg ikke til språk: En innbygger på reise i utlandet, eller en person i Norge som bruker VPN eller bedriftsnettverk med utenlandsk IP, skal ikke automatisk få et feil språk.
+- Nettleserens Accept-Language-innstilling er et hint, ikke en fasit: Nettleserinnstillinger kan brukes til å foreslå et standardspråk ved første besøk, men må aldri overstyre eller låse brukeren.
+- Eksplisitt valg trumfer alt: Når brukeren aktivt har valgt et språk i grensesnittet, skal dette valget lagres og respekteres på tvers av sider og besøk.
+
+## Hva vi landet på
+Mønsteret for språkvalg beskriver hva som anbefales, for eksempel:
+- Språkikonet (文A) kombinert med synlig tekst («Language») for å identifisere språkvelgeren.
+- Språknavn på språket selv i listen over tilgjengelige valg.
+- Ingen flagg for å symbolisere et språk eller språkvalg.
+- Tydelig avgrensning av hva språkvalget gjelder (spesielt ved delvis oversatte nettsteder).
+- Brukerens eksplisitte valg trumfer automatiske gjetninger fra IP eller nettleser.
+- Korrekt teknisk fundament: riktige `lang`-attributter, `hreflang` på lenker og egne, stabile URL-er for hver språkversjon.
+
+## Vil du se beslutningsgrunnlaget
+Mønsteret og vurderingene er åpne for innsyn og videre debatt. I GitHub-diskusjonen har vi samlet alle rådata, observasjoner, skjermbilder og matriser fra arbeidsgruppens arbeid:
+
+[Delta i diskusjonen og se hele kunnskapsgrunnlaget på GitHub](https://github.com/digdir/designsystemet/discussions/1682)
+
+<Contributors
+  authors={[
+    'Roy Halvor Frimanslund (Brønnøysundregistrene)',
+    'Marianne Røsvik (Digdir)',
+    'Frank Dahle (Digdir)',
+    'Mette Grytten (Digdir)',
+    'Martin Berglund (Nav)',
+    'Dina Degre (Skatteetaten)',
+    'Kjartan Michalsen (NRK)',
+    'Chris Lorang (Politiet)',
+  ]}
+/>
