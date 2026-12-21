@@ -1,1 +1,19 @@
-Divider er et visuelt virkemiddel som ikke leses opp av skjermlesere.  Hvis divideren formidler en inndeling som ikke allerede kommer frem i tekst eller semantisk struktur, burde dette gjøres tilgjengelig for assisterende teknologi for eksempel gjennom overskrifter, lister, seksjoner `(<section>)` eller `role='group'` med `aria-label/aria-labelledby`.
+## Dette må du sjekke selv
+
+**Ikke bruk divider som eneste måte å skille innhold**
+
+Divider er dekorativ, den leses ikke opp av skjermlesere, og fargen er dempet. Bruk derfor semantisk HTML til å vise hvordan innholdet er delt inn, og ikke bare en divider. Bruk også avstand mellom innholdet, slik at skillet er tydelig selv uten `<Divider>`
+
+<span data-size="sm">
+WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+</span>
+<span data-size="sm">
+WCAG: [1.4.11 Kontrast for ikke-tekstlig innhold (Uutilsynet)](https://www.uutilsynet.no/veiledning/1411-kontrast-ikke-tekstlig-innhold/1241) <span aria-hidden="true">·</span> [1.4.11 Non-text contrast (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+</span>
+
+<Divider/>
+
+## Designsystemet ivaretar
+- Divider bruker `<hr>` med `aria-hidden="true"`, slik at den ikke leses opp av skjermlesere.
+- Linjen er en kantlinje (`border`), slik at den fortsatt vises i høykontrastmodus.
+- Fargen er en dempet kantfarge. Den er laget for dekorativ bruk og skal ikke være det eneste som viser en inndeling.

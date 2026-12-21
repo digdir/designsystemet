@@ -1,7 +1,35 @@
 
-### Dette må du sjekke selv
+## Dette må du sjekke selv
 
-#### Ikke-modale dialoger
+**Inneholder ikke `<Dialog>` en overskrift må du sette tilgjengelig navn selv**
+
+Navnet settes automatisk fra den første overskriften (`h2`–`h6`) i dialogen når den åpnes. Har dialogen ingen overskrift, må du gi den `aria-label` eller `aria-labelledby`.
+
+<span data-size="sm">
+WCAG: [4.1.2 Navn, rolle, verdi (Uutilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, role, value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
+</span>
+
+<Divider/>
+\
+**Ikke-modale dialoger skal ikke skjule elementer som har fokus**
+
+Når en ikke-modal dialog ligger over siden, kan elementer bak den få tastaturfokus uten at brukeren ser det. Dette gjelder på alle skjermstørrelser, men risikoen er størst på små skjermer, der dialogen tar opp en større del av flaten.
+
+Sjekk at du, når du tabber gjennom siden:
+- aldri mister et fokusert element helt bak dialogen
+- alltid ser hvor fokus er
+- har en logisk fokusrekkefølge, slik at du forstår hvor du er, også med skjermleser
+
+<span data-size="sm">
+WCAG: [2.4.11 Fokus ikke skjult, minimum (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) OBS: WCAG 2.2
+</span>
+
+<Divider/>
+\
+**TIL Debatt: skal vi ha et krav på å sette en autocomplete krav? Om du ønsker å sette fokus på et viktig sted?**
+
+
+### Ikke-modale dialoger
 Når du bruker ikke-modale dialoger, må du passe på at elementer som får fokus gjennom navigering med tastatur ikke havner bak dialogen og blir skjult. Dette gjelder på alle skjermstørrelser. På små skjermer er risikoen større, fordi dialogen tar opp en større del av den tilgjengelige flaten.
 
 Se kriteriene [2.4.11 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) (AA) og [2.4.12 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html) (AAA).
@@ -10,7 +38,7 @@ For ikke-modale dialoger betyr dette at du må:
 - Sikre at fokuserbare elementer aldri blir helt dekket av dialogen når brukeren tabber gjennom siden.
 - Sørge for at fokusrekkefølgen er logisk og at fokus alltid er synlig, slik at brukere som navigerer med tastatur eller skjermleser forstår hvor fokus befinner seg.
 
-### Designsystemet ivaretar
+## Designsystemet ivaretar
 - Logikk for å flytte fokus når dialog åpnes
 - Logikk for å plassere fokus tilbake på utløsende knapp når dialog lukkes
 - Korrekte roller

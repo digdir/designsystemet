@@ -1,3 +1,37 @@
+## Dette må du sjekke selv
+
+**Unngå overskrifter i `<summary>`**
+
+Summary fungerer som en knapp, og innholdet i en knapp blir ikke alltid formidlet som egne elementer. Bruk summary som tittel i seg selv. Om du trenger overskrifter, sett heller en beskrivende overskrift for en gruppe av `<details>`.
+<span data-size="sm">
+WCAG: [1.3.1 Informasjon og relasjoner (Uutilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
+</span>
+<span data-size="sm">
+WCAG: [4.1.2 Navn, rolle, verdi (Uutilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, role, value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
+</span>
+
+<Divider/>
+\
+**Unngå interaktive elementer i `<summary>`**
+
+Lenker, knapper og skjemafelt inni summary kan bli uleselige eller umulige å bruke med skjermleser og tastatur. Summary er selv interaktiv, så plasser slike elementer i innholdet i stedet.
+
+<span data-size="sm">
+WCAG: [4.1.2 Navn, rolle, verdi (Uutilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, role, value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
+</span>
+
+<Divider/>
+\
+**Teksten i `<summary>` skal beskrive innholdet**
+
+Brukeren ser ofte summary uten innholdet, for eksempel i en liste over elementer med skjermleser. Teksten skal derfor gi mening alene og si hva som skjuler seg i innholdet. Unngå «Les mer» eller bare et ikon.
+
+<span data-size="sm">
+WCAG: [2.4.6 Overskrifter og ledetekster (Uutilsynet)](https://www.uutilsynet.no/veiledning/246-overskrifter-og-ledetekster/1253) <span aria-hidden="true">·</span> [2.4.6 Headings and Labels (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)
+</span>
+
+<Divider/>
+
 ## Test med tastatur
 Tastaturnavigasjon er ivareteken av Designsystemet. Merk at dersom du bruker `event.preventDefault()` på eit keypress-event, hindrar du standardåtferda i nettlesaren. Då må du teste tastaturnavigasjonen sjølv.
 
