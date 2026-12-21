@@ -5,6 +5,8 @@ description: Rules for pages and blog posts on designsystemet.no. Use when addin
 
 # Content on designsystemet.no
 
+How we write the text itself (language, tone, names and terms) is in the `writing` skill.
+
 ## Two languages
 
 - Every page exists as the same file under `no/` and `en/`. Change both in the same pull request. Nothing checks that they match.
