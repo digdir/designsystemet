@@ -30,7 +30,8 @@
       "!**/README.md",
       "!**/CHANGELOG.md",
       "!changelog.json", // written by scripts/group-changelogs.ts
-      "!**/SKILL.md" // biome adds a blank line after the opening --- of the frontmatter
+      "!**/SKILL.md", // biome adds a blank line after the opening --- of the frontmatter
+      "!**/*.instructions.md" // same as SKILL.md
     ]
   },
   "formatter": {
