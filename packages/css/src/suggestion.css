@@ -88,7 +88,7 @@
     --dsc-suggestion-sr-remove: 'Press to remove';
     --dsc-suggestion-sr-removed: 'Removed';
     --dsc-suggestion-sr-singular: '%d suggestions';
-    --dsc-suggestion-sr-toggle: 'Suggesions';
+    --dsc-suggestion-sr-toggle: 'Suggestions';
   }
 
   /* "proxy" so attrOrCSS works even if changing --ds- prefix */
