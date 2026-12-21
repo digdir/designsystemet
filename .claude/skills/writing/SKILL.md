@@ -1,11 +1,11 @@
 ---
 name: writing
-description: Slik skriver vi på designsystemet.no – klarspråk, komponentnavn, målform, teksttyper og oppbyggingen av komponentsidene. Bruk når du skriver, redigerer eller språkvasker blogginnlegg, komponentsider eller annen dokumentasjon under apps/www/app/content, eller tekst i eksemplene (stories) som vises der.
+description: Slik skriver vi på designsystemet.no – hvem vi skriver til, komponentnavn og fagtermer, teksttyper og oppbyggingen av komponentsidene. Bruk når du skriver, redigerer eller språkvasker blogginnlegg, komponentsider eller annen dokumentasjon under apps/www/app/content, eller tekst i eksemplene (stories) som vises der.
 ---
 
 # Slik skriver vi på designsystemet.no
 
-Alt vi publiserer skal høres ut som én avsender, uansett hvem i teamet som har skrevet det. Denne skillen handler om språket. Hvor filene ligger, frontmatter og de to språkversjonene står i `www-content`-skillen.
+Denne skillen handler om språket. Hvor filene ligger, frontmatter og de to språkversjonene står i `www-content`-skillen.
 
 ## Les først
 
@@ -17,31 +17,24 @@ Reglene ligger i tre nivåer, og hver regel står bare ett sted:
 
 Er nivåene uenige, går det mest spesifikke foran: denne skillen før Digdirs regler, og Digdirs regler før klarspråkskillen.
 
-## Arbeidsflyt
-
-Følg arbeidsflyten i klarspråkskillen. Finn i tillegg ut hvilken teksttype siden er, og følg reglene for den under «Teksttyper». Faglig innhold, som du ikke endrer uten å spørre, er her også kode og hva en komponent gjør.
+Faglig innhold, som du ikke endrer uten å spørre, er her også kode og hva en komponent gjør.
 
 ## Du, vi og brukerne
 
 - «Du» er leseren: designeren, utvikleren eller innholdsdesigneren som bruker designsystemet.
 - «Vi» er teamet bak designsystemet.no.
-- «Brukerne» er de som bruker tjenestene leseren lager. Omtal dem i flertall: brukere, brukerne, de. Da slipper du hen, han og hun.
+- «Brukerne» er de som bruker tjenestene leseren lager. Omtal dem i flertall: brukere, brukerne, de.
 - Ikke skriv «brukeren» når du mener leseren.
-
-## Målform og språk
-
-- Sidene under `no/` er på bokmål eller nynorsk. 25 % av komponentdokumentasjonen på de norske sidene skal være på nynorsk.
 
 ## Navn og begreper
 
 ### Komponenter, props og kode
 
 - Komponentnavn skrives på engelsk med liten forbokstav og uten kodeformatering: «Bruk button når …», «Legg en tooltip på …». Stor forbokstav bare først i en setning.
-- Kodeformatering rundt komponentnavnet bare når du mener React-komponenten: `<Button>`, `HelpText`.
+- Kodeformatering rundt komponentnavnet bare når du mener React-komponenten: `<Button>`, `HelpText`, `Button`-komponenten.
 - Du trenger ikke alltid komponentnavnet. Ofte er det tydeligere å skrive om konseptet: ledetekst, beskrivelse, valideringsmelding.
 - Attributter og props har alltid kodeformatering og liten forbokstav: `data-color`, `variant`. Det samme gjelder varianter og CSS-variabler: `primary`, `--ds-size-4`.
 - HTML-elementer skrives med krokodilletegn og kodeformatering: `<a>`, `<button>`.
-- På norske sider er komponentnavn og attributter på engelsk, og resten av teksten på norsk.
 
 ### Fagtermer
 
@@ -49,9 +42,9 @@ Behold disse på engelsk: token, design tokens, props, story, popover, changeset
 
 Skriv disse på norsk: mørk modus, lys modus, skjermleser, komponentbibliotek.
 
-Med bindestrek: CSS-variabel, Figma-biblioteket, React-komponenten, `Button`-komponenten, PR-en.
-
 ## Teksttyper
+
+Finn ut hvilken teksttype siden er, og følg reglene for den.
 
 ### Blogginnlegg
 
@@ -62,6 +55,8 @@ Med bindestrek: CSS-variabel, Figma-biblioteket, React-komponenten, `Button`-kom
 ### Komponentsider
 
 Hver komponent har en ingress og tre faner: Oversikt (`overview.mdx`), Kode (`code.mdx`) og Tilgjengelighet (`accessibility.mdx`). Følg denne oppbyggingen, og se på en eksisterende komponentside når du er i tvil.
+
+De norske sidene er på bokmål eller nynorsk, og 25 % av komponentdokumentasjonen skal være på nynorsk.
 
 **Tittel og ingress**
 
@@ -102,21 +97,7 @@ Start med anbefalingen, så begrunnelsen og eksemplene.
 
 Leserne kopierer eksemplene, så teksten i dem skal være god mikrotekst etter klarspråkskillen. Bruk realistiske tekster fra en tenkt tjeneste, ikke «Knappetekst» eller lorem ipsum.
 
-## Eksempler
-
-### Komponentside
-
-```text
-Ikke skriv:
-Komponenten skal benyttes i situasjoner der det er behov for at
-brukeren gjennomfører en handling.
-
-Skriv heller:
-Bruk button når brukerne skal gjøre noe, for eksempel lagre eller
-sende inn et skjema.
-```
-
-### Blogginnlegg
+## Eksempel på blogginnlegg
 
 ```text
 Ikke skriv:
