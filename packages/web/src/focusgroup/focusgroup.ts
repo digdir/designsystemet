@@ -78,6 +78,7 @@ const handleKeydown = (e: Event & Partial<KeyboardEvent>) => {
 
   if (isTab) {
     const others = items.filter((item) => item !== target); // Keep target tabbable, as Firefox restarts sequential navigation from document start if a mouse-focused element becomes tabindex="-1"
+    if (group.el !== target) others.push(group.el); // Firefox makes overflowing scroll containers tabbable, so Shift+Tab would land on the group and be redirected back to an item. Add the group itself to the list of elements to skip for tabbing
     return setTimeout(setTab, 0, others, setTab(others)); // Make sure next tab stop is outside focusgroup
   }
   if (e.key === 'Home') next = 0;

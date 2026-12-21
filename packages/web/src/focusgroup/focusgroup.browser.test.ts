@@ -1889,6 +1889,34 @@ describe('basic tab behavior', () => {
     expect(getById('before')).toHaveFocus();
   });
 
+  // Test to capture Firefox behavior in overflowing containers
+  test('Tab and Shift+Tab exit focusgroup that is an overflowing scroll container', async () => {
+    document.body.innerHTML = `<div id="before" tabindex="0">Before focusgroup</div>
+        <div id="focusgroup1" focusgroup="toolbar nomemory" style="display: flex; width: 100px; overflow-x: auto">
+          <span id="item1" tabindex="0" style="flex-shrink: 0; width: 100px">Item 1</span>
+          <span id="item2" tabindex="0" style="flex-shrink: 0; width: 100px">Item 2</span>
+          <span id="item3" tabindex="0" style="flex-shrink: 0; width: 100px">Item 3</span>
+        </div>
+        <div id="after" tabindex="0">After focusgroup</div>`;
+
+    const group = getById('focusgroup1');
+    expect(group.scrollWidth).toBeGreaterThan(group.clientWidth); // Ensure test setup actually overflows
+
+    getById('before').focus();
+    await useTab();
+    expect(getById('item1')).toHaveFocus();
+
+    await useTab();
+    expect(getById('after')).toHaveFocus();
+
+    await useTab({ shift: true });
+    expect(getById('item1')).toHaveFocus();
+
+    await useTab({ shift: true });
+    expect(getById('before')).toHaveFocus();
+    expect(group).not.toHaveAttribute('tabindex'); // Temporary tabindex="-1" is removed again
+  });
+
   test('arrow key navigation continues to work normally within focusgroup', async () => {
     document.body.innerHTML = `<div id="focusgroup1" focusgroup="toolbar nomemory">
         <span id="item1" tabindex="0">Item 1</span>
