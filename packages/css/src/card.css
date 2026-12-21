@@ -5,7 +5,7 @@
   --dsc-card-background: var(--ds-color-surface-default);
   --dsc-card-border-width: var(--ds-border-width-default);
   --dsc-card-border-style: solid;
-  --dsc-card-border-color: var(--ds-color-border-subtle);
+  --dsc-card-border-color: var(--ds-color-border-muted);
   --dsc-card-block-border-width: var(--dsc-card-border-width);
   --dsc-card-block-border-style: var(--dsc-card-border-style);
   --dsc-card-block-border-color: var(--dsc-card-border-color);
@@ -35,7 +35,8 @@
   }
 
   &[data-variant='tinted'] {
-    background: var(--ds-color-surface-tinted);
+    --dsc-card-background: var(--ds-color-surface-tinted);
+    --dsc-card-border-color: var(--ds-color-border-subtle);
   }
 
   &:not([hidden]) {

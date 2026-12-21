@@ -10,11 +10,11 @@
   --dsc-input-font-size: max(1rem, 1em); /* Minimum 16px to prevent zoom in iOS, but allow inheriting font-size */
   --dsc-input-line-height: var(--ds-line-height-md);
   /* Background */
-  --dsc-input-background--readonly: var(--ds-color-surface-muted);
+  --dsc-input-background--readonly: transparent;
   --dsc-input-background: var(--ds-color-surface-default);
   /* Border */
   --dsc-input-border-color--readonly: var(--ds-color-border-muted);
-  --dsc-input-border-color: var(--ds-color-border-muted);
+  --dsc-input-border-color: var(--ds-color-text-muted);
   --dsc-input-border-radius: var(--ds-border-radius-md);
   --dsc-input-border-style: solid;
   --dsc-input-border-width--toggle: max(var(--ds-border-width-default), calc(var(--ds-size-1) / 2)); /* Allow border-width to grow with font-size */
@@ -25,7 +25,7 @@
   --dsc-input-outline-width--hover: var(--ds-border-width-default);
   --dsc-input-outline-style--hover: solid;
   /* Color */
-  --dsc-input-color--readonly: var(--ds-color-text-muted);
+  --dsc-input-color--readonly: var(--dsc-input-color);
   --dsc-input-color-placeholder: color-mix(in srgb, var(--dsc-input-color), transparent 30%);
   --dsc-input-color: var(--ds-color-text-default);
   /* Stroke is used as the dot in radio, and checkmark in checkboxes */
@@ -57,12 +57,15 @@
   line-height: var(--dsc-input-line-height);
   max-width: 100%; /* Ensure input does not grow outside bounds even with a high value in size="" or cols="" */
   min-width: 0; /* Allow shrinking in flex container, see https://ishadeed.com/article/min-max-css/#setting-min-width-to-zero-with-flexbox */
+
   padding: var(--dsc-input-padding);
   position: relative; /* Ensure foucs outline renders on top */
   vertical-align: middle; /* Remove space under when display: inline-block */
 
   @composes ds-print-preserve from './base.css';
-  @composes ds-focus from './utils.css';
+  &:not([readonly], [aria-readonly='true']) {
+    @composes ds-focus from './utils.css';
+  }
 
   /* When in .ds-field: only show hover on the <input> itself, not on <label> */
   :is(.ds-field:not(:has(label:hover)) &, &:not(.ds-field &)):not(:focus-visible, :disabled, [readonly], [aria-readonly='true']):hover,
@@ -191,6 +194,8 @@
     background-color: var(--dsc-input-background--readonly);
     border-color: var(--dsc-input-border-color--readonly);
     color: var(--dsc-input-color--readonly);
+    outline: 0; /* Prevent focus ring when readonly */
+    cursor: not-allowed;
   }
 
   /**

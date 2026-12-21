@@ -43,8 +43,7 @@
     cursor: not-allowed;
     pointer-events: none;
     --_icon-url: var(--dsc-file-upload-icon-url--readonly);
-    --dsc-file-upload-color: var(--ds-color-text-muted);
-    --dsc-file-upload-icon-color: var(--ds-color-text-muted);
+    --dsc-file-upload-icon-color: currentColor;
     --dsc-file-upload-border-color: var(--ds-color-border-muted);
   }
   &:has([aria-invalid='true']) {

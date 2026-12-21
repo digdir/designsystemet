@@ -6,7 +6,7 @@
   --dsc-popover-background: var(--ds-color-surface-default);
   --dsc-popover-border-width: var(--ds-border-width-default);
   --dsc-popover-border-style: solid;
-  --dsc-popover-border-color: var(--ds-color-border-default);
+  --dsc-popover-border-color: var(--ds-color-border-muted);
   --dsc-popover-color: var(--ds-color-text-default);
   --dsc-popover-arrow-size: var(--ds-size-3);
   --dsc-popover-border-radius: var(--ds-border-radius-md);

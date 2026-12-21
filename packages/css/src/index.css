@@ -39,3 +39,13 @@
 @import url('./suggestion.css') layer(ds.components);
 @import url('./combobox.css') layer(ds.components);
 @import url('./utils.css') layer(ds.utils);
+
+/* TODO: TMP WHILE TESTING */
+@layer ds.base {
+  :root,
+  [data-color-scheme],
+  [data-color] {
+    --ds-color-border-muted: color-mix(in srgb, var(--ds-color-text-muted) 30%, transparent);
+    --ds-color-border-subtle: var(--ds-color-border-muted);
+  }
+}

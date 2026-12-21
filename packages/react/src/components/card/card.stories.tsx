@@ -39,10 +39,6 @@ export const Preview = meta.story({
       <Paragraph data-size='sm'>Footer text</Paragraph>
     </Card>
   ),
-
-  args: {
-    'data-color': 'neutral',
-  },
 });
 
 const variants = ['default', 'tinted'];
@@ -69,7 +65,7 @@ export const Variants = meta.story(() => (
 
 export const Media = meta.story(() => (
   <>
-    <Card data-color='neutral'>
+    <Card>
       <Card.Block>
         <iframe
           data-chromatic='ignore'
@@ -89,7 +85,7 @@ export const Media = meta.story(() => (
         </Paragraph>
       </Card.Block>
     </Card>
-    <Card data-color='neutral'>
+    <Card>
       <Card.Block>
         <Heading>Card Neutral</Heading>
         <Paragraph>
@@ -104,7 +100,7 @@ export const Media = meta.story(() => (
 ));
 
 export const Video = meta.story(() => (
-  <Card data-color='neutral' style={{ maxWidth: '320px' }}>
+  <Card style={{ maxWidth: '320px' }}>
     <Card.Block>
       <iframe
         data-chromatic='ignore'
@@ -157,7 +153,7 @@ export const WithLink = meta.story({
           <Paragraph data-size='sm'>Footer text</Paragraph>
         </Card.Block>
       </Card>
-      <Card {...args} data-color='neutral'>
+      <Card {...args}>
         <Card.Block>
           <Heading>
             <Link
@@ -195,7 +191,7 @@ export const AsLink = meta.story({
           </Card.Block>
         </a>
       </Card>
-      <Card {...args} data-color='neutral' asChild>
+      <Card {...args} asChild>
         <a
           href='https://designsystemet.no'
           target='_blank'
