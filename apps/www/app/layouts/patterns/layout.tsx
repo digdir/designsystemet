@@ -38,6 +38,7 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
       url: string;
       description: string;
       partners: string;
+      order: number;
     }[];
   } = {
     /* Sets the order of the groups, with upcoming patterns last */
@@ -66,11 +67,12 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
       url,
       description: frontmatter.description || '',
       partners: frontmatter.partners || '',
+      order: frontmatter.order || 10,
     });
   }
 
   for (const cat in cats) {
-    cats[cat].sort((a, b) => a.title.localeCompare(b.title, lang));
+    cats[cat].sort((a, b) => a.order - b.order);
   }
 
   return { lang, cats };
