@@ -1,9 +1,8 @@
 .panelDesc {
   color: var(--ds-color-text-muted);
-  margin-top: 8px;
-  font-size: 16px;
+  margin-top: var(--ds-size-2);
 }
 
 .radioGroup {
-  margin-top: 16px;
+  margin-top: var(--ds-size-4);
 }

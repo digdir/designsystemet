@@ -9,7 +9,7 @@
   width: 420px;
   flex-basis: 410px;
   flex-grow: 1;
-  border-radius: 8px;
+  border-radius: var(--ds-border-radius-md);
   margin-top: -100px;
   height: calc(100vh - 200px);
   overflow-y: auto;
@@ -58,7 +58,7 @@
 }
 
 .actions {
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--ds-border-radius-md) var(--ds-border-radius-md);
   border-top: 1px solid var(--ds-color-neutral-border-subtle);
   background-color: var(--ds-color-neutral-background-default);
   flex-shrink: 0;
@@ -74,26 +74,24 @@
 }
 
 .toggle {
+  --dsc-button-border-radius: var(--ds-border-radius-full);
+  --dsc-button-background: var(--ds-color-neutral-background-default);
   position: fixed;
   top: 120px;
   right: 20px;
-  height: 52px;
-  width: 52px;
-  border-radius: 50%;
-  border: 1px solid var(--ds-color-neutral-border-subtle);
-  display: none;
-  background-color: var(--ds-color-neutral-background-default);
-  cursor: pointer;
-  place-items: center;
   z-index: 1;
+
+  &:not([hidden]) {
+    display: none;
+  }
 }
 
 @media screen and (max-width: 1900px) {
   .panel {
     display: none;
   }
-  .toggle {
-    display: grid;
+  .toggle:not([hidden]) {
+    display: flex;
   }
   .toggleOpen {
     right: 440px;

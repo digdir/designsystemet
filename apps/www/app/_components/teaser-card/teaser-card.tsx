@@ -19,17 +19,17 @@ const TeaserCard = ({
   date,
 }: TeaserCardProps) => {
   return (
-    <Card className={classes.card} asChild>
+    <Card className={classes.card} data-color='neutral' asChild>
       <article>
-        <Heading level={3} data-size='xs' className={classes.title}>
+        <Heading level={3} data-size='xs'>
           <Link to={href}>{title}</Link>
         </Heading>
         <p className={classes.desc}>{description}</p>
         {author && date && (
-          <div className={classes.meta}>
+          <div className={classes.meta} data-size='sm'>
             <AvatarStack authors={author} />
             <span>{author}</span>
-            <span className={classes.seperator}>·</span>
+            <span aira-hidden='true'>&bull;</span>
             <span>{date}</span>
           </div>
         )}

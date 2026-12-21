@@ -1,4 +1,4 @@
-import { Button, Link, Paragraph } from '@digdir/designsystemet-react';
+import { Badge, Button, Link, Paragraph } from '@digdir/designsystemet-react';
 import { CodeBlock } from '@internal/components';
 import { DownloadIcon } from '@navikt/aksel-icons';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,7 @@ export function ConfigFileSection({
   return (
     <>
       <div className={classes.step}>
-        <span>1</span>
+        <Badge data-color='accent' count={1} />
         <Paragraph>{t('exportTheme.config.step-one')} </Paragraph>
       </div>
       <div className={classes.snippet}>
@@ -38,7 +38,7 @@ export function ConfigFileSection({
         {t('exportTheme.config.download', { filename: CONFIG_FILENAME })}
       </Button>
       <div className={classes.step}>
-        <span>2</span>
+        <Badge data-color='accent' count={2} />
         <Paragraph>{t('exportTheme.config.step-two')}</Paragraph>
       </div>
       <div className={classes.command}>

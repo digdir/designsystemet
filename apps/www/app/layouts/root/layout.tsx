@@ -1,14 +1,18 @@
 import { SkipLink } from '@digdir/designsystemet-react';
 import type { FooterLinkListItemProps } from '@internal/components';
-import { Error404, Footer, Header } from '@internal/components';
+import {
+  Error404,
+  Figma,
+  Footer,
+  Github,
+  Header,
+  Slack,
+} from '@internal/components';
 import { EnvelopeClosedIcon } from '@navikt/aksel-icons';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Outlet, useRouteLoaderData } from 'react-router';
 import { ConsentBanner } from '~/_components/consent-banner/consent-banner';
-import { Figma } from '~/_components/logos/figma';
-import { Github } from '~/_components/logos/github';
-import { Slack } from '~/_components/logos/slack';
 import { RedirectBanner } from '~/_components/redirect-banner/redirect-banner';
 import { SearchDialog } from '~/_components/search-dialog';
 import { VersionBanner } from '~/_components/version-banner/version-banner';

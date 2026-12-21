@@ -152,13 +152,12 @@
 }
 
 .joinCard {
-  background-color: var(--ds-color-neutral-surface-default);
-  border: 4px dashed var(--ds-color-neutral-border-subtle);
-  border-radius: var(--ds-border-radius-lg);
+  --dsc-card-border-style: dashed;
+  --dsc-card-border-width: 4px;
+  --dsc-card-padding: var(--ds-size-14);
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  padding: var(--ds-size-14);
   gap: var(--ds-size-14);
   margin-bottom: var(--ds-size-18);
 
@@ -167,6 +166,7 @@
   }
   > div {
     max-width: var(--short-content-width);
+    margin-block: 0; /* Instead of the spacing Card gives its children, as the grid has a gap */
   }
   h2 {
     margin-bottom: var(--ds-size-4);
@@ -201,8 +201,8 @@
     }
   }
   @media (max-width: 960px) {
+    --dsc-card-padding: var(--ds-size-5);
     display: block;
-    padding: var(--ds-size-5);
   }
 }
 

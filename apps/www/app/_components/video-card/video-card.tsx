@@ -1,7 +1,7 @@
 import { Card, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { RRLink } from '@internal/components';
 import { VideoplayerIcon } from '@navikt/aksel-icons';
 import { useTranslation } from 'react-i18next';
-import { RRLink } from '../link';
 import classes from './video-card.module.css';
 
 export type VideoCardProps = {
@@ -37,9 +37,11 @@ export const VideoCard = ({
         <Paragraph>{description}</Paragraph>
         <RRLink to={videoUrl}>
           <VideoplayerIcon aria-hidden />
-          {t('video.watch-video', {
-            url: getVideoUrl(videoUrl),
-          })}
+          <span>
+            {t('video.watch-video', {
+              url: getVideoUrl(videoUrl),
+            })}
+          </span>
         </RRLink>
       </Card.Block>
     </Card>

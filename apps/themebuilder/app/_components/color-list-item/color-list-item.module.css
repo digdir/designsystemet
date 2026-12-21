@@ -1,37 +1,33 @@
 .item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ds-size-2);
   flex: 0 calc(50% - 8px);
 }
 
 .button {
-  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
-  background-color: transparent;
-  cursor: pointer;
+  --dsc-button-padding: var(--ds-size-2);
 }
 
 .leftContent {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ds-size-3);
 }
 
 .color {
-  height: 24px;
-  width: 24px;
-  background-color: red;
-  border-radius: 4px;
+  height: var(--ds-size-6);
+  width: var(--ds-size-6);
+  border-radius: var(--ds-border-radius-sm);
 }
 
 .name {
-  font-size: 16px;
+  font-size: var(--ds-body-sm-font-size);
 }
 
 .hex {
-  font-size: 16px;
+  font-size: var(--ds-body-sm-font-size);
 }

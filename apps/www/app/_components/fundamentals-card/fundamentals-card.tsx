@@ -1,8 +1,7 @@
 import { Card, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { RRLink } from '@internal/components';
 import cl from 'clsx/lite';
 import type * as React from 'react';
-
-import { RRLink } from '../link';
 import classes from './fundamentals-card.module.css';
 
 export interface FundamentalsCardProps {
@@ -15,7 +14,7 @@ export interface FundamentalsCardProps {
   level?: 2 | 3;
 }
 
-const FundamentalsCard = ({
+export const FundamentalsCard = ({
   title,
   color = 'red',
   icon,
@@ -26,7 +25,7 @@ const FundamentalsCard = ({
   const iconColor =
     color === 'red' ? 'danger' : color === 'blue' ? 'accent' : 'warning';
   return (
-    <Card className={cl(classes.card)} asChild>
+    <Card className={classes.card} data-color='neutral' asChild>
       <article>
         <div
           data-color={iconColor}
@@ -47,5 +46,3 @@ const FundamentalsCard = ({
     </Card>
   );
 };
-
-export { FundamentalsCard };

@@ -1,6 +1,7 @@
 import {
   Avatar,
   Button,
+  Card,
   Divider,
   Field,
   Heading,
@@ -74,7 +75,7 @@ export const Examples = () => {
 
       <div style={style}>
         <div className={classes.inner}>
-          <div className={classes.card}>
+          <Card data-color='neutral' className={classes.card}>
             <Heading data-size='2xs'>{t('examples.login-title')}</Heading>
             <Textfield
               placeholder='Ola Normann'
@@ -93,19 +94,20 @@ export const Examples = () => {
             <Button data-size='sm' className={classes.btn}>
               {t('examples.login')}
             </Button>
-          </div>
-          <div
+          </Card>
+          <Card
+            data-color='neutral'
             className={classes.card}
             style={{
               flexGrow: 1,
             }}
           >
             <TableCard />
-          </div>
-          <div className={classes.card} data-size='sm'>
+          </Card>
+          <Card data-color='neutral' className={classes.card} data-size='sm'>
             <SettingsCard />
-          </div>
-          <div className={classes.card}>
+          </Card>
+          <Card data-color='neutral' className={classes.card}>
             <img className={classes.img} src='/img/city.jpg' alt='' />
             <div className={classes.imgText}>
               <div className={classes.tags} data-size='sm'>
@@ -119,8 +121,12 @@ export const Examples = () => {
                 {t('examples.news-description')}
               </Paragraph>
             </div>
-          </div>
-          <div className={classes.card} style={{ flexGrow: 1 }}>
+          </Card>
+          <Card
+            data-color='neutral'
+            className={classes.card}
+            style={{ flexGrow: 1 }}
+          >
             <Heading data-size='xs' level={3}>
               {t('examples.people-you-may-know')}
             </Heading>
@@ -130,7 +136,6 @@ export const Examples = () => {
                   <div className={classes.user} key={user.role}>
                     <Avatar
                       aria-label={user.name}
-                      className={classes.avatar}
                       style={
                         {
                           '--dsc-avatar-radius': 'var(--ds-border-radius-md)',
@@ -155,7 +160,7 @@ export const Examples = () => {
                 );
               })}
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </>

@@ -65,14 +65,6 @@
   margin: 0;
   gap: var(--_column-gap);
   color: var(--ds-color-neutral-text-subtle);
-  & a {
-    border-radius: 4px;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
-  }
-  & a:focus-visible {
-    outline-color: var(--ds-color-focus-outer);
-  }
 }
 
 .date {
@@ -102,10 +94,7 @@
 }
 
 .wantToWrite {
-  border-radius: var(--ds-border-radius-lg);
-  background: var(--ds-color-surface-tinted);
-  color: var(--ds-color-text-default);
-  padding: var(--ds-size-8);
+  --dsc-card-padding: var(--ds-size-8);
   display: flex;
   flex-wrap: wrap;
   flex-direction: column;

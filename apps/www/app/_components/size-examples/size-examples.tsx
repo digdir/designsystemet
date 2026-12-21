@@ -208,7 +208,7 @@ export const ComponentSizeMix = ({ caption }: SizeExampleProps) => {
           </div>
         </div>
       </div>
-      <ul className={classes.legend}>
+      <ul className={`ds-list--unstyled ${classes.legend}`}>
         {(['md', 'lg'] as const).map((size) => (
           <li key={size}>
             <span

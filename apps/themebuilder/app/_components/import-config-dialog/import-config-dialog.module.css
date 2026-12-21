@@ -19,9 +19,6 @@
   position: relative;
 
   & ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     margin-block-start: var(--dsc-field-content-spacing);
   }
 }
@@ -46,18 +43,16 @@
 }
 
 .themeItem {
+  --dsc-card-padding: var(--ds-size-3) var(--ds-size-4);
+  --dsc-card-content-margin-block: 0;
   display: flex;
   gap: var(--ds-size-4);
   justify-content: space-between;
   align-items: center;
-  padding: var(--ds-size-3) var(--ds-size-4);
-  border-radius: var(--ds-border-radius-sm);
-  background: var(--ds-color-neutral-background-default);
-  border: 1px solid var(--ds-color-neutral-border-default);
 }
 
 .themeName {
-  font-weight: 500;
+  font-weight: var(--ds-font-weight-medium);
 }
 
 .colorPreview {
@@ -67,13 +62,13 @@
 }
 
 .colorDot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px solid var(--ds-color-neutral-border-default);
+  width: var(--ds-size-5);
+  height: var(--ds-size-5);
+  border-radius: var(--ds-border-radius-full);
+  border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
 }
 
 .selectTheme {
-  font-weight: 500;
+  font-weight: var(--ds-font-weight-medium);
   margin-bottom: var(--ds-size-2);
 }
