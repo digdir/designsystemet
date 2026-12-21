@@ -18,8 +18,9 @@ Denne skillen har reglene for klart språk på norsk. De gjelder for alle som sk
 
 Klart språk gjør teksten lettere å forstå for alle. For offentlige organer er det også et krav: språkloven sier at de skal bruke klart og korrekt språk som er tilpasset mottakerne. Skillen følger Språkrådet:
 
-- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Delen «Klarspråk» under bygger på de generelle skriverådene deres, med noen tillegg.
+- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Delen «Klarspråk» under bygger på de [generelle skriverådene](https://sprakradet.no/klarsprak/om-skriving/generelle-skriverad-bokmal/) deres, med noen tillegg. Språkrådet har også [skriveråd for ulike teksttyper](https://sprakradet.no/klarsprak/om-skriving/skriverad-for-ulike-teksttypar/).
 - Rettskrivingen følger [ordbøkene.no](https://ordbokene.no/), og tegnsetting og tall følger [Språkrådets skriveregler](https://sprakradet.no/sprakhjelp/Skriveregler/).
+- I tillegg følger du rådene om innhold på designsystemet.no. De står under «Råd fra designsystemet.no» nederst.
 - Det denne skillen ikke sier noe om, avgjør du etter Språkrådets råd.
 
 Der Språkrådet og ordbøkene tillater flere former, velger ikke denne skillen for deg. Bruk det virksomheten din har valgt. Har den ikke valgt, velger du selv og holder deg til valget gjennom hele teksten.
@@ -41,7 +42,7 @@ Der Språkrådet og ordbøkene tillater flere former, velger ikke denne skillen 
 
 - Start med det leseren trenger å vite eller gjøre. Bakgrunn og begrunnelse kommer etterpå.
 - Gi hvert avsnitt ett hovedpoeng.
-- Overskrifter sier hva delen handler om, gjerne som en hel setning. Den som bare leser overskriftene, skal forstå det viktigste.
+- Overskrifter sier hva delen handler om. Den som bare leser overskriftene, skal forstå det viktigste.
 - Bare første ord og egennavn har stor forbokstav i overskrifter. Det gjelder også på engelsk.
 
 ### Lag klare setninger
@@ -50,7 +51,6 @@ Der Språkrådet og ordbøkene tillater flere former, velger ikke denne skillen 
 - Skriv aktivt når du kan, så det er tydelig hvem som gjør hva: «Du får svar innen tre uker», ikke «Svar vil bli gitt innen tre uker». Passiv er greit når det ikke er viktig hvem som gjør det.
 - Unngå substantivsyke. Se etter ord på -ing og -else med «av» etter: «foreta en behandling av søknaden» → «behandle søknaden».
 - Vær forsiktig med «ved» foran et substantiv: «ved innsending av skjemaet» → «når du sender inn skjemaet».
-- Sett verbet tidlig i setningen.
 - Skriv ut det leseren trenger å vite. Ikke la viktig informasjon være underforstått.
 
 ### Velg riktige ord
@@ -117,6 +117,8 @@ Eiendomsordet står som regel etter substantivet på norsk. Sett det foran bare 
 
 ## Tegnsetting og tall
 
+Reglene under følger Språkrådets sider om [tegn](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tegn/), [mellomrom](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/mellomrom/) og [tall, tid og dato](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/). Reglene for punktlister står hos Språkrådet under [punktlister](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/punktlister/).
+
 - Bruk tankestrek med mellomrom på begge sider ved innskudd: «Pakken – som kom i går – var skadet.» Bruk den sparsomt, og varier med kolon, parentes eller en ny setning.
 - Bruk tankestrek uten mellomrom i tidsrom og intervaller: «2015–2016», «kl. 9–16», «mandag–fredag». Ikke skriv «fra kl. 9–16», men «fra kl. 9 til kl. 16» eller «kl. 9–16».
 - Bruk kort tankestrek (–), ikke lang (—). Ikke bruk bindestrek (-) der det skal være tankestrek.
@@ -130,22 +132,9 @@ Eiendomsordet står som regel etter substantivet på norsk. Sett det foran bare 
 
 Mikrotekst er de korte tekstene i et brukergrensesnitt, som ledetekster, knappetekster og meldinger.
 
-### Tegnsetting
-
-- Titler, ledetekster og knappetekster har ikke punktum.
-- Ledetekster har ikke kolon. Er ledeteksten et spørsmål, får den spørsmålstegn.
-- Beskrivelser, hjelpetekster og meldinger er setninger og har punktum.
-
 ### Knappetekster
 
 - Bruk korte verb som sier hva som skjer: «Lagre», «Send inn», ikke «Klikk her for å lagre».
-- Bruk de samme ordene for de samme handlingene:
-  - Slett, ikke Fjern. Trengs det, skriver du «Slett permanent».
-  - Endre, ikke Rediger.
-  - Neste og Forrige på bokmål, Neste og Tilbake på nynorsk.
-  - Lukk for å lukke en dialog.
-  - Vis og Skjul for innhold som kan foldes ut.
-- Står verbet alene, må konteksten stå i `aria-label` for skjermlesere: «Slett søknaden».
 
 ### Meldinger
 
@@ -154,7 +143,7 @@ Mikrotekst er de korte tekstene i et brukergrensesnitt, som ledetekster, knappet
 
 ## KI-markører
 
-Mønstrene under er typiske for KI-generert tekst. De gjør teksten vag og tung å lese, uansett hvem som har skrevet den. Fjern dem eller skriv om.
+Mønstrene under er typiske for KI-generert tekst. De gjør teksten vag og tung å lese, uansett hvem som har skrevet den. Fjern dem eller skriv om. Les også [Språkrådet om KI-språkets fallgruver](https://sprakradet.no/aktuelt/ki-sprakets-fallgruver/).
 
 ### Svulstige ord
 
@@ -261,17 +250,14 @@ Lagre
 - Blande bokmål og nynorsk i samme tekst
 - Legge til påstander, tall eller sitater som ikke finnes i originalen
 
-## Kilder
+## Råd fra designsystemet.no
 
-- [Språkrådet om klarspråk](https://sprakradet.no/klarsprak/)
-- [Generelle skriveråd hos Språkrådet](https://sprakradet.no/klarsprak/om-skriving/generelle-skriverad-bokmal/)
-- [Skriveråd for ulike teksttyper hos Språkrådet](https://sprakradet.no/klarsprak/om-skriving/skriverad-for-ulike-teksttypar/)
-- [Skriveregler hos Språkrådet](https://sprakradet.no/sprakhjelp/Skriveregler/), blant annet om [tegn](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tegn/), [mellomrom](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/mellomrom/), [tall, tid og dato](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/) og [punktlister](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/punktlister/)
-- [Språkrådet om KI-språkets fallgruver](https://sprakradet.no/aktuelt/ki-sprakets-fallgruver/)
-- [Ordbøkene.no](https://ordbokene.no/)
-- [KS om klart språk i digitale selvbetjeningsløsninger](https://www.ks.no/fagomrader/digitalisering/digital-kompetanse/klart-sprak-i-digitale-selvbetjeningslosninger/)
-- [Skriveråd på designsystemet.no](https://designsystemet.no/no/best-practices/content-work/writing-advice.md)
-- [Skumlesing på designsystemet.no](https://designsystemet.no/no/best-practices/content-work/skim-reading.md)
-- [Tegnsetting i mikrotekster på designsystemet.no](https://designsystemet.no/no/best-practices/content-work/microtexts.md)
-- [Vanlige begreper på designsystemet.no](https://designsystemet.no/no/best-practices/content-work/terms.md)
-- [Ledetekster og spørsmål i skjema på designsystemet.no](https://designsystemet.no/no/best-practices/content-work/questions.md)
+I tillegg til Språkrådets råd skal du følge rådene på disse sidene. Les dem før du skriver eller redigerer:
+
+- [Skriveråd](https://designsystemet.no/no/best-practices/content-work/writing-advice.md)
+- [Skumlesing](https://designsystemet.no/no/best-practices/content-work/skim-reading.md)
+- [Tegnsetting i mikrotekster](https://designsystemet.no/no/best-practices/content-work/microtexts.md)
+- [Vanlige begreper](https://designsystemet.no/no/best-practices/content-work/terms.md), for ord på knapper og i navigasjon
+- [Ledetekster og spørsmål i skjema](https://designsystemet.no/no/best-practices/content-work/questions.md)
+
+Skriver du tekst i en komponent fra designsystemet, les også delen «Tekst» på komponentens side. Adressen er `https://designsystemet.no/no/components/docs/<komponent>/overview.md`, med komponentnavnet i små bokstaver og bindestrek mellom ordene, for eksempel [alert](https://designsystemet.no/no/components/docs/alert/overview.md) eller [error-summary](https://designsystemet.no/no/components/docs/error-summary/overview.md). Ikke alle komponenter har en slik del.
