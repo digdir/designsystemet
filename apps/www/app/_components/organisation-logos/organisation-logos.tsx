@@ -60,10 +60,6 @@ export const OrganisationLogos = ({
   const { i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'no';
 
-  const names = new Intl.ListFormat(i18n.language).format(
-    logos.map((logo) => organisations[logo][lang]),
-  );
-
   return (
     <figure className={classes.container}>
       <div className={classes.logos}>
@@ -71,15 +67,13 @@ export const OrganisationLogos = ({
           <img
             key={logo}
             src={`/img/logos/${logo}.svg`}
-            alt=''
+            alt={organisations[logo][lang]}
             width={organisations[logo].width}
           />
         ))}
       </div>
       <Paragraph asChild data-size='sm'>
-        <figcaption>
-          {caption}: {names}
-        </figcaption>
+        <figcaption>{caption}</figcaption>
       </Paragraph>
     </figure>
   );
