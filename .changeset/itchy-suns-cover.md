@@ -2,4 +2,4 @@
 "@digdir/designsystemet-web": patch
 ---
 
-**ToggleGroup**: Fixed Shift+Tab getting stuck in an overflowing toggle group in Firefox.
+**focusgroup**: Fixed Shift+Tab getting stuck in an focusgroup that scrolls in Firefox.
