@@ -12,8 +12,7 @@ Alt vi publiserer skal høres ut som én avsender, uansett hvem i teamet som har
 Reglene ligger i tre nivåer, og hver regel står bare ett sted:
 
 1. Klarspråk, som gjelder for alle: `apps/www/public/skills/klarsprak/SKILL.md`. Les den hver gang, før du skriver eller redigerer.
-2. Digdirs tekstregler.
-   <!-- Kommer i design.digdir.no. Legg inn adressen her når skillen er publisert. -->
+2. Digdirs tekstregler: https://design.digdir.no/skills/digdir-tekst/SKILL.md. Den viser videre til de sidene i Digdirs språkprofil du skal lese.
 3. Denne skillen, med det som bare gjelder designsystemet.no.
 
 Er nivåene uenige, går det mest spesifikke foran: denne skillen før Digdirs regler, og Digdirs regler før klarspråkskillen.
@@ -32,14 +31,8 @@ Følg arbeidsflyten i klarspråkskillen. Finn i tillegg ut hvilken teksttype sid
 ## Målform og språk
 
 - Sidene under `no/` er på bokmål eller nynorsk. 25 % av komponentdokumentasjonen på de norske sidene skal være på nynorsk.
-- Vi har ikke bestemt om vi bruker britisk eller amerikansk stavemåte. Følg den siden allerede bruker, og ikke bland på samme side.
 
 ## Navn og begreper
-
-### Navn
-
-- Digdir skrives Digdir, ikke DigDir eller DIGDIR.
-- Produktnavn vi bruker ofte: GitHub, Figma, React, Storybook, npm.
 
 ### Komponenter, props og kode
 
@@ -52,9 +45,9 @@ Følg arbeidsflyten i klarspråkskillen. Finn i tillegg ut hvilken teksttype sid
 
 ### Fagtermer
 
-Behold disse på engelsk: token, design tokens, props, story, popover, commit, branch, pull request, release, changeset.
+Behold disse på engelsk: token, design tokens, props, story, popover, changeset.
 
-Skriv disse på norsk: mørk modus, lys modus, skjermleser, komponentbibliotek, tilgjengelighet, avhengighet, oppgradering.
+Skriv disse på norsk: mørk modus, lys modus, skjermleser, komponentbibliotek.
 
 Med bindestrek: CSS-variabel, Figma-biblioteket, React-komponenten, `Button`-komponenten, PR-en.
 
