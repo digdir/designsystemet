@@ -18,7 +18,7 @@ Denne skillen har reglene for klart språk på norsk. De gjelder for alle som sk
 
 Klart språk gjør teksten lettere å forstå for alle. For offentlige organer er det også et krav: språkloven sier at de skal bruke klart og korrekt språk som er tilpasset mottakerne. Skillen følger Språkrådet:
 
-- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Delen «Klarspråk» under følger de generelle skriverådene deres.
+- [Språkrådets klarspråkråd](https://sprakradet.no/klarsprak/) gjelder all tekst. Delen «Klarspråk» under bygger på de generelle skriverådene deres, med noen tillegg.
 - Rettskrivingen følger [ordbøkene.no](https://ordbokene.no/), og tegnsetting og tall følger [Språkrådets skriveregler](https://sprakradet.no/sprakhjelp/Skriveregler/).
 - Det denne skillen ikke sier noe om, avgjør du etter Språkrådets råd.
 
@@ -40,14 +40,14 @@ Der Språkrådet og ordbøkene tillater flere former, velger ikke denne skillen 
 ### Lag orden i teksten
 
 - Start med det leseren trenger å vite eller gjøre. Bakgrunn og begrunnelse kommer etterpå.
-- Gi hvert avsnitt ett hovedpoeng. 3–4 setninger per avsnitt er nok.
+- Gi hvert avsnitt ett hovedpoeng.
 - Overskrifter sier hva delen handler om, gjerne som en hel setning. Den som bare leser overskriftene, skal forstå det viktigste.
 - Bare første ord og egennavn har stor forbokstav i overskrifter. Det gjelder også på engelsk.
 
 ### Lag klare setninger
 
-- Si én ting om gangen. Hold setningene korte, helst under 15 ord.
-- Skriv aktivt, så det er tydelig hvem som gjør hva: «Du får svar innen tre uker», ikke «Svar vil bli gitt innen tre uker».
+- Si én ting om gangen. Hold setningene korte, og del opp lange setninger.
+- Skriv aktivt når du kan, så det er tydelig hvem som gjør hva: «Du får svar innen tre uker», ikke «Svar vil bli gitt innen tre uker». Passiv er greit når det ikke er viktig hvem som gjør det.
 - Unngå substantivsyke. Se etter ord på -ing og -else med «av» etter: «foreta en behandling av søknaden» → «behandle søknaden».
 - Vær forsiktig med «ved» foran et substantiv: «ved innsending av skjemaet» → «når du sender inn skjemaet».
 - Sett verbet tidlig i setningen.
@@ -100,9 +100,9 @@ Både bokmål og nynorsk har ord som kan skrives på flere måter, for eksempel 
 
 ### Etterstilte pronomen
 
-Eiendomsordet kommer etter substantivet på norsk:
+Eiendomsordet står som regel etter substantivet på norsk. Sett det foran bare når du vil fremheve hvem noe tilhører.
 
-| Ikke skriv        | Skriv              |
+| I stedet for      | Skriv              |
 | ----------------- | ------------------ |
 | «din søknad»      | «søknaden din»     |
 | «din tjeneste»    | «tjenesten din»    |
@@ -118,9 +118,9 @@ Eiendomsordet kommer etter substantivet på norsk:
 ## Tegnsetting og tall
 
 - Bruk tankestrek med mellomrom på begge sider ved innskudd: «Pakken – som kom i går – var skadet.» Bruk den sparsomt, og varier med kolon, parentes eller en ny setning.
-- Bruk tankestrek uten mellomrom i tidsrom og intervaller: «2015–2016», «kl. 9–16», «mandag–fredag». Ikke skriv «fra kl. 9–16», men «fra kl. 9 til 16» eller «kl. 9–16».
+- Bruk tankestrek uten mellomrom i tidsrom og intervaller: «2015–2016», «kl. 9–16», «mandag–fredag». Ikke skriv «fra kl. 9–16», men «fra kl. 9 til kl. 16» eller «kl. 9–16».
 - Bruk kort tankestrek (–), ikke lang (—). Ikke bruk bindestrek (-) der det skal være tankestrek.
-- Anførselstegn er «» på norsk og “ ” på engelsk.
+- Anførselstegn er «» på norsk og “ ” på engelsk. Sitat inni et sitat får enkle anførselstegn: «Hvem sa ’det er for sent’?»
 - Del store tall i grupper på tre siffer med mellomrom: «2 500 000». Tall med fire siffer kan også skrives i ett: «2500».
 - Sett mellomrom mellom tallet og tegnet eller den forkortede enheten: «20 %», «10 kr», «§ 10».
 - Semikolon er en mellomting mellom punktum og komma. Det kan binde sammen to hovedsetninger som hører nær sammen, og skille ledd i lange oppramsinger. Ikke bruk det foran oppramsinger, sitater og punktlister. Ofte er punktum klarere.
@@ -212,7 +212,7 @@ Skriv heller:
 Nå kan du søke om støtte på nett. Du får svar innen tre uker.
 ```
 
-### Substantivsjuke og passiv
+### Substantivsyke og passiv
 
 ```text
 Ikke skriv:
