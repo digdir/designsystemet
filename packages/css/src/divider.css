@@ -8,6 +8,8 @@
   border-top-style: var(--dsc-divider-border-style);
   border-color: var(--dsc-divider-border-color);
   box-sizing: border-box;
+  /* biome-ignore lint/correctness/noUnknownProperty: Supported by Chrome and Edge */
+  interactivity: inert; /* Hide <hr> from screen readers */
   margin-block: 0.5em;
   width: 100%;
 }
