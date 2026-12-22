@@ -15,7 +15,7 @@ export default defineConfig({
   target: 'baseline-widely-available',
   dts: true,
   fixedExtension: false,
-  // react-types.d.ts imports './types', which must resolve to the emitted
+  // react-types.d.ts imports './types.js', which must resolve to the emitted
   // dist/esm/types.d.ts — so the copy lives inside dist/esm
   copy: [{ from: './src/react-types.d.ts', to: './dist/esm' }],
 });
