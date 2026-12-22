@@ -1,0 +1,15 @@
+{
+  // The code is bundled, so imports are resolved as a bundler does
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "declaration": false,
+    "sourceMap": false,
+    "incremental": false,
+    "lib": ["es2023"],
+    "types": ["node"]
+  },
+  "include": ["./src", "./tsdown.config.ts"]
+}

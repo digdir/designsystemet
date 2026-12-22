@@ -1,0 +1,102 @@
+{
+  "name": "designsystemet-vscode",
+  "displayName": "Designsystemet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Suggests class names, attributes, values and CSS variables from designsystemet.no",
+  "publisher": "digdir",
+  "author": "Designsystemet team",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digdir/designsystemet.git"
+  },
+  "homepage": "https://github.com/digdir/designsystemet/tree/main/packages/vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Designsystemet",
+      "properties": {
+        "designsystemet.manifest": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "markdownDescription": "Path to a manifest to use for all files, relative to the workspace folder. When empty, each file uses the closest `designsystemet.manifest.json` in or above its folder, then the manifest of the installed `@digdir/designsystemet-css`, then the one that comes with this extension."
+        },
+        "designsystemet.variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "window",
+          "markdownDescription": "CSS files to read the variables of your theme from, as paths or globs relative to the workspace folder. When empty, each file uses the CSS that the closest `designsystemet.config.json` has built, then the theme of the installed `@digdir/designsystemet-css`, then the one that comes with this extension."
+        },
+        "designsystemet.validate": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "Warn about values an attribute does not take on that component, and about deprecated attributes."
+        },
+        "designsystemet.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "html",
+            "javascript",
+            "javascriptreact",
+            "typescript",
+            "typescriptreact",
+            "vue",
+            "svelte",
+            "astro",
+            "mdx",
+            "php",
+            "blade",
+            "twig",
+            "handlebars",
+            "razor",
+            "erb",
+            "liquid",
+            "nunjucks",
+            "django-html",
+            "jinja-html",
+            "css",
+            "scss",
+            "sass",
+            "less",
+            "postcss"
+          ],
+          "scope": "window",
+          "markdownDescription": "The languages to give suggestions in, by their [language identifier](https://code.visualstudio.com/docs/languages/identifiers)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "types": "tsc --noEmit",
+    "test:vscode": "node ./tests/run.mjs"
+  },
+  "devDependencies": {
+    "@digdir/designsystemet-css": "workspace:*",
+    "@digdir/designsystemet-language-server": "workspace:*",
+    "@types/node": "24.19.4",
+    "@types/vscode": "1.82.0",
+    "@vscode/test-electron": "4.0.0",
+    "tsdown": "0.23.7",
+    "typescript": "6.0.3",
+    "vscode-languageclient": "9.0.1"
+  }
+}

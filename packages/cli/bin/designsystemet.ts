@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Argument, program } from '@commander-js/extra-typings';
@@ -6,6 +7,8 @@ import pc from 'picocolors';
 import * as R from 'ramda';
 import pkg from '../package.json' with { type: 'json' };
 import { checkAutomigrate } from '../src/automigrate.ts';
+import { createManifest } from '../src/manifest/create.ts';
+import { findLintFiles, formatLint, isLintOk, lintFiles } from '../src/manifest/lint.ts';
 import migrations from '../src/migrations/index.ts';
 import { parseConfig, validateConfig } from '../src/schemas/helpers.ts';
 import {
@@ -53,7 +56,10 @@ program
   // The root command and its subcommands share option names (e.g. --config, --skip-check),
   // so only parse root options before the subcommand, leaving the rest to the subcommand.
   .enablePositionalOptions();
-program.hook('preAction', () => console.log(figletAscii));
+// Not when the output is JSON, which is read by other programs
+program.hook('preAction', (_, command) => {
+  if (!('json' in command.opts() && command.opts().json)) console.log(figletAscii);
+});
 program.version(pkg.version, '-v, --version', 'Display version number').helpOption('-h, --help', 'Display help');
 
 program
@@ -273,6 +279,72 @@ program
       console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     }
+  });
+
+program
+  .command('manifest')
+  .description(
+    'Create a manifest of class names and attributes from a TypeScript type, as JSON Schema, for editor suggestions and lint rules.',
+  )
+  .argument('<file>', 'Path to the TypeScript file that exports the type')
+  .option('-t, --type <string>', 'Name of the exported type', 'Manifest')
+  .option('-o, --out <string>', 'Output path for the manifest', 'designsystemet.manifest.json')
+  .option('--tsconfig <string>', 'Path to tsconfig.json (defaults to the closest one above the file)')
+  .addOption(dryOption('Dry run - show manifest without writing file'))
+  .action(async (file, opts) => {
+    const { dry } = opts;
+    const outFile = path.resolve(opts.out);
+
+    dsfs.init({ dry, outdir: path.dirname(outFile) });
+
+    try {
+      const manifest = await createManifest({ file, type: opts.type, tsconfig: opts.tsconfig });
+      const manifestJson = JSON.stringify(manifest, null, 2);
+
+      if (dry) {
+        console.log();
+        console.log('Generated manifest (dry run):');
+        console.log(manifestJson);
+      }
+
+      await dsfs.mkdir(path.dirname(outFile));
+      await dsfs.writeFile(outFile, `${manifestJson}\n`);
+      if (!dry) console.log(`\n✅ Manifest written to ${pc.blue(outFile)}`);
+    } catch (error) {
+      console.error(pc.redBright('Error creating manifest:'));
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('lint')
+  .description(
+    'Check HTML and templates against the manifest: values an attribute does not take on that component, and deprecated attributes.',
+  )
+  .argument('[paths...]', 'Files, folders or globs to check (defaults to the current folder)')
+  .option(
+    '-m, --manifest <string>',
+    'Path to a manifest to use for all files (defaults to the closest designsystemet.manifest.json, then the one in @digdir/designsystemet-css)',
+  )
+  .option('--json', 'Print the result as JSON', false)
+  .action((paths, opts) => {
+    if (opts.manifest && !existsSync(opts.manifest)) {
+      console.error(pc.redBright(`Found no manifest at ${pc.blue(path.resolve(opts.manifest))}.`));
+      process.exit(1);
+    }
+
+    const files = findLintFiles(paths.length ? paths : ['.']);
+    const result = lintFiles(files, { manifest: opts.manifest });
+
+    if (paths.length && !files.length) {
+      console.error(pc.redBright(`Found no files at ${paths.join(', ')}.`));
+      process.exit(1);
+    }
+
+    console.log(opts.json ? JSON.stringify(result, null, 2) : formatLint(result));
+    // Not process.exit, which can end the process before a long result has gone through a pipe
+    process.exitCode = isLintOk(result) ? 0 : 1;
   });
 
 program

@@ -10,6 +10,7 @@
   "homepage": "https://github.com/digdir/designsystemet/tree/main/packages/css",
   "license": "MIT",
   "browser": "dist/src/index.css",
+  "types": "dist/types/manifest.d.ts",
   "exports": {
     "./theme": {
       "types": "./theme/types.d.ts",
@@ -18,13 +19,14 @@
     "./theme.css": "./dist/theme/designsystemet.css",
     "./theme/*": "./dist/theme/*",
     ".": {
-      "types": "./types.d.ts",
+      "types": "./dist/types/manifest.d.ts",
       "default": "./dist/src/index.css"
     },
     "./experimental_v2": {
       "types": "./types.d.ts",
       "default": "./dist/src/v2/index.css"
     },
+    "./manifest.json": "./dist/manifest.json",
     "./*": "./dist/src/*"
   },
   "files": [
@@ -49,7 +51,8 @@
     "digdir"
   ],
   "scripts": {
-    "build": "rimraf dist && postcss ./src/*.css --base . --dir ./dist && postcss ./theme/*.css --dir ./dist/theme && postcss ./src/v2/*.css --dir ./dist/src/v2"
+    "build": "rimraf dist && postcss ./src/*.css --base . --dir ./dist && postcss ./theme/*.css --dir ./dist/theme && postcss ./src/v2/*.css --dir ./dist/src/v2 && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ./scripts/build-manifest.ts && tsc -p tsconfig.manifest.json",
+    "types": "tsc --noEmit"
   },
   "dependencies": {
     "@digdir/designsystemet-types": "workspace:*"
@@ -61,6 +64,9 @@
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
     "postcss-nesting": "14.0.3",
-    "rimraf": "6.1.4"
+    "postcss-selector-parser": "7.2.1",
+    "rimraf": "6.1.4",
+    "ts-json-schema-generator": "2.10.0",
+    "typescript": "6.0.3"
   }
 }

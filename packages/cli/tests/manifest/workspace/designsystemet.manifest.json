@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "components": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "object",
+          "properties": {
+            "data-color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "enum": ["accent", "neutral", "danger"]
+                }
+              ],
+              "description": "The color used by the element and its descendants."
+            },
+            "data-size": {
+              "type": "string",
+              "enum": ["sm", "md", "lg"],
+              "description": "The size used by the element and its descendants.",
+              "default": "md"
+            },
+            "data-tooltip": {
+              "type": "string",
+              "description": "The text of a tooltip shown when the user hovers or focuses the element."
+            },
+            "class": {
+              "type": "string",
+              "const": "ds-button"
+            },
+            "data-variant": {
+              "type": "string",
+              "enum": ["primary", "secondary", "tertiary"],
+              "description": "The visual weight of the button.",
+              "default": "primary"
+            },
+            "data-icon": {
+              "type": "boolean",
+              "description": "Makes the button square, for a button with only an icon."
+            },
+            "data-wide": {
+              "type": "boolean",
+              "description": "Makes the button wide.",
+              "deprecated": "Use `data-fullwidth` instead."
+            },
+            "data-count": {
+              "type": "number",
+              "description": "How many items the button has."
+            }
+          },
+          "required": ["class"],
+          "additionalProperties": false,
+          "description": "A button, or a link that looks like a button."
+        },
+        "alert": {
+          "type": "object",
+          "properties": {
+            "data-color": {
+              "type": "string",
+              "enum": ["info", "danger"],
+              "description": "The severity of the alert.",
+              "default": "info"
+            },
+            "data-size": {
+              "type": "string",
+              "enum": ["sm", "md", "lg"],
+              "description": "The size used by the element and its descendants.",
+              "default": "md"
+            },
+            "data-tooltip": {
+              "type": "string",
+              "description": "The text of a tooltip shown when the user hovers or focuses the element."
+            },
+            "class": {
+              "type": "string",
+              "const": "ds-alert"
+            }
+          },
+          "required": ["class"],
+          "additionalProperties": false,
+          "description": "A message that gives the user important information."
+        },
+        "avatarStack": {
+          "type": "object",
+          "properties": {
+            "data-color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "enum": ["accent", "neutral", "danger"]
+                }
+              ],
+              "description": "The color used by the element and its descendants."
+            },
+            "data-size": {
+              "type": "string",
+              "enum": ["sm", "md", "lg"],
+              "description": "The size used by the element and its descendants.",
+              "default": "md"
+            },
+            "data-tooltip": {
+              "type": "string",
+              "description": "The text of a tooltip shown when the user hovers or focuses the element."
+            },
+            "class": {
+              "type": "string",
+              "const": "ds-avatar-stack"
+            },
+            "data-expandable": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "fixed"
+                }
+              ],
+              "description": "Lets the avatars spread out on hover."
+            }
+          },
+          "required": ["class"],
+          "additionalProperties": false,
+          "description": "A row of avatars."
+        },
+        "tooltip": {
+          "type": "object",
+          "properties": {
+            "data-tooltip": {
+              "type": "string"
+            },
+            "data-placement": {
+              "type": "string",
+              "enum": ["top", "bottom"],
+              "description": "Where the tooltip is placed.",
+              "default": "top"
+            }
+          },
+          "required": ["data-tooltip"],
+          "additionalProperties": false,
+          "description": "An element with a tooltip."
+        }
+      },
+      "required": ["button", "alert", "avatarStack", "tooltip"],
+      "additionalProperties": false
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "data-color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string",
+              "enum": ["accent", "neutral", "danger"]
+            }
+          ],
+          "description": "The color used by the element and its descendants."
+        },
+        "data-size": {
+          "type": "string",
+          "enum": ["sm", "md", "lg"],
+          "description": "The size used by the element and its descendants.",
+          "default": "md"
+        },
+        "data-tooltip": {
+          "type": "string",
+          "description": "The text of a tooltip shown when the user hovers or focuses the element."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Attributes that can be set on any element."
+    }
+  },
+  "required": ["components", "attributes"],
+  "additionalProperties": false,
+  "definitions": {}
+}

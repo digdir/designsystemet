@@ -1,0 +1,46 @@
+{
+  "name": "@digdir/designsystemet-language-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Language server that suggests class names, attributes and values from a manifest",
+  "author": "Designsystemet team",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digdir/designsystemet.git"
+  },
+  "homepage": "https://github.com/digdir/designsystemet/tree/main/packages/language-server",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "./dist/**"
+  ],
+  "bin": {
+    "designsystemet-language-server": "dist/bin/designsystemet-language-server.js"
+  },
+  "exports": {
+    "./server": {
+      "types": "./dist/src/server.d.ts",
+      "import": "./dist/src/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@digdir/designsystemet": "workspace:*",
+    "@types/node": "24.19.4",
+    "tsdown": "0.23.7",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.16"
+  }
+}

@@ -1,0 +1,5 @@
+# Only dist, package.json and README.md are part of the extension
+**
+!dist/**
+!package.json
+!README.md

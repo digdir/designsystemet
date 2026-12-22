@@ -1,0 +1,17 @@
+.submit {
+  composes: ds-button from global;
+  margin: 0;
+}
+
+/* .hidden { composes: ds-alert from global; } */
+.wideSubmit {
+  composes: submit;
+}
+
+.notice-box {
+  @composes ds-alert from '../alert.css';
+}
+
+.plain {
+  color: red;
+}

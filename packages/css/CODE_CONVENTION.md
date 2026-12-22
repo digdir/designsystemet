@@ -38,3 +38,16 @@
 - When using duplicate code, try to use `@composes`
 - When a certain DOM structure is needed, target for this structure. It should break if another structure is used.
 - Use `@media(hover: hover) and (pointer: fine)` to only get hover on devices that benefit from it
+
+## Manifest
+
+Each CSS file has a manifest file beside it, such as `button.manifest.ts` for `button.css`. It describes the class names and `data-*` attributes the CSS responds to as TypeScript interfaces with JSDoc, and is published as JSON Schema in `manifest.json` for editor suggestions and lint rules.
+
+- When you add, rename or remove a class name, a `data-*` attribute or one of its values, update the manifest file too. `pnpm test --project css` fails until the two agree.
+- A component is an interface with its class name as `class`, which extends `GlobalAttributes`. A new interface must be added to `src/manifest.ts`.
+- A component can narrow an attribute from `GlobalAttributes`, such as `data-color` on alert, by declaring it again with its own JSDoc.
+- Every interface and attribute needs a JSDoc description. Use `@default` for the value that applies when the attribute is not set, and `@deprecated` with what to use instead.
+- Use `boolean` for an attribute that is on when it is present, whatever its value.
+- When an attribute only has an effect with the JavaScript in `@digdir/designsystemet-web`, end its description with "Needs the JavaScript in \`@digdir/designsystemet-web\`."
+- Attributes that can be set on any element, such as `data-tooltip`, go in an interface of their own, which `GlobalAttributes` in `src/manifest.ts` extends.
+- Class names and attributes that are not meant to be written by hand are left out, and listed in `scripts/manifest.test.ts` instead.

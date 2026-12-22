@@ -135,3 +135,48 @@ npx @digdir/designsystemet generate-config-from-tokens --dir <path to design tok
 ```
 
 `--out` defaults to `designsystemet.config.json`. The generated config uses `output`, with the design tokens directory written relative to the config file. CSS and types are saved in `design-tokens-build` in the directory the command was run from, where `tokens build` saved them.
+
+#### Create a manifest of your own components
+
+`@digdir/designsystemet-css` describes its class names and attributes as TypeScript types, and as JSON Schema in `@digdir/designsystemet-css/manifest.json`. If you have changed or added components, describe yours as a type built from ours:
+
+```ts
+import type { Button, Components, Manifest, Override } from '@digdir/designsystemet-css';
+
+export type MyManifest = Override<
+  Manifest,
+  {
+    components: Override<
+      Omit<Components, 'chip'>,
+      {
+        /** Our button. */
+        button: Override<Button, { class: 'my-button' }>;
+      }
+    >;
+  }
+>;
+```
+
+Then create the JSON Schema of it:
+
+```sh
+npx @digdir/designsystemet manifest <path to file> --type MyManifest --out <path to manifest>
+```
+
+`--type` defaults to `Manifest` and `--out` to `designsystemet.manifest.json`. The file is read with the closest `tsconfig.json` above it, or the one given with `--tsconfig`.
+
+Use `Override<A, B>` to replace parts of a type and `Omit` to remove them. `A & B` does not replace: a property that is in both gets a type that nothing matches, and the command stops with an error.
+
+#### Check HTML and templates against the manifest
+
+```sh
+npx @digdir/designsystemet lint [paths...]
+```
+
+Reports values an attribute does not take on that component, such as `data-variant="big"` on a `ds-button`, and deprecated attributes. It exits with code 1 when a value is wrong, for use in CI. Deprecated attributes are listed, but do not fail the check.
+
+- Without paths it checks the HTML, JavaScript, TypeScript, Vue, Svelte, Astro and MDX files in the current folder, except in `node_modules`, `dist`, `build`, `coverage` and folders that start with a dot. A path can be a file, a folder or a glob.
+- Each file is checked with the closest `designsystemet.manifest.json` in or above its folder, then the manifest of the installed `@digdir/designsystemet-css`. Use `--manifest <path>` to check all files with one manifest.
+- `--json` prints the result as JSON.
+
+Only what is certain is reported. A value from an expression is not, and neither is an attribute the manifest does not know, as any `data-*` attribute is valid.

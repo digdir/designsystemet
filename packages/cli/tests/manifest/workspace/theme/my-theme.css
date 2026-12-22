@@ -1,0 +1,35 @@
+@charset "UTF-8";
+/* --ds-color-in-comment: red; */
+@layer ds.theme.color-scheme.light {
+:root, [data-color-scheme="light"] {
+  --ds-color-accent-base-default: #0062ba;
+  --ds-color-accent-text-default: rgb(0 40 80);
+}
+}
+
+@layer ds.theme.color-scheme.dark {
+[data-color-scheme="dark"] {
+  --ds-color-accent-base-default: #74a5e2;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme="auto"] {
+    --ds-color-accent-base-default: #74a5e2;
+  }
+}
+}
+
+@layer ds.theme.color {
+:root, [data-color="accent"] {
+  --ds-color-base-default: var(--ds-color-accent-base-default);
+}
+}
+
+@layer ds.theme.size {
+:root, [data-size] {
+  --ds-size: var(--ds-size--md);
+  --ds-size--md: var(--ds-size,);
+  --_ds-size-unit: 0.25rem;
+  --ds-size-4: calc(var(--_ds-size-unit) * 4);
+}
+}
