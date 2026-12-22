@@ -95,9 +95,9 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
     cats,
     descriptions: {
       Introduksjon:
-        'Designsystemet inneholder grunnleggende designelementer, mønstre, god praksis og kodede komponenter som gir verdi å dele på tvers av offentlig sektor.',
+        'Designsystemet.no inneholder grunnleggende designelementer, mønstre, god praksis og kodede komponenter som gir verdi å dele på tvers av offentlig sektor.',
       Designelementer:
-        'Stilene i designsystemet er grunnleggende designelementer som brukes i komponentene. De finnes i flere sett for ulike identiteter og ulike behov og situasjoner. For eksempel har vi et eget sett for kompakt visning, som kan være hensiktsmessig å bruke i verktøy eller admingrensesnitt.',
+        'Stilene i designsystemet.no er grunnleggende designelementer som brukes i komponentene. De finnes i flere sett for ulike identiteter og ulike behov og situasjoner. For eksempel har vi et eget sett for kompakt visning, som kan være hensiktsmessig å bruke i verktøy eller admingrensesnitt.',
       'For designere': 'Ressurser og veiledning relevant for designere',
       'For utviklere': 'Ressurser og veiledning relevant for utviklere',
     },

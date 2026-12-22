@@ -2,17 +2,17 @@ import colorMetadata from './no/color-metadata';
 
 export default {
   footer: {
-    about: 'Om designsystemet',
+    about: 'Om designsystemet.no',
     privacy: 'Personvernerklæring',
     accessibility: 'Tilgjengelighetserklæring',
     cookies: 'Administrer informasjonskapsler',
     slack: 'Bli med på Slack',
     description:
-      'Designsystemet er en felles verktøykasse med grunnleggende UI-komponenter, retningslinjer og mønstre du kan bruke når du utvikler digitale løsninger. Det er åpent og gratis for alle.',
+      'Designsystemet.no er en felles verktøykasse med grunnleggende UI-komponenter, retningslinjer og mønstre du kan bruke når du utvikler digitale løsninger. Det er åpent og gratis for alle.',
     'about-site': 'Om nettstedet',
     'contact-us': 'Kom i kontakt med oss',
-    copyright: 'Designsystemet',
-    'dpg-aria-label': 'Digital Public Goods Designsystemet side',
+    copyright: 'Designsystemet.no',
+    'dpg-aria-label': 'Digital Public Goods Designsystemet.no side',
   },
   header: {
     'home-link': 'Designsystem forside',
@@ -27,7 +27,7 @@ export default {
     search: 'Søk',
   },
   meta: {
-    'meta-cover': 'Designsystemet logo',
+    'meta-cover': 'Designsystemet.no logo',
   },
   'clipboard-button': {
     copy: 'Kopier',
