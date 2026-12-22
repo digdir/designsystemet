@@ -5,11 +5,10 @@
 }
 
 .ds-textfield__adornment {
-  color: var(--ds-color-text-muted);
-  background: var(--ds-color-surface-muted);
+  /* color: var(--ds-color-text-muted); */ /* TODO */
   padding: 9px var(--ds-size-4);
   border-radius: var(--ds-border-radius-md);
-  border: solid 1px var(--ds-color-border-muted);
+  border: solid 1px var(--ds-color-text-muted);
   box-sizing: border-box;
   display: inline-block;
 }
@@ -22,7 +21,7 @@
   width: 100%;
   appearance: none;
   padding: 0 var(--ds-size-3);
-  border: solid 1px var(--ds-color-border-muted);
+  border: solid 1px var(--ds-color-text-muted);
   background: var(--ds-color-surface-default);
   color: var(--ds-color-text-default);
   border-radius: var(--ds-border-radius-md);
@@ -33,7 +32,7 @@
 }
 
 .ds-textfield--readonly .ds-textfield__input {
-  background: var(--ds-color-surface-muted);
+  background: none;
   border-color: var(--ds-color-border-muted);
 }
 
@@ -113,8 +112,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ds-textfield__input:not(:focus-visible, :disabled, [aria-disabled]):hover {
-    border-color: var(--ds-color-border-strong);
-    box-shadow: inset 0 0 0 1px var(--ds-color-border-strong);
+    border-color: var(--ds-color-text-muted);
+    box-shadow: inset 0 0 0 1px var(--ds-color-text-muted);
   }
 }
 
@@ -262,7 +261,7 @@
 }
 
 .ds-combobox__input__wrapper.ds-combobox--readonly {
-  background: var(--ds-color-surface-muted);
+  background: none;
   border-color: var(--ds-color-border-muted);
 }
 
@@ -325,7 +324,7 @@
 }
 
 .ds-combobox__clear-button:not(:disabled):hover {
-  background-color: var(--ds-color-surface-muted);
+  background-color: var(--ds-color-surface-tinted);
 }
 
 .ds-combobox__disabled {
@@ -364,10 +363,6 @@
   outline: var(--dsc-focus-border-width) solid var(--ds-color-focus-outer);
   outline-offset: var(--dsc-focus-border-width);
   box-shadow: 0 0 0 var(--dsc-focus-border-width) var(--ds-color-focus-inner);
-}
-
-.ds-combobox__input__wrapper:focus-within:hover {
-  border-color: var(--ds-color-border-muted);
 }
 
 .ds-combobox__empty {
@@ -429,7 +424,7 @@
 .ds-combobox__option__icon-wrapper {
   width: var(--ds-size-6);
   aspect-ratio: 1 / 1;
-  border: 2px solid var(--ds-color-border-muted);
+  border: 2px solid var(--ds-color-text-muted);
   border-radius: var(--ds-border-radius-sm);
   background-color: var(--ds-color-surface-default);
   display: grid;
