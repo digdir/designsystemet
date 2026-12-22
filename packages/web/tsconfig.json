@@ -1,11 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": false,
-    "emitDeclarationOnly": true,
-    "outDir": "dist/esm",
-    "composite": true
+    "declaration": true
   },
-  "include": ["src/**/*", "package.json", "vitest-matchers.d.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*", "vitest-matchers.d.ts"]
 }

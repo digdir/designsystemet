@@ -35,7 +35,7 @@
     "build:plugin": "pnpm --filter figma-plugin... build",
     "watch:plugin": "pnpm --filter figma-plugin watch",
     "types": "pnpm -r types",
-    "types:scripts": "tsc -p scripts",
+    "types:scripts": "tsc -p scripts && tsc -p .changeset",
     "types:react": "pnpm --filter @digdir/designsystemet-react types",
     "version-packages": "changeset version && pnpm node scripts/group-changelogs.ts && pnpm build:types && pnpm build:cli && pnpm node scripts/sync-cli-schema.js && pnpm update:theme && git add . && (git commit -m \"group changelog, sync schema and tokens\" || true)",
     "publish-packages": "pnpm build && changeset publish",

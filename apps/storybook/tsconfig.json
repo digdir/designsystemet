@@ -1,16 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["../../packages/css/theme/types.d.ts"]
+    "types": [
+      "node",
+      "../../packages/css/theme/types.d.ts",
+      "../../packages/react/declarations.d.ts",
+      "../../packages/react/src/react-types.d.ts"
+    ]
   },
-  "include": [
-    ".",
-    "./.storybook/**/*",
-    "../../packages/css/postcss.config.js",
-    "../../vite.config.ts"
-  ],
-  "references": [
-    { "path": "../../packages/react/tsconfig.lib.json" },
-    { "path": "../../packages/react/tsconfig.stories.json" }
-  ]
+  "include": [".", "./.storybook/**/*"],
+  "exclude": ["dist"]
 }
