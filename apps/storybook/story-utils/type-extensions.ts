@@ -1,7 +1,3 @@
-/*
- * Not a `.d.ts` file, because `skipLibCheck` skips those. A type that doesn't exist
- * would then turn into `any`, and the parameters using it would not be checked.
- */
 import type { A11yParameters } from '@storybook/addon-a11y';
 import type { DocsTypes } from '@storybook/addon-docs';
 import type { CSSProperties } from 'react';
