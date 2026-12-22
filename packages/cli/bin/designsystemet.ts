@@ -48,7 +48,7 @@ const figletAscii = `
 
 program
   .name('designsystemet')
-  .description('CLI for working with Designsystemet')
+  .description('CLI for working with designsystemet.no')
   .showHelpAfterError()
   // The root command and its subcommands share option names (e.g. --config, --skip-check),
   // so only parse root options before the subcommand, leaving the rest to the subcommand.
@@ -57,7 +57,7 @@ program.hook('preAction', () => console.log(figletAscii));
 program.version(pkg.version, '-v, --version', 'Display version number').helpOption('-h, --help', 'Display help');
 
 program
-  .description('Run Designsystemet')
+  .description('Run designsystemet.no')
   .addOption(configOption())
   .addOption(dryOption())
   .addOption(verboseOption())
@@ -277,7 +277,7 @@ program
 
 program
   .command('migrate')
-  .description('run a Designsystemet migration')
+  .description('run a designsystemet.no migration')
   .addArgument(new Argument('[migration]', 'Available migrations').choices(Object.keys(migrations)))
   .option('-l --list', 'List available migrations')
   .option('-g --glob <glob>', 'Glob for files upon which to apply the migration', './**/*.(tsx|css)')

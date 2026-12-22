@@ -5,7 +5,7 @@ export type TailwindVersion = 'v3' | 'v4';
 
 /**
  * Usage banner prepended to the generated Tailwind file.
- * The `@layer` statement orders Tailwind's Preflight (`base`) before Designsystemet (`ds`),
+ * The `@layer` statement orders Tailwind's Preflight (`base`) before designsystemet.no (`ds`),
  * so it only takes effect when this file is imported before any other CSS.
  */
 const banner = `/*

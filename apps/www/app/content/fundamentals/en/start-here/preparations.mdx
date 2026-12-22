@@ -1,8 +1,8 @@
 ---
 title: Preparations
 sidebar_title: Preparations
-description: What to consider when adopting Designsystemet in your organisation and solutions.
-date: 2026-11-20
+description: What to consider when adopting designsystemet.no in your organisation and solutions.
+date: 2026-12-22
 category: Start here
 color: yellow
 icon: HikingTrailSignIcon
@@ -10,27 +10,27 @@ published: true
 order: 1
 ---
 
-Designsystemet is designed to be used together with your own visual profile. You define colours, sizes, typography, and other visual properties through your own theme. You can create the theme using the [Theme Builder](https://theme.designsystemet.no/). This gives you the freedom to use Designsystemet for everything from small internal tools to large public-facing services with strong visual identities. By using the foundational building blocks from Designsystemet, you can also build more complex components tailored to the specific needs of your solutions.
+Designsystemet.no is designed to be used together with your own visual profile. You define colours, sizes, typography, and other visual properties through your own theme. You can create the theme using the [Theme Builder](https://theme.designsystemet.no/). This gives you the freedom to use designsystemet.no for everything from small internal tools to large public-facing services with strong visual identities. By using the foundational building blocks from designsystemet.no, you can also build more complex components tailored to the specific needs of your solutions.
 
-Designsystemet works like a toolbox. You do not need to use everything. Pick the parts that give you a boost in your own setup. Some teams use only the token structure, some use the React library, some use the CSS library, some use `@digdir/designsystemet-web` together with their own styling, and some only follow the guidelines. You can also combine Designsystemet components with your own components, change or build on top of selected parts, and skip what does not fit your needs. You decide what provides the most value in your context.
+Designsystemet.no works like a toolbox. You do not need to use everything. Pick the parts that give you a boost in your own setup. Some teams use only the token structure, some use the React library, some use the CSS library, some use `@digdir/designsystemet-web` together with their own styling, and some only follow the guidelines. You can also combine designsystemet.no components with your own components, change or build on top of selected parts, and skip what does not fit your needs. You decide what provides the most value in your context.
 
-**When you discover bugs, gaps, or new needs**, you can create an [issue on GitHub](https://github.com/digdir/designsystemet/issues/new/choose) or contact us on [Slack](https://designsystemet.no/slack). You are also free to solve the need in your own solution; that is the fastest way forward. We still appreciate you reporting it, so we can make Designsystemet better for everyone.
+**When you discover bugs, gaps, or new needs**, you can create an [issue on GitHub](https://github.com/digdir/designsystemet/issues/new/choose) or contact us on [Slack](https://designsystemet.no/slack). You are also free to solve the need in your own solution; that is the fastest way forward. We still appreciate you reporting it, so we can make designsystemet.no better for everyone.
  
-Designsystemet can:
-- be [used directly in solutions](#use-designsystemet-directly-in-solutions)
-- be [used as the foundation for your own design system](#use-designsystemet-as-the-foundation-for-your-own-design-system)
+Designsystemet.no can:
+- be [used directly in solutions](#use-designsystemetno-directly-in-solutions)
+- be [used as the foundation for your own design system](#use-designsystemetno-as-the-foundation-for-your-own-design-system)
 
 <Image
   src='/img/fundamentals/start-here/preparations/lagvis-bruk.webp'
-  alt='Shows Designsystemet as a foundational layer. Your own visual profile sits on top. You can choose to use Designsystemet directly in solutions or build your own design system on top of it.'
+  alt='Shows designsystemet.no as a foundational layer. Your own visual profile sits on top. You can choose to use designsystemet.no directly in solutions or build your own design system on top of it.'
   boxShadow={false}
 />
 
 ---
 
-## Use Designsystemet directly in solutions
+## Use designsystemet.no directly in solutions
 
-Designsystemet can be used directly in your solutions by adopting the component library together with your own theme. This is the simplest way to get started and works well for trying out Designsystemet in smaller projects or for building simple pages and tools.
+Designsystemet.no can be used directly in your solutions by adopting the component library together with your own theme. This is the simplest way to get started and works well for trying out designsystemet.no in smaller projects or for building simple pages and tools.
 
 How to get started:
 - Start by [building your theme](/en/fundamentals/start-here/own-theme) and store it in a repository.
@@ -41,15 +41,15 @@ How to get started:
 
 ---
 
-## Use Designsystemet as the foundation for your own design system
+## Use designsystemet.no as the foundation for your own design system
 
-The advantage of this approach is that you can reuse the underlying structure and all the foundational components, while offering your own more unique components as part of your design system. Establishing a design system requires an investment, but the ongoing maintenance effort is significantly reduced when you do not have to manage all the foundational elements yourself. With Designsystemet as a foundation, you can extend where needed and limit where it provides value. Examples of design systems built on top of designsystemet.no can be found at [The Norwegian Directorate for Education and Training](https://github.com/Utdanningsdirektoratet/designsystem) and [The Norwegian Food Safety Authority](http://design.mattilsynet.no/).
+The advantage of this approach is that you can reuse the underlying structure and all the foundational components, while offering your own more unique components as part of your design system. Establishing a design system requires an investment, but the ongoing maintenance effort is significantly reduced when you do not have to manage all the foundational elements yourself. With designsystemet.no as a foundation, you can extend where needed and limit where it provides value. Examples of design systems built on top of designsystemet.no can be found at [The Norwegian Directorate for Education and Training](https://github.com/Utdanningsdirektoratet/designsystem) and [The Norwegian Food Safety Authority](http://design.mattilsynet.no/).
 
 To succeed, you need:
 - A dedicated designer and frontend developer who can set up and maintain the design system.
 - A shared understanding across the organisation that a design system is a product that requires continuous work and is never “finished”. If you are considering building your own, you should ensure a clear commitment to maintaining it over time.
 
-Below we describe a recommended approach based on experience from organisations that have already built their own systems on top of Designsystemet.
+Below we describe a recommended approach based on experience from organisations that have already built their own systems on top of designsystemet.no.
 
 ### Theme
 Start by establishing the theme to be used in code and Figma. The theme defines colours, typography, spacing, and other visual properties. The [Theme Builder](/en/fundamentals/start-here/own-theme) helps you create a semantic token structure, which you can adapt to your visual profile.
@@ -57,24 +57,24 @@ Start by establishing the theme to be used in code and Figma. The theme defines 
 ### Code
 A recommended model is:
  
-- Use Designsystemet as a dependency.
+- Use designsystemet.no as a dependency.
 - Apply your own adaptations as configuration on top, not as replacements.  
 - Avoid copying component code into your own repository unless it is necessary.
 
-This allows upgrades to Designsystemet to be applied directly through version updates, while your own styling and configuration are preserved automatically. It reduces the risk of merge conflicts and makes maintenance easier.
+This allows upgrades to designsystemet.no to be applied directly through version updates, while your own styling and configuration are preserved automatically. It reduces the risk of merge conflicts and makes maintenance easier.
 
 To avoid making the rollout too extensive for the organisation, it is a good idea to launch components gradually and expand over time.
 
 ### Figma
-Designsystemet is shared as a [community file in Figma](https://www.figma.com/community/file/1322138390374166141/designsystemet-core-ui-kit). It is copied into your environment and becomes the starting point for your own library.
+Designsystemet.no is shared as a [community file in Figma](https://www.figma.com/community/file/1322138390374166141/designsystemet-core-ui-kit). It is copied into your environment and becomes the starting point for your own library.
 
 Be aware that:
 - There is no direct technical link back to the original file. New versions of the community file cannot be merged automatically.  
 - Any changes you want to adopt must be transferred manually. In practice, this happens infrequently and is manageable, especially if you have made limited visual customisations.
 
 A recommended practice is to:
-- Publish your own Figma library based on Designsystemet. Place your own components in the same library, but clearly label what is custom.
-- Retain the token structure from Designsystemet for colours, typography, spacing, radius, and semantics. Use tokens when building new components.
+- Publish your own Figma library based on designsystemet.no. Place your own components in the same library, but clearly label what is custom.
+- Retain the token structure from designsystemet.no for colours, typography, spacing, radius, and semantics. Use tokens when building new components.
 - Make visual adaptations based on your needs. Document what you have changed so updates are easy to understand over time.
 - Remove any variants you do not want to be used in the organisation.
 
@@ -86,16 +86,16 @@ Many teams choose to:
 - Establish their own documentation for custom components, adaptations, and guidelines, and extend it with pr
 
 ### Updates
-Designsystemet is continuously developed, and new versions are published with bug fixes and improvements. We do not publish breaking changes in stable APIs. Functionality marked with `EXPERIMENTAL_` is under development and may include breaking changes.
+Designsystemet.no is continuously developed, and new versions are published with bug fixes and improvements. We do not publish breaking changes in stable APIs. Functionality marked with `EXPERIMENTAL_` is under development and may include breaking changes.
 
-When you use Designsystemet as a dependency, you should still update regularly and in a controlled way in your own solution.
+When you use designsystemet.no as a dependency, you should still update regularly and in a controlled way in your own solution.
 
 Follow the [changelog](/en/changelog) to see what has changed in the code packages. For larger changes, we also publish information on designsystemet.no, so you can more easily assess what is relevant for your solution.
 
-When you build your own design system on top of Designsystemet, you should test updates against your own documentation, Figma file, and codebase before rolling them out. For Figma-specific updates, you can read more about how to [get updates from Figma](/en/fundamentals/figma/get-updates).
+When you build your own design system on top of designsystemet.no, you should test updates against your own documentation, Figma file, and codebase before rolling them out. For Figma-specific updates, you can read more about how to [get updates from Figma](/en/fundamentals/figma/get-updates).
 
 ### In short
-- Use Designsystemet as a foundation, not a finished façade.
+- Use designsystemet.no as a foundation, not a finished façade.
 - Wrap it in your own Figma libraries and code packages.
 - Build on it where you need to.
 - Apply constraints where they add value.

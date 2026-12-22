@@ -5,20 +5,20 @@ declare global {
   namespace React {
     interface HTMLAttributes<T> {
       /**
-       * Use `data-size` to change the size for descendant Designsystemet components and variables.
+       * Use `data-size` to change the size for descendant designsystemet.no components and variables.
        *
        * Select from predefined sizes or define your own size.
        */
       'data-size'?: DefaultProps['data-size'];
       /**
-       * Use `data-color` to change the color for descendant Designsystemet components and variables.
+       * Use `data-color` to change the color for descendant designsystemet.no components and variables.
        *
        * Select from predefined colors and colors defined using theme.designsystemet.no.
        * @link https://theme.designsystemet.no
        */
       'data-color'?: DefaultProps['data-color'];
       /**
-       * Use `data-color-scheme` to change the color scheme for descendant Designsystemet components. Select from predefined color schemes.
+       * Use `data-color-scheme` to change the color scheme for descendant designsystemet.no components. Select from predefined color schemes.
        * - `'light'`: Use the light color scheme.
        * - `'dark'`: Use the dark color scheme.
        * - `'auto'`: Automatically select the color scheme based on system preferences.

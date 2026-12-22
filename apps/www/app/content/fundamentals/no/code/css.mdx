@@ -1,7 +1,7 @@
 ---
 title: CSS
 description: Kom i gang med CSS, layers, dataattributter og hjelpeklasser.
-date: 2026-12-10
+date: 2026-12-22
 category: Kode
 color: blue
 icon: CodeIcon
@@ -27,7 +27,7 @@ Dette gjør du ved å først legge reseten din i en layer, og så sortere denne 
 ```
 
 ## Data attributter
-Designsystemet tilbyr flere dataattributter for å styre temaet til komponentene og verdiene i CSS-variabler.
+Designsystemet.no tilbyr flere dataattributter for å styre temaet til komponentene og verdiene i CSS-variabler.
 Dataattributtene kan settes på et hvilket som helst HTML-element, og CSS-variablene de setter, arves automatisk av underliggende elementer.
 
 ### `data-size`
@@ -57,7 +57,7 @@ Brukes til å endre typografien på komponentene. Mulige verdier er `primary` og
 Et vanlig bruksområde for denne attributten er når du ønsker en monospace font på tabeller.
 
 Hvilken typografi som er tilknyttet `primary` eller `secondary` må defineres i teamet, ved hjelp av [Tokens Studio](https://tokens.studio/)
-(med Designsystemet design-tokens) eller [Temabyggeren](https://theme.designsystemet.no/).
+(med designsystemet.no design-tokens) eller [Temabyggeren](https://theme.designsystemet.no/).
 
 Dersom du skal bruke denne attributten må du huske å definere `font-family` til å bruke `--ds-font-family` CSS variabelen.
 Dette kan løses ved å f.eks bruke [attribute selector](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors) i CSS.
@@ -84,13 +84,13 @@ Skjuler et element visuelt mens det fortsatt er tilgjengelig for skjermlesere.
 Bevarer utseende, inkludert bakgrunnsfarge, i print.
 
 ### `ds-focus` / `ds-focus--inset`
-Legger til Designsystemets fokusring rundt elementet _når det får fokus med tastaturnavigering_ (`:focus-visible`).
+Legger til designsystemet.no sin fokusring rundt elementet _når det får fokus med tastaturnavigering_ (`:focus-visible`).
 
 ### `ds-focus--within`
-Legger til Designsystemets fokusring rundt elementet _når det eller et av elementene inni har fokus_ (`:focus-within`). Fokusringer på elementene inni skjules, så bare den ytre ringen vises.
+Legger til designsystemet.no sin fokusring rundt elementet _når det eller et av elementene inni har fokus_ (`:focus-within`). Fokusringer på elementene inni skjules, så bare den ytre ringen vises.
 
 ### `ds-focus--visible` / `ds-focus--visible--inset`
-Statiske "alltid på" klasser som legger til Designsystemets fokusring rundt elementet. <span className='ds-focus--visible'>Eksempel.</span>
+Statiske "alltid på" klasser som legger til designsystemet.no sin fokusring rundt elementet. <span className='ds-focus--visible'>Eksempel.</span>
 
 ### `ds-focus--hide`
 Skjuler fokusringen på elementet. Bruk den når et forelderelement viser fokusringen i stedet, så brukeren ikke ser to ringer.
@@ -105,8 +105,8 @@ For eksempel en egen komponent som viser fokusringen rundt hele komponenten når
 
 ## Tailwind CSS
 
-Designsystemets [kommandolinjeverktøy](/no/fundamentals/code/cli-config) kan generere en Tailwind-temafil ved siden av den vanlige tema-CSS-en,
-slik at Tailwind sine utilities bruker Designsystemets design tokens i stedet for Tailwind sine standardskalaer.
+Designsystemet.no sitt [kommandolinjeverktøy](/no/fundamentals/code/cli-config) kan generere en Tailwind-temafil ved siden av den vanlige tema-CSS-en,
+slik at Tailwind sine utilities bruker designsystemet.no sine design tokens i stedet for Tailwind sine standardskalaer.
 
 Temafilen genereres ikke som standard. Sett `tailwind` på `css`-outputen i konfigurasjonsfilen din til Tailwind-versjonen du bruker, `"v4"` eller `"v3"`.
 For hver `<tema>.css` får du da også en `<tema>.tailwind.css`.
@@ -119,7 +119,7 @@ For hver `<tema>.css` får du da også en `<tema>.tailwind.css`.
 
 ### Legg temaet inn i Tailwind
 
-Importer Tailwind-temafilen først, deretter Designsystemets CSS, og `tailwindcss` til slutt.
+Importer Tailwind-temafilen først, deretter designsystemet.no sin CSS, og `tailwindcss` til slutt.
 Temafilen starter med `@layer base, tailwind-base, ds;`, som legger [Preflight](https://tailwindcss.com/docs/preflight) før komponentene våre, slik at den ikke overstyrer dem.
 Bruk `@import '…'` og ikke `@import url('…')`, siden Tailwind bare samler importer skrevet som vanlige strenger.
 

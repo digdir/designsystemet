@@ -1,18 +1,18 @@
 # @digdir/designsystemet
 
-CLI and tooling for Designsystemet
+CLI and tooling for designsystemet.no
 
 Use `--help` for available commands and options
 
-Read the Designsystemet [README](https://github.com/digdir/designsystemet) to get started.
+Read the designsystemet.no [README](https://github.com/digdir/designsystemet) to get started.
 
 
 ## Usage
 
-Use `npx @digdir/designsystemet` to create CSS for use with Designsystemet, based on a [config file](#using-a-config-file). It can also create type declarations and design tokens.
+Use `npx @digdir/designsystemet` to create CSS for use with designsystemet.no, based on a [config file](#using-a-config-file). It can also create type declarations and design tokens.
 
 This allows you to define themes including custom colors, font-family, and border-radius.
-We recommend using the [Designsystemet theme builder](https://theme.designsystemet.no/) for generating a valid config.
+We recommend using the [designsystemet.no theme builder](https://theme.designsystemet.no/) for generating a valid config.
 
 | Option | Description |
 | ------ | ----------- |

@@ -25,7 +25,7 @@ import {
 } from '../utils/utils';
 
 if (isBrowser() && !isSupported() && !isPolyfilled()) {
-  polyfillPopover({ layerName: 'ds.base' }); // Load popover polyfill in the ds.base CSS layer to keep cascade order consistent with Designsystemet layers.
+  polyfillPopover({ layerName: 'ds.base' }); // Load popover polyfill in the ds.base CSS layer to keep cascade order consistent with designsystemet.no layers.
 }
 
 // NOTE:

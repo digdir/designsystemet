@@ -29,7 +29,7 @@
 
 ## Get started
 
-`@digdir/designsystemet-web` provides framework-independent behaviour for Designsystemet components.
+`@digdir/designsystemet-web` provides framework-independent behaviour for designsystemet.no components.
 It can be used together with `@digdir/designsystemet-css`, with your own CSS, or as a smaller enhancement layer in an existing setup.
 
 We recommend importing the whole package when you want all web components, observers and polyfills available globally.
@@ -43,13 +43,13 @@ See our [documentation](https://designsystemet.no/en/fundamentals/code/setup) an
 
 ### Pick the parts you need
 
-Designsystemet packages are meant to be used like a toolbox. You can use the full package, or only the parts that speed up your project.
+Designsystemet.no packages are meant to be used like a toolbox. You can use the full package, or only the parts that speed up your project.
 
 For example, you can:
 
 - use `@digdir/designsystemet-web` without `@digdir/designsystemet-css` if you already have your own styling
 - use `@digdir/designsystemet-css` without `@digdir/designsystemet-web` if you only need styles and handle interactivity yourself
-- combine some Designsystemet components with your own components
+- combine some designsystemet.no components with your own components
 - build on top of the package where it helps, and skip the parts that do not fit your setup
 
 ### Individual imports

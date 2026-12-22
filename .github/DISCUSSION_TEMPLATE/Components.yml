@@ -4,7 +4,7 @@ body:
     attributes:
       value: |
         ### Takk for at du bidrar med å dokumentere behovet for en ny komponent 🎉
-        Alle komponenter vil vurderes om de er generiske nok til at de implementeres i designsystemet.
+        Alle komponenter vil vurderes om de er generiske nok til at de implementeres i designsystemet.no.
         Du kan lese mer om hvordan dette vurderes på [bidra med design](https://www.designsystemet.no/grunnleggende/for-designere/bidra-i-figma)
   - type: textarea
     id: description

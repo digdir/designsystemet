@@ -13,7 +13,7 @@ All types of contributions are encouraged and valued. Please make sure to read t
 ## Code of Conduct
 
 This project and everyone participating in it is governed by the
-[Designsystemet Code of Conduct](./CODE_OF_CONDUCT.md).
+[designsystemet.no Code of Conduct](./CODE_OF_CONDUCT.md).
 By participating, you are expected to uphold this code. Please report unacceptable behavior
 to <designsystem@digdir.no>.
 

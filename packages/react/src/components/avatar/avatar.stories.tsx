@@ -202,7 +202,7 @@ export const AsButton = meta.story(() => (
 
 export const SlotAndInitials = meta.story(() => (
   <>
-    <Avatar aria-label='DS Designsystemet' asChild>
+    <Avatar aria-label='DS designsystemet.no' asChild>
       <button type='button'>DS</button>
     </Avatar>
     <Avatar aria-label='0 notifications' asChild>

@@ -7,13 +7,13 @@ export type Placement = FloatingUIPlacement | 'none';
 
 export type DefaultProps = {
   /**
-   * Use `data-size` to change the size for descendant Designsystemet components and variables.
+   * Use `data-size` to change the size for descendant designsystemet.no components and variables.
    *
    * Select from predefined sizes or define your own size.
    */
   'data-size'?: Size | (string & {});
   /**
-   * Use `data-color` to change the color for descendant Designsystemet components and variables.
+   * Use `data-color` to change the color for descendant designsystemet.no components and variables.
    *
    * Select from predefined colors and colors defined using theme.designsystemet.no.
    * @link https://theme.designsystemet.no

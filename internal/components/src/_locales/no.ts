@@ -12,7 +12,7 @@ export default {
     'about-site': 'Om nettstedet',
     'contact-us': 'Kom i kontakt med oss',
     copyright: 'Designsystemet.no',
-    'dpg-aria-label': 'Digital Public Goods Designsystemet.no side',
+    'dpg-aria-label': 'Digital Public Goods designsystemet.no side',
   },
   header: {
     'home-link': 'Designsystem forside',

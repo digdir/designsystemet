@@ -1,3 +1,3 @@
 # `@web/themebuilder`
 
-Themebuilder for Designsystemet, hosted on [theme.designsystemet.no](https://theme.designsystemet.no).
+Themebuilder for designsystemet.no, hosted on [theme.designsystemet.no](https://theme.designsystemet.no).

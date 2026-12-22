@@ -5,7 +5,7 @@ import { create } from 'storybook/theming';
  * Currently most of these properties only support hex/rgba and not var() or light-dark()
  * */
 export default create({
-  brandTitle: 'Designsystemet',
+  brandTitle: 'Designsystemet.no',
   brandImage: 'logo_designsystemet.svg',
   fontBase: '"Inter", sans-serif',
   base: 'light',

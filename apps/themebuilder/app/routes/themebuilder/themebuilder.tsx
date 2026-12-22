@@ -52,7 +52,7 @@ export const meta: Route.MetaFunction = ({ loaderData }: Route.MetaArgs) => {
     loaderData?.metadata ??
     generateMetadata({
       title: 'Theme Builder',
-      description: 'Build your own theme for Designsystemet',
+      description: 'Build your own theme for designsystemet.no',
     })
   );
 };

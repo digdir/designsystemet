@@ -16,7 +16,7 @@ export function NotificationsView({
         Notifications
       </Heading>
       {alerts.map((notification, index) => (
-        // Notification.kind maps onto Designsystemet severity colors; 'error' is 'danger' there.
+        // Notification.kind maps onto designsystemet.no severity colors; 'error' is 'danger' there.
         <Alert
           key={index}
           data-color={

@@ -414,7 +414,7 @@ export const ClickToNavigate = () => {
         <EXPERIMENTAL_Suggestion.Clear />
         <EXPERIMENTAL_Suggestion.List>
           <EXPERIMENTAL_Suggestion.Option value='https://www.designsystemet.no/'>
-            Designsystemet
+            Designsystemet.no
           </EXPERIMENTAL_Suggestion.Option>
           <EXPERIMENTAL_Suggestion.Option value='https://www.digdir.no/'>
             Digdir
@@ -443,7 +443,7 @@ export const ClickToNavigateEn = () => {
         <EXPERIMENTAL_Suggestion.Clear />
         <EXPERIMENTAL_Suggestion.List>
           <EXPERIMENTAL_Suggestion.Option value='https://www.designsystemet.no/'>
-            Designsystemet
+            Designsystemet.no
           </EXPERIMENTAL_Suggestion.Option>
           <EXPERIMENTAL_Suggestion.Option value='https://www.digdir.no/'>
             Digdir

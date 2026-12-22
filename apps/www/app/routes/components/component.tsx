@@ -211,7 +211,7 @@ export const meta = ({ loaderData, location }: Route.MetaArgs) => {
   if (!loaderData?.linkMetadata)
     return [
       {
-        title: 'Designsystemet',
+        title: 'Designsystemet.no',
       },
     ];
   return withMetaImage(loaderData.linkMetadata, location.pathname);

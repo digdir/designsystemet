@@ -1,11 +1,11 @@
-// This file defines public types used in the Designsystemet
+// This file defines public types used in the designsystemet.no
 
 // EmptyObject implementation from https://github.com/sindresorhus/type-fest/blob/main/source/empty-object.d.ts
 declare const emptyObjectSymbol: unique symbol;
 type EmptyObject = { [emptyObjectSymbol]?: never };
 
 /**
- * Base interface for available colors in Designsystemet.
+ * Base interface for available colors in designsystemet.no.
  * The CLI will generate augmentations of this interface to allow
  * type safety of custom color names.
  */
@@ -22,7 +22,7 @@ export interface SeverityColorDefinitions {}
 type ColorWithFallback<T> = ColorDefinitions extends EmptyObject ? string : T;
 
 /**
- * Represents the available severity colors for the Designsystemet variables.
+ * Represents the available severity colors for the designsystemet.no variables.
  * These are predefined colors that can be used to indicate different levels of severity.
  *  - `'info'`: Use the info color.
  *  - `'success'`: Use the success color.
@@ -31,7 +31,7 @@ type ColorWithFallback<T> = ColorDefinitions extends EmptyObject ? string : T;
  */
 export type SeverityColors = ColorWithFallback<keyof SeverityColorDefinitions>;
 /**
- * Represents the available color options for the Designsystemet variables.
+ * Represents the available color options for the designsystemet.no variables.
  *
  * These are augmented based on your theme configuration.
  *
@@ -39,14 +39,14 @@ export type SeverityColors = ColorWithFallback<keyof SeverityColorDefinitions>;
  */
 export type Color = ColorWithFallback<keyof ColorDefinitions>;
 /**
- * Represents the recommended size options for the Designsystemet variables.
+ * Represents the recommended size options for the designsystemet.no variables.
  * - `'sm'`: Use the small size.
  * - `'md'`: Use the medium size.
  * - `'lg'`: Use the large size.
  */
 export type Size = 'sm' | 'md' | 'lg';
 /**
- * Represents the available color scheme options for the Designsystemet variables.
+ * Represents the available color scheme options for the designsystemet.no variables.
  * - `'light'`: Use the light color scheme.
  * - `'dark'`: Use the dark color scheme.
  * - `'auto'`: Automatically select the color scheme based on system preferences.

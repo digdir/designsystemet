@@ -1,13 +1,13 @@
 # @digdir/designsystemet-css
 
-CSS implementation of the Designsystemet components
+CSS implementation of the designsystemet.no components
 
 - Uses [@layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) `ds`
   - Import it before your theme, so the order of our layers (`@layer ds`) is set first.
 - Use this with your theme generated with `npx @digdir/designsystemet` or from [Themebuilder](https://theme.designsystemet.no/)
   - Alternative you can use a default starter theme under `/theme`.
 
-Read the Designsystemet [README](https://github.com/digdir/designsystemet) to get started.
+Read the designsystemet.no [README](https://github.com/digdir/designsystemet) to get started.
 
 See our [CSS documentation](https://designsystemet.no/en/fundamentals/code/css) and [patterns](https://designsystemet.no/en/patterns) for more guidance. Pages are also available as Markdown by appending `.md` to the URL or requesting `Accept: text/markdown`.
 

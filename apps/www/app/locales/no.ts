@@ -76,7 +76,7 @@ export default {
     tag: 'Bloggen',
     title: 'Bloggen',
     description:
-      'Her finner du historier, erfaringer og oppdateringer fra Designsystemet.no. Et sted for å lære av hverandre og holde deg oppdatert. Du kan abonnere på bloggen gjennom <0>RSS</0> eller <1>Atom</1>',
+      'Her finner du historier, erfaringer og oppdateringer fra designsystemet.no. Et sted for å lære av hverandre og holde deg oppdatert. Du kan abonnere på bloggen gjennom <0>RSS</0> eller <1>Atom</1>',
     write: {
       title: 'Vil du skrive for bloggen?',
       description:
@@ -216,12 +216,12 @@ export default {
   fundamentals: {
     title: 'Kom i gang',
     description:
-      'Lær mer om Designsystemet, de grunnleggende designelementene, og hvordan du kommer i gang som designer eller utvikler.',
+      'Lær mer om designsystemet.no, de grunnleggende designelementene, og hvordan du kommer i gang som designer eller utvikler.',
   },
   intro: {
     title: 'Introduksjon',
     description:
-      'Designsystemet løser felles utfordringer i utvikling av digitale tjenester gjennom gjenbruk, samarbeid og støtte for universell utforming.',
+      'Designsystemet.no løser felles utfordringer i utvikling av digitale tjenester gjennom gjenbruk, samarbeid og støtte for universell utforming.',
   },
   mdx: {
     error: {

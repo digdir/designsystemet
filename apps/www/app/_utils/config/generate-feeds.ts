@@ -48,7 +48,7 @@ export async function generateFeeds(lang: string): Promise<void> {
     const rssOutput = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
-  <title>${escapeXml(title)} - Designsystemet</title>
+  <title>${escapeXml(title)} - designsystemet.no</title>
   <description>${escapeXml(description)}</description>
   <link>${escapeXml(siteUrl)}</link>
   <language>${lang}</language>
@@ -80,7 +80,7 @@ ${searchTerms.map((term) => `      <category>${escapeXml(term.trim())}</category
 
     const atomOutput = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>${escapeXml(title)} - Designsystemet</title>
+  <title>${escapeXml(title)} - designsystemet.no</title>
   <subtitle>${escapeXml(description)}</subtitle>
   <link href="${escapeXml(siteUrl)}" />
   <link rel="self" href="${escapeXml(atomPath)}" />

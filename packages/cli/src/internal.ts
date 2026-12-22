@@ -1,5 +1,5 @@
 /**
- * The single entry other Designsystemet apps and packages import from (`@digdir/designsystemet/internal`).
+ * The single entry other designsystemet.no apps and packages import from (`@digdir/designsystemet/internal`).
  * The CLI itself is used through its binary; nothing here is a stable public API.
  */
 

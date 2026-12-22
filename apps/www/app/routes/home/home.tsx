@@ -118,7 +118,7 @@ export const meta: Route.MetaFunction = ({ loaderData }: Route.MetaArgs) => {
   if (!loaderData) {
     return [
       {
-        title: 'Designsystemet',
+        title: 'Designsystemet.no',
       },
     ];
   }

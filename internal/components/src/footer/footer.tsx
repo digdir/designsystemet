@@ -3,7 +3,7 @@ import cl from 'clsx/lite';
 import { forwardRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RRLink } from '../link';
-import { DsFullNeutralLogo } from '../logos/designsystemet';
+import { DsFullLogo } from '../logos/designsystemet';
 import { DpgBadgeWhite } from '../logos/dpg';
 import classes from './footer.module.css';
 
@@ -50,7 +50,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
     <footer ref={ref} className={cl(classes.footer, className)} {...rest}>
       <div className={classes.container}>
         <div>
-          <DsFullNeutralLogo className={classes.logo} />
+          <DsFullLogo className={classes.logo} />
           <Paragraph
             data-size='sm'
             variant='long'

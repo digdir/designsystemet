@@ -50,7 +50,7 @@ export const meta: Route.MetaFunction = ({
   loaderData,
   location,
 }: Route.MetaArgs) => {
-  if (!loaderData) return [{ title: 'Designsystemet' }];
+  if (!loaderData) return [{ title: 'Designsystemet.no' }];
   return withMetaImage(loaderData.metadata, location.pathname);
 };
 

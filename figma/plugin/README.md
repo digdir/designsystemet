@@ -1,6 +1,6 @@
-# Designsystemet Figma plugin
+# Designsystemet.no Figma plugin
 
-Imports a Designsystemet config, e.g. from [the theme builder](https://theme.designsystemet.no), into a Figma file as variable collections, variables, text styles and effect styles.
+Imports a designsystemet.no config, e.g. from [the theme builder](https://theme.designsystemet.no), into a Figma file as variable collections, variables, text styles and effect styles.
 
 ## What an import does
 
@@ -44,7 +44,7 @@ Other scripts, run in this folder:
 
 - [src/plugin](./src/plugin): runs in Figma and reads and writes the file. [code.ts](./src/plugin/code.ts) handles the messages from the UI.
   - [import](./src/plugin/import): builds tokens from the config with the CLI, and writes them to the file.
-- [src/ui](./src/ui): the plugin window, in React with Designsystemet. It's built into one HTML file, as Figma requires.
+- [src/ui](./src/ui): the plugin window, in React with designsystemet.no. It's built into one HTML file, as Figma requires.
 - [src/types.ts](./src/types.ts): the messages between the UI and the plugin.
 
 ## Testing in Figma

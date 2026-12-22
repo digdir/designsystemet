@@ -23,7 +23,7 @@ export const loader = async ({ params: { lang } }: Route.LoaderArgs) => {
 };
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
-  if (!loaderData) return [{ title: 'Designsystemet' }];
+  if (!loaderData) return [{ title: 'Designsystemet.no' }];
   return generateMetadata({
     ...loaderData.metadata,
     pathname: location.pathname,

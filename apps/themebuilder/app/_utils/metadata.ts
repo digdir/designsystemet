@@ -8,7 +8,7 @@ export const generateMetadata = ({
   const image = '/img/designsystemet-meta.png';
   return [
     {
-      title: `${title} - Designsystemet`,
+      title: `${title} - designsystemet.no`,
     },
     {
       name: 'description',

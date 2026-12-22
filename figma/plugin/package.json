@@ -3,8 +3,8 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Designsystemet Figma plugin",
-  "author": "Designsystemet team",
+  "description": "Designsystemet.no Figma plugin",
+  "author": "Designsystemet.no team",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/digdir/designsystemet.git"

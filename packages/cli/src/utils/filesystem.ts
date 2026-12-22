@@ -283,7 +283,7 @@ class FileSystem {
 }
 
 /**
- * An abstraction of Node's file system API and helper functions for Designsystemet CLI interaction with the file system.
+ * An abstraction of Node's file system API and helper functions for designsystemet.no CLI interaction with the file system.
  *
  * Allows dry-running destructive operations, logging and store relevant file system state.
  */

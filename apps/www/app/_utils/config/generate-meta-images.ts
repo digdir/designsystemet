@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import satori from 'satori';
 import sharp from 'sharp';
-import { DsFullLogo } from '../../_components/logos/designsystemet';
+import { DsFullLogo } from '@internal/components/src/logos/designsystemet';
 import { defaultCoverImagePath, getMetaImagePath } from '../metadata';
 
 /* @TODO: Dont use hardcoded colors, @mimarz has an idea here later on */
@@ -84,7 +84,7 @@ export async function generateMetaImages(paths: string[], clientDir: string) {
         title:
           index
             .querySelector('meta[property="og:title"]')
-            ?.getAttribute('content') ?? 'Designsystemet',
+            ?.getAttribute('content') ?? 'Designsystemet.no',
         ...palette,
         artwork: `data:image/png;base64,${artwork.toString('base64')}`,
         logo: {

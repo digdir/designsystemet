@@ -21,7 +21,7 @@ Faglig innhold, som du ikke endrer uten å spørre, er her også kode og hva en 
 
 ## Du, vi og brukerne
 
-- «Du» er leseren: designeren, utvikleren eller innholdsdesigneren som bruker designsystemet.
+- «Du» er leseren: designeren, utvikleren eller innholdsdesigneren som bruker designsystemet.no.
 - «Vi» er teamet bak designsystemet.no.
 - «Brukerne» er de som bruker tjenestene leseren lager. Omtal dem i flertall: brukere, brukerne, de.
 - Ikke skriv «brukeren» når du mener leseren.
@@ -89,7 +89,7 @@ Fanen er for utviklere. Hold den kort og nær koden, og ikke forklar grunnleggen
 **Tilgjengelighet**
 
 - `## Dette må du sjekke selv`: det leseren må sjekke selv for at komponenten skal bli tilgjengelig. Skill punktene med `<Divider/>`.
-- Andre overskrifter bare når komponenten trenger dem, for eksempel `## Test med tastatur`, `## Designsystemet ivaretar`, `## Annen relevant informasjon` eller `## Kjente mangler`.
+- Andre overskrifter bare når komponenten trenger dem, for eksempel `## Test med tastatur`, `## Designsystemet.no ivaretar`, `## Annen relevant informasjon` eller `## Kjente mangler`.
 
 Tabellen er et godt eksempel: `apps/www/app/content/components/table/no/accessibility.mdx`.
 

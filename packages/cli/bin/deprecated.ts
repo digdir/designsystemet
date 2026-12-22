@@ -49,7 +49,7 @@ export function makeTokenCommands({ createDesignTokens, buildCss }: TokenCommand
 
   tokenCmd
     .command('build')
-    .description('[deprecated] Build Designsystemet tokens')
+    .description('[deprecated] Build designsystemet.no tokens')
     .option('-t, --tokens <string>', `Path to ${pc.blue('design-tokens')}`, DEFAULT_TOKENS_CREATE_DIR)
     .option(
       '-o, --out-dir <string>',
@@ -80,7 +80,7 @@ export function makeTokenCommands({ createDesignTokens, buildCss }: TokenCommand
 
   tokenCmd
     .command('create')
-    .description('[deprecated] Create Designsystemet tokens')
+    .description('[deprecated] Create designsystemet.no tokens')
     .addOption(configOption())
     .option(`--${cliOptions.clean} [boolean]`, 'Clean output directory before creating tokens', parseBoolean, false)
     .addOption(dryOption(`Dry run for created ${pc.blue('design-tokens')}`))

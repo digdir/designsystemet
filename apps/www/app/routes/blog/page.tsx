@@ -56,7 +56,7 @@ export const meta = ({ loaderData }: Route.MetaArgs) => {
   if (!loaderData)
     return [
       {
-        title: 'Designsystemet',
+        title: 'Designsystemet.no',
       },
     ];
   const {
