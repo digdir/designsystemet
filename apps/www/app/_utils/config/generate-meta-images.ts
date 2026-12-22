@@ -177,18 +177,6 @@ export async function generateMetaImages(paths: string[], clientDir: string) {
             objectFit: 'contain',
           },
         }),
-        createElement(
-          'div',
-          {
-            style: {
-              fontSize: 36,
-              position: 'absolute',
-              left: 60,
-              bottom: 60,
-            },
-          },
-          'designsystemet.no',
-        ),
       ),
       { width: 1200, height: 630, fonts },
     );
