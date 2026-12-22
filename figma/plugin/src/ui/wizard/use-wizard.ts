@@ -152,7 +152,7 @@ export function useWizard({
               error: `Couldn’t check the file: ${msg.message ?? 'Unknown error'}`,
             });
           } else if ((msg.blockers ?? []).length > 0) {
-            update({ screen: back, error: (msg.blockers ?? []).join(' ') });
+            update({ screen: back, error: msg.blockers });
           } else {
             update({
               plan: {

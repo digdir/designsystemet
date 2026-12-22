@@ -1,4 +1,4 @@
-import type { ImportChange, MigrationSummary } from '../../types';
+import type { Blocker, ImportChange, MigrationSummary } from '../../types';
 import type { Progress } from './progress/progress';
 import type { StepId, WizardScope } from './steps';
 
@@ -35,7 +35,7 @@ export type State = {
   progress: Progress | null;
   result: Result | null;
   /** Why the last plan couldn't be made, shown on the step it was made from. */
-  error?: string;
+  error?: string | Blocker[];
   /** Shown with the preview, e.g. that the file changed since the last one. */
   notice?: string;
   /** The only migration due was chosen for the user, so the list was skipped. Going back shows it. */

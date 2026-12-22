@@ -2,14 +2,13 @@ import {
   Button,
   Field,
   Label,
-  Link,
   Paragraph,
   Textarea,
   ValidationMessage,
 } from '@digdir/designsystemet-react';
 import { UploadIcon } from '@navikt/aksel-icons';
 import { type ChangeEvent, type ClipboardEvent, useState } from 'react';
-import { postToPlugin } from '../../lib/plugin-messages';
+import { ExternalLink } from '../../lib/external-link';
 import classes from './import.module.css';
 
 const THEME_BUILDER_URL = 'https://theme.designsystemet.no';
@@ -92,17 +91,9 @@ export function ImportView({
       <Field className={classes.upload}>
         <Field.Description className={classes.intro}>
           Get your config from{' '}
-          <Link
-            data-color='accent'
-            href={THEME_BUILDER_URL}
-            onClick={(event) => {
-              // Links in the plugin UI can't open the browser, so the plugin opens it with figma.openExternal.
-              event.preventDefault();
-              postToPlugin('open-external', { url: THEME_BUILDER_URL });
-            }}
-          >
+          <ExternalLink href={THEME_BUILDER_URL}>
             theme.designsystemet.no
-          </Link>
+          </ExternalLink>
           , and upload the file.
         </Field.Description>
         {/* A label styled as a button opens the file picker, and shows focus when the hidden input has it. */}

@@ -87,6 +87,43 @@ describe('the import session', () => {
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
   }, 20000);
 
+  it('is blocked by the colors from before version 1.17, and changes nothing', async () => {
+    const collection =
+      fake.api.variables.createVariableCollection('Main color');
+    fake.api.variables.createVariable(
+      'color/main/background-default',
+      collection,
+      'COLOR',
+    );
+
+    // With a migration too, as it needs the import. It isn't planned.
+    await handlePlan({
+      type: 'plan',
+      requestId: 1,
+      config: config(),
+      migrationIds: ['muted-colors'],
+    });
+
+    expect(last('plan-result')).toMatchObject({
+      status: 'success',
+      blockers: [
+        { message: expect.stringContaining('from before version 1.17') },
+      ],
+      changes: [],
+    });
+    expect(last('plan-result')?.migrations).toBeUndefined();
+
+    await handleApply({ type: 'apply', requestId: 2, planId: '1' });
+
+    expect(last('apply-result')).toMatchObject({
+      status: 'error',
+      message: expect.stringContaining('from before version 1.17'),
+    });
+    expect(fake.collections.map(({ name }) => name)).toEqual(['Main color']);
+    expect(fake.variables).toHaveLength(1);
+    expect(saveVersionHistoryAsync).not.toHaveBeenCalled();
+  });
+
   it('is blocked by fonts that aren’t in Figma, and saves no version', async () => {
     await handlePlan({
       type: 'plan',
@@ -95,7 +132,11 @@ describe('the import session', () => {
     });
 
     expect(last('plan-result')?.blockers).toEqual([
-      expect.stringContaining('Font not available in Figma: Comic Sans'),
+      {
+        message: expect.stringContaining(
+          'Font not available in Figma: Comic Sans',
+        ),
+      },
     ]);
 
     await handleApply({ type: 'apply', requestId: 2, planId: '1' });

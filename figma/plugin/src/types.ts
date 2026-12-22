@@ -24,6 +24,13 @@ type Progress = {
   note?: string;
 };
 
+/** Why an import can't run, and what to do about it. */
+export type Blocker = {
+  message: string;
+  /** The part of the message that's a link, e.g. to a guide. */
+  link?: { text: string; url: string };
+};
+
 // Plugin -> UI: the plan, or why it couldn't be made.
 type PlanResult = {
   type: 'plan-result';
@@ -33,7 +40,7 @@ type PlanResult = {
   planId?: string;
   message?: string;
   /** For an import: why it can't run, e.g. fonts that aren't in Figma. Then it can't be applied. */
-  blockers?: string[];
+  blockers?: Blocker[];
   /** For an import: what will be skipped, e.g. tokens that couldn't be resolved. */
   warnings?: string[];
   /** For an import: what the user made that it keeps, though it isn't in the config. Information, not warnings. */

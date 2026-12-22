@@ -1,6 +1,7 @@
-import { Alert, Heading } from '@digdir/designsystemet-react';
-import type { MigrationSummary } from '../../../types';
+import { Heading } from '@digdir/designsystemet-react';
+import type { Blocker, MigrationSummary } from '../../../types';
 import shared from '../../components/shared.module.css';
+import { ErrorAlert } from '../error-alert';
 import { MigrationSummaryView, NotFound } from '../migrations/migrations';
 import { WizardPart } from '../part/part';
 import type { Result } from '../types';
@@ -19,7 +20,7 @@ export function LogStep({
   imported: boolean;
   showTimings: boolean;
   /** Why trying again couldn't plan, if it couldn't. */
-  error?: string;
+  error?: string | Blocker[];
 }): React.JSX.Element {
   const importLog = (
     <ImportLogView
@@ -31,7 +32,7 @@ export function LogStep({
   );
   return (
     <>
-      {error && <Alert data-color='danger'>{error}</Alert>}
+      {error && <ErrorAlert error={error} />}
       <Heading level={2} data-size='sm'>
         {result.failed ? 'The update stopped' : 'What changed'}
       </Heading>

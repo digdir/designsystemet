@@ -4,7 +4,8 @@ import {
   Heading,
   Paragraph,
 } from '@digdir/designsystemet-react';
-import type { Unfinished } from '../../types';
+import type { Blocker, Unfinished } from '../../types';
+import { ErrorAlert } from './error-alert';
 import { formatDate } from './steps';
 import classes from './wizard.module.css';
 
@@ -21,7 +22,7 @@ export function StepHeader({
   /** Only on the first step. */
   unfinished?: Unfinished;
   onDismissUnfinished: () => void;
-  error?: string;
+  error?: string | Blocker[];
 }): React.JSX.Element {
   return (
     <>
@@ -35,7 +36,7 @@ export function StepHeader({
           onDismiss={onDismissUnfinished}
         />
       )}
-      {error && <Alert data-color='danger'>{error}</Alert>}
+      {error && <ErrorAlert error={error} />}
     </>
   );
 }

@@ -259,7 +259,7 @@ async function applyImportSession(
     postMessage('apply-result', {
       requestId,
       status: 'error',
-      message: current.plan.blockers.join('\n'),
+      message: current.plan.blockers.map(({ message }) => message).join('\n'),
       warnings: log.warnings,
     });
     return;

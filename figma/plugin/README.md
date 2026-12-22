@@ -26,6 +26,7 @@ An import makes the file match the config:
 - Deletes modes, variables and styles from earlier imports that are no longer in the config. What the import creates is marked with plugin data, so items added by hand are kept unless an import adopts them by updating an item with a matching name; items renamed or duplicated after an import are also kept (see [ownership.ts](./src/plugin/import/file/ownership.ts)).
 - Keeps modes, variables and styles the user made that aren't in the config, and lists them in the log. Removing them is a question the wizard doesn't show; see above.
 - Leaves other collections and styles alone.
+- Reads configs from before a theme's colors became one list, with `main` and `support`, as if they were updated (see [create-token-model.ts](./src/plugin/import/tokens/create-token-model.ts)).
 
 The Color collection has a mode per color, and its colors are always the config's: the UI kit's colors are examples. So every mode there counts as the import's, also the UI kit's and ones made by hand. The config's first color is the first mode, as layers without a Color mode get the first one, as in the CSS. Otherwise a file could end up with neutral as its default color. The other colors keep their place, and new ones are added at the end. Figma can't move a mode, so:
 
@@ -41,6 +42,7 @@ The plugin explains this and Migrate to users in [the about view](./src/ui/about
 - Each theme, color scheme and size is a mode, and Figma limits how many modes a collection can have depending on the plan.
 - Text and effect styles can't have modes, so they get the values of the first theme, in the light color scheme.
 - The fonts in the config must be available in Figma. The import stops before writing anything if one isn't.
+- A file with the colors from before version 1.17 of the UI kit, in Main color and Support color, must be updated first. The import would add a Color collection that no component uses, so it stops before writing anything, and links to the [migration guide](https://designsystemet.no/no/blog/migrate-simpler-color) (see [old-colors.ts](./src/plugin/import/file/old-colors.ts)). The guide uses the [Designsystemet migration helper](https://www.figma.com/community/plugin/1641069372132680632/designsystemet-migration-helper), and the import replaces its export from Token Studio: **Rename variables** in the helper, the import, and then **Run migration** in the helper.
 
 ## Migrations
 

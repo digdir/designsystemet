@@ -1,6 +1,7 @@
-import { Heading, Link, List, Paragraph } from '@digdir/designsystemet-react';
+import { Heading, List, Paragraph } from '@digdir/designsystemet-react';
+import { COLOR_MIGRATION_GUIDE_URL } from '../../links';
 import layout from '../layout.module.css';
-import { postToPlugin } from '../lib/plugin-messages';
+import { ExternalLink } from '../lib/external-link';
 import classes from './about.module.css';
 
 const SLACK_URL = 'https://www.designsystemet.no/slack';
@@ -94,6 +95,15 @@ export function AboutView(): React.JSX.Element {
             can have depends on your Figma plan. See{' '}
             <ExternalLink href={FIGMA_PRICING_URL}>Figma’s plans</ExternalLink>.
           </List.Item>
+          <List.Item>
+            If your file has the collections Main color and Support color, from
+            before version 1.17 of the UI kit, the import stops. Follow the{' '}
+            <ExternalLink href={COLOR_MIGRATION_GUIDE_URL}>
+              migration guide
+            </ExternalLink>{' '}
+            to update them, but for step 3 import your config here instead of
+            using Token Studio.
+          </List.Item>
         </AboutGroup>
       </section>
 
@@ -162,27 +172,5 @@ function AboutGroup({
       </Heading>
       <ListOf>{children}</ListOf>
     </div>
-  );
-}
-
-// The plugin has no network access, so links are opened by Figma in the browser.
-function ExternalLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}): React.JSX.Element {
-  return (
-    <Link
-      data-color='accent'
-      href={href}
-      onClick={(event) => {
-        event.preventDefault();
-        postToPlugin('open-external', { url: href });
-      }}
-    >
-      {children}
-    </Link>
   );
 }

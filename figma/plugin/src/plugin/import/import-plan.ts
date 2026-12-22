@@ -1,10 +1,12 @@
 // An import, planned from the file as read and the config's token model, without changing anything. The plan can be
 // previewed as the log the import will have, and applied by importToFigma.
 
+import type { Blocker } from '../../types';
 import type { Pause } from '../engine/pause';
 import type { Decisions, Question } from '../engine/questions';
 import { createRefs } from '../engine/refs';
 import type { FileState } from './file/file-state';
+import { oldColorsBlocker } from './file/old-colors';
 import { createImportLog, type ImportLog } from './log';
 import {
   type EffectStylePlan,
@@ -34,8 +36,8 @@ import {
 export type ImportPlan = {
   /** The file as it was read for the plan. */
   file: FileState;
-  /** Why the import can't run, e.g. fonts that aren't in Figma. Checked before anything is written. */
-  blockers: string[];
+  /** Why the import can't run: old colors, or fonts that aren't in Figma. Checked before anything is written. */
+  blockers: Blocker[];
   /** From reading the config, e.g. tokens that couldn't be resolved. */
   warnings: string[];
   variables: VariablePlan;
@@ -81,7 +83,10 @@ export function planImport(
 
   return {
     file,
-    blockers: missingFonts ? [missingFonts] : [],
+    blockers: [
+      oldColorsBlocker(file.variables),
+      missingFonts === null ? null : { message: missingFonts },
+    ].filter((blocker) => blocker !== null),
     warnings: specLog.warnings,
     variables,
     textStyles,

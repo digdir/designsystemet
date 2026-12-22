@@ -296,7 +296,10 @@ describe('planImport', () => {
     );
 
     expect(planImport(model, await readFileState(noPause)).blockers).toEqual([
-      'Font not available in Figma: Comic Sans. Install or enable the font, or change font-family in the config, then import again.',
+      {
+        message:
+          'Font not available in Figma: Comic Sans. Install or enable the font, or change font-family in the config, then import again.',
+      },
     ]);
     await expect(importToFigma(model)).rejects.toThrow(
       'Font not available in Figma: Comic Sans',

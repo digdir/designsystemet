@@ -51,7 +51,7 @@ export async function applyImport(
 }> {
   // Before anything is written, so the file isn't left half-imported.
   if (plan.blockers.length > 0) {
-    throw new Error(plan.blockers.join('\n'));
+    throw new Error(plan.blockers.map(({ message }) => message).join('\n'));
   }
   log.warnings.push(...plan.warnings);
   const fontCache = createFontCache(plan.file.fonts);
