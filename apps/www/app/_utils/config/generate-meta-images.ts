@@ -1,12 +1,12 @@
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DsFullLogo } from '@internal/components/src/logos/designsystemet';
 import { parse } from 'node-html-parser';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import satori from 'satori';
 import sharp from 'sharp';
-import { DsFullLogo } from '@internal/components/src/logos/designsystemet';
 import { defaultCoverImagePath, getMetaImagePath } from '../metadata';
 
 /* @TODO: Dont use hardcoded colors, @mimarz has an idea here later on */
