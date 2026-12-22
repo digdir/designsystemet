@@ -10,13 +10,7 @@ export type SearchIndexItem = {
   description: string;
   content: string;
   url: string;
-  type:
-    | 'intro'
-    | 'component'
-    | 'blog'
-    | 'fundamentals'
-    | 'best-practices'
-    | 'patterns';
+  type: 'intro' | 'component' | 'blog' | 'fundamentals' | 'patterns';
   lang: 'en' | 'no';
   keywords: string;
 };
@@ -322,43 +316,6 @@ function indexFundamentals(): SearchIndexItem[] {
 }
 
 /**
- * Build search index for best practices
- */
-function indexBestPractices(): SearchIndexItem[] {
-  const items: SearchIndexItem[] = [];
-  const bestPracticesPath = join(basePath, 'best-practices');
-
-  for (const lang of ['en', 'no'] as const) {
-    const langPath = join(bestPracticesPath, lang);
-    const mdxFiles = findMdxFiles(langPath);
-
-    for (const { path, relativePath } of mdxFiles) {
-      try {
-        const content = readFileSync(path, 'utf-8');
-        const frontmatter = extractFrontmatter(content);
-
-        const slug = relativePath.replace('.mdx', '').replace(/\\/g, '/');
-
-        items.push({
-          id: `best-practices-${lang}-${slug}`,
-          title: frontmatter.title || slug.split('/').pop() || slug,
-          description: frontmatter.description || '',
-          content: stripMdxSyntax(content),
-          url: `/${lang}/best-practices/${slug}`,
-          type: 'best-practices',
-          lang,
-          keywords: frontmatter.search_terms || '',
-        });
-      } catch {
-        // Skip files we can't read
-      }
-    }
-  }
-
-  return items;
-}
-
-/**
  * Build search index for patterns
  */
 function indexPatterns(): SearchIndexItem[] {
@@ -424,7 +381,6 @@ export function buildSearchIndex(): SearchIndex {
     ...indexIntro(),
     ...indexBlog(),
     ...indexFundamentals(),
-    ...indexBestPractices(),
     ...indexPatterns(),
     ...indexChangelog(),
   ];
@@ -450,7 +406,6 @@ export function searchIndex(
     intro: 1.0,
     fundamentals: 1.0,
     patterns: 1.0,
-    'best-practices': 1.0,
     blog: 0.3,
   };
 

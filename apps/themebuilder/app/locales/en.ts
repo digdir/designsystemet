@@ -8,7 +8,6 @@ export default {
   navigation: {
     intro: 'Intro',
     fundamentals: 'Get Started',
-    'best-practices': 'Best Practices',
     patterns: 'Patterns',
     blog: 'Blog',
     components: 'Components',

@@ -7,7 +7,7 @@ description: Repo-wide conventions for designsystemet.no — the project name in
 
 ## Writing
 
-- The project is called designsystemet.no in prose, not Designsystemet.
+- The project is called designsystemet.no in prose, not Designsystemet. This does not apply to `author:` in the frontmatter of blog posts, which picks the avatars.
 
 ## Pull requests
 

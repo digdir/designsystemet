@@ -148,7 +148,6 @@ export default {
   navigation: {
     intro: 'Intro',
     fundamentals: 'Kom i gang',
-    'best-practices': 'God praksis',
     patterns: 'Mønstre',
     blog: 'Blogg',
     components: 'Komponenter',
@@ -205,14 +204,14 @@ export default {
     accessibility: 'Tilgjengelighet',
   },
   patterns: {
-    meta: {
-      title: 'Mønstre',
-      description:
-        'Mønstre er retningslinjer og anbefalinger for hvordan interaksjon og gjentagende brukeroppgaver skal løses. Når de samme mønstrene brukes på tvers, skaper vi gjenkjennelighet i tjenestene.',
-    },
-    title: 'Mønstre',
+    title: 'Mønstre og god praksis',
     description:
-      'Mønstre er retningslinjer og anbefalinger for hvordan interaksjon og gjentagende brukeroppgaver skal løses. Når de samme mønstrene brukes på tvers, skaper vi gjenkjennelighet i tjenestene.',
+      'Mønstre er retningslinjer og anbefalinger for hvordan interaksjon og gjentagende brukeroppgaver skal løses. Felles mønstre gjør det lettere for brukere som har gjort noe ett sted, å kjenne igjen og forstå hvordan det skal gjøres et annet sted.',
+    collaboration: {
+      text: 'Slik samarbeider vi om mønstre',
+      url: '/no/intro/collaboration#3-tverretatlig-mønster-samarbeid',
+    },
+    suggest: 'Foreslå nytt mønster (GitHub)',
   },
   fundamentals: {
     title: 'Kom i gang',
@@ -223,13 +222,6 @@ export default {
     title: 'Introduksjon',
     description:
       'Designsystemet løser felles utfordringer i utvikling av digitale tjenester gjennom gjenbruk, samarbeid og støtte for universell utforming.',
-  },
-  'best-practices': {
-    title: 'God praksis',
-    description:
-      'Her deler vi god praksis med hverandre. Råd og veiledning som kan bidra til å lage bedre helhetlige tjenester samles her.',
-    back: 'Tilbake',
-    'breadcrumbs-label': 'Du er her:',
   },
   mdx: {
     error: {
@@ -314,7 +306,6 @@ export default {
       component: 'Komponent',
       blog: 'Bloggen',
       fundamentals: 'Kom i gang',
-      'best-practices': 'God praksis',
       patterns: 'Mønstre',
     },
     suggestions: {

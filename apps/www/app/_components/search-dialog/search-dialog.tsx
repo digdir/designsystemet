@@ -13,7 +13,6 @@ import { useDebounceCallback } from '@internal/components';
 import {
   ComponentFillIcon,
   FileSearchIcon,
-  HandShakeHeartIcon,
   HexagonGridIcon,
   InformationIcon,
   NewspaperIcon,
@@ -159,12 +158,6 @@ export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
           {t('search.type.fundamentals')}
         </>
       ),
-      'best-practices': (
-        <>
-          <HandShakeHeartIcon aria-hidden='true' />
-          {t('search.type.best-practices')}
-        </>
-      ),
       patterns: (
         <>
           <HexagonGridIcon aria-hidden='true' />
@@ -180,7 +173,6 @@ export const SearchDialog = ({ open, onClose, lang }: SearchDialogProps) => {
       component: 'brand3',
       blog: 'success',
       fundamentals: 'brand2',
-      'best-practices': 'brand1',
       patterns: 'brand1',
     };
     return labels[type] || 'neutral';
