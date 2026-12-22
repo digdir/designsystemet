@@ -254,10 +254,9 @@ Lagre
 
 I tillegg til Språkrådets råd skal du følge rådene på disse sidene. Les dem før du skriver eller redigerer:
 
-- [Skriveråd](https://designsystemet.no/no/best-practices/content-work/writing-advice.md)
-- [Skumlesing](https://designsystemet.no/no/best-practices/content-work/skim-reading.md)
-- [Tegnsetting i mikrotekster](https://designsystemet.no/no/best-practices/content-work/microtexts.md)
-- [Vanlige begreper](https://designsystemet.no/no/best-practices/content-work/terms.md), for ord på knapper og i navigasjon
-- [Ledetekster og spørsmål i skjema](https://designsystemet.no/no/best-practices/content-work/questions.md)
+- [Skriveråd](https://designsystemet.no/no/patterns/writing-advice.md)
+- [Tegnsetting i mikrotekster](https://designsystemet.no/no/patterns/microtexts.md)
+- [Vanlige begreper](https://designsystemet.no/no/patterns/terms.md), for ord på knapper og i navigasjon
+- [Ledetekster og spørsmål i skjema](https://designsystemet.no/no/patterns/questions.md)
 
 Skriver du tekst i en komponent fra designsystemet, les også delen «Tekst» på komponentens side. Adressen er `https://designsystemet.no/no/components/docs/<komponent>/overview.md`, med komponentnavnet i små bokstaver og bindestrek mellom ordene, for eksempel [alert](https://designsystemet.no/no/components/docs/alert/overview.md) eller [error-summary](https://designsystemet.no/no/components/docs/error-summary/overview.md). Ikke alle komponenter har en slik del.

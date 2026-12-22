@@ -110,10 +110,6 @@ export const loader = async ({ params, request }: Route.LoaderArgs) => {
       href: `/${lang}/patterns`,
     },
     {
-      name: 'navigation.best-practices',
-      href: `/${lang}/best-practices`,
-    },
-    {
       name: 'navigation.blog',
       href: `/${lang}/blog`,
     },

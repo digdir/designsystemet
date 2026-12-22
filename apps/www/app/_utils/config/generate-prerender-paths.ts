@@ -13,7 +13,6 @@ const SECTIONS_WITH_INDEX_ROUTES = [
   'components',
   'blog',
   'fundamentals',
-  'best-practices',
 ] as const;
 
 const COMPONENT_PAGE_TYPES = ['overview', 'code', 'accessibility'] as const;
