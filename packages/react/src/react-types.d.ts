@@ -1,5 +1,5 @@
 import type { ColorScheme } from '@digdir/designsystemet-types';
-import type { DefaultProps } from './types.js';
+import type { DefaultProps } from './types';
 
 declare global {
   namespace React {
