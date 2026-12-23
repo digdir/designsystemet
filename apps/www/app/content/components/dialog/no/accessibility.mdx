@@ -1,7 +1,24 @@
 
-### Dette må du sjekke selv
+## Dette må du sjekke selv
 
-#### Ikke-modale dialoger
+**Ikke-modale dialoger må ikke ligge over elementer som kan få fokus**
+
+Når en ikke-modal dialog ligger over siden, kan elementer bak den få tastaturfokus uten at brukeren ser det. Dette gjelder på alle skjermstørrelser, men risikoen er størst på små skjermer, der dialogen tar opp en større del av flaten.
+
+Sjekk at du, når du tabber gjennom side alltid ser hvor fokus er.
+
+<span data-size="sm">
+WCAG: [2.4.11 Fokus ikke skjult, minimum (WCAG 2.2, W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+</span>
+
+<Divider/>
+\
+**Sett fokus på det mest naturlige neste steget når dialogen åpnes**
+
+Som standard går fokus vanligvis til det første elementet i dialogen som kan nås med tastatur. Det er ofte lukkeknappen, eller i dialoger uten lukkeknapp første felt eller knapp i innholdet. Vurder om det er det beste startpunktet, og vurder bruk av `autofocus`-attributt på elementet som er det naturlige neste steget. Det kan være et felt brukeren skal fylle ut, eller overskriften i lange dialoger, slik at innholdet starter øverst. Unngå å sette fokus på en handling som ikke kan angres. I en slettedialog kan «Avbryt» være et tryggere startpunkt enn «Slett».
+
+
+### Ikke-modale dialoger
 Når du bruker ikke-modale dialoger, må du passe på at elementer som får fokus gjennom navigering med tastatur ikke havner bak dialogen og blir skjult. Dette gjelder på alle skjermstørrelser. På små skjermer er risikoen større, fordi dialogen tar opp en større del av den tilgjengelige flaten.
 
 Se kriteriene [2.4.11 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) (AA) og [2.4.12 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html) (AAA).
@@ -10,10 +27,10 @@ For ikke-modale dialoger betyr dette at du må:
 - Sikre at fokuserbare elementer aldri blir helt dekket av dialogen når brukeren tabber gjennom siden.
 - Sørge for at fokusrekkefølgen er logisk og at fokus alltid er synlig, slik at brukere som navigerer med tastatur eller skjermleser forstår hvor fokus befinner seg.
 
-### Designsystemet ivaretar
+## Designsystemet ivaretar
 - Logikk for å flytte fokus når dialog åpnes
 - Logikk for å plassere fokus tilbake på utløsende knapp når dialog lukkes
 - Korrekte roller
 - Fokusfelle i modale dialoger for å sikre at fokus looper frem til dialog lukkes
-- Automatisk tilgjengelig navn på dialog elementet når en overskrift finnes
+- Tilgjengelig navn settes automatisk fra den første overskriften (`h2`–`h6`) når dialogen åpnes. Har dialogen ingen overskrift, må du selv sette `aria-label` eller `aria-labelledby`.
 - Automatisk `aria-haspopup="dialog"` legges automatisk på knapper som åpner dialog

@@ -1,1 +1,15 @@
-Divider is a visual element that is not announced by screen readers. If the divider communicates a separation that is not already clear from the text or semantic structure, make this available to assistive technology, for example through headings, lists, sections `(<section>)` or `role='group'` with `aria-label/aria-labelledby`.
+## What you need to check
+
+**Do not use a divider as the only way to separate content**
+
+Screen readers do not announce `<Divider>`, and its color is muted. The separation between content must therefore also come through in semantic HTML and in the spacing between content.
+
+<span data-size="sm">
+WCAG: [1.3.1 Info and relationships (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships) <span aria-hidden="true">·</span> [1.3.1 Info and relationships (Uutilsynet, Norwegian)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234)
+</span>
+
+<Divider/>
+
+## Handled by the design system
+- The line is a border (`border`), so it is still shown in high contrast mode.
+- The color is a muted border color. It is made for decorative use and should not be the only thing that shows a separation.
