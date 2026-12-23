@@ -1,5 +1,11 @@
 # @web/www
 
+## 1.27.0
+
+### Minor Changes
+
+- **Patterns and best practices.** The two sections are now one, under [Patterns](https://designsystemet.no/en/patterns). The articles on contrast in WCAG 3.0, vision impairment, ResearchOps, the shared insight library and digitally vulnerable user groups are now on the [blog](https://designsystemet.no/en/blog). Old links redirect until 2028. ([#5790](https://github.com/digdir/designsystemet/pull/5790))
+
 ## 1.26.0
 
 No changes in this release.

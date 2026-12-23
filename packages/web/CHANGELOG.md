@@ -1,5 +1,13 @@
 # @digdir/designsystemet-web
 
+## 1.27.0
+
+### Patch Changes
+
+- **focusgroup**: Fixed Shift+Tab getting stuck in a focusgroup that scrolls in Firefox. (thanks [@stianmorsund](https://github.com/stianmorsund)) ([#5805](https://github.com/digdir/designsystemet/pull/5805))
+
+- Update npm non-major dependencies. ([#5791](https://github.com/digdir/designsystemet/pull/5791))
+
 ## 1.26.0
 
 ### Patch Changes

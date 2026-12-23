@@ -1,5 +1,13 @@
 # Change Log
 
+## 1.27.0
+
+### Patch Changes
+
+- **Divider**: Hidden from screen readers with `interactivity: inert` in CSS, instead of `aria-hidden="true"`. ([#5809](https://github.com/digdir/designsystemet/pull/5809))
+
+- Update npm non-major dependencies. ([#5791](https://github.com/digdir/designsystemet/pull/5791))
+
 ## 1.26.0
 
 ### Minor Changes
