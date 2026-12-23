@@ -1,19 +1,28 @@
 
-### Things you need to check yourself
+## What you need to check
 
-#### Non-modal dialogs
-When using non-modal dialogs, you must ensure that elements receiving focus through keyboard navigation do not end up behind the dialog and become hidden. This applies at all screen sizes. On small screens the risk is greater, because the dialog takes up a larger part of the available space.
+**Non-modal dialogs must not cover elements that can receive focus**
 
-See criteria [2.4.11 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) (AA) and [2.4.12 (w3.org)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html) (AAA).
+When a non-modal dialog is placed over the page, elements behind it can receive keyboard focus without the user seeing it. This applies at all screen sizes, but the risk is greatest on small screens, where the dialog takes up a larger part of the available space.
 
-For non-modal dialogs, this means you must:
-- Ensure that focusable elements are never completely covered by the dialog when users navigate the page using the Tab key.
-- Ensure that the focus order is logical and that focus is always visible, so users navigating with a keyboard or screen reader can understand where focus is located.
+Check that, when you tab through the page, you can always see where focus is.
 
-### Designsystemet takes care of
-- Logic for moving focus when the modal opens
+<span data-size="sm">
+WCAG: [2.4.11 Focus Not Obscured (Minimum) (WCAG 2.2, W3C)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+</span>
+
+<Divider/>
+\
+**Set focus on the most natural next step when the dialog opens**
+
+By default, focus usually goes to the first element in the dialog that can be reached with the keyboard. That is often the close button, or, in dialogs without a close button, the first field or button in the content. Consider whether that is the best starting point, and consider using the `autofocus` attribute on the element that is the natural next step. That can be a field the user is expected to fill in, or the heading in long dialogs, so the content starts at the top. Avoid placing focus on an action that cannot be undone. In a delete dialog, “Cancel” can be a safer starting point than “Delete”.
+
+<Divider/>
+
+## Handled by the design system
+- Logic for moving focus when the dialog opens
 - Logic for returning focus to the triggering button when the dialog closes
 - Correct roles
-- Focus trap in modal dialogs to ensure focus loops until the modal closes
-- Automatic accessible name on the dialog element when a heading is present
-- `aria-haspopup="dialog"` is automatically added to interactive elements that open a dialog
+- Focus trap in modal dialogs, so focus loops until the dialog closes
+- The accessible name is set automatically from the first heading (`h2`–`h6`) when the dialog opens, to meet WCAG 4.1.2 Name, role, value. If the dialog has no heading, you must set `aria-label` or `aria-labelledby` yourself.
+- `aria-haspopup="dialog"` is automatically added to buttons that open a dialog
