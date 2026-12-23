@@ -38,7 +38,7 @@ export type ImportPlan = {
   file: FileState;
   /** Why the import can't run: old colors, or fonts that aren't in Figma. Checked before anything is written. */
   blockers: Blocker[];
-  /** E.g. tokens in the config that couldn't be resolved, or old colors the import doesn't update. */
+  /** E.g. tokens in the config that couldn't be resolved, or that the file also has the old colors. */
   warnings: string[];
   variables: VariablePlan;
   textStyles: TextStylePlan;

@@ -53,6 +53,17 @@ describe('oldColorsBlocker', () => {
     ).not.toBeNull();
   });
 
+  // The new colors aren't there, so the import would still make ones that no component uses.
+  it.each([
+    ['an empty Color collection', []],
+    ['a Color collection of the user’s own', ['brand/blue']],
+  ])('stops a file with the old colors and %s', (_, own) => {
+    const state = file({ ...OLD, [FIGMA_COLLECTION.COLOR]: own });
+
+    expect(oldColorsBlocker(state)).not.toBeNull();
+    expect(oldColorsWarning(state)).toBeNull();
+  });
+
   it.each([
     ['an empty file', {}],
     [
@@ -72,6 +83,10 @@ describe('oldColorsBlocker', () => {
       },
     ],
     ['a Main color collection of the user’s own', { 'Main color': ['blue'] }],
+    [
+      'a Color collection of the user’s own, with names like the old ones',
+      { [FIGMA_COLLECTION.COLOR]: ['color/main/500', 'color/main/600'] },
+    ],
   ])('lets %s through', (_, collections) => {
     expect(oldColorsBlocker(file(collections))).toBeNull();
   });
@@ -104,6 +119,10 @@ describe('oldColorsWarning', () => {
         [FIGMA_COLLECTION.COLOR]: ['background-default'],
         'Main color': ['blue'],
       },
+    ],
+    [
+      'the new colors, and the user’s own with names like the old ones',
+      { [FIGMA_COLLECTION.COLOR]: [...NEW, 'color/main/500'] },
     ],
   ])('isn’t given for a file with %s', (_, collections) => {
     expect(oldColorsWarning(file(collections))).toBeNull();
