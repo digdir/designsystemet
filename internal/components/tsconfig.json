@@ -1,18 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "../../",
-    "outDir": "./tsc-build",
-    "declarationDir": "./dist/types",
-    "emitDeclarationOnly": false,
-    "composite": false,
-    "jsx": "react",
-    "noEmit": false,
     "types": [
       "@digdir/designsystemet-css/theme",
       "./declarations.d.ts",
       "../../packages/react/src/react-types.d.ts"
     ]
   },
-  "include": ["./src", "./stories", "declarations.d.ts"]
+  "include": ["./src"]
 }

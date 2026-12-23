@@ -44,7 +44,7 @@ jobs:
       - name: Types
         run: pnpm types
       # The root is not one of the packages `pnpm types` goes through
-      - name: Types in scripts
+      - name: Types in scripts and .changeset
         run: pnpm types:scripts
       # It can be edited by hand, e.g. in the release PR
       - name: Check changelog.json

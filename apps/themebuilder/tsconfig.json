@@ -4,8 +4,7 @@
     "**/*",
     "**/.server/**/*",
     "**/.client/**/*",
-    ".react-router/types/**/*",
-    "**/*.css"
+    ".react-router/types/**/*"
   ],
   "exclude": ["**/dist/**/*"],
   "compilerOptions": {
@@ -15,11 +14,9 @@
       "@digdir/designsystemet-react/react-types",
       "../../internal/digdir/themes/types.d.ts"
     ],
-    "module": "ES2022",
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "~/*": ["./app/*"]
-    },
-    "verbatimModuleSyntax": true
+    }
   }
 }

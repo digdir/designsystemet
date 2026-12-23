@@ -1,18 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.node.json",
   "compilerOptions": {
-    "rootDir": "./",
-    "outDir": "./dist",
-    "composite": false,
-    "emitDeclarationOnly": false,
-    "noEmit": false,
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
-    "sourceMap": false,
-    "incremental": false,
-    "types": ["node"]
+    "declaration": true
   },
   "include": ["./src", "./bin/"]
 }

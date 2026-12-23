@@ -8,7 +8,7 @@
     "test-storybook": "pnpm exec playwright install --with-deps chromium && vitest",
     "vitest": "vitest",
     "chromatic": "pnpx chromatic",
-    "types": "tsc --noEmit -p ../../packages/react/tsconfig.stories.json --emitDeclarationOnly false"
+    "types": "tsc"
   },
   "author": "",
   "license": "ISC",
