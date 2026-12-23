@@ -19,11 +19,16 @@
       "groupSlug": "node"
     },
     {
-      "description": "Update pnpm in package.json and the Dockerfile in one PR. ghcr.io gives no release dates, so without timestamp-optional the image would wait forever for minimumReleaseAge",
-      "matchDepNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "description": "Update pnpm in package.json and the Dockerfile in one PR",
+      "matchDepNames": ["pnpm"],
       "groupName": "pnpm",
-      "groupSlug": "pnpm",
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
+      "groupSlug": "pnpm"
+    },
+    {
+      "description": "The custom manager below updates the pnpm image from npm instead. ghcr.io gives no release dates, so minimumReleaseAge doesn't work there",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["ghcr.io/pnpm/pnpm"],
+      "enabled": false
     }
   ],
   "customManagers": [
@@ -34,6 +39,13 @@
       "matchStrings": ["{ 'currentValue': nodeVersion }"],
       "datasourceTemplate": "node-version",
       "depNameTemplate": "node"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["ghcr\\.io/pnpm/pnpm:(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "pnpm"
     }
   ]
 }

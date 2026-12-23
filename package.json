@@ -16,7 +16,8 @@
     }
   },
   "engines": {
-    "node": ">=24.24.0"
+    "node": ">=24.24.0",
+    "pnpm": ">=12"
   },
   "scripts": {
     "test": "vitest --config=./test/vitest.config.mjs",
