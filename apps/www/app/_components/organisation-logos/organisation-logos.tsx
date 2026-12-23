@@ -61,7 +61,7 @@ export const OrganisationLogos = ({
   const lang = i18n.language === 'en' ? 'en' : 'no';
 
   return (
-    <figure className={classes.container} data-colo='neutral'>
+    <figure className={classes.container} data-color='neutral'>
       <div className={classes.logos}>
         {logos.map((logo) => (
           <img
