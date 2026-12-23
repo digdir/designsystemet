@@ -1,6 +1,6 @@
 # Users link to and copy our patterns and best practices, so they need to know when these change.
 # PRs that change them must have a changeset for @web/www, which ends up in the release notes.
-# Add the "skip-docs-changeset" label for changes that aren't worth telling users about, like typos.
+# For changes that aren't worth telling users about, like typos, add an empty changeset or the "skip-docs-changeset" label.
 name: Has docs changeset
 on:
   pull_request:
@@ -38,5 +38,5 @@ jobs:
       - name: Require a docs changeset
         if: ${{ steps.check.outputs.changes-docs == 'true' && steps.check.outputs.has-changeset != 'true' && !contains(github.event.pull_request.labels.*.name, env.SKIP_LABEL) }}
         run: |
-          echo "::error::This PR changes patterns or best practices, but has no changeset for @web/www. Run \`pnpm changeset\` and select @web/www to describe what changed, or add the \"$SKIP_LABEL\" label if users don't need to know about the change."
+          echo "::error::This PR changes patterns or best practices, but has no changeset for @web/www. Run \`pnpm changeset\` and select @web/www to describe what changed. If users don't need to know about the change, run \`pnpm changeset --empty\` or add the \"$SKIP_LABEL\" label instead."
           exit 1
