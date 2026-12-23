@@ -52,7 +52,6 @@ export default definePreview({
     viewMode: 'docs',
     docs: {
       theme: customTheme,
-      /* @ts-ignore this is a type error as of 9.0.6*/
       codePanel: true,
     },
     controls: {

@@ -1,6 +1,6 @@
 import type { A11yParameters } from '@storybook/addon-a11y';
+import type { DocsTypes } from '@storybook/addon-docs';
 import type { CSSProperties } from 'react';
-import type { ThemeVars } from 'storybook/theming';
 
 type ChromaticViewport = {
   width?: number | `${string}px`;
@@ -51,7 +51,7 @@ declare module 'storybook/internal/types' {
     /**
      * Configure `@storybook/addon-a11y`. See [the documentation](https://storybook.js.org/addons/@storybook/addon-a11y)
      */
-    a11y?: A11yParameters['a11y'] & {
+    a11y?: A11yParameters & {
       /**
        * - `'todo'` - show a11y violations in the test UI only
        * - `'error'` - fail CI on a11y violations
@@ -112,12 +112,7 @@ declare module 'storybook/internal/types' {
      *
      * @see https://storybook.js.org/docs/writing-docs
      */
-    docs?: Omit<DocsParams, 'canvas' | 'source'> & {
-      canvas?: DocsCanvasParams;
-      source?: DocsSourceParams;
-      components?: MdxComponentOverrides;
-      theme?: ThemeVars;
-    };
+    docs?: DocsTypes['parameters']['docs'];
 
     /**
      * Toggle pseudo states. Supported states are listed in {@link PseudoState}.

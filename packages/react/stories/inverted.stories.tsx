@@ -44,7 +44,6 @@ const meta = preview.meta({
   title: 'Inverted',
   parameters: {
     layout: 'fullscreen',
-    a11y: { manual: true },
   },
   decorators: [
     (Story) => (

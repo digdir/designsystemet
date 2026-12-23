@@ -3,7 +3,8 @@
   "compilerOptions": {
     "rootDir": "./src",
     "outDir": "./dist",
-    "composite": true,
+    // The build info ends up outside `dist`, so without this `tsc` emits nothing after `dist` is deleted
+    "incremental": false,
     "noEmit": false,
     "emitDeclarationOnly": true
   },

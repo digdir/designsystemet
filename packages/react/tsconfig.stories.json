@@ -8,8 +8,7 @@
     "types": [
       "./declarations.d.ts",
       "./src/react-types.d.ts",
-      "../css/theme/types.d.ts",
-      "../../apps/storybook/story-utils/type-extensions.d.ts",
+      "../css/theme/types.d.ts"
     ]
   },
   "include": [
