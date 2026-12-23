@@ -34,11 +34,18 @@ describe('removeAllExcept', () => {
     await fs.writeFile(path.join(dir, file), '');
   };
 
-  const files = async () =>
-    (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
-      .filter((entry) => entry.isFile())
-      .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
-      .sort();
+  // Reads one directory at a time, since `readdir` with `recursive` and `withFileTypes` follows symlinks in Node.js 26.
+  const files = async (from = dir): Promise<string[]> => {
+    const entries = await fs.readdir(from, { withFileTypes: true });
+    const found = await Promise.all(
+      entries.map((entry) => {
+        const file = path.join(from, entry.name);
+        if (entry.isDirectory()) return files(file);
+        return entry.isFile() ? [path.relative(dir, file).split(path.sep).join('/')] : [];
+      }),
+    );
+    return found.flat().sort();
+  };
 
   it('deletes everything except the kept directories, also when they are nested', async () => {
     await write('theme.css');

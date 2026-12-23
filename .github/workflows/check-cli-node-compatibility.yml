@@ -7,7 +7,6 @@ on:
       - "packages/cli/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/check-cli-node-compatibility.yml"
-      - ".github/workflows/scripts/remove-pnpm-node-pin.sh"
 
 permissions:
   contents: read
@@ -21,11 +20,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # no setup-node here; let pnpm's useNodeVersion rule
+      # no setup-node here; pnpm installs the node version pinned in package.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with: { run_install: false }
 
-      - name: install (workspace node via useNodeVersion)
+      - name: install (workspace node)
         run: pnpm install
 
       - name: build cli
@@ -45,13 +44,13 @@ jobs:
       fail-fast: false
       matrix:
         node: [22.x, 23.x, 24.x, 25.x, 26.x]
+    env:
+      # Skip the node version pinned in package.json. Otherwise pnpm runs every script with it instead of the matrix version
+      PNPM_CONFIG_RUNTIME: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: neuter pnpm node pin
-        run: bash ./.github/workflows/scripts/remove-pnpm-node-pin.sh
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with: { run_install: false }
@@ -70,6 +69,16 @@ jobs:
         run: pnpm install
         env:
           PNPM_CONFIG_ENGINE_STRICT: "false"
+
+      - name: check that pnpm uses this node version
+        run: |
+          expected=$(node -v)
+          actual=$(pnpm --filter "@digdir/designsystemet" exec node -v)
+          echo "node: $expected, node in pnpm scripts: $actual"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::pnpm runs scripts with node $actual instead of $expected"
+            exit 1
+          fi
 
       - name: fetch built dist
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
