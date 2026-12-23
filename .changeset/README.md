@@ -44,4 +44,4 @@ Run `pnpm changeset` in the root of the repository and select the packages. The 
 
 - A change under `apps/www/app/content/patterns` needs a changeset for `@web/www`; CI fails without one. Users link to and copy these pages, so write what changed for them.
 - Start with the page's English title in bold, after `Pattern:`, with the period inside the bold: `**Pattern: Date and time.** Clarified when to show the time zone.` The text after it follows [Writing one](#writing-one), except the component prefix.
-- For a change users don't need to know about, like a typo, the `skip-docs-changeset` label on the pull request passes the check instead.
+- For a change users don't need to know about, like a typo, an empty changeset passes the check instead. `pnpm changeset --empty` makes one.
