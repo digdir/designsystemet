@@ -71,7 +71,7 @@ import { Button, Popover } from '@digdir/designsystemet-react';
 ### React and `popovertarget`
 You connect the trigger and popover yourself with `id` and `popovertarget`.
 `popovertarget` is used in lowercase, so that all versions of React correctly render the attribute.
-When you use `@digdir/designsystemet-react` we extend `@types/react-dom` to accept this.
+When you use `@digdir/designsystemet-react` we extend `@types/react` to accept this.
 
 ### Controlled example
 You can use React state to control when the popover opens and closes. Use [`togglePopover()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover) to open and close it, and `onToggle` to update the state when the popover opens or closes in other ways, such as with the button, `Esc` or a click outside.
