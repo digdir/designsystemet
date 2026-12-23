@@ -1,272 +1,179 @@
 import '@digdir/designsystemet-css/theme';
 import '@digdir/designsystemet-css';
-import { Button, Heading } from '@digdir/designsystemet-react';
-import { useEffect, useReducer, useState } from 'react';
-import type { FigmaMessages, Notification } from '../types';
+import { Button, Heading, Paragraph } from '@digdir/designsystemet-react';
+import { useEffect, useState } from 'react';
+import { version } from '../../package.json';
+import type { MigrationInfo, Unfinished } from '../types';
 import './app.css';
-import { onPluginMessage, postToPlugin } from './plugin-messages';
-import { AboutView } from './views/about';
-import { FinishedView } from './views/finished';
-import { HomeView } from './views/home';
-import { ImportView } from './views/import';
-import { ImportingView, type Progress } from './views/importing';
-import { NotificationsView } from './views/notifications';
+import { AboutView } from './about/about';
+import { HomeView } from './home/home';
+import layout from './layout.module.css';
+import { onPluginMessage, postToPlugin } from './lib/plugin-messages';
+import { ImportView } from './wizard/import/import';
+import { UploadView } from './wizard/import/upload';
+import { isNeeded, type WizardMode } from './wizard/steps';
+import { Wizard } from './wizard/wizard';
 
-// One view is shown at a time, each replacing the main area.
-type View =
-  | 'home'
-  | 'import'
-  | 'about'
-  | 'importing'
-  | 'finished'
-  | 'notifications';
-
-type UiState = {
-  view: View;
-  progress: Progress | null;
-  /** The last import's outcome, shown in the finished view. */
-  result: { status: 'success' | 'error'; message: string } | null;
-  notifications: Notification[];
+const WIZARD_TITLES: Record<WizardMode, string> = {
+  import: 'Import',
+  update: 'Migrate',
 };
 
-const START_VIEW: View = 'import';
+type View = 'home' | 'about';
 
-const initialState: UiState = {
-  view: START_VIEW,
-  progress: null,
-  result: null,
-  notifications: [],
-};
-
-type Action =
-  | { type: 'import-started' }
-  | { type: 'import-progress'; progress: Progress }
-  | {
-      type: 'import-finished';
-      result: NonNullable<UiState['result']>;
-      notifications: Notification[];
-    }
-  | { type: 'show-import' }
-  | { type: 'show-notifications' }
-  | { type: 'show-about' }
-  | { type: 'go-back' };
-
-function reducer(state: UiState, action: Action): UiState {
-  switch (action.type) {
-    case 'import-started':
-      return {
-        ...state,
-        view: 'importing',
-        progress: null,
-        result: null,
-        notifications: [],
-      };
-    case 'import-progress':
-      return { ...state, progress: action.progress };
-    case 'import-finished':
-      return {
-        ...state,
-        // A failed import has nothing to show in the finished view, so go straight to what went wrong.
-        view: action.result.status === 'success' ? 'finished' : 'notifications',
-        progress: null,
-        result: action.result,
-        notifications: action.notifications,
-      };
-    case 'show-import':
-      return { ...state, view: 'import' };
-    case 'show-notifications':
-      return { ...state, view: 'notifications' };
-    case 'show-about':
-      return { ...state, view: 'about' };
-    case 'go-back':
-      return { ...state, view: previousView(state) };
-  }
-}
-
-function previousView(state: UiState): View {
-  switch (state.view) {
-    // The import views go back to the config, except the log of a successful import, which goes back to its result.
-    case 'about':
-    case 'finished':
-      return 'import';
-    case 'notifications':
-      return state.result?.status === 'success' ? 'finished' : 'import';
-    default:
-      return 'home';
-  }
-}
-
-/** The header title: the flow the current view is part of. */
-function viewTitle(view: View): string {
-  switch (view) {
-    case 'home':
-      return 'Designsystemet';
-    default:
-      return 'Import';
-  }
-}
-
-/** Turns an import result into notifications: the error, the warnings, the import log, and the timings. */
-function toNotifications(
-  msg: Extract<FigmaMessages, { type: 'import-result' }>,
-): Notification[] {
-  const warnings = msg.warnings ?? [];
-  const info = msg.info ?? [];
-  const timings = msg.timings ?? [];
-  return [
-    ...(msg.status === 'error'
-      ? [{ kind: 'error' as const, text: msg.message }]
-      : []),
-    ...(warnings.length > 0
-      ? [
-          {
-            kind: 'warning' as const,
-            text: `${warnings.length} ${warnings.length === 1 ? 'warning' : 'warnings'}:`,
-            details: warnings,
-          },
-        ]
-      : []),
-    ...(info.length > 0
-      ? [
-          {
-            kind: 'info' as const,
-            text: `Import log (${info.length})`,
-            details: info,
-          },
-        ]
-      : []),
-    ...(timings.length > 0
-      ? [{ kind: 'info' as const, text: 'Timings', details: timings }]
-      : []),
-  ];
-}
+// Dev-only features: on in `pnpm watch` (development mode), off in the release build. Checks MODE, not DEV, as
+// `vite build` sets DEV to false in every mode.
+const DEV_MODE = import.meta.env.MODE === 'development';
+const SHOW_TIMINGS = DEV_MODE;
+// The Stamp UI kit card, for maintainers before a release; see plugin/stamps/stamps.ts.
+const FEAT_STAMP_UI_KIT = DEV_MODE;
+// A card to switch the import step to one with only a file upload, to test the two on users.
+const FEAT_UPLOAD_ONLY = DEV_MODE;
 
 function App() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const [configText, setConfigText] = useState('');
+  const [view, setView] = useState<View>('home');
+  const [config, setConfig] = useState<{ text: string; fileName?: string }>({
+    text: '',
+  });
+  const [uploadOnly, setUploadOnly] = useState(true);
+  // Oldest first, or null until the plugin has listed them.
+  const [available, setAvailable] = useState<MigrationInfo[] | null>(null);
+  const [listError, setListError] = useState<string>();
+  const [unfinished, setUnfinished] = useState<Unfinished | undefined>();
+  // The plugin shows the result with figma.notify.
+  const [stamping, setStamping] = useState(false);
+  // Null until the plugin says.
+  const [stampedPages, setStampedPages] = useState<number | null>(null);
+  // A new key starts the wizard over.
+  const [wizard, setWizard] = useState<{
+    mode: WizardMode;
+    key: number;
+  } | null>(null);
+  const openWizard = (mode: WizardMode) => setWizard({ mode, key: Date.now() });
 
   useEffect(() => {
-    return onPluginMessage((msg) => {
+    const stopListening = onPluginMessage((msg) => {
       switch (msg.type) {
-        case 'import-progress':
-          dispatch({
-            type: 'import-progress',
-            progress: {
-              step: msg.step,
-              total: msg.total,
-              label: msg.label,
-              note: msg.note,
-            },
-          });
-          break;
-        case 'import-result':
-          dispatch({
-            type: 'import-finished',
-            result: { status: msg.status, message: msg.message },
-            notifications: toNotifications(msg),
-          });
-          break;
+        case 'stamp-status':
+          setStamping(false);
+          setStampedPages(msg.stampedPages);
+          return;
+        case 'migrations-list':
+          setAvailable(msg.migrations);
+          setListError(msg.error);
+          setUnfinished(msg.unfinished);
+          return;
       }
     });
+    // The list of migrations, for the start view's status, is asked for when the start view shows; see below.
+    if (FEAT_STAMP_UI_KIT) postToPlugin('get-stamp-status');
+
+    return stopListening;
   }, []);
 
-  const importConfig = () => {
-    dispatch({ type: 'import-started' });
-    postToPlugin('import-config', { config: configText });
+  // Undo in Figma can take an update back, and Figma doesn't tell the plugin. So the list, with when each update was
+  // applied, is asked for again on the start view, and when the user comes back to the plugin from the canvas.
+  const onStart = view === 'home' && !wizard;
+  useEffect(() => {
+    if (onStart) postToPlugin('list-migrations');
+  }, [onStart]);
+  useEffect(() => {
+    const refresh = () => postToPlugin('list-migrations');
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
+
+  // Without the config, so a test of one view doesn't start with what was added in the other.
+  const switchImportView = () => {
+    setUploadOnly(!uploadOnly);
+    setConfig({ text: '' });
   };
 
-  // Every view but the start view and a running import has a way back.
-  const canGoBack = state.view !== START_VIEW && state.view !== 'importing';
+  const stampUiKit = () => {
+    if (stamping) return;
+    setStamping(true);
+    postToPlugin('stamp-ui-kit');
+  };
 
-  // The number of warning entries. Not the number of affected items: some entries summarise several.
-  const warningCount =
-    state.notifications.find((n) => n.kind === 'warning')?.details?.length ?? 0;
+  // Only updates whose UI kit pages are in this file, and not applied.
+  const pendingMigrations = available?.filter(isNeeded).length ?? 0;
+
+  if (wizard) {
+    return (
+      <div className={layout.app}>
+        <header>
+          <Heading>{WIZARD_TITLES[wizard.mode]}</Heading>
+        </header>
+        <Wizard
+          key={wizard.key}
+          mode={wizard.mode}
+          available={available}
+          listError={listError}
+          unfinished={unfinished}
+          onDismissUnfinished={() => {
+            postToPlugin('dismiss-unfinished');
+            setUnfinished(undefined);
+          }}
+          importView={FEAT_UPLOAD_ONLY && uploadOnly ? UploadView : ImportView}
+          config={config.text}
+          fileName={config.fileName}
+          onConfigChange={(text, fileName) => setConfig({ text, fileName })}
+          onExit={() => setWizard(null)}
+          showTimings={SHOW_TIMINGS}
+        />
+      </div>
+    );
+  }
+
+  if (view === 'about') {
+    return (
+      <div className={layout.app}>
+        <header>
+          <Heading>How it works</Heading>
+        </header>
+        <main>
+          <AboutView />
+        </main>
+        <footer>
+          <Button
+            data-color='accent'
+            onClick={() => setView('home')}
+            variant='tertiary'
+          >
+            Go back
+          </Button>
+        </footer>
+      </div>
+    );
+  }
 
   return (
-    <div className='app'>
-      {START_VIEW === 'home' ? (
-        <header>
-          <Heading>{viewTitle(state.view)}</Heading>
-        </header>
-      ) : (
-        <span></span> // to keep the layout consistent
-      )}
+    <div className={layout.app}>
+      {/* The start view has its own title. */}
+      <span></span>
       <main>
-        {state.view === 'home' && (
-          <HomeView onImport={() => dispatch({ type: 'show-import' })} />
-        )}
-        {state.view === 'import' && (
-          <ImportView value={configText} onChange={setConfigText} />
-        )}
-        {state.view === 'about' && <AboutView />}
-        {state.view === 'importing' && (
-          <ImportingView progress={state.progress} />
-        )}
-        {state.view === 'finished' && state.result && (
-          <FinishedView
-            message={state.result.message}
-            warningCount={warningCount}
-          />
-        )}
-        {state.view === 'notifications' && (
-          <NotificationsView notifications={state.notifications} />
-        )}
+        <HomeView
+          onImport={() => openWizard('import')}
+          onUpdateKit={() => openWizard('update')}
+          pendingMigrations={pendingMigrations}
+          onStampUiKit={FEAT_STAMP_UI_KIT ? stampUiKit : undefined}
+          stamping={stamping}
+          stampedPages={stampedPages}
+          uploadOnly={uploadOnly}
+          onSwitchImportView={FEAT_UPLOAD_ONLY ? switchImportView : undefined}
+        />
       </main>
-      {/* Stays mounted across views, so screen readers announce the outcome when the view changes. */}
-      <div className='ds-sr-only' role='status'>
-        {state.result &&
-          `${state.result.status === 'success' ? 'Import finished' : 'Import failed'}. ${state.result.message}`}
-      </div>
-      {/* Go back is always on the left, the view's actions on the right. */}
       <footer>
-        {canGoBack && (
-          <Button
-            onClick={() => dispatch({ type: 'go-back' })}
-            variant='tertiary'
-          >
-            {state.view === 'finished' ? 'Import again' : 'Go back'}
-          </Button>
-        )}
-        {state.view === 'import' && (
-          <div className='footer-actions'>
-            {START_VIEW === 'import' ? (
-              <>
-                <Button onClick={importConfig} disabled={!configText.trim()}>
-                  Import
-                </Button>
-                <Button
-                  data-color='neutral'
-                  variant='tertiary'
-                  onClick={() => dispatch({ type: 'show-about' })}
-                >
-                  What does importing do?
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  data-color='neutral'
-                  variant='tertiary'
-                  onClick={() => dispatch({ type: 'show-about' })}
-                >
-                  What does importing do?
-                </Button>
-                <Button onClick={importConfig} disabled={!configText.trim()}>
-                  Import
-                </Button>
-              </>
-            )}
-          </div>
-        )}
-        {state.view === 'finished' && state.notifications.length > 0 && (
-          <Button
-            onClick={() => dispatch({ type: 'show-notifications' })}
-            data-color='neutral'
-            variant='tertiary'
-          >
-            Show import log
-          </Button>
-        )}
+        <Button
+          data-color='accent'
+          variant='tertiary'
+          onClick={() => setView('about')}
+        >
+          How it works?
+        </Button>
+        <Paragraph data-size='sm' className={layout.version}>
+          Version {version}
+        </Paragraph>
       </footer>
     </div>
   );

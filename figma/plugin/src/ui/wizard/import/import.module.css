@@ -1,0 +1,64 @@
+/*
+ * In the wizard's step, which scrolls. The textarea takes the height left, so a long config scrolls the textarea,
+ * not the step, and lines added above it, e.g. the summary after an upload, shrink it instead of adding a
+ * scrollbar. Below its min-height, the step scrolls.
+ */
+.view {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
+.upload {
+  --dsc-field-description-color: var(--ds-color-text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-3);
+
+  & > * {
+    margin-block: 0;
+  }
+
+  /* Field makes its <label> a semibold block; this one is a button. */
+  & > :global(.ds-button) {
+    display: flex;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  & > [data-field='validation'] {
+    flex-basis: 100%;
+  }
+}
+
+.intro {
+  flex-basis: 100%;
+  color: var(--ds-color-text-default);
+}
+
+.summary {
+  margin: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.field {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+
+  /* A fixed size that scrolls inside; Designsystemet's textarea grows with its content. */
+  & textarea {
+    flex: 1 1 0;
+    /* Over the height Designsystemet sets from the content where field-sizing isn't supported, e.g. Firefox. */
+    height: auto;
+    min-height: 160px;
+    font-family: monospace;
+    font-size: 16px;
+    resize: none;
+    field-sizing: fixed;
+  }
+}

@@ -2,18 +2,18 @@
 title: Figma-pluginen til Designsystemet
 sidebar_title: Figma-plugin
 description: Importer temaet ditt fra Temabyggeren til Figma med Designsystemet-pluginen.
-date: 2026-10-20
+date: 2026-12-17
 category: Figma
 color: yellow
 icon: PuzzlePieceIcon
 published: true
 order: 10
-search_terms: plugin, import, tema, variabler, stiler
+search_terms: plugin, import, tema, variabler, stiler, oppdatere, migrering, ui-kit
 ---
 
 import { ArrowRightIcon } from '@navikt/aksel-icons';
 
-Designsystemet-pluginen lager variablene og stilene som komponentene i Figma-filen til Designsystemet bruker. Pluginen bruker samme config-fil som CLI-et, slik at design og kode får de samme verdiene når du bruker begge deler.
+Designsystemet-pluginen lager variablene og stilene som komponentene i UI-kitet til designsystemet.no bruker. Pluginen bruker samme config-fil som CLI-et, slik at design og kode får de samme verdiene når du bruker begge deler. Den kan også oppdatere din egen kopi av UI-kitet når en versjon endrer komponentene.
 
 Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/plugin/1687841992393312960/designsystemet).
 
@@ -34,18 +34,57 @@ Hent pluginen fra [Figma Community (figma.com)](https://www.figma.com/community/
 
 - **Lager alt temaet ditt trenger.** Variabel-collections og modes for temaene, fargemodusene og størrelsene dine, variabler, tekststiler og effektstiler.
 - **Oppdaterer det som allerede finnes.** Variabler og stiler blir gjenkjent på navnet, så lagene som bruker dem, forblir koblet når du endrer temaet og importerer på nytt.
-- **Beholder det du har laget selv.** Pluginen holder rede på hva den lager, og sletter bare det den har laget selv. Variabler og stiler du har lagt til, eller gitt nytt navn eller duplisert fra importen, blir beholdt, og pluginen lister opp dem som ikke er i config-filen.
+- **Bruker fargene dine.** Fargene i config-filen erstatter eksempelfargene i UI-kitet. Den første fargen din kommer først, siden lag uten en Color mode får den.
+- **Beholder det du har laget selv.** Pluginen holder rede på hva den lager, og sletter bare det den har laget selv. Variabler og stiler du har lagt til, eller gitt nytt navn eller duplisert fra importen, blir beholdt, også de som ikke er i config-filen. Loggen viser dem, så du kan fjerne dem du ikke trenger.
 - **Endrer bare det som er endret.** Når du importerer en oppdatert config-fil, skrives bare det som er annerledes. Det går derfor raskt å importere på nytt, og en uendret config-fil endrer ingenting.
+- **Viser deg det først.** Du ser hva som blir endret før noe skjer. Det du bør sjekke først, som hva som blir slettet, står øverst under **Heads up**. Ingenting blir endret før du klikker **Apply changes**.
+- **Lagrer en versjon først.** Før en import endrer noe, lagrer pluginen filen i versjonshistorikken som «Before import». Hvis resultatet ikke ble som du ville, kan du gjenopprette den versjonen fra **File → Show version history** i Figma.
 - **Stemmer med koden.** Hver variabel viser navnet på CSS-variabelen den tilsvarer i koden, så utviklere ser riktige navn i Dev Mode. Variablene blir også bare foreslått der de hører hjemme, for eksempel fargevariabler for fyll.
-- **Forteller deg hva som skjedde.** Etter importen får du en liste over hva som ble laget, oppdatert og slettet, og over det som ikke kunne importeres.
+- **Forteller deg hva som blir endret.** Forhåndsvisningen, og loggen etter importen, teller opp hva som blir laget, oppdatert og slettet, og viser det per collection, med det som blir slettet først. De viser variablene du kan velge i Figma, ikke de skjulte som bare kobler sammen modes. For hver variabel som blir oppdatert, viser de den gamle og den nye verdien i hver mode, for eksempel i Light og Dark, med en fargeprøve for farger. Farger vises per farge, for eksempel `color/accent`. Loggen viser også det som ikke kunne importeres.
+
+## Importer temaet ditt
+
+1. Åpne pluginen og velg **Import**.
+2. Klikk **Upload file** og velg config-filen fra [Temabyggeren](https://theme.designsystemet.no), eller lim den inn under **Paste or edit the config**. Klikk **Continue**.
+3. Sjekk hva som blir endret, og klikk **Apply changes**.
+
+Når den er ferdig, forteller pluginen hva versjonen den lagret heter. **See what has changed** åpner loggen, og **Copy log** der kopierer den som Markdown, for eksempel for å lime den inn i en issue hvis noe gikk galt. Hvis filen er et bibliotek, publiserer du den, slik at filene som bruker den, får endringene.
+
+## Oppdater kopien din av UI-kitet
+
+Noen versjoner av designsystemet.no endrer hvilke variabler komponentene i UI-kitet bruker. Hvis du har din egen kopi av UI-kitet, er det ikke nok å importere temaet etter en slik versjon: en import oppdaterer variabler og stiler, ikke lagene i komponentene. **Migrate** i pluginen gjør de endringene for deg.
+
+1. Åpne pluginen og velg **Migrate**. Kortet viser hvor mange migreringer filen ikke har fått ennå.
+2. Velg en migrering. Hver migrering viser om den er gjort i filen, og når. Når bare én gjenstår, blir den valgt for deg, og du hopper over dette steget.
+3. Hvis migreringen trenger variabler fra en nyere config-fil, legger du den til i neste steg. Hent den fra den nyeste Temabyggeren. Importen og migreringen blir gjort samtidig.
+4. Sjekk hva som blir endret i hver komponent, og klikk **Apply changes**. Ingenting blir endret før det.
+
+Før pluginen gjør en migrering, lagrer den en versjon av filen i versjonshistorikken, som heter «Before migration», eller «Before import and migration» sammen med en import. Du kan også angre hele migreringen med Undo i Figma.
+
+En migrering endrer bare komponentene i UI-kitet. Dette blir ikke endret:
+
+- Komponenter og lag du har laget selv, også når de bruker de samme variablene.
+- Farger du har endret på instanser av UI-kitets komponenter i dine egne design.
+- Komponenter fra UI-kitet som pluginen ikke finner, for eksempel fordi du har flyttet dem til en annen side.
+
+Lag du har lagt til inne i en komponent fra UI-kitet, blir endret sammen med resten av komponenten.
+
+Sider du har gitt nytt navn, blir funnet via komponentene fra UI-kitet på dem. En side eller komponent pluginen ikke finner, blir hoppet over, og forhåndsvisningen viser den som ikke funnet. For å oppdatere den gir du den tilbake navnet fra UI-kitet, og kjører migreringen på nytt. Hvis flere sider ser ut som den samme siden i UI-kitet, for eksempel en kopi du har tatt vare på, blir alle oppdatert.
+
+Hvis du bruker UI-kitet som bibliotek, uten en egen kopi, trenger du ikke dette. Da får du endringene når du godtar bibliotekoppdateringen i Figma.
 
 ## Greit å vite
 
+- **How it works?**, nederst til venstre på startsiden i pluginen, oppsummerer hva Import og Migrate gjør, og hvor du kan få hjelp. Versjonen av pluginen står nederst til høyre.
 - Hvert tema, hver fargemodus og hver størrelse blir en mode i Figma, og hvor mange modes en collection kan ha, avhenger av Figma-abonnementet ditt. Sjekk at abonnementet ditt har nok modes for config-filen din.
 - Fontene i temaet ditt må være tilgjengelige i Figma. Hvis én ikke er det, stopper pluginen før den endrer noe.
 - Tekststiler og effektstiler kan ikke ha modes i Figma, så de får verdiene til det første temaet, i lys fargemodus.
-- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i Figma-filen, og lister dem opp etter importen. Slett dem du ikke trenger.
-- Pluginen merker det den lager, med [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), slik at den kan oppdatere og slette riktig neste gang du importerer. Den lagrer bare versjonsnummeret sitt, navnet den ga variabelen eller stilen, og ID-ene til modes den har laget. Bare Designsystemet-pluginen kan lese disse dataene.
+- Pluginen beholder variabler, stiler og modes den ikke har laget selv, som eksempeltemaene i UI-kitet. Loggen viser dem som ikke er i config-filen din, så du kan fjerne dem selv. Modes i Color-collectionen er unntaket: den har alltid fargene i config-filen din, så en mode der som ikke er i config-filen, blir fjernet.
+- Hvis Figma lukkes før en import eller migrering er ferdig, sier pluginen fra neste gang du åpner den på samme maskin, og forteller hvilken versjon du kan gjenopprette.
+- Pluginen lagrer litt data i filen med [setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/), som bare Designsystemet-pluginen kan lese:
+  - På det en import lager: versjonsnummeret sitt, navnet den ga variabelen eller stilen, og ID-ene til modes den har laget. Slik kan den oppdatere og slette riktig neste gang du importerer.
+  - På filen: hvilke migreringer som er gjort, når, og med hvilken versjon av pluginen, og en ID, slik at pluginen kan si fra hvis en import eller migrering ikke ble ferdig.
+- Sidene og komponentene i UI-kitet er merket med de opprinnelige navnene sine, slik at en migrering finner dem etter at du har gitt dem nytt navn. Merkene følger med UI-kitet når du kopierer det, og andre plugins kan lese dem.
 
 ## Begrensninger
 

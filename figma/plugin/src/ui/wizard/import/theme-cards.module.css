@@ -1,0 +1,104 @@
+/* The columns are shared by the cards, so the themes can be compared: colors, name, font and radius. */
+.list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--ds-size-2) var(--ds-size-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card,
+.details {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.card {
+  --dsc-card-content-margin-block: 0;
+  --dsc-card-padding: var(--ds-size-2) var(--ds-size-4);
+}
+
+/* Before the name to look at, but after it for screen readers. */
+.colors {
+  display: flex;
+  align-items: center;
+  order: -1;
+}
+
+.color {
+  --size: var(--ds-size-5);
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  /* The first line shows light and dark colors, and the second separates the colors where they overlap. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ds-color-text-default) 40%, transparent),
+    0 0 0 2px var(--ds-color-surface-default);
+
+  & + & {
+    margin-inline-start: calc(var(--size) * -0.3);
+  }
+}
+
+.more {
+  margin-inline-start: var(--ds-size-2);
+  color: var(--ds-color-text-subtle);
+}
+
+.name {
+  font-weight: var(--ds-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  grid-column: 3 / -1;
+  column-gap: var(--ds-size-6);
+  margin: 0;
+
+  & dd {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-2);
+    min-height: var(--ds-size-8);
+    max-width: 14rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.fontSample {
+  font-size: var(--ds-font-size-5);
+  line-height: 1;
+}
+
+/* A corner with the theme's radius. */
+.radius,
+.fullRadius {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--ds-size-5);
+  height: var(--ds-size-5);
+  border: 2px solid var(--ds-color-border-strong);
+}
+
+.radius {
+  border-block-end: 0;
+  border-inline-end: 0;
+}
+
+.fullRadius {
+  border-radius: 50%;
+}
+
+/* The plugin window can be smaller, e.g. on a small screen. */
+@media (width < 560px) {
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,98 @@
+/* In the wizard's step, which scrolls. */
+.view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+/* Before a file is added, the whole window opens the file picker; see use-window-upload.ts. */
+:global(body):has(.fill) {
+  cursor: pointer;
+
+  & :global(footer) {
+    cursor: default;
+  }
+
+  & :global(:is(.ds-alert, [role='alert'])) {
+    cursor: auto;
+  }
+}
+
+/* Before a file is added, the upload area takes the height that's left. */
+.fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.add,
+.replace {
+  --dsc-file-upload-background: var(--ds-color-surface-default);
+
+  /* While a file is dragged over the window, the input covers it, so the file can be dropped anywhere. */
+  &[data-dragging] > input[type='file'] {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.add {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Then it's one line, so the themes get the space. */
+.replace {
+  --dsc-file-upload-padding: var(--ds-size-3) var(--ds-size-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-2) var(--ds-size-3);
+
+  &::before,
+  & > :global(.ds-button) {
+    margin: 0;
+  }
+
+  & > [data-field='description'] {
+    flex: 1 1 12rem;
+    text-align: start;
+  }
+}
+
+.intro {
+  color: var(--ds-color-text-default);
+}
+
+.error {
+  overflow-wrap: anywhere;
+}
+
+/* One line per error, as the config's validation gives them. */
+.errorDetails {
+  display: block;
+  white-space: pre-line;
+  color: var(--ds-color-text-default);
+}
+
+.dropArea {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--ds-color-border-strong);
+  background: var(--ds-color-background-default);
+  font-size: var(--ds-font-size-6);
+  font-weight: var(--ds-font-weight-medium);
+}

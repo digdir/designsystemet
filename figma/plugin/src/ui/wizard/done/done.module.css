@@ -1,0 +1,61 @@
+/* Not shrunk when the view's content is taller than the view */
+.icon {
+  flex: none;
+  height: var(--ds-size-14);
+  width: var(--ds-size-14);
+  color: var(--ds-color-base-default);
+}
+
+.card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ds-size-4);
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-4);
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-size-1);
+}
+
+.cardSummary {
+  color: var(--ds-color-text-subtle);
+}
+
+.cardArrow {
+  flex: none;
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
+}
+
+.restore {
+  width: min(28rem, 100%);
+  box-sizing: border-box;
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.nextSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  width: min(28rem, 100%);
+  margin-block-start: var(--ds-size-2);
+  text-align: start;
+
+  & > * {
+    margin-block: 0;
+  }
+}
