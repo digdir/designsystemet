@@ -167,7 +167,7 @@ export const off = (
 };
 
 // Used to store cleanup functions for hot-reloading
-const HOT_RELOAD_KEY = `_dsHotReloadCleanup${version}` as const; // Ensure multiple versions of Designsystemet can run on same page
+const HOT_RELOAD_KEY = `_dsHotReloadCleanup${version}` as const; // Ensure multiple versions of designsystemet.no can run on same page
 declare global {
   interface Window {
     [HOT_RELOAD_KEY]?: Map<string, Array<() => void>>;
@@ -242,13 +242,13 @@ export const customElements = {
  */
 declare global {
   interface Window {
-    dsUseId?: number; // Use a global counter to ensure this works even when loading designsystemet multiple times
+    dsUseId?: number; // Use a global counter to ensure this works even when loading designsystemet.no multiple times
   }
 }
 let id = 0;
 export function useId(el?: Element | null) {
   if (!isBrowser()) return `:ds:${++id}`; // Emulate browser environment if window not available
-  if (!window.dsUseId) window.dsUseId = 0; // Make sure we have a global to support multiple instances of designsystemet in same page
+  if (!window.dsUseId) window.dsUseId = 0; // Make sure we have a global to support multiple instances of designsystemet.no in same page
   if (el && !el.id) el.id = `:ds:${++window.dsUseId}`;
   return el?.id || '';
 }

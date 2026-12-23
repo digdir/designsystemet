@@ -2,8 +2,8 @@
   "name": "@digdir/designsystemet-web",
   "type": "module",
   "version": "1.26.0",
-  "description": "Javascript for Designsystemet",
-  "author": "Designsystemet team",
+  "description": "Javascript for designsystemet.no",
+  "author": "Designsystemet.no team",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/digdir/designsystemet.git"

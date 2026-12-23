@@ -95,7 +95,7 @@ export const buildMetadata = ({
     ? `https://designsystemet.no${getMetaImagePath(pathname)}`
     : defaultCoverImagePath,
 }: PageMetadata): BuiltMetadata => ({
-  pageTitle: `${title} - Designsystemet`,
+  pageTitle: `${title} - designsystemet.no`,
   title,
   description,
   image,

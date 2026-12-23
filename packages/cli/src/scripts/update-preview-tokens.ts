@@ -49,7 +49,7 @@ const formatTheme = async (themeConfig: Theme) => {
 
   console.log(
     buildOptions?.buildTokenFormats
-      ? `\n🏗️ Start building preview tokens for ${pc.blue('Designsystemet')}\n`
+      ? `\n🏗️ Start building preview tokens for ${pc.blue('designsystemet.no')}\n`
       : '\n🚫 No token formats to build.',
   );
 
@@ -97,7 +97,7 @@ const formatTheme = async (themeConfig: Theme) => {
         OUTDIR,
       );
     }
-    console.log(`\n✅ Finished building preview tokens for ${pc.blue('Designsystemet')}`);
+    console.log(`\n✅ Finished building preview tokens for ${pc.blue('designsystemet.no')}`);
   }
 };
 

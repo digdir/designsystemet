@@ -2,7 +2,7 @@
   "name": "@internal/components",
   "version": "0.0.0",
   "private": true,
-  "author": "Designsystemet team",
+  "author": "Designsystemet.no team",
   "main": "src/index.ts",
   "type": "module",
   "files": [

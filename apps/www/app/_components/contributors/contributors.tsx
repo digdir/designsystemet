@@ -17,7 +17,7 @@ export const Contributors = ({
     <section className={classes.container}>
       <img
         src='/img/diamond-logo.svg'
-        alt='Designsystemet logo'
+        alt='Designsystemet.no logo'
         className={classes.logo}
       />
 

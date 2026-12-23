@@ -5,7 +5,7 @@ order: 60
 ---
 
 `focusgroup` is a browser-native attribute, enabling keyboard navigation for components such as toolbars and menus.
-It is supported by Chrome 150 and later, and automatically polyfilled by Designsystemet for browsers that don't support it yet.
+It is supported by Chrome 150 and later, and automatically polyfilled by designsystemet.no for browsers that don't support it yet.
 [See the Open UI explainer &rarr; (open-ui.org)](https://open-ui.org/components/scoped-focusgroup.explainer/)
 
 ## Usage
@@ -33,7 +33,7 @@ The value of `focusgroup` is made up of the following tokens:
 
 Use `focusgroup` when you're building an application or widget where users expect arrow key navigation, and a single tab stop across a set of related controls.
 
-**Note:** Prefer using [Tabs](/en/components/docs/tabs/overview) instead of `focusgroup="tablist"` in Designsystemet, as [Tabs](/en/components/docs/tabs/overview) already extends this pattern with tab activation, automatically connecting tabs to their panels etc.
+**Note:** Prefer using [Tabs](/en/components/docs/tabs/overview) instead of `focusgroup="tablist"` in designsystemet.no, as [Tabs](/en/components/docs/tabs/overview) already extends this pattern with tab activation, automatically connecting tabs to their panels etc.
 
 ### Defining focus start
 
@@ -82,7 +82,7 @@ If the focusable elements do not have an explicit `role`, `focusgroup` will auto
 
 ## Not implemented in the polyfill
 
-To ensure application performance, the Designsystemet polyfill has some intentional minor discrepancies from the spec:
+To ensure application performance, the designsystemet.no polyfill has some intentional minor discrepancies from the spec:
 
 - ARIA roles are applied on first interaction - not instantly
 - Memory is not cleared on `disabled`, `hidden` or `inert` change

@@ -98,7 +98,7 @@ export const Inverted = meta.story({
       </Demo>
 
       <Demo label='Link'>
-        <Link href='https://designsystemet.no'>Gå til designsystemet</Link>
+        <Link href='https://designsystemet.no'>Gå til designsystemet.no</Link>
       </Demo>
 
       <Demo label='Button'>

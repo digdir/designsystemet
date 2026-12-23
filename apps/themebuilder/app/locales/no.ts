@@ -35,7 +35,7 @@ export default {
   },
   meta: {
     title: 'Temabygger',
-    description: 'Bygg ditt eget tema med Designsystemet',
+    description: 'Bygg ditt eget tema med designsystemet.no',
   },
   themeBuilder: {
     title: 'Temabygger',

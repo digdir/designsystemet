@@ -36,7 +36,7 @@ export const links = () => {
 export const meta = () => {
   return [
     {
-      title: 'Designsystemet',
+      title: 'Designsystemet.no',
     },
     { description: 'En digital verktøykasse' },
   ];

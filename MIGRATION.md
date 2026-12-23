@@ -31,9 +31,9 @@ Renamed & new packages:
 
 The styling for all components have now be extracted into a separate packages.
 
-`@digdir/designsystemet-theme` and `@digdir/designsystemet-css`, now has to be imported to get Designsystemet styling for components.
+`@digdir/designsystemet-theme` and `@digdir/designsystemet-css`, now has to be imported to get designsystemet.no styling for components.
 
-The new setup for using React components with Designsystemet styling is now:
+The new setup for using React components with designsystemet.no styling is now:
 
 ```jsx
 import '@digdir/designsystemet-theme';

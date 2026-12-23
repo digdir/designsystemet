@@ -5,17 +5,17 @@ export default {
   ...en,
   'version-banner': {
     message:
-      'This documentation covers Designsystemet {{version}}, which is an older version. For the latest version, see',
+      'This documentation covers designsystemet.no {{version}}, which is an older version. For the latest version, see',
   },
   'redirect-banner': {
     message:
       'You got here through an old link ({{from}}) that stops working on {{date}}. Please update your link or bookmark to the address of this page.',
   },
   frontpage: {
-    heading: 'Designsystemet helps you build better digital services',
+    heading: 'Designsystemet.no helps you build better digital services',
     'get-started': {
       title: 'Get started',
-      description: 'Learn how to get started with Designsystemet',
+      description: 'Learn how to get started with designsystemet.no',
     },
     patterns: {
       title: 'Patterns',
@@ -29,8 +29,8 @@ export default {
     toolbox: {
       title: 'A common design system',
       description:
-        'Designsystemet is a shared toolkit of framework-independent UI components and guidelines for developing digital services. You can use the full toolkit, or pick the parts that add value in your solution. It is free to use, designed to work with an organisation’s own visual identity, and supports efficient product development and coherent user experiences.',
-      link: 'Read more about Designsystemet',
+        'Designsystemet.no is a shared toolkit of framework-independent UI components and guidelines for developing digital services. You can use the full toolkit, or pick the parts that add value in your solution. It is free to use, designed to work with an organisation’s own visual identity, and supports efficient product development and coherent user experiences.',
+      link: 'Read more about designsystemet.no',
     },
     'components-section': {
       title: 'Accessible and flexible components',
@@ -38,24 +38,24 @@ export default {
         'By creating the most basic components once in a common design system, we ensure high quality. Each component is thoroughly tested and meets accessibility requirements. Components are available for Figma, CSS, a framework-independent web package and React. Use the components that add value in your solution, and build on top of them when you need to.',
       link: 'Read more about accessibility',
       fallbackImgAlt:
-        'Design sketch of a mobile phone containing components from Designsystemet.',
+        'Design sketch of a mobile phone containing components from designsystemet.no.',
     },
     'theme-section': {
       title: 'Use your own themes',
       description:
-        'With theming, Designsystemet makes it possible to support different visual identities. You can use the Theme Builder to get started, and build on the theme so it fits your own profile and solution. This means everyone can build on the same design system foundation, while adapting it to different sender identities.',
+        'With theming, designsystemet.no makes it possible to support different visual identities. You can use the Theme Builder to get started, and build on the theme so it fits your own profile and solution. This means everyone can build on the same design system foundation, while adapting it to different sender identities.',
       link: 'Build your theme',
       fallbackImgAlt:
-        'Design sketch of a website showing how Designsystemet can be adapted to different identities.',
+        'Design sketch of a website showing how designsystemet.no can be adapted to different identities.',
     },
     'latest-news': {
-      title: 'Latest news from Designsystemet',
+      title: 'Latest news from designsystemet.no',
       seeAllPosts: 'See all blog posts',
     },
     'join-section': {
-      title: 'Join us in developing Designsystemet!',
+      title: 'Join us in developing designsystemet.no!',
       description:
-        'By collaborating on Designsystemet, we can create more recognizable behavior in components and interaction patterns across the public sector. Designsystemet is meant to be a shared home for reusable components, best practices, user dialogue, insights, and more. Want to learn more or get involved? Get in touch!',
+        'By collaborating on designsystemet.no, we can create more recognizable behavior in components and interaction patterns across the public sector. Designsystemet.no is meant to be a shared home for reusable components, best practices, user dialogue, insights, and more. Want to learn more or get involved? Get in touch!',
       buttons: {
         slack: 'Join us on Slack',
         github: 'Contribute on GitHub',
@@ -70,14 +70,14 @@ export default {
     meta: {
       title: 'A common digital toolbox',
       description:
-        'Designsystemet is a shared toolbox of core UI components, guidelines, and patterns for developing digital services. It supports efficient product development and helps create consistent and recognizable user experiences.',
+        'Designsystemet.no is a shared toolbox of core UI components, guidelines, and patterns for developing digital services. It supports efficient product development and helps create consistent and recognizable user experiences.',
     },
   },
   blog: {
     tag: 'Blog',
     title: 'Blog',
     description:
-      'Here you will find stories, experiences, and updates from Designsystemet. A place to learn from each other and stay up to date. You can subscribe to this blog through <0>RSS</0> or <1>Atom</1>',
+      'Here you will find stories, experiences, and updates from designsystemet.no. A place to learn from each other and stay up to date. You can subscribe to this blog through <0>RSS</0> or <1>Atom</1>',
     write: {
       title: 'Want to write for the blog?',
       description:
@@ -187,7 +187,7 @@ export default {
   components: {
     title: 'Components',
     description:
-      'Designsystemet contains basic components that can be used independently of framework, and combined in many different ways and in various patterns.',
+      'Designsystemet.no contains basic components that can be used independently of framework, and combined in many different ways and in various patterns.',
     accessibility: {
       title: 'Accessibility',
     },
@@ -218,12 +218,12 @@ export default {
   fundamentals: {
     title: 'Getting started',
     description:
-      'Learn more about Designsystemet, the basic design elements, and how to get started as a designer or developer.',
+      'Learn more about designsystemet.no, the basic design elements, and how to get started as a designer or developer.',
   },
   intro: {
     title: 'Introduction',
     description:
-      'Designsystemet solves shared challenges in developing digital services through reuse, collaboration, and accessibility support.',
+      'Designsystemet.no solves shared challenges in developing digital services through reuse, collaboration, and accessibility support.',
   },
   mdx: {
     error: {
@@ -323,10 +323,10 @@ export default {
   'roi-calculator': {
     title: 'What can your organisation save?',
     description:
-      'Use the calculator to estimate how many hours your organisation can save by using Designsystemet in new solutions.',
+      'Use the calculator to estimate how many hours your organisation can save by using designsystemet.no in new solutions.',
     radios: {
       direct: 'We will use it directly in solutions',
-      build: 'We will build our own design system on top of Designsystemet',
+      build: 'We will build our own design system on top of designsystemet.no',
     },
     inputs: {
       newSolutions: {
@@ -340,6 +340,6 @@ export default {
     },
     savedHours:
       'The organisation frees up {{hours}} hours per year ({{years}} full-time equivalents).',
-    usageLegend: 'How will you use Designsystemet?',
+    usageLegend: 'How will you use designsystemet.no?',
   },
 } satisfies typeof no;

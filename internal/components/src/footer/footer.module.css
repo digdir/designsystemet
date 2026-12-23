@@ -66,9 +66,13 @@
 }
 
 .logo {
+  display: block;
+  height: 1.75rem;
+  width: auto;
   margin-bottom: var(--ds-size-3);
   max-width: 100%;
-  & g {
+  & path,
+  & rect {
     fill: var(--text);
   }
 }

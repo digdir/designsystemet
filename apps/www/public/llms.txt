@@ -1,6 +1,6 @@
-# Designsystemet
+# Designsystemet.no
 
-> Designsystemet is a framework-independent component library and usage guidance for accessible public services.
+> Designsystemet.no is a framework-independent component library and usage guidance for accessible public services.
 
 Append `.md` to documentation page URLs to retrieve Markdown without browser JavaScript or special headers. The normal page URL also supports `Accept: text/markdown`. Links to other documentation pages stay in Markdown. Both formats come from the same website content.
 

@@ -1,6 +1,6 @@
 # @digdir/designsystemet-react
 
-React implementation of the Designsystemet components
+React implementation of the designsystemet.no components
 
 - Uses `@digdir/designsystemet-css` for styling.
 - Use this with your theme CSS file generated with `npx @digdir/designsystemet`. 
@@ -12,4 +12,4 @@ React implementation of the Designsystemet components
 - Most components extend and behave as native html-elements.
 - Most components support composition and `asChild` for overriding the underlying html-element.
 
-Read the Designsystemet [README](https://github.com/digdir/designsystemet) to get started.
+Read the designsystemet.no [README](https://github.com/digdir/designsystemet) to get started.

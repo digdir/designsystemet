@@ -4,17 +4,17 @@ export default {
   ...no,
   'version-banner': {
     message:
-      'Denne dokumentasjonen gjelder Designsystemet {{version}}, som er en eldre versjon. For den nyeste versjonen, se',
+      'Denne dokumentasjonen gjelder designsystemet.no {{version}}, som er en eldre versjon. For den nyeste versjonen, se',
   },
   'redirect-banner': {
     message:
       'Du kom hit via en gammel lenke ({{from}}) som slutter å virke {{date}}. Oppdater lenken eller bokmerket ditt til adressen på denne siden.',
   },
   frontpage: {
-    heading: 'Designsystemet hjelper deg å lage gode digitale tjenester',
+    heading: 'Designsystemet.no hjelper deg å lage gode digitale tjenester',
     'get-started': {
       title: 'Kom i gang',
-      description: 'Lær hvordan du kommer i gang med Designsystemet',
+      description: 'Lær hvordan du kommer i gang med designsystemet.no',
     },
     patterns: {
       title: 'Mønstre',
@@ -28,8 +28,8 @@ export default {
     toolbox: {
       title: 'En felles digital verktøykasse',
       description:
-        'Designsystemet er en felles verktøykasse med rammeverkuavhengige UI-komponenter og retningslinjer for utvikling av digitale tjenester. Du kan bruke hele verktøykassen, eller plukke ut de delene som gir verdi i din løsning. Det er gratis, brukes sammen med virksomhetens egen visuelle profil og bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
-      link: 'Les mer om Designsystemet',
+        'Designsystemet.no er en felles verktøykasse med rammeverkuavhengige UI-komponenter og retningslinjer for utvikling av digitale tjenester. Du kan bruke hele verktøykassen, eller plukke ut de delene som gir verdi i din løsning. Det er gratis, brukes sammen med virksomhetens egen visuelle profil og bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
+      link: 'Les mer om designsystemet.no',
     },
     'components-section': {
       title: 'Tilgjengelige og fleksible komponenter',
@@ -37,24 +37,24 @@ export default {
         'Når vi lager de mest grunnleggende komponentene bare én gang, sikrer vi god kvalitet. Komponenten blir godt testet og ivaretar krav til universell utforming. Komponentene finnes for Figma, CSS, en rammeverkuavhengig web-pakke og React. Bruk de komponentene som gir verdi i din løsning, og bygg videre på toppen av dem når du trenger det.',
       link: 'Les mer om universell utforming',
       fallbackImgAlt:
-        'Designskisse av en mobiltelefon som har komponenter fra Designsystemet i seg.',
+        'Designskisse av en mobiltelefon som har komponenter fra designsystemet.no i seg.',
     },
     'theme-section': {
       title: 'Bruk egne tema',
       description:
-        'Designsystemet støtter ulike identiteter gjennom tema. Du kan bruke Temabyggeren for å komme i gang, og bygge videre på temaet slik at det passer din profil og løsning. På denne måten kan alle ta utgangspunkt i samme designsystem-fundament, men tilpasse det til ulike avsenderidentiteter.',
+        'Designsystemet.no støtter ulike identiteter gjennom tema. Du kan bruke Temabyggeren for å komme i gang, og bygge videre på temaet slik at det passer din profil og løsning. På denne måten kan alle ta utgangspunkt i samme designsystem-fundament, men tilpasse det til ulike avsenderidentiteter.',
       link: 'Bygg ditt tema',
       fallbackImgAlt:
-        'Designskisse av en nettside som viser hvordan Designsystemet kan tilpasses ulike identiteter.',
+        'Designskisse av en nettside som viser hvordan designsystemet.no kan tilpasses ulike identiteter.',
     },
     'latest-news': {
-      title: 'Siste nytt fra Designsystemet',
+      title: 'Siste nytt fra designsystemet.no',
       seeAllPosts: 'Se alle blogginnlegg',
     },
     'join-section': {
-      title: 'Bli med å utvikle Designsystemet!',
+      title: 'Bli med å utvikle designsystemet.no!',
       description:
-        'Ved å samarbeide om Designsystemet kan vi lage mer gjenkjennelige brukeropplevelser på tvers av offentlig sektor. Samtidig sparer vi oss for å gjøre de samme oppgavene flere ganger. Designsystemet skal være et felles hjem for gjenbrukbare komponenter, god praksis, interaksjonsmønstre, brukerdialog, innsikt og mer. Vil du høre mer eller hjelpe? Ta kontakt med oss!',
+        'Ved å samarbeide om designsystemet.no kan vi lage mer gjenkjennelige brukeropplevelser på tvers av offentlig sektor. Samtidig sparer vi oss for å gjøre de samme oppgavene flere ganger. Designsystemet.no skal være et felles hjem for gjenbrukbare komponenter, god praksis, interaksjonsmønstre, brukerdialog, innsikt og mer. Vil du høre mer eller hjelpe? Ta kontakt med oss!',
       buttons: {
         slack: 'Bli med på Slack',
         github: 'Bidra på GitHub',
@@ -69,14 +69,14 @@ export default {
     meta: {
       title: 'En felles digital verktøykasse',
       description:
-        'Designsystemet er en felles verktøykasse med grunnleggende UI-komponenter, retningslinjer og mønstre, som du kan bruke når du utvikler digitale tjenester. Designsystemet bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
+        'Designsystemet.no er en felles verktøykasse med grunnleggende UI-komponenter, retningslinjer og mønstre, som du kan bruke når du utvikler digitale tjenester. Designsystemet.no bidrar til effektiv produktutvikling og helhetlige brukeropplevelser.',
     },
   },
   blog: {
     tag: 'Bloggen',
     title: 'Bloggen',
     description:
-      'Her finner du historier, erfaringer og oppdateringer fra Designsystemet. Et sted for å lære av hverandre og holde deg oppdatert. Du kan abonnere på bloggen gjennom <0>RSS</0> eller <1>Atom</1>',
+      'Her finner du historier, erfaringer og oppdateringer fra designsystemet.no. Et sted for å lære av hverandre og holde deg oppdatert. Du kan abonnere på bloggen gjennom <0>RSS</0> eller <1>Atom</1>',
     write: {
       title: 'Vil du skrive for bloggen?',
       description:
@@ -185,7 +185,7 @@ export default {
   components: {
     title: 'Komponenter',
     description:
-      'Designsystemet inneholder grunnleggende komponenter som kan brukes uavhengig av rammeverk, og settes sammen på mange ulike måter og i forskjellige mønstre.',
+      'Designsystemet.no inneholder grunnleggende komponenter som kan brukes uavhengig av rammeverk, og settes sammen på mange ulike måter og i forskjellige mønstre.',
     accessibility: {
       title: 'Universell utforming',
     },
@@ -216,12 +216,12 @@ export default {
   fundamentals: {
     title: 'Kom i gang',
     description:
-      'Lær mer om Designsystemet, de grunnleggende designelementene, og hvordan du kommer i gang som designer eller utvikler.',
+      'Lær mer om designsystemet.no, de grunnleggende designelementene, og hvordan du kommer i gang som designer eller utvikler.',
   },
   intro: {
     title: 'Introduksjon',
     description:
-      'Designsystemet løser felles utfordringer i utvikling av digitale tjenester gjennom gjenbruk, samarbeid og støtte for universell utforming.',
+      'Designsystemet.no løser felles utfordringer i utvikling av digitale tjenester gjennom gjenbruk, samarbeid og støtte for universell utforming.',
   },
   mdx: {
     error: {
@@ -321,10 +321,10 @@ export default {
   'roi-calculator': {
     title: 'Hva kan din virksomhet spare?',
     description:
-      'Bruk kalkulatoren til å se hvor mange timer din virksomhet kan spare ved å bruke Designsystemet i nye løsninger.',
+      'Bruk kalkulatoren til å se hvor mange timer din virksomhet kan spare ved å bruke designsystemet.no i nye løsninger.',
     radios: {
       direct: 'Vi skal bruke det direkte i løsninger',
-      build: 'Vi skal bygge eget designsystem på toppen av Designsystemet',
+      build: 'Vi skal bygge eget designsystem på toppen av designsystemet.no',
     },
     inputs: {
       newSolutions: {
@@ -338,6 +338,6 @@ export default {
     },
     savedHours:
       'Virksomheten får frigjort {{hours}} timer per år ({{years}} årsverk)',
-    usageLegend: 'Hvordan skal dere bruke Designsystemet?',
+    usageLegend: 'Hvordan skal dere bruke designsystemet.no?',
   },
 };

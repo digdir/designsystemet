@@ -81,9 +81,9 @@ export const Media = () => {
         </video>
       </Card.Block>
       <Card.Block>
-        <Heading>Om Designsystemet</Heading>
+        <Heading>Om designsystemet.no</Heading>
         <Paragraph>
-          Videoen over gir en kort introduksjon til hva Designsystemet er, og
+          Videoen over gir en kort introduksjon til hva designsystemet.no er, og
           hvordan det kan brukes i utviklingen av digitale tjenester.
         </Paragraph>
       </Card.Block>
@@ -117,10 +117,11 @@ export const MediaEn = () => {
         </video>
       </Card.Block>
       <Card.Block>
-        <Heading>About Designsystemet</Heading>
+        <Heading>About designsystemet.no</Heading>
         <Paragraph>
-          The video above provides a brief introduction to what Designsystemet
-          is and how it can be used in the development of digital services.
+          The video above provides a brief introduction to what
+          designsystemet.no is and how it can be used in the development of
+          digital services.
         </Paragraph>
       </Card.Block>
     </Card>

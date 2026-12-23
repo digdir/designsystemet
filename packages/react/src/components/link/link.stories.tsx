@@ -22,7 +22,7 @@ const meta = preview.meta({
     },
   },
   args: {
-    children: 'Gå til designsystemet',
+    children: 'Gå til designsystemet.no',
     href: designsystemetLink,
   },
 });
@@ -77,7 +77,7 @@ export const WithOnlyIcon = meta.story({
   render: (args) => (
     <Link {...args} href={designsystemetLink}>
       <ComponentIcon
-        title='Designsystemet'
+        title='Designsystemet.no'
         height={'1.5rem'}
         width={'1.5rem'}
       />
@@ -101,7 +101,7 @@ export const LongLink = meta.story({
 
 export const Neutral = meta.story({
   args: {
-    children: 'Gå til designsystemet',
+    children: 'Gå til designsystemet.no',
     href: designsystemetLink,
     'data-color': 'neutral',
   },
@@ -109,7 +109,7 @@ export const Neutral = meta.story({
 
 export const AsButton = meta.story({
   args: {
-    children: <button type='button'>Gå til designsystemet</button>,
+    children: <button type='button'>Gå til designsystemet.no</button>,
     href: designsystemetLink,
     asChild: true,
   },

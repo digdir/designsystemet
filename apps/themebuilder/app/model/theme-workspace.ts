@@ -104,7 +104,7 @@ export function renameWorkspaceThemes(
 }
 
 /**
- * The workspace the theme builder starts with: one theme named `theme` with the colors of the Designsystemet theme
+ * The workspace the theme builder starts with: one theme named `theme` with the colors of the designsystemet.no theme
  * and the default severity colors. Severity colors are colors like any other, and can be changed or removed.
  */
 export const defaultWorkspace = (): ThemeWorkspace => ({

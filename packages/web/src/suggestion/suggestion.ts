@@ -11,7 +11,7 @@ import {
   warn,
 } from '../utils/utils';
 
-// Load and export u-datalist since this is a pure polyfill and not custom Designsystemet elements, should run before suggestion
+// Load and export u-datalist since this is a pure polyfill and not custom designsystemet.no elements, should run before suggestion
 export * from '@u-elements/u-datalist';
 
 const ARIA_HIDDEN = 'aria-hidden';

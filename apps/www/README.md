@@ -1,6 +1,6 @@
 # `@web/www`
 
-Homepage for Designsystemet, hosted on [www.designsystemet.no](https://www.designsystemet.no).
+Homepage for designsystemet.no, hosted on [www.designsystemet.no](https://www.designsystemet.no).
 
 ## Archived documentation
 

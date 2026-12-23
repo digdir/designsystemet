@@ -6,7 +6,6 @@
     "declarationDir": "./dist/types",
     "emitDeclarationOnly": false,
     "composite": false,
-    "jsx": "react",
     "noEmit": false,
     "types": [
       "@digdir/designsystemet-css/theme",

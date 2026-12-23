@@ -2,8 +2,8 @@
   "name": "@digdir/designsystemet-react",
   "type": "module",
   "version": "1.26.0",
-  "description": "React components for Designsystemet",
-  "author": "Designsystemet team",
+  "description": "React components for designsystemet.no",
+  "author": "Designsystemet.no team",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/digdir/designsystemet.git"

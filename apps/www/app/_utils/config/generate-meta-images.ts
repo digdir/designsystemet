@@ -1,12 +1,12 @@
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DsFullLogo } from '@internal/components/src/logos/designsystemet';
 import { parse } from 'node-html-parser';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import satori from 'satori';
 import sharp from 'sharp';
-import { DsFullLogo } from '../../_components/logos/designsystemet';
 import { defaultCoverImagePath, getMetaImagePath } from '../metadata';
 
 /* @TODO: Dont use hardcoded colors, @mimarz has an idea here later on */
@@ -84,7 +84,7 @@ export async function generateMetaImages(paths: string[], clientDir: string) {
         title:
           index
             .querySelector('meta[property="og:title"]')
-            ?.getAttribute('content') ?? 'Designsystemet',
+            ?.getAttribute('content') ?? 'Designsystemet.no',
         ...palette,
         artwork: `data:image/png;base64,${artwork.toString('base64')}`,
         logo: {
@@ -177,18 +177,6 @@ export async function generateMetaImages(paths: string[], clientDir: string) {
             objectFit: 'contain',
           },
         }),
-        createElement(
-          'div',
-          {
-            style: {
-              fontSize: 36,
-              position: 'absolute',
-              left: 60,
-              bottom: 60,
-            },
-          },
-          'designsystemet.no',
-        ),
       ),
       { width: 1200, height: 630, fonts },
     );

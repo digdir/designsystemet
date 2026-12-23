@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { DsEmbledLogo, DsFullLogo } from '../logos/designsystemet';
+import { DsEmblemLogo, DsFullLogo } from '../logos/designsystemet';
 import classes from './header.module.css';
 import { SearchTrigger } from './search-trigger';
 
@@ -201,7 +201,7 @@ const Header = ({
               to={logoLink}
               aria-label={t('header.home-link')}
             >
-              <DsEmbledLogo className={classes.logo} />
+              <DsEmblemLogo className={classes.logo} />
               <DsFullLogo className={classes.logoWide} />
             </Link>
           </div>

@@ -1,10 +1,10 @@
 <br>
 <div align="center">
-  <img alt="Designsystemet logo" src="apps/www/public/img/logo.svg" width="200" />
+  <img alt="Designsystemet.no logo" src="apps/www/public/img/logo.svg" width="200" />
 </div>
 
 <h1 align="center">
-    Designsystemet
+    Designsystemet.no
 </h1>
 
 <div align="center">
@@ -12,7 +12,7 @@
 </div>
 <br />
 
-Designsystemet is a set of building blocks for making better web solutions and creating design systems.
+Designsystemet.no is a set of building blocks for making better web solutions and creating design systems.
 
 Our goal is to create consistent and user-friendly experiences in digital solutions for public services, making them more efficient and reliable.
 
@@ -26,13 +26,13 @@ Our goal is to create consistent and user-friendly experiences in digital soluti
 
 [`@digdir/designsystemet`](https://www.npmjs.com/package/@digdir/designsystemet) - CLI that creates CSS and optionally design tokens for your theme from the config file.
 
-[`@digdir/designsystemet-css`](https://www.npmjs.com/package/@digdir/designsystemet-css) - CSS implementation of Designsystemet components. Used by the React package. Contains a default theme.
+[`@digdir/designsystemet-css`](https://www.npmjs.com/package/@digdir/designsystemet-css) - CSS implementation of designsystemet.no components. Used by the React package. Contains a default theme.
 
-[`@digdir/designsystemet-web`](https://www.npmjs.com/package/@digdir/designsystemet-web) - Framework-agnostic implementations of some Designsystemet web components and helpers.
+[`@digdir/designsystemet-web`](https://www.npmjs.com/package/@digdir/designsystemet-web) - Framework-agnostic implementations of some designsystemet.no web components and helpers.
 
-[`@digdir/designsystemet-react`](https://www.npmjs.com/package/@digdir/designsystemet-react) - React implementation of Designsystemet components.
+[`@digdir/designsystemet-react`](https://www.npmjs.com/package/@digdir/designsystemet-react) - React implementation of designsystemet.no components.
 
-[`@digdir/designsystemet-types`](https://www.npmjs.com/package/@digdir/designsystemet-types) - Types for Designsystemet.
+[`@digdir/designsystemet-types`](https://www.npmjs.com/package/@digdir/designsystemet-types) - Types for designsystemet.no.
 
 
 ## Get started
@@ -55,10 +55,10 @@ Our [documentation](https://designsystemet.no/en/fundamentals/code/setup) and [p
 
 ## Contributors
 
-We are lucky to have a great group of people who have contributed to Designsystemet.
+We are lucky to have a great group of people who have contributed to designsystemet.no.
 
 <a style="margin-top: 32px; display: block;" href="https://github.com/digdir/designsystemet/graphs/contributors">
-  <img alt="Contributors to Designsystemet" src="https://contrib.rocks/image?repo=digdir/designsystemet" />
+  <img alt="Contributors to designsystemet.no" src="https://contrib.rocks/image?repo=digdir/designsystemet" />
 </a>
 
 <br />

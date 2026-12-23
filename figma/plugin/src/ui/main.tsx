@@ -10,7 +10,7 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('UI promise rejection', event.reason);
 });
 
-// Follow Figma's own light/dark theme by mirroring it onto Designsystemet's data-color-scheme.
+// Follow Figma's own light/dark theme by mirroring it onto designsystemet.no's data-color-scheme.
 // Figma toggles a `figma-dark` / `figma-light` class on <html>; we also fall back to the OS
 // preference, and keep watching so the plugin retracks when the user switches Figma's theme.
 function syncColorScheme(): void {

@@ -3,20 +3,20 @@ import type no from './no';
 
 export default {
   footer: {
-    about: 'About Designsystemet',
+    about: 'About designsystemet.no',
     privacy: 'Privacy policy',
     accessibility: 'Accessibility statement',
     cookies: 'Manage cookie preferences',
     slack: 'Join us on Slack',
     description:
-      'Designsystemet is a shared toolbox of basic UI components, guidelines, and patterns that you can use when developing digital solutions. It is open and free for everyone.',
+      'Designsystemet.no is a shared toolbox of basic UI components, guidelines, and patterns that you can use when developing digital solutions. It is open and free for everyone.',
     'about-site': 'About this site',
     'contact-us': 'Get in touch with us',
-    copyright: 'Designsystemet',
-    'dpg-aria-label': 'Digital Public Goods Designsystemet page',
+    copyright: 'Designsystemet.no',
+    'dpg-aria-label': 'Digital Public Goods designsystemet.no page',
   },
   header: {
-    'home-link': 'Designsystemet home page',
+    'home-link': 'Designsystemet.no home page',
     'open-menu': 'Open menu',
     'close-menu': 'Close menu',
     'theme-toggle': 'Switch to {{theme}} mode',
@@ -28,7 +28,7 @@ export default {
     search: 'Search',
   },
   meta: {
-    'meta-cover': "Designsystemet's logo",
+    'meta-cover': "Designsystemet.no's logo",
   },
   'clipboard-button': {
     copy: 'Copy',
