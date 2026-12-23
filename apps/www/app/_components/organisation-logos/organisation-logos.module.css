@@ -3,7 +3,7 @@
   max-width: 700px;
 
   figcaption {
-    color: var(--ds-color-neutral-text-subtle);
+    color: var(--ds-color-text-subtle);
     margin-top: var(--ds-size-4);
   }
 }
