@@ -1,7 +1,7 @@
 import { FIGMA_COLLECTION } from '@digdir/designsystemet/internal';
 import { describe, expect, it } from 'vitest';
 import type { VariableState } from './file-state';
-import { oldColorsBlocker } from './old-colors';
+import { oldColorsBlocker, oldColorsWarning } from './old-colors';
 
 /** A file's variables, from the names of the variables in each collection. */
 const file = (collections: Record<string, string[]>): VariableState => {
@@ -35,6 +35,8 @@ const OLD = {
   'Support color': ['color/support/background-default'],
 };
 
+const NEW = ['background-default', 'text-default'];
+
 describe('oldColorsBlocker', () => {
   it('stops a file with the colors from before version 1.17, and says what to do', () => {
     const { message, link } = oldColorsBlocker(file(OLD)) ?? {};
@@ -43,6 +45,12 @@ describe('oldColorsBlocker', () => {
     // The link is a part of the message, found by its text.
     expect(message?.split(link?.text ?? '')).toHaveLength(2);
     expect(link?.url).toContain('/blog/migrate-simpler-color');
+  });
+
+  it('stops a file where Main color is renamed by hand, but not its variables', () => {
+    expect(
+      oldColorsBlocker(file({ [FIGMA_COLLECTION.COLOR]: OLD['Main color'] })),
+    ).not.toBeNull();
   });
 
   it.each([
@@ -66,5 +74,38 @@ describe('oldColorsBlocker', () => {
     ['a Main color collection of the user’s own', { 'Main color': ['blue'] }],
   ])('lets %s through', (_, collections) => {
     expect(oldColorsBlocker(file(collections))).toBeNull();
+  });
+});
+
+describe('oldColorsWarning', () => {
+  it.each([
+    ['in each their collection', { [FIGMA_COLLECTION.COLOR]: NEW, ...OLD }],
+    [
+      'in the same collection',
+      { [FIGMA_COLLECTION.COLOR]: [...NEW, ...OLD['Main color']] },
+    ],
+  ])(
+    'is given for a file with the old and the new colors %s',
+    (_, collections) => {
+      expect(oldColorsBlocker(file(collections))).toBeNull();
+      expect(oldColorsWarning(file(collections))).toContain('color/main/');
+    },
+  );
+
+  it.each([
+    ['only the old colors, which stop the import', OLD],
+    [
+      'only the new colors',
+      { [FIGMA_COLLECTION.COLOR]: ['background-default'] },
+    ],
+    [
+      'a Main color collection of the user’s own',
+      {
+        [FIGMA_COLLECTION.COLOR]: ['background-default'],
+        'Main color': ['blue'],
+      },
+    ],
+  ])('isn’t given for a file with %s', (_, collections) => {
+    expect(oldColorsWarning(file(collections))).toBeNull();
   });
 });

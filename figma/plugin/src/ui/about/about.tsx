@@ -101,8 +101,8 @@ export function AboutView(): React.JSX.Element {
             <ExternalLink href={COLOR_MIGRATION_GUIDE_URL}>
               migration guide
             </ExternalLink>{' '}
-            to update them, but for step 3 import your config here instead of
-            using Token Studio.
+            to update them, but for step 3 use Import here instead of Token
+            Studio. Run Migrate after the guide.
           </List.Item>
         </AboutGroup>
       </section>

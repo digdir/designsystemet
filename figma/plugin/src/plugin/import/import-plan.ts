@@ -6,7 +6,7 @@ import type { Pause } from '../engine/pause';
 import type { Decisions, Question } from '../engine/questions';
 import { createRefs } from '../engine/refs';
 import type { FileState } from './file/file-state';
-import { oldColorsBlocker } from './file/old-colors';
+import { oldColorsBlocker, oldColorsWarning } from './file/old-colors';
 import { createImportLog, type ImportLog } from './log';
 import {
   type EffectStylePlan,
@@ -38,7 +38,7 @@ export type ImportPlan = {
   file: FileState;
   /** Why the import can't run: old colors, or fonts that aren't in Figma. Checked before anything is written. */
   blockers: Blocker[];
-  /** From reading the config, e.g. tokens that couldn't be resolved. */
+  /** E.g. tokens in the config that couldn't be resolved, or old colors the import doesn't update. */
   warnings: string[];
   variables: VariablePlan;
   textStyles: TextStylePlan;
@@ -87,7 +87,9 @@ export function planImport(
       oldColorsBlocker(file.variables),
       missingFonts === null ? null : { message: missingFonts },
     ].filter((blocker) => blocker !== null),
-    warnings: specLog.warnings,
+    warnings: [oldColorsWarning(file.variables), ...specLog.warnings].filter(
+      (warning) => warning !== null,
+    ),
     variables,
     textStyles,
     effectStyles,
