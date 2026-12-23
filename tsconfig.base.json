@@ -1,10 +1,5 @@
 {
   "compilerOptions": {
-    "paths": {
-      // Paths matching package.json exports section in @digdir/designsystemet-react
-      "@digdir/designsystemet-react": ["./packages/react/src/index.ts"],
-      "@digdir/designsystemet-react/colors": ["./packages/react/src/colors.ts"]
-    },
     "module": "ESNext",
     "moduleResolution": "Bundler",
     // This allows our files to use window. Should be removed when RSC is added
