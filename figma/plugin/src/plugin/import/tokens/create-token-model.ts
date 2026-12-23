@@ -1,39 +1,13 @@
 import {
-  type ConfigSchema,
-  configSchema,
   createSystemTokens,
   createTokens,
-  externalConfigSchema,
-  flattenColors,
   getTokenSetDimensions,
-  isOldColorSchema,
-  parseConfig,
   type TokenSets,
-  validateConfig,
 } from '@digdir/designsystemet/internal';
+import { readConfig } from '../../../read-config';
 import type { OnStep } from '../../engine/progress';
 import { buildTokenModel } from './token-model';
 import type { TokenModel } from './types';
-
-/**
- * Configs from before a theme's colors became one list have them in `main` and `support`. They're moved into one list
- * the way the CLI does it, main colors first, so the config doesn't have to be updated before it's imported.
- */
-function flattenOldColors(config: ConfigSchema): ConfigSchema {
-  const themes = Object.entries(config?.themes ?? {});
-  if (!themes.some(([, theme]) => isOldColorSchema(theme))) return config;
-  return {
-    ...config,
-    themes: Object.fromEntries(
-      themes.map(([name, theme]) => [
-        name,
-        isOldColorSchema(theme)
-          ? { ...theme, colors: flattenColors(theme.colors) }
-          : theme,
-      ]),
-    ),
-  };
-}
 
 /**
  * Validates the pasted config and creates the token model to import. `onStep` is called before each of its 3 steps;
@@ -45,18 +19,7 @@ export async function createTokenModel(
   onDetail: (label: string) => void = () => {},
 ): Promise<TokenModel> {
   await onStep('Validating config');
-  const parsedConfig = flattenOldColors(parseConfig<ConfigSchema>(configText));
-
-  // The public schema first, so configs using internal fields are rejected with a user-facing error. The full schema
-  // then fills in the internal defaults.
-  const externalConfig = validateConfig(externalConfigSchema, parsedConfig);
-
-  const config = validateConfig<ConfigSchema>(configSchema, externalConfig);
-
-  // `themes` is optional in the config, but the plugin creates everything from themes.
-  if (!config.themes || Object.keys(config.themes).length === 0) {
-    throw new Error('The config must define at least one theme.');
-  }
+  const config = readConfig(configText);
 
   const themes = Object.entries(config.themes);
   const themeNames = themes.map(([name]) => name);

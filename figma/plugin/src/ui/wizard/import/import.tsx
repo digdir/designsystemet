@@ -9,16 +9,23 @@ import {
 import { UploadIcon } from '@navikt/aksel-icons';
 import { type ChangeEvent, type ClipboardEvent, useState } from 'react';
 import { ExternalLink } from '../../lib/external-link';
+import {
+  ACCEPT,
+  MAX_SIZE,
+  MAX_SIZE_LABEL,
+  readConfigFile,
+} from './config-file';
 import classes from './import.module.css';
 
-const THEME_BUILDER_URL = 'https://theme.designsystemet.no';
-// Configs are far smaller. Anything larger is refused, as reading and importing it could make Figma stop responding.
-const MAX_SIZE = 1_000_000;
-const MAX_SIZE_LABEL = '1 MB';
+export const THEME_BUILDER_URL = 'https://theme.designsystemet.no';
 
-type ImportViewProps = {
+export type ImportViewProps = {
   value: string;
-  onChange: (value: string) => void;
+  /** The file the config was uploaded from, until the text is edited. */
+  fileName?: string;
+  onChange: (value: string, fileName?: string) => void;
+  /** A new config was uploaded, so the last error is no longer about it. */
+  onUpload: () => void;
 };
 
 type Source =
@@ -31,6 +38,7 @@ type Source =
 export function ImportView({
   value,
   onChange,
+  onUpload,
 }: ImportViewProps): React.JSX.Element {
   const [source, setSource] = useState<Source>(null);
   const summary = configSummary(
@@ -42,34 +50,13 @@ export function ImportView({
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
-    if (!isAcceptedFile(file)) {
-      setSource({
-        status: 'error',
-        field: 'file',
-        message: 'Only JSON files can be uploaded.',
-      });
-      input.value = '';
-      return;
-    }
-    if (file.size > MAX_SIZE) {
-      setSource({
-        status: 'error',
-        field: 'file',
-        message: `${file.name} is larger than ${MAX_SIZE_LABEL}, which is too big for a config.`,
-      });
-      input.value = '';
-      return;
-    }
-    try {
-      onChange(await file.text());
+    const result = await readConfigFile(file);
+    if ('error' in result) {
+      setSource({ status: 'error', field: 'file', message: result.error });
+    } else {
+      onChange(result.text, file.name);
       setSource({ status: 'loaded', name: file.name });
-    } catch {
-      setSource({
-        status: 'error',
-        field: 'file',
-        message:
-          'Could not read the file. Try again, or paste the config instead.',
-      });
+      onUpload();
     }
     // Clear the input so choosing the same file again reads it again.
     input.value = '';
@@ -101,7 +88,7 @@ export function ImportView({
           <label className='ds-focus--within'>
             <input
               type='file'
-              accept='.json,application/json'
+              accept={ACCEPT}
               onChange={readFile}
               className='ds-sr-only'
             />
@@ -145,14 +132,6 @@ export function ImportView({
         )}
       </Field>
     </div>
-  );
-}
-
-/** The extension counts as well as the MIME type, as some systems report no type for .json files. */
-function isAcceptedFile(file: File): boolean {
-  return (
-    file.type === 'application/json' ||
-    file.name.toLowerCase().endsWith('.json')
   );
 }
 

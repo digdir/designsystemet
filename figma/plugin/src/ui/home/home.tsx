@@ -5,7 +5,12 @@ import {
   Spinner,
   Tag,
 } from '@digdir/designsystemet-react';
-import { PaletteIcon, RocketIcon, TagIcon } from '@navikt/aksel-icons';
+import {
+  PaletteIcon,
+  RocketIcon,
+  TagIcon,
+  UploadIcon,
+} from '@navikt/aksel-icons';
 import shared from '../components/shared.module.css';
 import layout from '../layout.module.css';
 import classes from './home.module.css';
@@ -28,33 +33,46 @@ export function HomeView({
   onStampUiKit,
   stamping = false,
   stampedPages = null,
+  uploadOnly = false,
+  onSwitchImportView,
 }: {
   onImport: () => void;
   onUpdateKit: () => void;
   pendingMigrations?: number;
-  /** The maintainers' section is only shown when it's given. */
+  /** The card is only shown when it's given. */
   onStampUiKit?: () => void;
   stamping?: boolean;
   /** Null if not known yet. */
   stampedPages?: number | null;
+  /** Which import view is on: only a file upload, or also a text field. */
+  uploadOnly?: boolean;
+  /** The card to switch is only shown when it's given. */
+  onSwitchImportView?: () => void;
 }): React.JSX.Element {
   // In their own section, so it's clear they aren't for everyone.
-  const maintainerUtilities: Utility[] = onStampUiKit
-    ? [
-        {
-          label: 'Stamp UI kit',
-          icon: <TagIcon />,
-          onClick: onStampUiKit,
-          busyLabel: stamping ? 'Stamping the UI kit…' : undefined,
-          note:
-            stampedPages === null
-              ? undefined
-              : stampedPages === 0
-                ? 'Not stamped'
-                : `${stampedPages} ${stampedPages === 1 ? 'page' : 'pages'} stamped`,
-        },
-      ]
-    : [];
+  const maintainerUtilities: Utility[] = [];
+  if (onStampUiKit) {
+    maintainerUtilities.push({
+      label: 'Stamp UI kit',
+      icon: <TagIcon />,
+      onClick: onStampUiKit,
+      busyLabel: stamping ? 'Stamping the UI kit…' : undefined,
+      note:
+        stampedPages === null
+          ? undefined
+          : stampedPages === 0
+            ? 'Not stamped'
+            : `${stampedPages} ${stampedPages === 1 ? 'page' : 'pages'} stamped`,
+    });
+  }
+  if (onSwitchImportView) {
+    maintainerUtilities.push({
+      label: 'Switch import view',
+      icon: <UploadIcon />,
+      onClick: onSwitchImportView,
+      note: uploadOnly ? 'Now: upload only' : 'Now: with text field',
+    });
+  }
 
   return (
     <div className={`${layout.view} ${classes.view}`}>

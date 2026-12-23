@@ -9,6 +9,8 @@ import { AboutView } from './about/about';
 import { HomeView } from './home/home';
 import layout from './layout.module.css';
 import { onPluginMessage, postToPlugin } from './lib/plugin-messages';
+import { ImportView } from './wizard/import/import';
+import { UploadView } from './wizard/import/upload';
 import { isNeeded, type WizardMode } from './wizard/steps';
 import { Wizard } from './wizard/wizard';
 
@@ -25,10 +27,15 @@ const DEV_MODE = import.meta.env.MODE === 'development';
 const SHOW_TIMINGS = DEV_MODE;
 // The Stamp UI kit card, for maintainers before a release; see plugin/stamps/stamps.ts.
 const FEAT_STAMP_UI_KIT = DEV_MODE;
+// A card to switch the import step to one with only a file upload, to test the two on users.
+const FEAT_UPLOAD_ONLY = DEV_MODE;
 
 function App() {
   const [view, setView] = useState<View>('home');
-  const [configText, setConfigText] = useState('');
+  const [config, setConfig] = useState<{ text: string; fileName?: string }>({
+    text: '',
+  });
+  const [uploadOnly, setUploadOnly] = useState(true);
   // Oldest first, or null until the plugin has listed them.
   const [available, setAvailable] = useState<MigrationInfo[] | null>(null);
   const [listError, setListError] = useState<string>();
@@ -76,6 +83,12 @@ function App() {
     return () => window.removeEventListener('focus', refresh);
   }, []);
 
+  // Without the config, so a test of one view doesn't start with what was added in the other.
+  const switchImportView = () => {
+    setUploadOnly(!uploadOnly);
+    setConfig({ text: '' });
+  };
+
   const stampUiKit = () => {
     if (stamping) return;
     setStamping(true);
@@ -101,8 +114,10 @@ function App() {
             postToPlugin('dismiss-unfinished');
             setUnfinished(undefined);
           }}
-          config={configText}
-          onConfigChange={setConfigText}
+          importView={FEAT_UPLOAD_ONLY && uploadOnly ? UploadView : ImportView}
+          config={config.text}
+          fileName={config.fileName}
+          onConfigChange={(text, fileName) => setConfig({ text, fileName })}
           onExit={() => setWizard(null)}
           showTimings={SHOW_TIMINGS}
         />
@@ -144,6 +159,8 @@ function App() {
           onStampUiKit={FEAT_STAMP_UI_KIT ? stampUiKit : undefined}
           stamping={stamping}
           stampedPages={stampedPages}
+          uploadOnly={uploadOnly}
+          onSwitchImportView={FEAT_UPLOAD_ONLY ? switchImportView : undefined}
         />
       </main>
       <footer>

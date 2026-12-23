@@ -88,6 +88,7 @@ Stamps are shared plugin data on the pages and components of the UI kit's source
 ### Features that are turned off
 
 - **Stamp UI kit:** for maintainers, see [Finding the UI kit's pages](#finding-the-ui-kits-pages). Only in the development build (`pnpm watch`), like the import's timings.
+- **Import with only a file upload:** an import step without the text field, with the config's themes as cards ([upload.tsx](./src/ui/wizard/import/upload.tsx)), to test on users against the usual one. **Switch import view** on the start page changes between them, until the plugin is closed. Only in the development build.
 
 ## Development
 

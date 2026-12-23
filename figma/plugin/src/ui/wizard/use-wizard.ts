@@ -243,10 +243,11 @@ export function useWizard({
             }),
           })
         : onExit(),
+    clearError: () => update({ error: undefined }),
     /** From the import step: plans, or says to add a config first. */
     continueFromImport: () => {
       if (!config.trim()) {
-        update({ error: 'Upload or paste your config first.' });
+        update({ error: 'Add your config first.' });
         return;
       }
       plan();

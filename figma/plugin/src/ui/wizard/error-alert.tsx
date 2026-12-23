@@ -11,7 +11,7 @@ export function ErrorAlert({
 }): React.JSX.Element {
   const blockers = typeof error === 'string' ? [{ message: error }] : error;
   return (
-    <Alert data-color='danger'>
+    <Alert data-color='danger' role='alert'>
       {blockers.map((blocker, index) => (
         <Fragment key={blocker.message}>
           {index > 0 && ' '}

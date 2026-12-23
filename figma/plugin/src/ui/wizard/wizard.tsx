@@ -4,7 +4,7 @@ import type { MigrationInfo, Unfinished } from '../../types';
 import layout from '../layout.module.css';
 import { ChooseStep } from './choose/choose';
 import { DoneStep } from './done/done';
-import { ImportView } from './import/import';
+import type { ImportViewProps } from './import/import';
 import { formatLog } from './log/copy-log';
 import { CopyLogButton } from './log/import-log';
 import { LogStep } from './log/log';
@@ -25,7 +25,9 @@ export function Wizard({
   listError,
   unfinished,
   onDismissUnfinished,
+  importView: ImportView,
   config,
+  fileName,
   onConfigChange,
   onExit,
   showTimings,
@@ -37,8 +39,12 @@ export function Wizard({
   /** Shown on the first step until it's dismissed or another Apply finishes. */
   unfinished?: Unfinished;
   onDismissUnfinished: () => void;
+  /** The import step: `ImportView`, or `UploadView` in tests on users. */
+  importView: React.ComponentType<ImportViewProps>;
   config: string;
-  onConfigChange: (config: string) => void;
+  /** The file the config was uploaded from. */
+  fileName?: string;
+  onConfigChange: ImportViewProps['onChange'];
   onExit: () => void;
   showTimings: boolean;
 }): React.JSX.Element {
@@ -82,7 +88,12 @@ export function Wizard({
                 imported together with the migration.
               </Paragraph>
             )}
-            <ImportView value={config} onChange={onConfigChange} />
+            <ImportView
+              value={config}
+              fileName={fileName}
+              onChange={onConfigChange}
+              onUpload={wizard.clearError}
+            />
           </div>
         );
       case 'planning':
