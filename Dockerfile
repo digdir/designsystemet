@@ -6,9 +6,10 @@ FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2ee
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV CI=true
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable
-RUN corepack install
+# Node.js 25 and later come without corepack, so pnpm is copied from its own image.
+# If package.json pins another version, pnpm downloads and uses that one.
+COPY --from=ghcr.io/pnpm/pnpm:12.29.0@sha256:c1e1c5314d3d41c540c138073b33094f482ebbff3e8b6f80e3ad62157664377c /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 FROM base AS packages
 COPY . /usr/src/app

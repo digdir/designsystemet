@@ -17,6 +17,13 @@
       "matchManagers": ["dockerfile", "custom.jsonata", "npm"],
       "groupName": "node.js",
       "groupSlug": "node"
+    },
+    {
+      "description": "Update pnpm in package.json and the Dockerfile in one PR. ghcr.io gives no release dates, so without timestamp-optional the image would wait forever for minimumReleaseAge",
+      "matchDepNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "groupName": "pnpm",
+      "groupSlug": "pnpm",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ],
   "customManagers": [
@@ -25,16 +32,6 @@
       "fileFormat": "yaml",
       "managerFilePatterns": ["/pnpm-workspace.yaml$/"],
       "matchStrings": ["{ 'currentValue': nodeVersion }"],
-      "datasourceTemplate": "node-version",
-      "depNameTemplate": "node"
-    },
-    {
-      "customType": "jsonata",
-      "fileFormat": "json",
-      "managerFilePatterns": ["/^package.json$/"],
-      "matchStrings": [
-        "engines.runtime[name = 'node'].{ 'currentValue': version }"
-      ],
       "datasourceTemplate": "node-version",
       "depNameTemplate": "node"
     }
