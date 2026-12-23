@@ -17,6 +17,18 @@
       "matchManagers": ["dockerfile", "custom.jsonata", "npm"],
       "groupName": "node.js",
       "groupSlug": "node"
+    },
+    {
+      "description": "Update pnpm in package.json and the Dockerfile in one PR",
+      "matchDepNames": ["pnpm"],
+      "groupName": "pnpm",
+      "groupSlug": "pnpm"
+    },
+    {
+      "description": "The custom manager below updates the pnpm image from npm instead. ghcr.io gives no release dates, so minimumReleaseAge doesn't work there",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["ghcr.io/pnpm/pnpm"],
+      "enabled": false
     }
   ],
   "customManagers": [
@@ -29,14 +41,13 @@
       "depNameTemplate": "node"
     },
     {
-      "customType": "jsonata",
-      "fileFormat": "json",
-      "managerFilePatterns": ["/^package.json$/"],
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
       "matchStrings": [
-        "engines.runtime[name = 'node'].{ 'currentValue': version }"
+        "ghcr\\.io/pnpm/pnpm:(?<currentValue>\\d+\\.\\d+\\.\\d+)"
       ],
-      "datasourceTemplate": "node-version",
-      "depNameTemplate": "node"
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "pnpm"
     }
   ]
 }
