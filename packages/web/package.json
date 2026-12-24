@@ -130,7 +130,7 @@
     "custom-element-vs-code-integration": "1.5.0",
     "@testing-library/user-event": "14.6.15",
     "invokers-polyfill": "1.0.5",
-    "tsdown": "0.23.10",
+    "tsdown": "0.23.11",
     "vite": "8.4.3",
     "vitest": "5.1.2",
     "happy-dom": "^21.0.4",
