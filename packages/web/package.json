@@ -116,7 +116,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@u-elements/u-combobox": "^2.1.5",
     "@u-elements/u-datalist": "^2.0.3",
     "@u-elements/u-details": "^1.0.0",
@@ -131,7 +131,7 @@
     "@testing-library/user-event": "14.6.15",
     "invokers-polyfill": "1.0.5",
     "tsdown": "0.23.10",
-    "vite": "8.4.3",
+    "vite": "8.4.5",
     "vitest": "5.1.2",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.3.0"
