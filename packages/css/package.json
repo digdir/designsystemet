@@ -56,11 +56,11 @@
   },
   "devDependencies": {
     "autoprefixer": "10.7.1",
-    "cssnano": "10.1.1",
+    "cssnano": "10.2.0",
     "postcss": "8.5.35",
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
     "postcss-nesting": "14.0.3",
-    "rimraf": "6.1.5"
+    "rimraf": "6.1.6"
   }
 }

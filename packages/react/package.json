@@ -46,18 +46,18 @@
   "dependencies": {
     "@digdir/designsystemet-types": "workspace:*",
     "@digdir/designsystemet-web": "workspace:*",
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@floating-ui/react": "0.26.23",
-    "@radix-ui/react-slot": "^1.5.3",
-    "@tanstack/react-virtual": "^3.15.0",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@tanstack/react-virtual": "^3.15.4",
     "clsx": "^2.1.1"
   },
   "devDependencies": {
     "@digdir/designsystemet-css": "workspace:^",
     "@navikt/aksel-icons": "^8.24.0",
-    "@storybook/addon-docs": "11.0.5",
-    "@storybook/addon-vitest": "11.0.5",
-    "@storybook/react-vite": "11.0.5",
+    "@storybook/addon-docs": "11.1.0",
+    "@storybook/addon-vitest": "11.1.0",
+    "@storybook/react-vite": "11.1.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
@@ -66,7 +66,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-dropzone": "20.2.3",
-    "storybook": "11.0.5",
+    "storybook": "11.1.0",
     "tsdown": "0.23.10",
     "typescript": "6.0.3"
   }
