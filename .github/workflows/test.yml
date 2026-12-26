@@ -7,6 +7,9 @@ on:
       - "packages/**"
       - "apps/storybook/**"
       - "figma/**"
+      # The CLI tests check that the committed themes match these
+      - "designsystemet.config.json"
+      - "internal/digdir/**"
       # Dependency updates can break tests without touching any package files
       - "package.json"
       - "pnpm-lock.yaml"
@@ -20,6 +23,9 @@ on:
       - "packages/**"
       - "apps/storybook/**"
       - "figma/**"
+      # The CLI tests check that the committed themes match these
+      - "designsystemet.config.json"
+      - "internal/digdir/**"
       # Dependency updates can break tests without touching any package files
       - "package.json"
       - "pnpm-lock.yaml"
