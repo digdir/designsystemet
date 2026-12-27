@@ -48,6 +48,7 @@ export const DoDont = ({
             <p className='ds-paragraph'>{t('dont')}</p>
           </>
         )}
+        <div className={classes.footer}>{children}</div>
       </div>
       <div data-documentation-code-block hidden>
         <pre>
@@ -68,7 +69,6 @@ export const DoDont = ({
           <LiveError className='ds-alert' />
         </div>
       </LiveProvider>
-      <div className={classes.footer}>{children}</div>
     </div>
   );
 };
