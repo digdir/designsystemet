@@ -1,13 +1,42 @@
-<Alert data-color="info">
-Vi jobber med å forbedre dokumentasjonen for tilgjengelighet på denne komponenten. Har du spørsmål eller ser noe som bør prioriteres, ta gjerne kontakt med oss på [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) eller [Slack](https://designsystemet.no/slack).
-</Alert>
+## Dette må du sjekke selv
 
-Det er innebygd tilgjengelighet i [Popover APIet](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) i henhold til åpne/lukket tilstand og tastatur navigasjon.
+**Utløseren skal ha et tydelig navn**
 
-### Tastaturnavigasjon
-* <kbd>Enter</kbd> eller <kbd>Space</kbd> åpner/lukker menyen
-* <kbd>Enter</kbd> eller <kbd>Space</kbd> velger markert element
-* <kbd>Esc</kbd> lukker menyen
+Navnet på utløseren skal si hva som åpnes, og den synlige teksten skal være en del av det tilgjengelige navnet. Står utløseren flere ganger på samme side, må navnene kunne skilles fra hverandre, for eksempel «Flere valg for Ola».
+
+<span data-size="sm">WCAG: [4.1.2 Navn, rolle, verdi (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, Role, Value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)</span>\
+<span data-size="sm">WCAG: [2.5.3 Ledetekst i navn (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/253-ledetekst-i-navn/1256) <span aria-hidden="true">·</span> [2.5.3 Label in Name (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)</span>
+
+<Divider/>
+\
+**Gi utløsere med bare ikon et tilgjengelig navn, og bruk et velkjent ikon**
+
+Bruker du bare et ikon, bør det være et velkjent ikon, for eksempel tre prikker. Utløseren må ha `aria-label` som beskriver hva den gjør.
+
+<span data-size="sm">WCAG: [1.1.1 Ikke-tekstlig innhold (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/111-ikke-tekstlig-innhold/1231) <span aria-hidden="true">·</span> [1.1.1 Non-text Content (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)</span>\
+<span data-size="sm">WCAG: [4.1.2 Navn, rolle, verdi (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/412-navn-rolle-verdi/1267) <span aria-hidden="true">·</span> [4.1.2 Name, Role, Value (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)</span>
+
+<Divider/>
+\
+**Teksten i elementene skal beskrive handlingen**
+
+Teksten i hvert element skal tydelig beskrive hva som skjer når brukeren velger det. Unngå generiske tekster som «Mer» eller «Klikk her», og unngå at et element bare består av et ikon.
+
+<span data-size="sm">WCAG: [2.4.6 Overskrifter og ledetekster (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/246-overskrifter-og-ledetekster/1253) <span aria-hidden="true">·</span> [2.4.6 Headings and Labels (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)</span>
+
+<Divider/>
+\
+**Overskrifter i dropdown bør passe inn i sidens overskriftsstruktur**
+
+Overskrifter i dropdownen er vanlige overskrifter og blir en del av sidens overskriftsstruktur.
+
+<span data-size="sm">WCAG: [1.3.1 Informasjon og relasjoner (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and Relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)</span>
+
+
+## Designsystemet ivaretar
+
+- Åpen/lukket-tilstand på utløseren kommer fra [Popover APIet (mozilla.org)](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) når utløseren er koblet til dropdownen med `popovertarget`.
+- Dropdownen plasseres slik at den ikke går utenfor skjermen.
 
 ### Piltastnavigasjon
 
