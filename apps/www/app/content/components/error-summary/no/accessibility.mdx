@@ -1,6 +1,37 @@
-<Alert data-color="info">
-Vi jobber med å forbedre dokumentasjonen for tilgjengelighet på denne komponenten. Har du spørsmål eller ser noe som bør prioriteres, ta gjerne kontakt med oss på [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) eller [Slack](https://designsystemet.no/slack).
-</Alert>
+## Dette må du sjekke selv
+
+**Hver feilmelding i oppsummeringen bør lenke til feltet med feil**
+
+Lenken gjør at brukeren kan gå rett til feltet og rette feilen.
+
+<span data-size="sm">WCAG: [3.3.1 Identifikasjon av feil (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/331-identifikasjon-av-feil/1262) <span aria-hidden="true">·</span> [3.3.1 Error identification (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)</span>\
+<span data-size="sm">WCAG: [2.4.3 Fokusrekkefølge (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/243-fokusrekkefolge/1043) <span aria-hidden="true">·</span> [2.4.3 Focus order (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)</span>
+
+<Divider/>
+\
+**Feilmeldingene skal være like i oppsummeringen og ved feltet, og si hvilket felt de gjelder**
+
+Bruk samme tekst i oppsummeringen som ved feltet. Feilmeldingen skal nevne feltet den gjelder, for eksempel «Postnummer kan bare ha fire tall», slik at den gir mening også alene i oppsummeringen. Hvordan du formulerer feilmeldingen, står i [artikkelen om feilmeldinger](/no/patterns/errors).
+
+<span data-size="sm">WCAG: [3.3.1 Identifikasjon av feil (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/331-identifikasjon-av-feil/1262) <span aria-hidden="true">·</span> [3.3.1 Error identification (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)</span>
+
+<Divider/>
+\
+**Flytt fokus til oppsummeringen når den vises**
+
+Når oppsummeringen blir synlig, må det kommuniseres til skjermleserbrukere. Flytt fokus til oppsummeringen hver gang den vises, også ved ny innsending. Les mer om hvorfor under [Flytt fokus](#flytt-fokus) og [Ikke bruk live region for error summary](#ikke-bruk-live-region-for-error-summary).
+
+<span data-size="sm">WCAG: [4.1.3 Statusbeskjeder (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/413-statusbeskjeder/1268) <span aria-hidden="true">·</span> [4.1.3 Status messages (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)</span>\
+<span data-size="sm">WCAG: [2.4.3 Fokusrekkefølge (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/243-fokusrekkefolge/1043) <span aria-hidden="true">·</span> [2.4.3 Focus order (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)</span>
+
+## Designsystemet ivaretar
+
+- Oppsummeringen har `role="group"` og `tabindex="-1"`, slik at den kan få fokus.
+- Oppsummeringen får fokus når den blir synlig.
+- Tilgjengelig navn settes automatisk fra den første overskriften (`h2`–`h6`) i oppsummeringen. Mangler overskrift, må du selv sette `aria-label` eller `aria-labelledby`. Du får en melding i konsollen hvis navnet mangler.
+- Kontrast og størrelser følger fra designtokens.
+
+## Hvorfor flytte fokus og ikke bruke live region
 
 Når error summary blir synlig, må dette kommuniseres til skjermleserbrukere.
 

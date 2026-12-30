@@ -2,6 +2,29 @@
 Vi jobber med å forbedre dokumentasjonen for tilgjengelighet på denne komponenten. Har du spørsmål eller ser noe som bør prioriteres, ta gjerne kontakt med oss på [Github](https://github.com/digdir/designsystemet/issues/new?template=1bug_report.yml) eller [Slack](https://designsystemet.no/slack).
 </Alert>
 
+## Dette må du sjekke selv
+
+**Bruk liste bare for innhold som er en liste**
+
+Skjermlesere kan fortelle brukerne at innholdet er en liste og hvor mange punkter den har. Bruk derfor liste til innhold som hører sammen som en liste, og ikke bare for å få punkttegn eller innrykk.
+
+<span data-size="sm">WCAG: [1.3.1 Informasjon og relasjoner (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and Relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)</span>
+
+<Divider/>
+\
+**Bruk nummerert liste når rekkefølgen har betydning**
+
+Bruk sortert liste (`<ol>`) når punktene må leses eller utføres i en bestemt rekkefølge, og usortert liste (`<ul>`) når rekkefølgen ikke har betydning. Da kommer rekkefølgen fram også for dem som ikke ser nummereringen.
+
+<span data-size="sm">WCAG: [1.3.1 Informasjon og relasjoner (Uu-tilsynet)](https://www.uutilsynet.no/veiledning/131-informasjon-og-relasjoner/1234) <span aria-hidden="true">·</span> [1.3.1 Info and Relationships (W3C, engelsk)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)</span>
+
+## Designsystemet ivaretar
+
+- Listen bygger på standard HTML (`<ul>`, `<ol>` og `<li>`), så semantikken er på plass.
+- Punkttegn og nummerering beholdes selv om en CSS-reset fjerner dem, siden listen ellers kan miste semantikken i enkelte nettlesere og skjermlesere.
+
+## Annen relevant informasjon
+
 ### Lister til navigasjon
 
 Dersom `List` brukes som navigasjonselement (for eksempel i bunn eller ved siden av hovedinnholdet), 
