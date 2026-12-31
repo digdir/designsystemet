@@ -234,8 +234,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(playwright@1.66.0)(vite@8.4.3(@types/node@24.19.5)(esbuild@0.28.2)(less@4.9.1)(sass@1.108.2)(stylus@0.62.0)(yaml@2.9.1))(vitest@5.1.2)
       chromatic:
-        specifier: 18.19.1
-        version: 18.19.1
+        specifier: 19.0.3
+        version: 19.0.3
       mdast-util-to-string:
         specifier: 4.0.0
         version: 4.0.0
@@ -3223,8 +3223,8 @@ packages:
   chroma-js@3.3.0:
     resolution: {integrity: sha512-afEEP0zHO4dxwrqTllKSFWs83+u+htEsmyvSe8IPjKjrfy3qmNk+vpWAdpbA2fJa14LTgkGyemC74J6v3HSUZA==}
 
-  chromatic@18.19.1:
-    resolution: {integrity: sha512-ejQXqLqce09Wb1SagdT9/lKKD1nntX2g6Y8ZonBl9y8RftjOTgP22lYmQLHJU0dYssGLWt+PjymlQIM4khAIqw==}
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -7891,7 +7891,7 @@ snapshots:
 
   chroma-js@3.3.0: {}
 
-  chromatic@18.19.1:
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.6
 
